@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-10-15T09:16:10+08:00",
+  "purpose": "Read-only reference investigation; selected hashes do not freeze whole repositories. No runtime compatibility verified.",
+  "repositories": [
+    {
+      "id": "dsh",
+      "path": "/data/code/personal/forma/deepseek-harness",
+      "head": "d743267388641bc76f17c45ce8b4c231aed1d32c",
+      "trackedChangedFiles": 0,
+      "selectedFiles": [
+        {
+          "path": "package.json",
+          "sha256": "c89d8e465b5540df1fd9df63f328df925490a200b7ed657f31665495581683f6"
+        },
+        {
+          "path": "docs/AGENTS.md",
+          "sha256": "7329c4848680aeb8848d4bdfbb8ca6b55a4a98a6b3d9f8e17010ed34fabef55c"
+        },
+        {
+          "path": "docs/architecture.zh.md",
+          "sha256": "50167dd1435ca402f11aa0ae27dc642456a7a6e511faa76b81f1fed25c7e12de"
+        },
+        {
+          "path": "docs/development.zh.md",
+          "sha256": "389a7add1d2fd2fae6809046d2996ea083e8741fb61c226185e9c494b00b5c29"
+        },
+        {
+          "path": "docs/web-styling.zh.md",
+          "sha256": "69f83f6103cd4a329a18cc478380a42ba8bf735dbfc70388891bc71a647a63cf"
+        },
+        {
+          "path": "docs/subsystems/README.zh.md",
+          "sha256": "e814a833e8315249f3aebc15a9f613d019fff69b5e88ce7f0374efc724183b0f"
+        },
+        {
+          "path": "docs/subsystems/agent-team.zh.md",
+          "sha256": "442c656d9c5b450715ce5e031b4346caa7ae2c8634a88cbdf6a343af4db14528"
+        },
+        {
+          "path": "docs/subsystems/deliverables.zh.md",
+          "sha256": "f827fcab7867b338dedb7ce0368f3727e93881e0b32f8d5a20f31a7fb359a8a6"
+        },
+        {
+          "path": "docs/subsystems/ssh.zh.md",
+          "sha256": "a197e3162b6cd290091822ac09db1a02199bd8d4620c2f767e911b8710de8fb0"
+        },
+        {
+          "path": ".agents/skills/dsh-doc/SKILL.md",
+          "sha256": "a0f5a09bf759a75d63d145d64899c640dcc240845e15eb5b87a3a2ab2eda65de"
+        },
+        {
+          "path": ".agents/skills/dsh-prose-standard/SKILL.md",
+          "sha256": "df56be84f9ee917a34055c9e229d06c409bce478de7bb0deb233240c1887f2eb"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "4c5ad6e8f6c950ee54e3cea85f3062c6f83668441d85f9e5d178e70aaf503fe5"
+        },
+        {
+          "path": "docs/testing.md",
+          "sha256": "902105ee1c88020c95ccb127444e224a7790dc52a844c547c0d33f0847d7b292"
+        },
+        {
+          "path": "docs/cordis-tutorial/02-lifecycle-and-effects.md",
+          "sha256": "109dec778aa71245e17beb2df51d12e9a962db4e2ef7f1221ade268ac4b8a019"
+        }
+      ],
+      "declaredPackageVersion": "0.2.1-alpha.2"
+    },
+    {
+      "id": "multica",
+      "path": "/data/code/personal/forma/multica",
+      "head": "7ab92d7622ecd81d179a8d83ae2dea74835a5069",
+      "trackedChangedFiles": 0,
+      "selectedFiles": [
+        {
+          "path": "README.zh.md",
+          "sha256": "08739b9e2793ee168c9f8687b65771be65efe2a1e90cff68066b5bcd6c6e9a60"
+        },
+        {
+          "path": "apps/docs/content/docs/developers/architecture.zh.mdx",
+          "sha256": "48f5755ffb3d547b1c026adbcf9fd528c4cf65d3ad8a4c0994c2dab0181cad9f"
+        },
+        {
+          "path": "server/pkg/agent/agent.go",
+          "sha256": "f37fce1193af08b9444d7d83cdd645acf0ebd463e494d38164b37dbb1444829b"
+        },
+        {
+          "path": "server/internal/daemon/daemon.go",
+          "sha256": "13f5fc38dbd1b98c9a2bb95d96405d07b24d47beefdd2a8f2746ccd300005747"
+        },
+        {
+          "path": "server/internal/handler/daemon.go",
+          "sha256": "438ab5c23d0927692aafdb4558e3d5267dc2dc67f8705064eb95790e4b9a7479"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "ec78c4feacec52c7dad8ed5ffdd79033fc8c58e320a3c5ebe9a00286cab37f63"
+        },
+        {
+          "path": "apps/docs/content/docs/daemon-runtimes.zh.mdx",
+          "sha256": "9b5994ea8056fb12104b104416e2d2e5def01d1eb996107121ef198b1a2eaf33"
+        },
+        {
+          "path": "apps/docs/content/docs/agents-create.zh.mdx",
+          "sha256": "1ffadc231d559ae1d410fbfaf4da51bd0148bfbf13215622e1e9cc2d32314dff"
+        }
+      ]
+    },
+    {
+      "id": "deepseek-bot",
+      "path": "/data/code/personal/forma/DeepSeek-Bot",
+      "head": "2b10c70b614e969117b68ddc6fd14e68968272f2",
+      "trackedChangedFiles": 0,
+      "selectedFiles": [
+        {
+          "path": "ds-bot/README.md",
+          "sha256": "02068815ed3ddbfc6e691eb29fe9371680d7edf980504868250a483cb9a780bb"
+        },
+        {
+          "path": "ds-bot/package.json",
+          "sha256": "a8036b57ce49a28db57abe7e31b2e07c07804b883f0c4e3aa08ac71232cb2c0a"
+        },
+        {
+          "path": "ds-bot/index.js",
+          "sha256": "240910fd2bdd19004a323c670aa8d76f28c9bb814234f0bbd4c629350897865c"
+        },
+        {
+          "path": "ds-bot/src/host/agents.js",
+          "sha256": "162860ce1d9d2950203b036f9e5df37c49af5acd5043b2a6e5bd2dff8a9dcbff"
+        }
+      ],
+      "declaredPackageVersion": "0.1.5",
+      "declaredTestedDshVersion": "0.2.0-rc.2"
+    },
+    {
+      "id": "infrastructure",
+      "path": "/data/code/company/repos/zk_pay_center",
+      "head": "2b7da89a95794d76adb2446e6e68f1130f95ce27",
+      "trackedChangedFiles": 207,
+      "selectedFiles": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "1c114d53f1f8844cfc02908fd4b287ee49e6b99d4241581ccd462e381a573988"
+        },
+        {
+          "path": "docs/context/01-engine-brief.md",
+          "sha256": "1930b65852a60eb4eb113454117aad0fecf80f74c15db190c7ced6369643b635"
+        },
+        {
+          "path": "docs/status/backend-module-maturity.md",
+          "sha256": "a0625873511b6ad4c53bb2045048e94384441d2ca30c0efc7dd51a556ec51d4b"
+        },
+        {
+          "path": "internal/engine/agent/guarded_action.go",
+          "sha256": "b98a38c9128559fd75641cb1404395d7b1757d0c012bf13c7dbd5d388ed3da4f"
+        },
+        {
+          "path": "internal/engine/app/service.go",
+          "sha256": "7126b8b5fbb59e6e240fb7fd0bc71151fc197660cf0b3c73c55b0cd4f936b382"
+        },
+        {
+          "path": "internal/engine/resource/managed.go",
+          "sha256": "65555b019a71ae5400b1c789653dfba976ca659a6b5eb0ab3d2f5b63772c21e8"
+        },
+        {
+          "path": "internal/engine/deployment/service_revision.go",
+          "sha256": "d3bfd2976fb00308a49c83ca74d1118bf4d42e1e15da253d0c0250dfc732a85a"
+        },
+        {
+          "path": "internal/engine/deployment/service_operation.go",
+          "sha256": "a08ad93a129657d139673f5099954b78504f9bb7b06692cf94629bb61be76bf0"
+        }
+      ]
+    },
+    {
+      "id": "rakazo",
+      "path": "/data/code/personal/forma/rakazo",
+      "head": "932534d7785f0c51b6a0aed54d0096ea8b36eb11",
+      "trackedChangedFiles": 0,
+      "selectedFiles": [
+        {
+          "path": "README.md",
+          "sha256": "348f6a639bcd7089b5ad6ee622d7932caaa4721ba3b232484c83911ac4c95cb1"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "b9738182c46747cb7cd36cad62d55c8922ca8d0029df280d3d73bb3c95d34935"
+        },
+        {
+          "path": "docs/computer-runtime.md",
+          "sha256": "56108fc883eed59663eb67ba19a88382646076357a7f42f623937228b7657122"
+        },
+        {
+          "path": "packages/db/prisma/schema.prisma",
+          "sha256": "9106405f50f560a0b57084c32b01187c96d4a8c0f08a850eb3520c21f84eb96d"
+        },
+        {
+          "path": "packages/adapters/src/builtin-tools.ts",
+          "sha256": "7a69b6c3b5ad20bff7e55a33b12a308b3b9fcb5ac60a905d9ae420d11aefd434"
+        },
+        {
+          "path": "apps/web/src/components/computer/ComputerWorkspace.tsx",
+          "sha256": "115678f132fc6180882eaf8be8faa70682a6e43f48c5e5339ac33c386329a706"
+        }
+      ]
+    },
+    {
+      "id": "orca",
+      "path": "/data/code/personal/forma/orca",
+      "head": "294927e0978992664db2fed08b7753cf381fbda5",
+      "trackedChangedFiles": 0,
+      "selectedFiles": [
+        {
+          "path": "README.md",
+          "sha256": "4ad4024153937efbc38e6b55ebe192bf3a0b377ac6b843ffad2c4a49674cca8d"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3"
+        },
+        {
+          "path": "docs/site/content/docs/ssh.mdx",
+          "sha256": "43cafdea338c4a88d77e9efe2a0649ba88ff2bc6c5f85949479b5915e7beefe6"
+        },
+        {
+          "path": "docs/site/content/docs/remote-servers.mdx",
+          "sha256": "03e8b71b95deea9b6d7401f702d12c569338d086a1f41164a301c6b7900e84cb"
+        },
+        {
+          "path": "docs/site/content/docs/mobile.mdx",
+          "sha256": "8e7519f25cb0dea16642c2c8c7942788835df99c217ddfad919110231529bcd3"
+        },
+        {
+          "path": "docs/site/content/docs/browser/design-mode.mdx",
+          "sha256": "4e6c8d177cd228a44840b823e7f6051348d6f09de3e9e5d5a1bd7577f55679f1"
+        },
+        {
+          "path": "docs/site/content/docs/review/annotate-ai-diff.mdx",
+          "sha256": "aeb225f5d4582b462b48f5d3761141f1453b002e9d1857459af056dcff8a6c4f"
+        },
+        {
+          "path": "src/main/browser/browser-grab-payload.ts",
+          "sha256": "6f0af97c2092c400ffa312d960f22363e798fb86254d7a361a13ae74b3fb261e"
+        }
+      ]
+    }
+  ],
+  "extractedReferences": [
+    {
+      "id": "eazo-web-demo",
+      "path": "/data/code/personal/forma/deliveries/eazo-web-demo",
+      "basis": "Extracted resources and mock demo; not a verified original service or licensed code dependency.",
+      "selectedFiles": [
+        {
+          "path": "README.md",
+          "sha256": "17d58ec0e64fcfe431e6ffed8305f891a66a5d3afba0552824367c001030464d"
+        },
+        {
+          "path": "mock/genui-demo.js",
+          "sha256": "1d79a8ca94b1f7461f5355ac8b2a6332f37d3112697e5bef9c8a1eff75fa436b"
+        },
+        {
+          "path": "assets/main-Bsb-Zb4V.js",
+          "sha256": "0db75e70bd09caacc648a6f5e7024e1eb24e4d9a9bfc14d4dd73d577cf61271c"
+        }
+      ]
+    }
+  ]
+}

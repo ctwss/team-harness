@@ -1,0 +1,16 @@
+{
+  "directory": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/chunks",
+  "files": {
+    "3jt9vb80plx42.js": "4a1b722499a02f045cb648e975aa4381697700cb6fd0714a6b71c05920a9ddb4",
+    "18psq1rb-2v38.css": "452e078784ec5f5ec26c23f36f645253254500a9cb3a77124e08a1e25f36351a",
+    "2wd3hdzu035a6.css": "1a97d364b0f75a3932bd28fe4586b8027bbe688419fb680e2b98f4534202a14a"
+  },
+  "density": "compact",
+  "browser": "Chromium 153.0.0.0 / Linux",
+  "dpr": 1,
+  "viewport": [
+    1440,
+    1000
+  ],
+  "nativeBarExcluded": 40
+}

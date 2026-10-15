@@ -1,0 +1,42 @@
+---
+kind: reference
+status: implemented
+---
+# 移动端 Web
+
+启用 Vapor 的 uni-app x 工程，使用 .uvue、Composition API、内置组件和独立手机布局。后台 React 组件不进入移动源码。当前交付与验收为 Web；原生平台、Vapor 原生性能与 UTS 兼容检查尚未完成。
+
+当前工具链的 Web 编译明确输出 VDOM。工程的 vapor 配置用于后续原生方向，不能据此宣称 Web 使用原生 Vapor。官方运行边界见 [客户端契约](../../docs/subsystems/clients.md)。
+
+## 页面与生命周期
+
+pages.json 注册十一个实际页面。主入口 /mobile/#/pages/index/index，其他页面为 inbox、tasks、team、machines、infrastructure、artifacts、activity、settings、task 和 share。team 和 machines 使用 id 参数打开详情，inbox 聚合待审核、失败和等待接管事项。任务与分享通过 id 参数直接打开，分享可携带经过校验的 snapshot。
+
+每个页面组合 components/Workspace.uvue，成果展示复用 ResultCard.uvue；Experience.uvue 通过数据和操作回调提供 Bot 与机器详情、任务上下文及批注审核，不创建额外模型或订阅。ResultCard 在标注模式下回传选择的位置，反馈与修订由共享模型处理；页面包装只拥有路由参数；Web hash 查询参数变化由独立适配器同步当前缓存页面，详情不会依赖再次触发 onLoad。任务长列表使用 list-view、list-item、稳定 key 和 flatten。当前共享业务模块为 TypeScript Web 代码，原生迁移需校验 StoragePort、DOM 下载和浏览器事件边界。
+
+App 持有一个 DemoModel，model.ts 提供同一实例；Workspace 挂载时订阅、卸载时释放自己的订阅，App 卸载时释放业务调度。uni-app 保留已访问页面，统一服务让可见与缓存页面的数据和主题同步。页面切换不会取消任务，刷新根据持久化时间戳恢复模拟进度。Bot 选择通过路由参数保留。点击、Enter 和 Space 支持按钮操作；左侧导航抽屉提供全部模块入口；选择器使用受控底部面板，成果使用全屏预览；三者提供 Escape、焦点约束及关闭后恢复。首页与任务输入区独立于内容滚动，提示条参与布局，避免遮挡操作。语义主题、系统字体栈与 SVG 图标由共享模块生成；Thinking.uvue 的播放器和浏览器观察器由组件释放，缓存页面不可见时暂停。此处 DOM 动画适配仅验收 Web，不声明原生兼容。
+
+## 构建
+
+根目录 make build-demo 构建并组合两端。单独编译：
+
+```sh
+node ../../scripts/build_visual_assets.mjs
+bash build.sh
+```
+
+build.sh 默认使用 /opt/HBuilderX，输出 unpackage/dist/build/web。可以用 HBUILDER_DIR 指定已安装工具链路径；构建版本仍须记录。当前工具链已验证 5.26。构建关闭资源内联，图像和字体均使用可审计的本地 URL。无需在参考 uni-app 项目中安装依赖或修改源码。
+
+完整静态交付位于根 dist/mobile；需以 /mobile/ 子路径服务。手机查看 [预览](http://10.0.0.100:3004/mobile/)。当前 320–430px 及短视口已经检查，Web visualViewport 负责键盘视口变化与底栏隐藏；原生安全区、软键盘和设备性能属于后续验收。
+
+Connections.uvue 在自身样式作用域中声明文字与按钮样式，使用工作台相同的主题变量，不依赖父组件样式穿透。它通过 props 展示连接表单和每台电脑的 Agent 运行时；Experience 复用其运行时列表，Workspace 统一处理操作回调。任务页面显示 Agent、主机与目录，选择 Bot 后优先使用可用的默认位置。
+
+Composer.uvue 通过 props 与事件复用于首页和追问，采用环境栏、独立白色编辑器和圆形工具图标；所有操作保持 44px 触控区域。/ 打开模板底部面板，Bot 与机器仍由父组件按共享规则选择。语音按钮明确禁用。Settings.uvue 独立声明外观缩略图、账户与演示数据设置行的样式，重置、失败场景与主题动作回传父组件；子组件不访问业务服务。Select 的底部面板使用实例 ID，避免缓存页面出现重复焦点目标。
+
+Web 选择面板由 web/SheetTransition.vue 中的 Vue Transition 驱动 200ms 淡入及 24px 位移，关闭时完成退出动画再卸载。退出开始即设置 inert、移出可访问树并释放焦点约束，焦点立即返回触发按钮；路由变化关闭面板，异步挂载通过 watcher 清理避免关闭后新增监听器。减少动态效果时直接切换。此处的 DOM、焦点和 Transition 适配仅声明 Web 行为，平台范围见 [DCloud 内置组件兼容性](https://doc.dcloud.net.cn/uni-app-x/vue/built-in.html)。当前 HBuilderX 类型预检对该 Web 组件生成的 Transition 导入给出一条 runtime-core 未导出提示；实际 Web 编译与浏览器过渡检查通过，未屏蔽诊断或声明原生可用。
+
+Chat.uvue 通过 props 呈现与后台相同的多轮对话、逐步回复、复制和编辑回草稿；任务上下文与审核使用可展开区域。Composer 在运行中保留草稿和停止操作，结束后继续同一任务链；键盘处理属于当前输入组件，缓存页面不注册全局提交监听。文件选择由 web/ChatFileInput.vue 隔离浏览器 input，支持选择、拖入和文件粘贴；附件可移除，会话上下文居中弹层支持 Escape 和焦点恢复。附件限制、摘录和持久化由 [共享 mock](../../packages/demo/README.md#ai-对话与本地附件)拥有。这些 Web 文件、复制和滚动行为未声明原生 UTS 兼容。
+
+任务详情将标题与状态放入固定页头，以对话为主体；Chat 使用共享只读消息投影，TaskActivity 按每轮任务拥有展开状态并呈现活动摘要与执行位置，目标条位于输入区上方，计划、会话文件与演示插件使用全屏面板。TaskResult 通过 props 和事件展示本轮真实成果、版本、预览与审核。失败默认展开，其他状态默认收起；手动选择优先。新增组件保持独立样式与至少 44px 的操作区域，业务订阅和成果版本仍由现有模型拥有。
+
+App 模块按任务父链根 ID 保存草稿和未发送附件，页面重建后恢复对应会话输入；演示数据重置会清空这些输入。mobileConversationPanels 在移动端注册共享的示例面板数据，Workspace 订阅注册表并用原生页面组件呈现，桌面的 React 插件组件不会进入移动端。

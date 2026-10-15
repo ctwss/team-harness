@@ -1,0 +1,4 @@
+<template><Workspace initial-page="inbox" /></template>
+<script setup>
+import Workspace from '../../components/Workspace.uvue'
+</script>

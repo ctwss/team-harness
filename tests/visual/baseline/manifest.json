@@ -1,0 +1,117 @@
+{
+  "environment": {
+    "browser": "Chromium 153",
+    "platform": "Linux",
+    "dpr": 1,
+    "desktop_viewport": [
+      1440,
+      900
+    ],
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "fixture": "reset demo seed",
+    "font": "system stack",
+    "masks": []
+  },
+  "policy": "Reviewed AI conversation frontend on 2026-10-15 before regression comparison; only four task screenshots revised; other twenty baselines preserved; verification never updates baselines.",
+  "screenshots": [
+    {
+      "file": "desktop-overview-light.png",
+      "sha256": "b5b82eeca691abf0346a1687997f255e62fc4840ec1e0b4ff5228d559edc4387"
+    },
+    {
+      "file": "desktop-task-light.png",
+      "sha256": "9dbe966493e1e9244d31471d030df872b4e3b3e8ae7b3edbbd57b3148fd3719a"
+    },
+    {
+      "file": "desktop-team-light.png",
+      "sha256": "83515084abc06b6555f0f6457dd2bff5dc70978d19cb94285e774e06b3335e1c"
+    },
+    {
+      "file": "desktop-machines-light.png",
+      "sha256": "3ee699a5a489f6f6e9d8bc1e47b480a79399c2df9d602114e8ac84c977d0f6e4"
+    },
+    {
+      "file": "desktop-artifacts-light.png",
+      "sha256": "c6706564bcfe8177b7d403e28e03cb21ef43069d72d56027dec72a5c6564de5f"
+    },
+    {
+      "file": "desktop-settings-light.png",
+      "sha256": "8f803287d17848c5d640b5627de66152bd84336b11022cdf56b24ad44241c0eb"
+    },
+    {
+      "file": "desktop-overview-dark.png",
+      "sha256": "caccc616ba5839c4128617d68519d7e5dd0af86dab65120ae7f07f3c04eb086e"
+    },
+    {
+      "file": "desktop-task-dark.png",
+      "sha256": "e253a9ebfbb4ff8fcd81741124a0b692983241cd449df687124fafcd7e2f724d"
+    },
+    {
+      "file": "desktop-team-dark.png",
+      "sha256": "0ea759b653c0f1a237badb783173c2dfff8d1bf4894e661ad932a78dedc71859"
+    },
+    {
+      "file": "desktop-machines-dark.png",
+      "sha256": "bbb9917af69ad4bee9a4f92a0155bff564b1577628b3dfb3f2632f72f12b280b"
+    },
+    {
+      "file": "desktop-artifacts-dark.png",
+      "sha256": "0e4da9124dc758448c42d38839ae8ff75009ad5031e5efe4b68718cd96ea1d04"
+    },
+    {
+      "file": "desktop-settings-dark.png",
+      "sha256": "53b0206545e958a657d350174fb008784c4a4be151aa6bc35be80b6e2a8de797"
+    },
+    {
+      "file": "mobile-index-light.png",
+      "sha256": "1002e807890f6da47fc3ddc6d95551017bbcfe444c987d68edffee420440b916"
+    },
+    {
+      "file": "mobile-task-light.png",
+      "sha256": "f09876f21040ae875cd760a5566b474fc0b8e757b2934ac55b2c25b982d57e09"
+    },
+    {
+      "file": "mobile-team-light.png",
+      "sha256": "d289fcbfc24aac00c3763a6d02fe73398cd86faa87283f8e1385e99579454853"
+    },
+    {
+      "file": "mobile-machines-light.png",
+      "sha256": "cb1f3159eb9dcc3df3d8befcb9284b1de1bac8861a1a5144e7249ad0cce9470b"
+    },
+    {
+      "file": "mobile-artifacts-light.png",
+      "sha256": "a067d1658a367a7c2b7390d01309b9856251a40c70f371c8364a612ed43ea5af"
+    },
+    {
+      "file": "mobile-settings-light.png",
+      "sha256": "4fb3e8fd7c603054a4d4230e1c639c0809587cf8935fcf224526706a38ff797b"
+    },
+    {
+      "file": "mobile-index-dark.png",
+      "sha256": "22ed4d6c702c0d04ecd51def41452ffcfdc36314ec0b939b3f780a858239577b"
+    },
+    {
+      "file": "mobile-task-dark.png",
+      "sha256": "3c2d304e25bd5ded63c055a34dab6f00f8e8713ba931f595936b9a78bc863cd2"
+    },
+    {
+      "file": "mobile-team-dark.png",
+      "sha256": "8bb3f4112f91ee0f1c82eb199e2ab1e3847f8a11aa26c375c6034886479f2f24"
+    },
+    {
+      "file": "mobile-machines-dark.png",
+      "sha256": "7a78d2ae77c7e305f2541183bb528b976d9bd409aabd5b530c7c4a879777cf5b"
+    },
+    {
+      "file": "mobile-artifacts-dark.png",
+      "sha256": "da95a7c7e036f0f5f70b18787036bc059574f43ab889c560e8900fd5dad42ef6"
+    },
+    {
+      "file": "mobile-settings-dark.png",
+      "sha256": "002ad41da4d9e483dac055016b2f32cb26b3a985cacafa7e67a49754d6ce497d"
+    }
+  ]
+}

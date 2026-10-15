@@ -1,0 +1,24 @@
+{
+  "name": "Team Harness 移动演示",
+  "appid": "__UNI__TEAMDEMO",
+  "description": "团队工作台静态 Web 演示",
+  "versionName": "0.1.0",
+  "versionCode": 100,
+  "vueVersion": "3",
+  "uniStatistics": {
+    "enable": false
+  },
+  "uni-app-x": {
+    "vapor": true,
+    "vapor-render-target": "bytecode",
+    "styleIsolationVersion": "2"
+  },
+  "web": {
+    "title": "Team Harness · 移动端",
+    "router": {
+      "mode": "hash",
+      "base": "/mobile/"
+    }
+  }
+}
+

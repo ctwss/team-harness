@@ -1,0 +1,108 @@
+---
+kind: reference
+status: docs-only
+---
+# 参考依据与文档经验
+
+本页记录 Team Harness 的只读参考调查；参考项目未安装依赖或启动服务。当前静态演示的实际框架与 Web 验证由 [验证记录](verification.md)拥有，不表示验证真实 Agent、远程机器、基础设施及原生移动端。参考检出版本、工作树状态和所读关键文件摘要以 [reference-snapshot.json](reference-snapshot.json)为准；该快照是调查证据，不是本项目依赖锁文件。
+
+## DSH 的文档经验
+
+本地参考目录为 `/data/code/personal/forma/deepseek-harness`。主要阅读 `docs/AGENTS.md`、`docs/architecture.zh.md`、`docs/development.zh.md`、`docs/web-styling.zh.md`、`docs/subsystems/README.zh.md`，以及 `.agents/skills/dsh-doc/SKILL.md` 和 `.agents/skills/dsh-prose-standard/SKILL.md`。公开的 [DSH 文档约定](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md)用于交叉参考，版本对应事实仍以本地固定检出为准。
+
+| DSH 经验 | 本项目采用方式 |
+| --- | --- |
+| 每个事实只有一个归属，其他页面链接引用 | [文档索引](README.md)声明主题 owner，需求和验收分别归属产品与验证文档 |
+| README、架构、子系统、包说明和教程具有不同职责 | 产品、契约和实际模块说明分别维护，不创建空模块 |
+| 类型、源码、测试与生成目录证明当前行为 | 设计契约标记 design，实际模块按验证更新状态；不把参考能力称为已经实现 |
+| 教程与参考分开，命令对应可执行步骤 | 只有 [文档开发指南](development.md)提供当前实际运行过的检查命令 |
+| 自然段占一条物理行，契约覆盖所有权、时机、失败与清理 | 按 [docs/AGENTS.md](AGENTS.md)维护，避免叙述调查过程代替行为约定 |
+| 决策记录解释持久取舍，而非开发流水账 | 当前选择集中在 [decisions.md](decisions.md)，不照搬任务台账或引入第二套状态系统 |
+
+DSH 的维护技能在这里是学习资料；其上游 fetch、发行、双语和专属门禁流程不自动成为新项目要求。本项目按当前规模采用标准库检查，不建立独立文档网站。
+
+## DSH 开发维护经验
+
+在 2026-10-14（Asia/Hong_Kong）通过联网检索并打开 DSH 官方仓库资料，核对与本地检出对应的固定 revision 页面。搜索结果中的 master 可能变化，只作为发现入口；下面链接对应本次采用的参考版本，所读文件摘要归属快照。
+
+| 官方依据 | 本项目采用的经验 | 规则归属 |
+| --- | --- | --- |
+| [根 AGENTS.md](https://github.com/deepseek-ai/deepseek-harness/blob/d743267388641bc76f17c45ce8b4c231aed1d32c/AGENTS.md) | 插件扩展、明确类型与配置、相关检查、兼容演进 | [项目开发规则](../AGENTS.md) |
+| [docs/AGENTS.md](https://github.com/deepseek-ai/deepseek-harness/blob/d743267388641bc76f17c45ce8b4c231aed1d32c/docs/AGENTS.md) | 规则、架构、领域、教程和模块各有归属，生成资料不手改 | [文档维护](AGENTS.md) |
+| [生命周期教程](https://github.com/deepseek-ai/deepseek-harness/blob/d743267388641bc76f17c45ce8b4c231aed1d32c/docs/cordis-tutorial/02-lifecycle-and-effects.md) | 依赖驱动加载，注册和外部资源随插件释放 | [扩展边界](architecture.md#dsh-扩展) |
+| [testing.md](https://github.com/deepseek-ai/deepseek-harness/blob/d743267388641bc76f17c45ce8b4c231aed1d32c/docs/testing.md) | 验证真实入口和外部结果，只 mock 必要边界，测试拥有清理 | [验证策略](testing.md#测试分层) |
+
+上表是面向 Team Harness 的归纳与选择，不是 DSH 对本项目的兼容背书。DSH 的全量覆盖率门槛、包命名、发行机制、历史资料结构和具体工具链不原样移植；本项目按真实源码和风险增加必要检查。当前项目尚未初始化 Git，文档要求不意味着自动执行初始化、提交或远程写入。
+
+## DSH 框架与现有领域
+
+本地源码采用 Cordis 插件、服务注入和生命周期；Web 使用模块加载、Renderer、Slots 与状态绑定。Team Harness 的 Web 扩展优先使用这些现有机制，具体设计归属 [architecture.md](architecture.md)和 [clients.md](subsystems/clients.md)。
+
+`docs/subsystems/agent-team.zh.md` 记录实验性 Root Team：Root Session、成员原生会话、任务及 mailbox 具有既定范围。它不能直接证明已经存在跨项目、长期存续的多人 Workspace Bot 领域；先评估可复用契约，再确定团队数据的 owner。
+
+`docs/subsystems/deliverables.zh.md` 记录 `present` 文件声明和工作区改动对比。声明路径不等于冻结实际成果内容，运行中的工作区也不等于持久分享存储。冻结、预览和分享扩展边界见 [artifacts.md](subsystems/artifacts.md)。
+
+`docs/subsystems/ssh.zh.md` 说明现有远程执行相关边界，接入时应先核对公开能力；本轮没有真实 SSH 验证。远程执行设计归属 [machines.md](subsystems/machines.md)。
+
+DSH 为 MIT 许可。当前静态后台通过源码解析映射复用固定检出的浏览器框架，构建将所需运行代码打包进交付目录，并保留许可与版权声明；参考检出保持只读。真实 Agent 和远程业务服务没有接入。
+
+## Multica
+
+本地目录为 `/data/code/personal/forma/multica`。参考 `README.zh.md`、`apps/docs/content/docs/developers/architecture.zh.mdx`、`server/pkg/agent/agent.go`、`server/internal/daemon/daemon.go` 和 `server/internal/handler/daemon.go`。
+
+资料展示团队任务、多种 CLI Agent、远程 Runtime/daemon、统一 Backend 接口及能力差异。补读 daemon-runtimes.zh.mdx 与 agents-create.zh.mdx：一台电脑上的 daemon 可以发现多种工具，每个工作区按电脑与工具注册 Runtime；Agent 则保存长期身份、指令与能力。Team Harness 据此将静态入口调整为 Agent 连接，区分 Machine、Runtime 和团队 Bot；只参考产品关系，没有复制其守护进程或注册协议。服务器数据、daemon 执行及客户端实时通知各有职责；真实取消、恢复和模型选择不能由统一界面推断成立。这些经验用于 [teams.md](subsystems/teams.md)和 [execution.md](subsystems/execution.md)，不据此照搬其 Go 服务或移动端框架。
+
+[Multica License](https://github.com/multica-ai/multica/blob/main/LICENSE)包含 Apache 2.0 条文及额外条件，托管给第三方、商业嵌入和品牌使用等存在限制。当前按设计参考处理，不能标成无条件 Apache 2.0 或 MIT；若计划复制代码，先核对本地许可和实际使用方式。
+
+## DeepSeek-Bot
+
+本地目录为 `/data/code/personal/forma/DeepSeek-Bot`。主要阅读 `ds-bot/README.md`、`ds-bot/package.json`、`ds-bot/index.js` 和 `ds-bot/src/host/agents.js`；公开入口为 [DeepSeek-Bot](https://github.com/Fei2411/DeepSeek-Bot)。
+
+项目通过 DSH 原生会话及 Cordis 服务实现 Bot、群组、私聊、角色和交接；本地文件状态与单写者锁不等于多人服务的授权、事务或数据库。它声明测试的 DSH 版本与本地 DSH 检出所声明的版本不一致，具体值见快照；组合尚未验证。DeepSeek-Bot 为 Apache 2.0 许可，复制时需要保留相应声明。
+
+参考 Bot 的身份与会话关系，不把所有 Bot 合并成一个模型聊天包装层，也不读取用户默认 DSH 数据或账户配置。接入要求归属 [compatibility.md](compatibility.md)。
+
+## Rakazo 与 Orca
+
+2026-10-15（Asia/Hong_Kong）补查本地 `/data/code/personal/forma/rakazo` 与 `/data/code/personal/forma/orca`。两者 tracked 工作树均无改动，所读版本和文件摘要归属 [参考快照](reference-snapshot.json)。只读查看文档与部分源码，未运行这些项目。
+
+Rakazo 的 `packages/db/prisma/schema.prisma` 将长期 Bot、会话、记忆、例行任务和 Computer 分开；`packages/adapters/src/builtin-tools.ts` 明确区分持久 Bot 与短期 subagent。`docs/computer-runtime.md` 和 `apps/web/src/components/computer/ComputerWorkspace.tsx` 展示 Team/Private Computer、屏幕、文件、终端和人工控制边界。其 Agent 主要通过 Pi 使用模型，不能据此声称能直接替换独立编码 CLI。当前参考其产品关系和机器工作台交互，不引入其服务栈。
+
+Orca 的 `docs/site/content/docs/ssh.mdx`、`remote-servers.mdx` 与 `mobile.mdx` 区分远程执行、客户端连接和手机接续；断开连接不等于远程任务已停止。`browser/design-mode.mdx`、`review/annotate-ai-diff.mdx` 与 `src/main/browser/browser-grab-payload.ts` 展示点选页面元素、收集样式及批注交回 Agent 的方向。当前静态演示仅对本地受控样例提供位置选择和版本反馈，不实现 Electron Chromium 抓取或真实源码定位。
+
+Rakazo 本地 LICENSE 为 Apache-2.0，Orca 为 MIT。本次没有复制两者源码、品牌或媒体；长期 Bot 详情、机器工作台、待处理、任务批注与版本流由本项目重建，行为归属 [静态演示](demo.md)。视觉继续参考 Manus，后台和移动技术选择保持原有边界。
+
+## eazo
+
+本地演示参考目录为 `/data/code/personal/forma/deliveries/eazo-web-demo`。主要阅读 `README.md`、`mock/genui-demo.js` 与提取的 `assets/main-Bsb-Zb4V.js`；提取调查资料位于 Forma 的 `reports/eazo/eazo-analysis-plan.md`。
+
+演示来自 APK 中嵌入的 Web 资源与本地 mock，覆盖有限入口。代码中的 `open_design_preview`、`canvas.preview.open`、`open_share_draft_from_chat`、`pushCode` 和 `finished` 等交互说明设计与实施预览、GenUI 更新和分享草稿的产品意图；字段中的部署地址或发布状态不是实际后端发布成功证据。
+
+本项目借鉴“设计 → 实施预览 → 效果展示 → 分享”的用户链路，不承诺复刻完整 eazo 产品，也不复制提取资源作为自己的品牌或可再分发素材。资源许可尚未确认；后续界面重建与实际资源来源分别记录。功能设计归属 [artifacts.md](subsystems/artifacts.md)。
+
+## zk_pay_center
+
+本地目录为 `/data/code/company/repos/zk_pay_center`。阅读项目约定、`docs/context/01-engine-brief.md`、`docs/status/backend-module-maturity.md` 及资源、应用、部署、受限 Agent 动作的相关源码。
+
+项目定位是内部应用与基础设施平台，涵盖身份、组织、资源绑定、构建、部署、队列、工作流、存储和观测；不能仅凭目录名称将其当成支付模块。成熟度文档中的 `runtime-ready` 不表示全部配置生效或生产验证完成。
+
+所读 `internal/engine/agent/guarded_action.go` 的受限动作涉及 `runtime.deployment.reconcile`，要求 `runtime:write` 且限 dev/test；不证明存在通用生产 Agent 管理权限。对平台接入的设计归属 [infrastructure.md](subsystems/infrastructure.md)。
+
+参考工作树包含未提交改动，HEAD 不足以代表当前源码。因此快照同时记录关键文件 SHA-256 和跟踪文件变更数量。未运行其检查、连接数据库、读取部署凭据或执行远程操作；内部源码没有获得对外再分发许可，默认只作只读参考。
+
+## uni-app x 蒸汽模式
+
+依据 DCloud 官方 [Vapor 说明](https://doc.dcloud.net.cn/uni-app-x/app-vapor.html)、[性能指南](https://doc.dcloud.net.cn/uni-app-x/performance.html)和 [list-view](https://doc.dcloud.net.cn/uni-app-x/component/list-view.html)资料核对方向。
+
+Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证明原生 Vapor 验收完成。原生长列表复用、组件层级、滚动与数据更新方式需按实际平台验证；不能直接移植 React DOM 或将桌面 CSS 当作原生可用样式。本项目尚未锁定 HBuilderX 与目标系统，见 [D05](decisions.md)；实施规范归属 [clients.md](subsystems/clients.md)。
+
+## 对话与成果界面补充依据
+
+2026-10-15（Asia/Hong_Kong）查阅 [Manus Projects](https://www.manus.im/features/projects)、[Claude Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) 和 [Genspark Super Agent](https://www.genspark.ai/helpcenter/super-agent) 官方页面。Manus 将项目上下文与任务集中组织；Claude 描述在对话旁查看和编辑成果；Genspark 区分会话中的工作文件与交付卡片。本项目据此保留紧凑工作区，把本轮实际 Artifact 的名称、版本与审核操作组合为成果卡。这里属于交互设计参考，没有接入或复制这些产品的服务、品牌与媒体。
+
+本地只读 DSH 的 `ui-chat/src/client/chat/TurnProcessNodeView.tsx`、`contract/turn-process.ts` 与 `ui-deliverables/src/client/PresentedFileCard.tsx` 提供更具体的结构依据：完成过程可折叠、未完成与失败过程保持诊断可见，成果信息与操作分离。Team Harness 在每轮消息内呈现步骤摘要，完成默认收起，运行、暂停、失败和停止默认展开；用户选择留在该轮 UI。状态仍由共享 mock 模型决定。Manus 4173 的 compact 几何和本地视觉资源继续作为原有外观基准。
+
+## 调查证据如何使用
+
+实现前重新核对相关文件、许可和公开接口；不同检出或工作树变化可能使快照过期。快照只覆盖列出的文件，不宣称完整冻结整个参考仓库，也不允许检查器自动切换版本、改写工作树或连接服务。外部网页内容可能更新，版本结论以固定本地材料及后续真实兼容验证为准。
+

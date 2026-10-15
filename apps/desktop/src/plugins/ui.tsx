@@ -1,0 +1,28 @@
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { text, type Word } from '../../../../packages/demo/i18n'
+import { createViewStore,uiFace } from '../framework/ui-face'
+import { createConversationPanels } from '../../../../packages/demo/conversation-panels'
+import { Shell,Sidebar,Main } from '../ui/Workspace'
+import { Preview } from '../ui/ConversationWorkspace'
+import { pages } from './navigation'
+export const inject=['slots','team','teamNavigation']
+export function apply(ctx:Context):void{
+ const binding={key:undefined,hooks:{},keyedHooks:{},props:{}}
+ const current={getSnapshot:()=>binding,subscribe:()=>()=>{}}
+ ctx.slots.installScope('session',{current,bindingSource:()=>current})
+ const locale=createSnapshotStore({revision:0})
+ ctx.slots.installLocale({getSnapshot:locale.getSnapshot,subscribe:locale.subscribe,bind:()=>key=>text(key as Word)})
+ const present=()=>{document.documentElement.dataset.theme=ctx.team.getSnapshot().theme
+  if(ctx.team.getSnapshot().theme==='dark')document.body.setAttribute('data-ds-dark-theme','');else document.body.removeAttribute('data-ds-dark-theme')}
+ present();ctx.effect(()=>ctx.team.subscribe(present),'team theme observer')
+ const store=createViewStore();ctx.reflect.provide('teamView',store)
+ const panels=createConversationPanels();ctx.reflect.provide('teamConversationPanels',panels)
+ const base={locale:'team' as const,store,inject:()=>uiFace(ctx)}
+ ctx.slots.register({...base,name:'root',children:{'team.sidebar':{kind:'single',scope:'root'},'team.main':{kind:'keyed',scope:'root'},'team.preview':{kind:'single',scope:'root'}}},Shell)
+ ctx.slots.register({...base,name:'team.sidebar'},Sidebar)
+ ctx.slots.register({...base,name:'team.preview'},Preview)
+ for(const page of [...pages,'task','share'])ctx.slots.register({...base,name:'team.main',key:page},Main)
+}
+

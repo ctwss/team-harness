@@ -1,0 +1,7 @@
+<template><Workspace initial-page="overview" :initial-bot="bot" :initial-machine="machine" /></template>
+<script setup>
+import Workspace from '../../components/Workspace.uvue'
+const bot=ref('developer'),machine=ref('workstation')
+onLoad(options=>{bot.value=options?.bot??'developer';machine.value=options?.machine??'workstation'})
+</script>
+

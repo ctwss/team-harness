@@ -1,0 +1,11 @@
+<script setup>
+import {onUnmounted} from 'vue'
+import {getMobileModel,disposeMobileModel} from './model'
+onLaunch(() => {getMobileModel()})
+onUnmounted(disposeMobileModel)
+</script>
+<style>
+/* Web host styles; native tokens will be verified in the later App stage. */
+page { background: #ffffff; }
+</style>
+

@@ -1,0 +1,31 @@
+# Dependencies and generated builds
+node_modules
+dist/
+/apps/mobile/unpackage/
+/apps/desktop/public/plugins/
+/apps/desktop/public/visual/
+/apps/desktop/public/boot-graph.json
+/apps/desktop/public/reference.json
+/apps/mobile/static/icons/
+/apps/mobile/static/visual/
+
+# Local tools and verification output; reviewed baselines live in tests/visual.
+.serena/
+reports/
+*.log
+__pycache__/
+*.py[cod]
+/.DS_Store
+/desktop-preview.png
+/mobile-preview.png
+/mobile-route-debug.png
+
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+!.env.*.example
+.npmrc
+.netrc
+*.pem
+*.key

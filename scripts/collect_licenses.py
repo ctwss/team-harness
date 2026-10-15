@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Retain local dependency license texts without changing reference checkouts."""
+import hashlib
+import json
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+DSH = ROOT.parent / "forma/deepseek-harness"
+HBUILDER = Path("/opt/HBuilderX/plugins/uniapp-cli-vite/node_modules")
+rows, texts = [], []
+def add(name, version, directory):
+    candidates = [directory / name for name in ("LICENSE", "LICENSE.txt", "LICENSE.md", "license", "LICENSE-MIT")]
+    license_path = next((path for path in candidates if path.is_file()), None)
+    if not license_path:
+        raise RuntimeError("Missing runtime license text: " + name)
+    content = license_path.read_text()
+    rows.append({"name": name, "version": version, "license_sha256": hashlib.sha256(content.encode()).hexdigest()})
+    texts.append("\n\n" + "=" * 72 + "\n" + name + " @ " + version + "\n" + content)
+add("DeepSeek Harness", "d743267388641bc76f17c45ce8b4c231aed1d32c", DSH)
+for directory in sorted((DSH / "vendor").iterdir()):
+    if directory.is_dir() and (directory / "LICENSE").is_file():
+        add("DSH vendor/" + directory.name, "pinned checkout", directory)
+desktop = ROOT / "apps/desktop/node_modules"
+for name in ["react", "react-dom", "scheduler", "zustand", "immer", "clsx", "use-sync-external-store", "@standard-schema/spec"]:
+    directory = desktop / name
+    if not (directory / "package.json").is_file():
+        # pnpm's transitive scheduler is adjacent to react-dom in the locked cache.
+        directory = (desktop / "react-dom").resolve().parent.parent / "node_modules" / name
+    manifest = json.loads((directory / "package.json").read_text())
+    add(name, manifest["version"], directory)
+for name in ["vue", "@vue/runtime-core", "@vue/runtime-dom", "@vue/reactivity", "@vue/shared", "@dcloudio/uni-h5", "@dcloudio/uni-shared", "@dcloudio/uni-components"]:
+    directory = HBUILDER / name
+    manifest = json.loads((directory / "package.json").read_text())
+    add(name, manifest["version"], directory)
+visual = ROOT / "packages/demo/visual"
+for name, version, filename in [("Lucide", "SVG path geometry", "Lucide-ISC.txt"), ("lottie-web", "5.13.0/svg", "LICENSE-lottie-web.txt")]:
+    content = (visual / "licenses" / filename).read_text()
+    rows.append({"name": name, "version": version, "license_sha256": hashlib.sha256(content.encode()).hexdigest()})
+    texts.append("\n\n" + "=" * 72 + "\n" + name + " @ " + version + "\n" + content)
+header = """Team Harness static demo — third-party notices
+DSH and its vendored framework are read-only source references.
+Independent UI primitives and dock sizing are built from that pinned checkout.
+React/Vue/uni-app x runtime code is compiled into local static resources.
+Lucide SVG paths (ISC) and lottie-web (MIT) are local resources.
+Home illustration layers and two typing animations are extracted assets for this
+private demonstration. No redistribution rights to those animations are asserted.
+Source paths and SHA-256 values: visual/asset-sources.json (desktop),
+static/visual/asset-sources.json (mobile). No Manus brand artwork is copied.
+Product layouts, mock data and the ST★RLIGHT example are reconstructed locally.
+License entries include the referenced framework's vendor declarations, even
+where tree shaking excludes code. They do not imply real Agent integration.
+"""
+(ROOT / "THIRD_PARTY_NOTICES.txt").write_text(header + "".join(texts))
+(ROOT / "reports").mkdir(exist_ok=True)
+(ROOT / "reports/licenses.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+print("PASS retained license texts:", len(rows))
+

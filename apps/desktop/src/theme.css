@@ -1,0 +1,237 @@
+:root {
+  --dsw-font-family: var(--th-font);
+  --ds-transition-duration: var(--th-duration);
+  --ds-ease-in-out: var(--th-ease);
+  --dsw-font-xs-13: 13px;
+  --dsw-radius-xs: 4px;
+  --dsw-radius-sm: 6px;
+  --dsw-radius-md: 8px;
+  --dsw-radius-lg: 12px;
+  --dsw-radius-panel: 16px;
+  --dsw-alias-bg-base: var(--bg);
+  --dsw-alias-bg-layer-1: var(--surface);
+  --dsw-alias-bg-layer-2: var(--surface2);
+  --dsw-alias-bg-layer-3: var(--surface3);
+  --dsw-alias-bg-layer-4: var(--surface3);
+  --dsw-alias-bg-mask-1: #0006;
+  --dsw-alias-bg-module-platform: var(--side);
+  --dsw-alias-border-l1: var(--line);
+  --dsw-alias-border-l2: var(--line);
+  --dsw-alias-border-l3: var(--line);
+  --dsw-alias-border-l4: var(--line);
+  --dsw-alias-border-l2-darkmode-thin: var(--line);
+  --dsw-alias-label-primary: var(--text);
+  --dsw-alias-label-secondary: var(--muted);
+  --dsw-alias-label-tertiary: var(--muted);
+  --dsw-alias-label-dimmed: var(--muted);
+  --dsw-alias-label-caption: var(--muted);
+  --dsw-alias-label-primary-inverted: var(--on-accent);
+  --dsw-alias-label-primary-foreground: var(--on-accent);
+  --dsw-alias-label-error: var(--error);
+  --dsw-alias-brand-primary: var(--accent);
+  --dsw-alias-button-primary-fill: var(--accent);
+  --dsw-alias-button-primary-hover: var(--muted);
+  --dsw-alias-button-primary-label: var(--on-accent);
+  --dsw-alias-button-primary-border: transparent;
+  --dsw-alias-button-ghost-fill: transparent;
+  --dsw-alias-button-ghost-label: var(--text);
+  --dsw-alias-button-ghost-border: transparent;
+  --dsw-alias-button-ghost-hover: var(--surface2);
+  --dsw-alias-button-ghost-active-fill: var(--surface3);
+  --dsw-alias-button-ghost-active-border: var(--line);
+  --dsw-alias-button-outline-fill: var(--surface);
+  --dsw-alias-button-outline-label: var(--text);
+  --dsw-alias-button-outline-border: var(--line);
+  --dsw-alias-button-outline-hover: var(--surface2);
+  --dsw-alias-button-tool-bar-fill: transparent;
+  --dsw-alias-button-tool-bar-hover: var(--surface2);
+  --dsw-alias-interactive-bg-hover: var(--surface2);
+  --dsw-alias-interactive-bg-active: var(--surface3);
+  --dsw-alias-interactive-bg-hover-danger: #e04a4a18;
+  --dsw-alias-switch-thumb: #fff;
+  --dsw-alias-state-business-primary: var(--accent);
+  --dsw-alias-state-idle-primary: var(--muted);
+  --dsw-alias-state-success-primary: var(--success);
+  --dsw-alias-state-success-secondary: #dceee3;
+  --dsw-alias-state-success-tertiary: #f1f7f3;
+  --dsw-alias-state-error-primary: var(--error);
+  --dsw-alias-state-error-secondary: #f6e5e5;
+  --dsw-alias-state-warn-primary: #a47524;
+  --dsw-alias-state-warn-label: #835c14;
+  --dsw-alias-state-warn-secondary: #fcf2da;
+  --dsw-alias-state-warn-tertiary: #fcf8ed;
+  --dsw-alias-toast-bg: var(--accent);
+  --dsw-alias-toast-label: var(--on-accent);
+  --dsw-alias-tooltip-bg: var(--accent);
+  --dsw-alias-tooltip-key-bg: var(--muted);
+  --dsw-alias-link: var(--text);
+  --dsw-alias-menu-group-header-fill: var(--surface2);
+  --dsw-alias-menu-icon: var(--muted);
+  --dsw-menu-surface-fill: var(--surface);
+  --dsw-specific-menu: var(--surface);
+  --dsw-specific-input-major: var(--surface);
+  --dsw-alias-scrollbar-bg-l2: var(--line);
+  --dsw-alias-scrollbar-hover-l2: var(--muted);
+  --dsw-hovercard-bg: var(--surface);
+  --dsw-mask-blur: 4px;
+  --dsw-menu-backdrop-filter: none;
+  --dsw-elevation-panel: var(--shadow);
+  --dsw-elevation-prominent: 0 12px 60px #0003;
+  --dsw-elevation-soft: 0 2px 8px #0001;
+  --dsw-elevation-stroke-color: var(--line);
+  --dsw-focus-ring-color: var(--focus);
+  --dsw-focus-ring-width: 2px;
+  --dsw-shadow-lv3: var(--shadow);
+  --dsw-static-neutral-00: #fff;
+  --dsw-static-neutral-400: #999;
+  --dsw-static-neutral-bluish-00: #fff;
+  --dsw-static-neutral-bluish-300: #aaa;
+  --dsw-static-deepseek-400: var(--accent);
+  --dsw-static-deepseek-450: var(--accent);
+  --dsw-static-deepseek-500: var(--accent);
+  --dsw-static-blue-400: #6696d0;
+  --dsw-static-blue-500: #487baa;
+  --dsw-static-blue-600: #32638e;
+  --dsw-static-amber-400: #dbb25a;
+  --dsw-static-amber-500: #ac8127;
+  --dsw-static-green-500: var(--success);
+  --dsw-static-red-600: var(--error);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  font: 14px/22px var(--dsw-font-family);
+  -webkit-font-smoothing: antialiased;
+  color: var(--text);
+  background: var(--bg);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  transition: background-color var(--th-duration-fast) var(--th-ease), color var(--th-duration-fast) var(--th-ease), border-color var(--th-duration-fast) var(--th-ease), box-shadow var(--th-duration) var(--th-ease);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+button,
+a,
+label {
+  touch-action: manipulation;
+}
+button {
+  border: 0;
+  background: transparent;
+}
+input,
+textarea,
+select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+input,
+textarea {
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+}
+select {
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+h1 {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+  font-weight: 600;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+small {
+  font-size: 13px;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+img {
+  max-width: 100%;
+  object-fit: contain;
+}
+::selection {
+  background: #bac6df70;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}
+.boot-error {
+  margin: 12vh auto;
+  padding: 32px;
+  max-width: 760px;
+  background: var(--surface2);
+  border: 1px solid var(--error);
+  border-radius: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[role='dialog'] {
+  max-height: 88vh !important;
+  overflow: auto;
+}
+[role='dialog'] form {
+  max-width: 700px;
+}
+
+:root[data-theme='dark'] img[src$='manus-logo.svg'] {
+  filter: invert(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+

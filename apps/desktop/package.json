@@ -1,0 +1,38 @@
+{
+  "name": "team-harness-desktop-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.28.5",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && vite --host 0.0.0.0 --port 3004 --strictPort",
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "vitest run",
+    "preview": "python3 ../../scripts/serve_demo.py"
+  },
+  "dependencies": {
+    "@standard-schema/spec": "1.1.0",
+    "clsx": "2.1.1",
+    "immer": "10.2.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "use-sync-external-store": "1.6.0",
+    "zustand": "4.5.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@types/use-sync-external-store": "1.5.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "esbuild": "0.25.12",
+    "typescript": "6.0.3",
+    "vite": "6.4.3",
+    "vitest": "4.1.11"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
+

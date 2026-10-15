@@ -1,0 +1,10 @@
+<template><image class="team-svg-icon" :data-icon="name" :style="{width:size+'px',height:size+'px'}" :src="'/static/icons/'+theme+'/'+tone+'/'+name+'.svg'" mode="aspectFit" aria-hidden="true"/></template>
+<script setup>
+import {inject,computed,ref} from 'vue'
+const props=defineProps({name:{type:String,default:'overview'},size:{type:Number,default:20},tone:{type:String,default:'primary'}})
+const inherited=inject('team-theme',ref('light'))
+const theme=computed(()=>inherited.value==='dark'?'dark':'light')
+</script>
+<style>
+.team-svg-icon{display:inline-block;flex-shrink:0;vertical-align:middle}
+</style>

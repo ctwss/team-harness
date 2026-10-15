@@ -1,0 +1,37 @@
+import { useState } from 'react'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { UIProps } from '../framework/ui-face'
+import { engines, executionBlock, type Engine } from '../../../../packages/demo/model'
+import { text } from '../../../../packages/demo/i18n'
+import { Select } from './Select'
+import { Icon } from './Icon'
+import css from './Experience.module.css'
+
+export function RuntimeList(props:UIProps&{machineId:string}) {
+ const data=props.useData(s=>s)
+ const machine=data.machines.find(m=>m.id===props.machineId)
+ if(!machine)return null
+ return <div className={css.runtimeList}>{data.runtimes.filter(r=>r.machineId===machine.id).map(runtime=>{
+  const bot=data.bots.find(b=>b.enabled&&b.provider===runtime.provider)
+  const blocked=bot?executionBlock(data,bot.id,machine.id):'noCompatibleBot'
+  const sessions=data.tasks.filter(task=>task.runtimeId===runtime.id&&['queued','running'].includes(task.status)).length
+  return <article key={runtime.id} data-runtime={runtime.id} className={css.runtimeRow}>
+   <span className={css.symbol}><Icon name="build" size={20}/></span>
+   <div className={css.runtimeInfo}><strong>{runtime.provider}</strong><small>{runtime.version} · {sessions} {text('active')}</small><span>{text(!machine.connected?'offline':runtime.state==='ready'?'runtimeReady':runtime.state==='login-required'?'runtimeLoginState':'runtimeMissingState')}</span>{blocked&&<small>{text(blocked)}</small>}</div>
+   {runtime.state!=='ready'?<Button variant="outline" disabled={!machine.connected} onClick={()=>void props.prepareRuntime(runtime.id)}>{text('runtimePrepare')}</Button>:<Button variant="outline" disabled={!!blocked} onClick={()=>{if(bot){props.actions.bot(bot.id);props.actions.machine(machine.id);props.go({page:'overview'})}}}>{text('runtimeLaunch')}<Icon name="forward" size={14}/></Button>}
+  </article>
+ })}</div>
+}
+
+export function Connections(props:UIProps) {
+ const data=props.useData(s=>s)
+ const [adding,setAdding]=useState(false),[name,setName]=useState(''),[host,setHost]=useState(''),[path,setPath]=useState('/workspaces/starlight'),[provider,setProvider]=useState<Engine>('Codex')
+ return <div className={css.page}><span className={css.eyebrow}>{text('workspace')}</span><div className={css.connectionHeading}><h1>{text('agentConnections')}</h1><Button variant="primary" aria-expanded={adding} onClick={()=>setAdding(v=>!v)}><Icon name="plus" size={15}/>{text('addConnection')}</Button></div><p className={css.muted}>{text('connectionIntro')}</p>
+ {adding&&<form className={css.card} onSubmit={async event=>{event.preventDefault();await props.addConnection({name,host,path,provider})}}><h2>{text('addConnection')}</h2><p className={css.muted}>{text('connectionHelp')}</p><div className={css.connectionForm}>
+  <label>{text('connectionName')}<input aria-label={text('connectionName')} required maxLength={60} value={name} onChange={event=>setName(event.target.value)} placeholder={text('connectionNameExample')}/></label>
+  <label>{text('connectionHost')}<input aria-label={text('connectionHost')} required maxLength={120} value={host} onChange={event=>setHost(event.target.value)} placeholder="dev.example"/></label>
+  <label>{text('connectionPath')}<input aria-label={text('connectionPath')} required maxLength={300} value={path} onChange={event=>setPath(event.target.value)}/></label>
+  <label>{text('connectionEngine')}<Select label={text('connectionEngine')} value={provider} onChange={id=>{const engine=engines.find(e=>e===id);if(engine)setProvider(engine)}} options={engines.map(id=>({id,label:id}))}/></label>
+ </div><div className={css.actions}><Button type="submit" variant="primary" disabled={!name.trim()||!host.trim()||!path.trim()}>{text('connect')}</Button></div></form>}
+ <p className={css.muted}>{text('runtimeHint')}</p><div className={css.connectionGrid}>{data.machines.map(machine=><article className={css.card} key={machine.id}><div className={css.connectionHeading}><span className={css.symbol}><Icon name="machines"/></span><div className={css.runtimeInfo}><h2>{machine.name}</h2><small>{machine.host}</small></div><span className={css.pill}>{text(machine.connectionError?'failed':machine.connected?'ready':'offline')}</span></div><p className={css.muted}>{text(machine.link==='local'?'localLink':'remoteLink')} · {machine.system}</p><code>{machine.path}</code><div className={css.tags}>{data.runtimes.filter(runtime=>runtime.machineId===machine.id).map(runtime=><span key={runtime.id}>{runtime.provider} · {text(runtime.state==='ready'?'runtimeReady':runtime.state==='login-required'?'runtimeLoginState':'runtimeMissingState')}</span>)}</div><div className={css.actions}><Button variant="primary" onClick={()=>props.go({page:'machines',id:machine.id})}>{text('machineWorkspace')}<Icon name="forward" size={14}/></Button><Button variant="outline" onClick={()=>void props.machine(machine.id)}>{text(machine.connected?'disconnect':'connect')}</Button></div></article>)}</div></div>
+}

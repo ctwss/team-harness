@@ -1,0 +1,158 @@
+.composer:focus-within {
+  border-color: var(--input-focus);
+  box-shadow: 0 3px 16px #00000005;
+}
+.composerMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  height: 43px;
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+.composer textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 16px 6px;
+  border: none;
+  outline: none;
+  border-radius: 0;
+  height: 58px;
+  min-height: 58px;
+  resize: none;
+  background: transparent;
+  line-height: 22px;
+  font-size: 14px;
+}
+.composer textarea::placeholder {
+  color: var(--disabled);
+}
+.composerFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px 12px;
+}
+.sendButton {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+}
+.sendButton:disabled {
+  background: var(--surface3) !important;
+  color: var(--muted) !important;
+  opacity: 0.6;
+}
+.composer {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  overflow: hidden;
+  margin-top: 0;
+  transition: border-color var(--th-duration-fast) var(--th-ease);
+}
+.composerShell {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--bg);
+  box-shadow: none;
+}
+.composerShell > .composer {
+  margin: 0 -1px -1px;
+  border-color: var(--composer-border);
+  box-shadow: var(--composer-shadow);
+}
+.composerShell:focus-within > .composer {
+  border-color: var(--composer-active);
+  box-shadow: var(--composer-shadow);
+}
+.composerTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.composerTool {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center;
+  border-radius: 50% !important;
+  color: var(--secondary) !important;
+}
+.composerTool:disabled {
+  opacity: 0.4;
+}
+.composerBlocked {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--error);
+  padding: 8px 14px;
+  margin: 0;
+}
+.chatHint {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+  margin: 6px 12px 0;
+}
+.contextDialog {
+  width: 480px !important;
+  max-width: calc(100vw - 48px) !important;
+  padding: 24px !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--line) !important;
+}
+.contextDialog header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.contextDialog h2 {
+  font-size: 18px;
+  line-height: 24px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.contextDialog p {
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--muted);
+  margin: 16px 0 0;
+}
+.contextDialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 50vh;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 22px;
+  padding: 12px;
+  background: var(--surface2);
+  border-radius: 8px;
+}
+.contextDialog dl {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 13px;
+  margin: 20px 0;
+}
+.contextDialog dt {
+  color: var(--muted);
+}
+.contextDialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

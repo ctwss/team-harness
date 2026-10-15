@@ -1,0 +1,85 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/tasks/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/team/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/machines/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/infrastructure/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/artifacts/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/activity/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/settings/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/task/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/share/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    },
+    {
+      "path": "pages/inbox/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#ffffff"
+  }
+}

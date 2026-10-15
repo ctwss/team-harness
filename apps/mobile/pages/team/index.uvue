@@ -1,0 +1,7 @@
+<template><Workspace initial-page="team" :initial-id="id" /></template>
+<script setup>
+import Workspace from '../../components/Workspace.uvue'
+const id=ref('')
+onLoad(options=>{id.value=options?.id??''})
+</script>
+

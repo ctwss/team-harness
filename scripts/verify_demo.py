@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""Verify the compiled static product in an isolated agent-browser session."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import subprocess
+import threading
+from urllib.parse import urlsplit
+from serve_demo import Handler
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORTS = ROOT / "reports"
+REPORTS.mkdir(exist_ok=True)
+class QuietHandler(Handler):
+    def log_message(self, *_):
+        pass
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT / "dist")))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+BASE = "http://127.0.0.1:" + str(server.server_port)
+SESSION = "team-harness-regression-" + str(os.getpid())
+session = SESSION
+sessions = {SESSION}
+report = {"checks": [], "base": BASE, "screenshots": [], "result": "RUNNING"}
+def command(*args):
+    result = subprocess.run(["agent-browser", "--session", session, *args, "--json"], capture_output=True, text=True, timeout=45)
+    try:
+        value = json.loads(result.stdout)
+    except ValueError:
+        raise AssertionError("Browser command produced invalid output: " + " ".join(args[:2]) + ": " + result.stderr[-500:])
+    if result.returncode or not value.get("success"):
+        raise AssertionError("Browser command failed: " + " ".join(args[:3]) + ": " + str(value.get("error")))
+    return value.get("data", {})
+def evaluate(code):
+    return command("eval", code).get("result")
+def wait(expression):
+    command("wait", "--fn", expression)
+def click(name):
+    command("find", "role", "button", "click", "--name", name, "--exact")
+def check(name):
+    report["checks"].append(name)
+    print("PASS " + name, flush=True)
+def screenshot(name):
+    wait("document.fonts.status === 'loaded'")
+    wait("document.getAnimations().every(animation=>animation.effect?.getTiming().iterations===Infinity || animation.playState==='finished' || (animation.playState==='paused' && animation.effect?.target?.closest('[data-home-art][data-motion=settled],.home-art[data-motion=settled],[data-motion=suspended]')))")
+    command("screenshot", str(REPORTS / name))
+    report["screenshots"].append(name)
+def desktop(page="overview"):
+    command("open", BASE + "/desktop/#/" + page)
+    wait("window.__TEAM_APP__?.ready === true")
+def mobile(page="index", query=""):
+    command("open", BASE + "/mobile/#/pages/" + page + "/index" + query)
+    # These are direct-entry checks. A hash-only browser navigation can reuse a
+    # cached uni-app page without onLoad; in-product navigation uses uni.reLaunch.
+    command("reload")
+    wait("!!document.querySelector('.screen .bottom-nav') && document.querySelector('.screen').classList.contains('dark') === (JSON.parse(localStorage.getItem('team-harness.demo.v1') || '{}').theme === 'dark')")
+def no_overflow():
+    wait("Array.from(document.images).every(img=>img.complete&&img.naturalWidth>0)")
+    assert evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "horizontal overflow"
+    assert evaluate("Array.from(document.images).every(img=>img.complete&&img.naturalWidth>0)"), "broken image"
+def state_contrast():
+    ratios = evaluate("""(()=>{
+      const screen=document.querySelector('.screen');
+      const luminance=color=>{const c=color.match(/[\\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return c.reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0)};
+      return ['approved','failed'].map(status=>{const probe=document.createElement('span');probe.className='status '+status;screen.append(probe);const foreground=luminance(getComputedStyle(probe).color),background=luminance(getComputedStyle(screen).backgroundColor);probe.remove();return (Math.max(foreground,background)+.05)/(Math.min(foreground,background)+.05)})
+    })()""")
+    assert all(ratio >= 4.5 for ratio in ratios), "small status text contrast: " + str(ratios)
+def clean_network():
+    requests = command("network", "requests").get("requests", [])
+    for request in requests:
+        assert request["url"].startswith(BASE + "/"), "external request: " + request["url"]
+        assert request.get("status", 0) < 400, "resource failure: " + request["url"]
+    assert not command("errors").get("errors"), "uncaught browser errors"
+    messages = command("console").get("messages", [])
+    assert not [message for message in messages if message.get("type") == "error"], "console errors"
+    return len(requests)
+try:
+    command("open", BASE + "/desktop/")
+    command("network", "route", "https://**", "--abort")
+    wait("window.__TEAM_APP__?.ready === true")
+    assert set(evaluate("window.__TEAM_APP__.plugins")) == {'@deepseek-ai/dsh-client-ui-renderer','team.mock','team.navigation','team.ui','team.review'}
+    check("DSH dynamic modules, required services, Slots and renderer")
+    wait("document.fonts.status === 'loaded'")
+    assert evaluate("document.querySelector('[data-icon=settings]').tagName.toLowerCase() === 'svg' && document.querySelector('[data-icon=settings] path').getAttribute('d').length>10")
+    assert evaluate("document.querySelector('[data-icon=settings]').getAttribute('stroke-width')") == '2'
+    assert evaluate("getComputedStyle(document.body).fontFamily.includes('Segoe UI Variable Display') && !getComputedStyle(document.body).fontFamily.includes('TeamSans')")
+    assert evaluate("getComputedStyle(document.querySelector('[data-icon=settings]')).color === getComputedStyle(document.body).color")
+    assert evaluate("getComputedStyle(document.querySelector('main button')).transitionDuration.includes('0.15s')")
+    check("shared Manus system font, inline Lucide SVG, semantic color and 150ms control feedback")
+    command("press", "Control+k")
+    wait("document.activeElement?.id === 'team-search'")
+    desktop()
+    check("keyboard search opens the task page and focuses the mounted input")
+    command("fill", 'textarea[aria-label="任务目标"]', "浏览器回归：产品设计与实施")
+    click("派发任务 ↑")
+    wait("location.hash.startsWith('#/task/')")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'running'")
+    wait("!!document.querySelector('.th-typing svg')")
+    assert evaluate("window.lottie.getRegisteredAnimations().length") == 1
+    command("set", "media", "light", "reduced-motion")
+    wait("document.querySelector('.th-typing').dataset.motion === 'reduced'")
+    assert evaluate("window.lottie.getRegisteredAnimations()[0].isPaused")
+    command("set", "media", "light")
+    wait("document.querySelector('.th-typing').dataset.motion === 'full'")
+    click("停止")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'cancelled'")
+    wait("window.lottie.getRegisteredAnimations().length === 0")
+    check("actual typing animation, live reduced-motion preference and player disposal on stop")
+    click("重试")
+    command("reload")
+    wait("window.__TEAM_APP__?.ready === true")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
+    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].attempt") == 2
+    check("create, stop, retry and refresh recovery via product buttons")
+    screenshot("desktop-task.png")
+    click("通过审核")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'approved'")
+    command("press", "Escape")
+    wait("document.querySelector('aside[data-open=false]')?.getBoundingClientRect().width === 0")
+    assert evaluate("document.querySelector('aside[data-open=false]').inert")
+    click("打开预览")
+    wait("!!document.querySelector('aside[data-open=true] footer button')")
+    command("click", 'aside[data-open=true] header button[aria-label="关闭"]')
+    wait("document.querySelector('aside[data-open=false]')?.getBoundingClientRect().width === 0")
+    assert evaluate("document.activeElement.hasAttribute('data-preview-open')")
+    click("打开预览")
+    wait("!!document.querySelector('aside[data-open=true] footer button')")
+    command("download", 'aside footer button:first-child', str(REPORTS / "download.txt"))
+    assert (REPORTS / "download.txt").read_text().startswith("# 浏览器回归")
+    check("review, preview closing/reopening and actual download")
+    # Task and preview each expose sharing. Use the task button.
+    command("click", 'main [class*="actions"] button:last-child')
+    wait("location.hash.startsWith('#/share/')")
+    share_url = evaluate("location.href")
+    screenshot("desktop-share.png")
+    session = SESSION + "-visitor"
+    sessions.add(session)
+    command("open", share_url)
+    command("network", "route", "https://**", "--abort")
+    wait("document.body.innerText.includes('浏览器回归：产品设计与实施')")
+    assert not evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1') || '{}').shares?.length")
+    assert evaluate("!!document.querySelector('input[readonly]')")
+    clean_network()
+    check("portable fixed artifact sharing in an independent browser")
+    session = SESSION
+    click("撤销分享")
+    wait("document.body.innerText.includes('内容不存在或已移除')")
+    check("local simulated share revocation")
+    for page in ["overview", "tasks", "team", "machines", "infrastructure", "artifacts", "activity", "settings", "task/missing", "share/missing"]:
+        desktop(page)
+        no_overflow()
+    check("all desktop direct routes and missing-object states")
+    desktop("infrastructure")
+    command("click", "main article:first-child button")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).resources[0].status === 'preparing'")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).resources[0].status === 'ready'")
+    desktop("activity")
+    command("fill", 'textarea[aria-label="给团队留言，支持 @Bot"]', "@Atlas 请审核")
+    click("发送 ↑")
+    wait("document.querySelector('textarea').value === ''")
+    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).messages.at(-1).content") == "@Atlas 请审核"
+    check("infrastructure operation and discussion feedback")
+    desktop("overview")
+    for width in [1024, 1280, 1440, 1920]:
+        command("set", "viewport", str(width), "900")
+        no_overflow()
+    command("set", "viewport", "1440", "900")
+    screenshot("desktop-home.png")
+    desktop("settings")
+    click("重置演示数据")
+    wait("!!document.querySelector('[role=dialog]')")
+    assert evaluate("document.querySelector('[role=dialog]').contains(document.activeElement)")
+    command("press", "Escape")
+    wait("!document.querySelector('[role=dialog]')")
+    assert evaluate("document.activeElement.textContent") == "重置演示数据"
+    check("DSH confirmation modal focus, Escape and focus restoration")
+    click("深色")
+    wait("document.documentElement.dataset.theme === 'dark'")
+    desktop()
+    screenshot("desktop-dark.png")
+    no_overflow()
+    check("four desktop widths, persisted light/dark theme")
+    command("set", "viewport", "390", "844")
+    mobile("settings")
+    click("浅色")
+    wait("document.querySelector('.screen').classList.contains('dark') === false")
+    mobile("team")
+    command("click", ".page > .card:first-of-type .primary")
+    wait("location.hash.includes('bot=designer')")
+    wait("document.querySelector('.ms-trigger[aria-label=\"执行 Bot\"]').textContent.includes('Aria')")
+    command("fill", "textarea", "移动端 Aria 演示任务")
+    wait("document.querySelector('uni-button[aria-label=\"派发任务 ↑\"]')?.getAttribute('disabled') !== 'true'")
+    click("派发任务 ↑")
+    wait("location.hash.includes('/pages/task/index')")
+    wait("!!document.querySelector('.th-typing svg')")
+    assert evaluate("!!document.querySelector('[data-testid=turn-activity] [aria-label=执行详情]')")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
+    wait("window.lottie.getRegisteredAnimations().length === 0")
+    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].botId") == "designer"
+    screenshot("mobile-task.png")
+    check("mobile Bot selection, create, navigation and shared task model")
+    for page in ["index", "tasks", "team", "machines", "infrastructure", "artifacts", "activity", "settings"]:
+        mobile(page)
+        no_overflow()
+    mobile("task", "?id=missing")
+    wait("document.body.innerText.includes('内容不存在或已移除')")
+    mobile("share", "?id=missing")
+    wait("document.body.innerText.includes('分享不存在')")
+    mobile()
+    state_contrast()
+    click("主导航")
+    wait("document.querySelector('.mask').classList.contains('is-open')")
+    assert evaluate("document.querySelector('.sheet').contains(document.activeElement)")
+    command("press", "Shift+Tab")
+    assert evaluate("document.activeElement === document.querySelector('.sheet .menu-item:last-child')")
+    command("press", "Tab")
+    assert evaluate("document.activeElement.getAttribute('aria-label')") == "关闭"
+    screenshot("mobile-menu.png")
+    command("press", "Escape")
+    wait("!document.querySelector('.mask').classList.contains('is-open')")
+    assert evaluate("document.querySelector('.mask').inert")
+    assert evaluate("document.activeElement.getAttribute('aria-label')") == "主导航"
+    check("mobile animated menu, focus trap, Escape, restoration and inert closed panel")
+    mobile("settings")
+    click("重置演示数据")
+    wait("document.querySelector('.confirm-mask').classList.contains('is-open')")
+    assert evaluate("document.querySelector('.confirmation').contains(document.activeElement)")
+    screenshot("mobile-confirmation.png")
+    command("press", "Escape")
+    wait("document.querySelector('.confirm-mask').inert")
+    assert evaluate("document.activeElement.getAttribute('aria-label')") == "重置演示数据"
+    check("mobile themed confirmation, Escape and focus restoration")
+    mobile()
+    for width, height in [(320, 640), (390, 844), (430, 932), (390, 568)]:
+        command("set", "viewport", str(width), str(height))
+        no_overflow()
+        assert evaluate("document.querySelector('.bottom-nav').getBoundingClientRect().bottom <= innerHeight + 1")
+    command("set", "viewport", "390", "844")
+    screenshot("mobile-home.png")
+    mobile("settings")
+    click("深色")
+    wait("document.querySelector('.screen').classList.contains('dark')")
+    mobile()
+    screenshot("mobile-dark.png")
+    state_contrast()
+    check("all mobile direct routes, missing states, widths and short viewport")
+    # Detail pages use the actual renderer bindings and domain actions.
+    command("set", "viewport", "1440", "900")
+    desktop("team/developer")
+    wait("document.body.innerText.includes('独立 CLI Agent')")
+    assert evaluate("document.body.innerText.includes('默认执行位置') && document.body.innerText.includes('远程构建机')")
+    screenshot("desktop-bot-detail.png")
+    desktop("machines/workstation")
+    click("体验连接失败")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).machines[0].connectionError")
+    click("模拟连接")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).machines[0].connected")
+    command("find", "role", "tab", "click", "--name", "文件", "--exact")
+    click("src/theme.css")
+    assert evaluate("document.querySelector('main pre').textContent.includes('--background')")
+    command("find", "role", "tab", "click", "--name", "终端日志", "--exact")
+    wait("document.body.innerText.includes('只读模拟日志')")
+    command("find", "role", "tab", "click", "--name", "屏幕", "--exact")
+    click("体验等待接管")
+    desktop("inbox")
+    wait("document.body.innerText.includes('等待人工接管')")
+    desktop("machines/workstation")
+    command("find", "role", "tab", "click", "--name", "屏幕", "--exact")
+    click("接管屏幕")
+    wait("document.body.innerText.includes('你正在控制屏幕')")
+    click("交还 Bot")
+    screenshot("desktop-machine-detail.png")
+    check("Bot profile, machine files/logs/screen, connection failure, inbox and takeover lifecycle")
+
+    desktop("task/task-demo")
+    evaluate("document.querySelector('details summary').scrollIntoView({block:'center'})")
+    command("click","details summary")
+    command("fill", 'textarea[aria-label="回复当前任务"]', "请先检查行动按钮的表达")
+    click("发送")
+    wait("document.body.innerText.includes('请先检查行动按钮的表达')")
+    command("find", "role", "tab", "click", "--name", "变更", "--exact")
+    wait("document.querySelector('main pre')?.textContent.includes('<button>')")
+    click("打开预览")
+    click("标注预览")
+    command("click", 'aside [data-annotating=true] > button:last-of-type')
+    wait("document.querySelector('aside [data-target=action]') !== null")
+    command("fill", 'aside textarea[aria-label="描述需要修改的细节"]', "行动按钮应明确表达开始团队协作")
+    click("保存批注")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).feedback.some(f=>f.status==='open')")
+    screenshot("desktop-review-feedback.png")
+    click("交回 Bot 修改")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].previousArtifactId === 'artifact-demo'")
+    command("reload")
+    wait("window.__TEAM_APP__?.ready === true")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
+    wait("document.querySelector('aside[data-open=true]')?.textContent.includes('开启团队协作')")
+    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).artifacts[0].version") == 2
+    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).artifacts.find(a=>a.id==='artifact-demo').presentation") is None
+    evaluate("document.querySelector('details summary').scrollIntoView({block:'center'})")
+    command("click","details summary")
+    command("find", "role", "tab", "click", "--name", "成果", "--exact")
+    wait("document.querySelector('main').textContent.includes('上一版本')")
+    command("find", "role", "tab", "click", "--name", "审核反馈", "--exact")
+    command("scrollintoview", 'aside [data-testid="artifact-review"]')
+    screenshot("desktop-version-compare.png")
+    check("task reply/diff, targeted review, linked revision, refresh, changed preview and frozen previous version")
+
+    for width in [1024,1280,1440,1920]:
+        command("set", "viewport", str(width), "900")
+        desktop("machines")
+        no_overflow()
+        desktop("team/developer")
+        no_overflow()
+        desktop("machines/workstation")
+        no_overflow()
+    desktop("team/missing")
+    wait("document.body.innerText.includes('内容不存在或已移除')")
+    desktop("machines/missing")
+    wait("document.body.innerText.includes('内容不存在或已移除')")
+    check("detail routes, missing objects and four desktop widths")
+
+    command("set", "viewport", "390", "844")
+    mobile("inbox")
+    wait("document.body.innerText.includes('优先处理需要你决定的事项')")
+    mobile("team", "?id=developer")
+    wait("document.body.innerText.includes('长期团队 Bot')")
+    screenshot("mobile-bot-detail.png")
+    click("Aria 产品与设计")
+    wait("location.hash.includes('id=designer') && document.querySelector('.ex-title')?.textContent === 'Aria'")
+    mobile("machines", "?id=workstation")
+    command("find", "role", "tab", "click", "--name", "屏幕", "--exact")
+    click("体验等待接管")
+    wait("document.body.innerText.includes('接管屏幕')")
+    click("接管屏幕")
+    click("交还 Bot")
+    screenshot("mobile-machine-detail.png")
+    current_artifact=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).artifacts[0].id")
+    mobile("artifacts", "?id=" + current_artifact)
+    click("标注预览")
+    command("click", '.result-title.result-pick')
+    command("fill", 'uni-textarea[aria-label="描述需要修改的细节"] textarea', "首屏标题需要突出有序协作")
+    wait("Array.from(document.querySelectorAll('uni-button')).some(button=>button.textContent.trim()==='保存批注' && button.getAttribute('disabled')!=='true')")
+    click("保存批注")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).feedback.some(comment=>comment.artifactId === '" + current_artifact + "' && comment.status === 'open')")
+    click("交回 Bot 修改")
+    wait("location.hash.includes('/pages/task/index')")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
+    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).artifacts[0].version") == 3
+    current_artifact=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).artifacts[0].id")
+    mobile("artifacts", "?id=" + current_artifact)
+    wait("document.body.innerText.includes('让团队协作，有序发生')")
+    command("find", "role", "tab", "click", "--name", "审核反馈", "--exact")
+    command("scrollintoview", ".mobile-preview .ex-review")
+    screenshot("mobile-version-compare.png")
+    click("通过审核")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).artifacts[0].approved")
+    for width in [320,390,430]:
+        command("set", "viewport", str(width), "844")
+        mobile("team", "?id=developer")
+        no_overflow()
+        mobile("machines", "?id=workstation")
+        no_overflow()
+        mobile("artifacts", "?id=" + current_artifact)
+        no_overflow()
+    mobile("team", "?id=missing")
+    wait("document.body.innerText.includes('内容不存在或已移除')")
+    mobile("machines", "?id=missing")
+    wait("document.body.innerText.includes('内容不存在或已移除')")
+    check("mobile inbox, details, takeover, review-to-revision-to-approval and narrow layouts")
+    # Agent connections bind a concrete tool on a concrete computer, not just a host.
+    command("set", "viewport", "1440", "1000")
+    desktop("machines/remote")
+    wait("document.querySelector('[data-runtime=runtime-remote-claude]').textContent.includes('待登录')")
+    command("click", '[data-runtime="runtime-remote-claude"] button')
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).runtimes.find(r=>r.id==='runtime-remote-claude').state === 'ready'")
+    desktop("machines")
+    assert not evaluate("document.querySelector('main').textContent.includes('CPU')")
+    click("添加连接")
+    command("fill", 'input[aria-label="连接名称"]', "北京开发机")
+    command("fill", 'input[aria-label="主机地址"]', "bj-dev.example")
+    command("fill", 'input[aria-label="项目工作目录"]', "/workspaces/runtime-demo")
+    command("click", 'form button[type="submit"]')
+    wait("location.hash.startsWith('#/machines/machine-')")
+    wait("document.querySelector('main').textContent.includes('北京开发机')")
+    added_machine=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).machines.find(m=>m.host==='bj-dev.example').id")
+    added_runtime=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).runtimes.find(r=>r.machineId==='"+added_machine+"').id")
+    screenshot("desktop-agent-connection.png")
+    click("在此运行")
+    wait("location.hash === '#/overview' && document.querySelector('button[aria-label=执行位置]')?.textContent.includes('北京开发机')")
+    command("fill", 'textarea[aria-label="任务目标"]', "多机 Agent 执行演示")
+    click("派发任务 ↑")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].runtimeId === '"+added_runtime+"'")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
+    wait("document.querySelector('[data-testid=turn-activity] [aria-expanded]')?.getAttribute('aria-expanded') === 'false'")
+    click("执行详情")
+    assert evaluate("document.querySelector('main').textContent.includes('bj-dev.example') && document.querySelector('main').textContent.includes('/workspaces/runtime-demo')")
+    screenshot("desktop-runtime-session.png")
+    check("Agent connection creation, tool preparation, concrete runtime selection and remote task binding")
+
+    command("set", "viewport", "390", "844")
+    mobile("machines")
+    click("添加连接")
+    command("fill", 'uni-input[aria-label="连接名称"] input', "移动工作站")
+    command("fill", 'uni-input[aria-label="主机地址"] input', "mobile-worker.example")
+    command("fill", 'uni-input[aria-label="项目工作目录"] input', "/workspaces/mobile-demo")
+    wait("document.querySelector('.cn-form uni-button.primary')?.getAttribute('disabled') !== 'true'")
+    command("click", '.cn-form uni-button.primary')
+    wait("document.body.innerText.includes('移动工作站') && document.body.innerText.includes('可用 Agent')")
+    assert evaluate("getComputedStyle(document.querySelector('.cn-runtime .outline')).fontSize === getComputedStyle(document.querySelector('.ex-outline')).fontSize"), "runtime child controls lost the shared visual style"
+    mobile_machine=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).machines.find(m=>m.host==='mobile-worker.example').id")
+    mobile_runtime=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).runtimes.find(r=>r.machineId==='"+mobile_machine+"').id")
+    screenshot("mobile-agent-connection.png")
+    click("在此运行")
+    wait("new URLSearchParams(location.hash.split('?')[1]).get('machine') === '"+mobile_machine+"' && document.body.innerText.includes('移动工作站')")
+    command("fill", 'textarea', "手机选择远程 Agent 执行")
+    wait("document.querySelector('uni-button[aria-label=\"派发任务 ↑\"]')?.getAttribute('disabled') !== 'true'")
+    click("派发任务 ↑")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].runtimeId === '"+mobile_runtime+"'")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
+    wait("document.querySelector('[data-testid=turn-activity] [aria-expanded]')?.getAttribute('aria-expanded') === 'false'")
+    click("执行详情")
+    assert evaluate("document.body.innerText.includes('mobile-worker.example') && document.body.innerText.includes('/workspaces/mobile-demo')")
+    for width in [320,390,430]:
+        command("set", "viewport", str(width), "844")
+        mobile("machines")
+        no_overflow()
+        mobile("machines", "?id=" + mobile_machine)
+        no_overflow()
+    check("mobile Agent connection form, remote runtime launch, execution binding and narrow connection layouts")
+    from verify_ui_detail import verify_ui_detail
+    verify_ui_detail(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    from verify_motion import verify_motion
+    verify_motion(command,evaluate,wait,desktop,mobile,check)
+    from verify_chat import verify_chat
+    verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    from verify_visual import verify_visual
+    verify_visual(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    report["local_request_count"] = clean_network()
+    check("normal flows have only local requests, no resource failures or uncaught errors")
+    # The loaded framework must tear down plugins and mounted slots.
+    desktop()
+    assert evaluate("(async()=>{await window.__TEAM_APP__.dispose();return !window.__TEAM_APP__.ready})()")
+    assert evaluate("document.querySelector('#root').childElementCount") == 0
+    assert evaluate("window.lottie.getRegisteredAnimations().length") == 0
+    check("Cordis unload, slot unmount and service disposal")
+    session = SESSION + "-boot-failure"
+    sessions.add(session)
+    command("open", BASE + "/desktop/")
+    command("network", "route", "**/plugins/team.mock.*", "--abort")
+    command("reload")
+    wait("document.querySelector('[role=alert]')?.textContent.includes('Plugin bundle failed')")
+    check("damaged bundle produces a visible startup error")
+    from verify_manus_reference import run as compare_manus
+    compare_manus(BASE+"/desktop/")
+    check("light/dark Manus card geometry, unmasked pixels within 1% and 156 reference animation frame samples")
+    report["result"] = "PASS"
+except Exception as error:
+    report["failure"] = str(error)
+    try:
+        report["failure_context"] = evaluate("({url:location.href,notice:document.querySelector('.toast')?.textContent,task:JSON.parse(localStorage.getItem('team-harness.demo.v1')||'{}').tasks?.[0]})")
+        screenshot("failure.png")
+    except Exception:
+        pass
+    raise
+finally:
+    for browser_session in sessions:
+        session = browser_session
+        try:
+            command("close")
+        except Exception:
+            pass
+    server.shutdown()
+    server.server_close()
+    if report["result"] != "PASS":
+        report["result"] = "FAIL"
+    (REPORTS / "browser.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+print("PASS browser verification report: reports/browser.json", flush=True)
+
