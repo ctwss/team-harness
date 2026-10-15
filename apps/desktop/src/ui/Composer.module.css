@@ -73,6 +73,53 @@
   border-color: var(--composer-active);
   box-shadow: var(--composer-shadow);
 }
+.composerShell.followupShell {
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+}
+.followupShell > .composer {
+  margin: 0;
+  border-radius: 20px;
+  transition:
+    border-color var(--th-duration-fast) var(--th-ease),
+    box-shadow var(--th-duration-fast) var(--th-ease);
+}
+.followupShell > .composer:hover {
+  border-color: var(--composer-active);
+}
+.followupShell .composerFooter {
+  padding: 4px 10px 10px;
+  gap: 8px;
+}
+.followupShell textarea {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 24px;
+}
+.environmentPill {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  min-width: 0 !important;
+  margin-right: auto !important;
+  color: var(--muted) !important;
+  font-size: 12px !important;
+}
+.environmentPill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer :global([data-chat-attachments]) {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 4px;
+}
+.composer :global([data-chat-attachments]) > div {
+  flex-shrink: 0;
+}
 .composerTools {
   display: flex;
   align-items: center;

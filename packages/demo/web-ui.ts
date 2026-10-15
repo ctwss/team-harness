@@ -1,9 +1,24 @@
 /** Browser adapters used only by the Web demo; native Vapor is not inferred. */
+/** keyCode 229 covers browsers that clear isComposing on the confirming Enter. */
+export function composerShortcut(event:Pick<KeyboardEvent,'key'|'shiftKey'|'ctrlKey'|'metaKey'|'altKey'|'isComposing'|'keyCode'>,draft:string,composing:boolean):'submit'|'context'|undefined{
+ if(composing||event.isComposing||event.keyCode===229||event.ctrlKey||event.metaKey||event.altKey)return
+ if(event.key==='Enter'&&!event.shiftKey)return 'submit'
+ if(event.key==='/'&&!draft)return 'context'
+}
+
 export function observeKeyboard(host:HTMLElement,onChange:(open:boolean)=>void){
  const viewport=window.visualViewport
- const update=()=>{const height=viewport?.height??window.innerHeight;host.style.height=height+'px';onChange(window.innerHeight-height>120)}
- viewport?.addEventListener('resize',update);window.addEventListener('resize',update);update()
- return()=>{viewport?.removeEventListener('resize',update);window.removeEventListener('resize',update);host.style.removeProperty('height')}
+ const update=()=>{
+  // Pinch zoom keeps its normal browser behaviour. The keyboard changes the
+  // visible origin as well as its height on some mobile browsers.
+  const zoomed=viewport!==null&&viewport!==undefined&&viewport.scale!==1
+  const height=zoomed?window.innerHeight:viewport?.height??window.innerHeight
+  host.style.height=height+'px'
+  host.style.transform=zoomed?'':`translateY(${viewport?.offsetTop??0}px)`
+  onChange(!zoomed&&window.innerHeight-height>120)
+ }
+ viewport?.addEventListener('resize',update);viewport?.addEventListener('scroll',update);window.addEventListener('resize',update);update()
+ return()=>{viewport?.removeEventListener('resize',update);viewport?.removeEventListener('scroll',update);window.removeEventListener('resize',update);host.style.removeProperty('height');host.style.removeProperty('transform')}
 }
 export function trapDialog(dialog:HTMLElement,close:()=>void){
  const previous=document.activeElement
@@ -49,6 +64,10 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
  const touchmove=(event:TouchEvent)=>{const next=event.touches[0]?.clientY;if(next!==undefined&&touchY!==undefined){const movement=touchY-next;if(movement<-2||movement>2&&root.getBoundingClientRect().bottom-scrollport.getBoundingClientRect().bottom<movement-24)pause()}touchY=next}
  const keydown=(event:KeyboardEvent)=>{if(['ArrowUp','PageUp','Home'].includes(event.key)||['ArrowDown','PageDown','End'].includes(event.key)&&root.getBoundingClientRect().bottom-scrollport.getBoundingClientRect().bottom<100)pause()}
  const pointerdown=(event:PointerEvent)=>{if(event.clientX>=scrollport.getBoundingClientRect().right-16)pause()}
+ const scroll=()=>{
+  const distance=root.getBoundingClientRect().bottom-scrollport.getBoundingClientRect().bottom
+  if(!following&&Math.abs(distance)<=24){following=true;onFollowing(true)}
+ }
  const observer=new ResizeObserver(()=>{if(following)jump()})
  observer.observe(root);observer.observe(scrollport)
  root.addEventListener('click',disclose,true)
@@ -57,5 +76,14 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
  scrollport.addEventListener('touchmove',touchmove,{passive:true})
  scrollport.addEventListener('keydown',keydown)
  scrollport.addEventListener('pointerdown',pointerdown)
- return {jump,dispose:()=>{disposed=true;observer.disconnect();root.removeEventListener('click',disclose,true);scrollport.removeEventListener('wheel',wheel);scrollport.removeEventListener('touchstart',touchstart);scrollport.removeEventListener('touchmove',touchmove);scrollport.removeEventListener('keydown',keydown);scrollport.removeEventListener('pointerdown',pointerdown)}}
+ scrollport.addEventListener('scroll',scroll,{passive:true})
+ return {jump,dispose:()=>{disposed=true;observer.disconnect();root.removeEventListener('click',disclose,true);scrollport.removeEventListener('wheel',wheel);scrollport.removeEventListener('touchstart',touchstart);scrollport.removeEventListener('touchmove',touchmove);scrollport.removeEventListener('keydown',keydown);scrollport.removeEventListener('pointerdown',pointerdown);scrollport.removeEventListener('scroll',scroll)}}
+}
+
+/** uni-app Web buttons need native keyboard activation on their role host. */
+export function activateWebButton(event:KeyboardEvent){
+ if(event.key!=='Enter'&&event.key!==' ')return
+ event.preventDefault()
+ const button=event.currentTarget as HTMLElement
+ if(button.getAttribute('disabled')!=='true')button.click()
 }

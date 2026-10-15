@@ -100,10 +100,10 @@ function TasksPage(props:UIProps){
  const view=useStore(s=>s)
  return <div className={css.page}><Heading page="tasks" subtitle="tasksDesc" t={t}/><div className={css.metrics}>{([[data.tasks.length,'statTasks'],[data.tasks.filter(task=>['running','queued'].includes(task.status)).length,'active'],[data.artifacts.filter(a=>!a.approved).length,'completed'],[data.machines.filter(m=>m.connected).length,'machinesCount']] as const).map(([count,key])=><div key={key}><small>{t(key)}</small><strong>{count}</strong></div>)}</div><div className={css.searchRow}><input id="team-search" placeholder={t('search')} aria-label={t('search')} value={view.query} onChange={e=>actions.query(e.target.value)}/><Button variant="primary" onClick={()=>go({page:'overview'})}><Icon name="plus" size={16}/>{t('newTask')}</Button></div><TaskList {...props} tasks={data.tasks.filter(task=>task.title.toLowerCase().includes(view.query.toLowerCase()))}/></div>
 }
-function TaskDetailPage(props:UIProps){
+export function TaskMain(props:UIProps&PropsRenderSlots<'team.conversation.extension'>){
  const data=props.useData(s=>s),route=props.useRoute(s=>s)
  const task=data.tasks.find(item=>item.id===route.id)
- return task?<ConversationPage {...props} task={task} data={data}/>:<Empty {...props} missing/>
+ return <div key={route.id} className={css.pageEnter} data-page="task" data-object-id={route.id}>{task?<ConversationPage {...props} task={task} data={data}/>:<Empty {...props} missing/>}</div>
 }
 function TeamPage(props:UIProps){
  const {useData,useRoute,useStore,actions,t,go}=props
@@ -140,7 +140,7 @@ function SharePage(props:UIProps){
   if(!share||share.revoked)return <Empty {...props} missing/>
   return <div className={css.page}><Heading page="shareTitle" subtitle="shareDesc" t={t}/><h2>{share.artifact.title}</h2><div className={css.sharedCanvas}><ResultPreview artifact={share.artifact}/></div><p className={css.muted}>{t('shareLimit')}</p><label>{t('copy')}<input className={css.shareInput} readOnly value={location.href} onFocus={e=>e.target.select()}/></label>{local&&<Button variant="outline" onClick={()=>void props.revoke(share.id)}>{t('revoke')}</Button>}</div>
 }
-const pageComponents={inbox:Inbox,overview:OverviewPage,tasks:TasksPage,task:TaskDetailPage,team:TeamPage,machines:Connections,infrastructure:InfrastructurePage,artifacts:ArtifactsPage,activity:DiscussionPage,settings:SettingsPage,share:SharePage}
+const pageComponents={inbox:Inbox,overview:OverviewPage,tasks:TasksPage,task:Empty,team:TeamPage,machines:Connections,infrastructure:InfrastructurePage,artifacts:ArtifactsPage,activity:DiscussionPage,settings:SettingsPage,share:SharePage}
 export function Main(props:UIProps){
  const route=props.useRoute(s=>s)
  const PageComponent=route.id&&route.page==='team'?BotDetail:route.id&&route.page==='machines'?MachineDetail:pageComponents[route.page]

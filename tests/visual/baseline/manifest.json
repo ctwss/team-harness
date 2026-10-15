@@ -15,7 +15,7 @@
     "font": "system stack",
     "masks": []
   },
-  "policy": "Reviewed AI conversation frontend on 2026-10-15 before regression comparison; only four task screenshots revised; other twenty baselines preserved; verification never updates baselines.",
+  "policy": "Reviewed open-claude-ui-inspired composer refinement on 2026-10-15; four task screenshots individually inspected and revised; other twenty preserved. Comparator remains read-only and never updates baselines.",
   "screenshots": [
     {
       "file": "desktop-overview-light.png",
@@ -23,7 +23,7 @@
     },
     {
       "file": "desktop-task-light.png",
-      "sha256": "9dbe966493e1e9244d31471d030df872b4e3b3e8ae7b3edbbd57b3148fd3719a"
+      "sha256": "c9a729382e8c24f441c855766ab7ee6dc88a5d60304ac61ef91291bf17dfd0d5"
     },
     {
       "file": "desktop-team-light.png",
@@ -47,7 +47,7 @@
     },
     {
       "file": "desktop-task-dark.png",
-      "sha256": "e253a9ebfbb4ff8fcd81741124a0b692983241cd449df687124fafcd7e2f724d"
+      "sha256": "80b49d1fd20f258506d7d71eb240bdaedd3a11f7fdb276de182dfce039713001"
     },
     {
       "file": "desktop-team-dark.png",
@@ -71,7 +71,7 @@
     },
     {
       "file": "mobile-task-light.png",
-      "sha256": "f09876f21040ae875cd760a5566b474fc0b8e757b2934ac55b2c25b982d57e09"
+      "sha256": "7689cdc0d2b723bdde30c61335cccf1334dae517b5c863888e6b4e12006fa1a0"
     },
     {
       "file": "mobile-team-light.png",
@@ -95,7 +95,7 @@
     },
     {
       "file": "mobile-task-dark.png",
-      "sha256": "3c2d304e25bd5ded63c055a34dab6f00f8e8713ba931f595936b9a78bc863cd2"
+      "sha256": "d855ffbf69fc6ee0e17a022be269ee4c71c1e526e9eac195db97b96070426328"
     },
     {
       "file": "mobile-team-dark.png",

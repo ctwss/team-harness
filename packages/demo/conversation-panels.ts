@@ -4,13 +4,16 @@ import { text } from './i18n'
 /** Platform-neutral data contributed by a conversation UI plugin. */
 export interface ConversationPanelView {
  id:string
+ kind:'suggestion'|'notice'
+ surfaces:readonly ('inline'|'panel')[]
  label:string
  title:string
  description:string
  subject:string
  status:string
- draftSuggestion:string
+ actions:readonly ConversationDraftAction[]
 }
+export interface ConversationDraftAction {kind:'draft';label:string;value:string}
 export interface ConversationPanelContribution {
  id:string
  resolve(context:{task:Task;artifact?:Artifact}):ConversationPanelView|undefined
@@ -18,28 +21,40 @@ export interface ConversationPanelContribution {
 
 export function createConversationPanels(){
  let entries:readonly ConversationPanelContribution[]=[]
+ // Original causes stay in the owning registry, never in rendered/persisted views.
+ const failures=new Map<ConversationPanelContribution,Map<string,Readonly<{taskId:string;error:unknown}>>>()
  const listeners=new Set<()=>void>()
  const publish=()=>{for(const listener of listeners)listener()}
  return {
   getSnapshot:()=>entries,
+  resolve:(task:Task,artifact?:Artifact):ConversationPanelView[]=>{
+   return entries.flatMap(entry=>{
+    try{const view=entry.resolve({task,artifact});failures.get(entry)?.delete(task.id);return view?[view]:[]}
+    catch(error){
+     let taskFailures=failures.get(entry)
+     if(!taskFailures){taskFailures=new Map();failures.set(entry,taskFailures)}
+     if(!taskFailures.has(task.id))console.warn('Conversation panel resolver failed',{code:'resolver-failed',pluginId:entry.id,taskId:task.id})
+     taskFailures.set(task.id,{taskId:task.id,error})
+     return [{id:entry.id,kind:'notice',surfaces:['inline','panel'],label:text('plugin'),title:text('pluginUnavailable'),description:text('pluginUnavailableHint'),subject:entry.id,status:'',actions:[]}]
+    }
+   })
+  },
+  getFailure:(id:string,taskId:string)=>{const entry=entries.find(item=>item.id===id);return entry?failures.get(entry)?.get(taskId):undefined},
   subscribe:(listener:()=>void)=>{listeners.add(listener);return()=>{listeners.delete(listener)}},
   register:(entry:ConversationPanelContribution)=>{
    if(entries.some(current=>current.id===entry.id))throw new Error('Conversation panel already registered: '+entry.id)
    entries=[...entries,entry];publish()
    let disposed=false
-   return ()=>{if(disposed)return;disposed=true;entries=entries.filter(current=>current!==entry);publish()}
+   return ()=>{if(disposed)return;disposed=true;failures.delete(entry);entries=entries.filter(current=>current!==entry);publish()}
   },
  }
-}
-
-export function resolveConversationPanels(entries:readonly ConversationPanelContribution[],task:Task,artifact?:Artifact):ConversationPanelView[]{
- return entries.flatMap(entry=>{const view=entry.resolve({task,artifact});return view?[view]:[]})
 }
 
 export const reviewConversationPanel:ConversationPanelContribution={
  id:'review',
  resolve:({task,artifact})=>{
+  if(!artifact)return undefined
   const subject=artifact?.title??task.title
-  return {id:'review',label:text('plugin'),title:text('pluginReview'),description:text('pluginHint'),subject,status:text(artifact?'chatResultReady':'chatStreaming'),draftSuggestion:'请检查本轮成果：'+subject+'，重点关注交互和交付说明。'}
+  return {id:'review',kind:'suggestion',surfaces:['inline','panel'],label:text('plugin'),title:text('pluginReview'),description:text('pluginHint'),subject,status:text('chatResultReady'),actions:[{kind:'draft',label:text('insertContext'),value:'请检查本轮成果：'+subject+'，重点关注交互和交付说明。'}]}
  },
 }

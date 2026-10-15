@@ -2,36 +2,36 @@
  <view :id="transcriptId" class="transcript" role="region" :aria-label="t('chat')" data-testid="chat-transcript">
   <view v-for="turn in turns" :key="turn.task.id" class="turn" :data-turn-id="turn.task.id" :data-state="turn.activity.paused?'paused':turn.generating?'streaming':turn.task.status">
    <view class="user">
-    <view class="message-head"><text class="author">{{t('member')}}</text><text v-if="turn.task.attempt>1" class="muted">{{t('attempt')}} {{turn.task.attempt}}</text></view>
+    <view v-if="turn.task.attempt>1" class="message-head"><text class="muted">{{t('attempt')}} {{turn.task.attempt}}</text></view>
     <text class="user-text">{{turn.task.prompt}}</text>
     <view v-for="file in (turn.task.attachments??[])" :key="file.id" class="file"><Icon name="paperclip" :size="15"/><text>{{file.name}} · {{fileSize(file.size)}}</text></view>
     <view class="message-actions"><button role="button" tabindex="0" :aria-label="copied===turn.task.id+'user'?t('chatCopied'):t('copyPrompt')" @click="copy(turn.task.prompt,turn.task.id+'user')" @keydown="activate"><Icon :name="copied===turn.task.id+'user'?'check':'copy'" :size="16"/></button><button role="button" tabindex="0" :aria-label="t('editResend')" @click="emit('edit',turn.task.prompt)" @keydown="activate"><Icon name="edit" :size="16"/></button></view>
    </view>
    <view class="assistant">
     <view class="message-head"><Icon name="sparkles" :size="20"/><text class="author">{{turn.bot?.name}}</text><text class="muted">{{turn.bot?.provider}}</text></view>
-    <TaskActivity :activity="turn.activity" :machine="turn.machine" :provider="turn.provider" :dark="data.theme==='dark'"/>
-    <view class="answer" :aria-busy="turn.generating" data-testid="ai-answer"><text v-for="block in turn.blocks" :key="block.key" class="block" :class="block.kind">{{block.kind==='item'?'• ':''}}{{block.text}}</text><text v-if="!turn.response" class="block muted">{{t(turn.generating?'chatThinking':turn.statusLabel)}}</text></view>
-    <view class="message-actions"><button v-if="turn.response" role="button" tabindex="0" :aria-label="copied===turn.task.id+'ai'?t('chatCopied'):t('copyAnswer')" @click="copy(turn.response,turn.task.id+'ai')" @keydown="activate"><Icon :name="copied===turn.task.id+'ai'?'check':'copy'" :size="16"/></button><text class="muted" role="status">{{t(turn.statusLabel)}}</text></view>
+    <TaskActivity :activity="turn.activity" :machine="turn.machine" :provider="turn.provider" :dark="dark"/>
+    <view class="answer" :aria-busy="turn.generating" data-testid="ai-answer"><MarkdownBody v-if="turn.response" :source="turn.response" @notice="emit('notice',$event)"/><text v-else class="block muted">{{t(turn.generating?'chatThinking':turn.statusLabel)}}</text></view>
+    <ConversationTail :items="turn.tail" @plan="emit('plan',$event)" @plugin="emit('plugin',turn.task.id,$event)" @retry="emit('retry',$event)" @preview="emit('preview',$event)" @approve="emit('approve',$event)"/>
+    <view class="message-actions"><button v-if="turn.response" role="button" tabindex="0" :aria-label="copied===turn.task.id+'ai'?t('chatCopied'):t('copyAnswer')" @click="copy(turn.response,turn.task.id+'ai')" @keydown="activate"><Icon :name="copied===turn.task.id+'ai'?'check':'copy'" :size="16"/></button><text v-if="turn.task.status==='failed'||turn.task.status==='cancelled'||turn.activity.paused" class="muted" role="status">{{t(turn.statusLabel)}}</text></view>
    </view>
   </view>
-  <slot/>
+
   <button v-if="showLatest" role="button" tabindex="0" class="latest" @click="jumpLatest" @keydown="activate"><Icon name="down" :size="16"/><text>{{t('chatLatest')}}</text></button>
  </view>
 </template>
 <script setup>
-import {computed,ref,onUnmounted,onMounted,getCurrentInstance} from 'vue'
+import {ref,onUnmounted,onMounted,getCurrentInstance} from 'vue'
 import Icon from './Icon.uvue'
 import TaskActivity from './TaskActivity.uvue'
-import type {Snapshot} from '../../../packages/demo/model'
-import {presentChatTurn,conversationTasks,fileSize} from '../../../packages/demo/chat'
+import type {Artifact} from '../../../packages/demo/model'
+import MarkdownBody from './web/MarkdownBody.vue'
+import ConversationTail from './ConversationTail.uvue'
+import {type presentConversation,fileSize} from '../../../packages/demo/chat'
 import {copyBrowserText,followChatTranscript} from '../../../packages/demo/web-ui'
 import {text as t} from '../../../packages/demo/i18n'
-const props=defineProps<{data:Snapshot;taskId:string}>()
-const emit=defineEmits<{edit:[value:string];notice:[value:string]}>()
-const turns=computed(()=>conversationTasks(props.data,props.taskId).map(task=>{
- const turn=presentChatTurn(props.data,task)
- return {...turn,machine:props.data.machines.find(machine=>machine.id===task.machineId),provider:props.data.runtimes.find(runtime=>runtime.id===task.runtimeId)?.provider??turn.bot?.provider}
-})),copied=ref('')
+defineProps<{turns:ReturnType<typeof presentConversation>['turns'];dark:boolean}>()
+const emit=defineEmits<{edit:[value:string];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];preview:[artifact:Artifact];approve:[artifact:Artifact]}>()
+const copied=ref('')
 const transcriptId='transcript-'+getCurrentInstance()?.uid,showLatest=ref(false)
 let controller:ReturnType<typeof followChatTranscript>|undefined
 function jumpLatest(){controller?.jump()}
@@ -42,6 +42,6 @@ async function copy(value:string,id:string){const ok=await copyBrowserText(value
 function activate(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){event.preventDefault();(event.currentTarget as HTMLElement).click()}}
 </script>
 <style scoped>
-.transcript{width:100%;min-width:0}.turn{padding:12px 0 16px}.user{margin-left:24px;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:12px 14px 4px;min-width:0}.message-head{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0}.author{font-family:var(--th-font);font-size:13px;line-height:22px;font-weight:600;color:var(--text)}.muted{font-family:var(--th-font);font-size:12px;line-height:18px;color:var(--muted)}.user-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--th-font);font-size:14px;line-height:24px;color:var(--text);margin-top:6px}.assistant{padding-top:24px;min-width:0}.answer{padding:0;min-height:32px}.block{display:block;font-family:var(--th-font);font-size:14px;line-height:25px;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px}.block.heading{font-size:14px;font-weight:600;margin:18px 0 7px}.block.item{padding-left:14px;text-indent:-14px;margin-bottom:5px}.block.code{font-family:monospace;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;line-height:21px}.block.muted{color:var(--muted)}.message-actions{display:flex;flex-direction:row;align-items:center;gap:0;min-height:44px}.message-actions>button{width:44px;height:44px;min-width:44px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center}.message-actions>.muted{min-width:0;flex:1}.user>.message-actions{margin:2px -8px 0;justify-content:flex-end}.assistant>.message-actions{margin-left:-8px}.file{display:flex;flex-direction:row;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;margin-top:8px}.file>text{font-size:12px;line-height:18px;color:var(--text);overflow-wrap:anywhere;min-width:0}.latest{position:sticky;bottom:8px;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-family:var(--th-font);font-size:13px;line-height:22px;border:1px solid var(--border);border-radius:22px;background:var(--surface);color:var(--text);padding:8px 14px;margin:0 auto;box-shadow:var(--menu-shadow)}
+.transcript{width:100%;min-width:0}.turn{padding:8px 0 28px}.user{margin-left:auto;max-width:88%;background:var(--surface2);border:0;border-radius:18px;padding:10px 14px 2px;min-width:0}.message-head{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0}.author{font-family:var(--th-font);font-size:13px;line-height:22px;font-weight:600;color:var(--text)}.muted{font-family:var(--th-font);font-size:12px;line-height:18px;color:var(--muted)}.user-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--th-font);font-size:15px;line-height:25px;color:var(--text);margin-top:0}.assistant{padding-top:24px;min-width:0}.answer{padding:0;min-height:32px;margin-top:10px}.block{display:block;font-family:var(--th-font);font-size:14px;line-height:25px;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px}.block.muted{color:var(--muted)}.message-actions{display:flex;flex-direction:row;align-items:center;gap:0;min-height:44px}.message-actions>button{width:44px;height:44px;min-width:44px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center}.message-actions>.muted{min-width:0;flex:1}.user>.message-actions{margin:2px -8px 0;justify-content:flex-end}.assistant>.message-actions{margin-left:-8px}.file{display:flex;flex-direction:row;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;margin-top:8px}.file>text{font-size:12px;line-height:18px;color:var(--text);overflow-wrap:anywhere;min-width:0}.latest{position:sticky;bottom:8px;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-family:var(--th-font);font-size:13px;line-height:22px;border:1px solid var(--border);border-radius:22px;background:var(--surface);color:var(--text);padding:8px 14px;margin:0 auto;box-shadow:var(--menu-shadow)}
 @media(max-width:350px){.user{margin-left:12px;padding-left:12px;padding-right:12px}.block{line-height:24px}}
 </style>

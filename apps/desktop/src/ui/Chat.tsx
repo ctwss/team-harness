@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { Snapshot } from '../../../../packages/demo/model'
+import { Button, MarkdownText, type MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives'
 import {
-  presentChatTurn,
-  conversationTasks,
+  type presentConversation,
+  type ConversationTail,
   fileSize,
   type ChatAttachment,
 } from '../../../../packages/demo/chat'
@@ -12,6 +11,8 @@ import { Icon } from './Icon'
 import { TaskActivity } from './TaskActivity'
 import css from './Chat.module.css'
 import { copyBrowserText, followChatTranscript } from '../../../../packages/demo/web-ui'
+
+const markdownLabels:MarkdownLabels={code:{copyLabel:t('copyCode'),copiedLabel:t('chatCopied'),toolbarLabels:{codeLabel:t('codeBlock'),wrapLabel:t('wrapCode'),unwrapLabel:t('unwrapCode')}},footnotes:t('footnotes')}
 
 function CopyButton({
   value,
@@ -63,7 +64,7 @@ export function AttachmentList({
   onPreview?: (file: ChatAttachment) => void
 }) {
   return files.length ? (
-    <div className={css.attachments}>
+    <div className={css.attachments} data-chat-attachments>
       {files.map((file) => (
         <div key={file.id} className={css.attachment}>
           <button type="button" title={file.name} onClick={() => onPreview?.(file)} disabled={!onPreview}>
@@ -88,22 +89,21 @@ export function AttachmentList({
   ) : null
 }
 export function ChatTranscript({
-  data,
-  taskId,
+  turns,
+  dark,
   onEdit,
   notify,
-  children,
+  renderTail,
 }: {
-  data: Snapshot
-  taskId: string
+  turns: ReturnType<typeof presentConversation>['turns']
+  dark:boolean
   onEdit: (prompt: string) => void
   notify: (value: string) => void
-  children?: ReactNode
+  renderTail: (items:ConversationTail[],taskId:string)=>ReactNode
 }) {
   const root = useRef<HTMLDivElement>(null),
     controller = useRef<ReturnType<typeof followChatTranscript>>()
   const [latest, setLatest] = useState(false)
-  const turns = conversationTasks(data, taskId).map((task) => presentChatTurn(data, task))
   useEffect(() => {
     const node = root.current
     if (!node) return
@@ -118,7 +118,7 @@ export function ChatTranscript({
       aria-label={t('chat')}
       data-testid="chat-transcript"
     >
-      {turns.map(({ task, bot, response, blocks, busy, generating, statusLabel }) => {
+      {turns.map(({ task, bot, response, busy, generating, statusLabel, tail, activity, machine, provider }) => {
         return (
           <section
             className={css.turn}
@@ -152,43 +152,24 @@ export function ChatTranscript({
                 </span>
                 <strong>{bot?.name ?? 'Agent'}</strong>
                 <small>{bot?.provider}</small>
-                {generating && (
-                  <span className={css.streaming}>
-                    <i />
-                    {t('chatStreaming')}
-                  </span>
-                )}
               </header>
-              <TaskActivity task={task} data={data} />
+              <TaskActivity activity={activity} machine={machine} provider={provider} dark={dark}/>
               <div className={css.answer} aria-busy={generating} data-testid="ai-answer">
                 {response ? (
-                  blocks.map((block) =>
-                    block.kind === 'heading' ? (
-                      <h3 key={block.key}>{block.text}</h3>
-                    ) : block.kind === 'code' ? (
-                      <pre key={block.key}>
-                        <code>{block.text}</code>
-                      </pre>
-                    ) : (
-                      <p key={block.key} data-kind={block.kind}>
-                        {block.kind === 'item' && <span aria-hidden="true">• </span>}
-                        {block.text}
-                      </p>
-                    ),
-                  )
+                  <MarkdownText text={response} streaming={generating} labels={markdownLabels}/>
                 ) : (
                   <p className={css.thinking}>{t(generating ? 'chatThinking' : statusLabel)}</p>
                 )}
               </div>
+              {renderTail(tail,task.id)}
               <div className={css.messageActions}>
                 {response && <CopyButton value={response} label={t('copyAnswer')} notify={notify} />}
-                <span role="status">{t(statusLabel)}</span>
+                {(task.status==='failed'||task.status==='cancelled'||task.pausedAt!==undefined)&&<span role="status">{t(statusLabel)}</span>}
               </div>
             </article>
           </section>
         )
       })}
-      {children}
       {latest && (
         <Button className={css.latest} onClick={() => controller.current?.jump()}>
           <Icon name="down" size={15} />

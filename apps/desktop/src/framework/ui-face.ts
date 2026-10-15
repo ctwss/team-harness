@@ -4,14 +4,15 @@ import type { InjectFace,PropsLocale,PropsStore } from '@deepseek-ai/dsh-client-
 import { defineStore } from '@deepseek-ai/dsh-client-store'
 import type { Artifact, FeedbackTarget, ConnectionInput } from '../../../../packages/demo/model'
 import { downloadArtifact } from '../../../../packages/demo/model'
-import type { createConversationPanels } from '../../../../packages/demo/conversation-panels'
+import type { createConversationPanels,ConversationPanelView } from '../../../../packages/demo/conversation-panels'
 import type { Word } from '../../../../packages/demo/i18n'
+export interface ConversationExtensionProps {view:ConversationPanelView;onOpen:()=>void}
 export function createViewStore(){
- return defineStore({init:()=>({composers:{} as Record<string,{draft:string;attachments:ChatAttachment[]}>,bot:'developer',machine:'workstation',message:'',query:'',selected:'artifact-demo',workPanel:'artifact' as 'artifact'|'plan'|'files'|'plugin',preview:true,previewStart:false,previewWidth:.45,nav:true,confirmation:null as 'reset'|'empty'|null}),
+ return defineStore({init:()=>({composers:{} as Record<string,{draft:string;attachments:ChatAttachment[]}>,bot:'developer',machine:'workstation',message:'',query:'',selected:'artifact-demo',selectedForTask:'',panelTaskId:'',workPanel:'artifact' as 'artifact'|'plan'|'files'|'plugin',preview:true,previewStart:false,previewWidth:.45,nav:true,confirmation:null as 'reset'|'empty'|null}),
  actions:{
   attachments:(s,v:ChatAttachment[],key:string)=>{const current=s.composers[key]??{draft:'',attachments:[]};s.composers[key]={...current,attachments:v}},draft:(s,v:string,key:string)=>{const current=s.composers[key]??{draft:'',attachments:[]};s.composers[key]={...current,draft:v}},bot:(s,v:string)=>{s.bot=v},machine:(s,v:string)=>{s.machine=v},message:(s,v:string)=>{s.message=v},
-  query:(s,v:string)=>{s.query=v},selected:(s,id:string)=>{s.selected=id;s.workPanel='artifact';s.preview=true;s.previewStart=false},
-  workPanel:(s,v:'artifact'|'plan'|'files'|'plugin')=>{s.workPanel=v;s.preview=true;s.previewStart=false},
+  query:(s,v:string)=>{s.query=v},selected:(s,id:string,taskId='')=>{s.selected=id;s.selectedForTask=taskId;s.workPanel='artifact';s.preview=true;s.previewStart=false},
+  workPanel:(s,v:'artifact'|'plan'|'files'|'plugin',taskId?:string)=>{if(taskId!==undefined)s.panelTaskId=taskId;s.workPanel=v;s.preview=true;s.previewStart=false},
   workspace:(s)=>{s.preview=true;s.previewStart=true},
   confirmation:(s,v:'reset'|'empty'|null)=>{s.confirmation=v},
   previewWidth:(s,v:number)=>{s.previewWidth=v},preview:(s,v:boolean)=>{s.preview=v;if(!v)s.previewStart=false},nav:(s)=>{s.nav=!s.nav},clear:(s)=>{delete s.composers.new;s.message='';s.query='';s.previewStart=false;s.preview=true},resetComposers:(s)=>{s.composers={}},
@@ -46,6 +47,6 @@ export type UIProps=InjectFace<ReturnType<typeof uiFace>>&PropsLocale<'team'>&Pr
 declare module '@deepseek-ai/cordis'{interface Context{teamView:ReturnType<typeof createViewStore>;teamConversationPanels:ReturnType<typeof createConversationPanels>}}
 declare module '@deepseek-ai/dsh-client-ui-slots'{
  interface LocaleNamespaceMap{team:Word}
- interface SlotMap{'team.sidebar':{kind:'single';scope:'root'};'team.main':{kind:'keyed';scope:'root'};'team.preview':{kind:'single';scope:'root'}}
+ interface SlotMap{'team.sidebar':{kind:'single';scope:'root'};'team.main':{kind:'keyed';scope:'root'};'team.preview':{kind:'single';scope:'root'};'team.conversation.extension':{kind:'keyed';scope:'root';owner:ConversationExtensionProps}}
 }
 

@@ -1,0 +1,24 @@
+## 排版验证
+
+**清晰正文**、*强调*和 `inlineCode`。
+
+1. 第一项
+2. 第二项
+   - 嵌套列表
+
+> 这是引用，保持独立的阅读节奏。
+
+- [x] 已完成
+- [ ] 待检查
+
+```ts
+const message = 'A deliberately long code line that should scroll inside its own container, preserving indentation and keeping the whole conversation within the viewport.'
+```
+
+| 文件 | 状态 | 说明 | 审阅 | 版本 |
+| --- | --- | --- | --- | --- |
+| conversation.ts | 完成 | 保留清晰结构和完整阅读上下文 | 人工检查 | v2 |
+
+<script>window.__markdownExecuted=true</script>
+
+[安全链接](https://example.com) 和 [不可执行链接](javascript:alert(1))。

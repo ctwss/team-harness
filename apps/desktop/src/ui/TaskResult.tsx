@@ -9,11 +9,13 @@ export function TaskResult({
   onOpen,
   onApprove,
   onShare,
+  current=true,
 }: {
   artifact: Artifact
   onOpen: () => void
   onApprove: () => void
   onShare: () => void
+  current?:boolean
 }) {
   return (
     <section className={css.result} data-testid="task-result" aria-label={t('chatResult')}>
@@ -33,7 +35,7 @@ export function TaskResult({
         <Button variant="outline" data-preview-open={artifact.id} onClick={onOpen}>
           {t('open')}
         </Button>
-        <Button variant="primary" disabled={artifact.approved} onClick={onApprove}>
+        <Button variant="primary" disabled={artifact.approved||!current} onClick={onApprove}>
           {t(artifact.approved ? 'approved' : 'approve')}
         </Button>
         <Button onClick={onShare}>{t('share')}</Button>

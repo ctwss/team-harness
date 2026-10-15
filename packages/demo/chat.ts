@@ -1,5 +1,7 @@
-import type { Snapshot,Task,ConversationWork,ChatEventStatus } from './model'
+import type { Snapshot,Task,Artifact,ConversationWork,ChatEventStatus } from './model'
 import {text,type Word} from './i18n'
+import {isCurrentArtifact} from './model'
+import type {createConversationPanels,ConversationPanelView} from './conversation-panels'
 
 export interface TaskActivityView {busy:boolean;paused:boolean;generating:boolean;defaultExpanded:boolean;summary:Word;events:NonNullable<Task['events']>}
 /** A read-only projection of the current turn, without a fabricated workflow. */
@@ -16,7 +18,31 @@ export function activityEventLabel(status:ChatEventStatus):Word {return status==
 export function presentChatTurn(data:Snapshot,task:Task) {
  const response=answerFor(data,task),activity=taskActivity(task)
  const statusLabel:Word=activity.paused?'waitingControl':activity.busy?'chatStreaming':task.status==='failed'?'chatFailed':task.status==='cancelled'?'chatInterrupted':'chatSettled'
- return {task,bot:data.bots.find(bot=>bot.id===task.botId),response,blocks:chatBlocks(response),busy:activity.busy,generating:activity.generating,statusLabel,activity}
+ const bot=data.bots.find(bot=>bot.id===task.botId)
+ return {task,bot,response,busy:activity.busy,generating:activity.generating,statusLabel,activity,machine:data.machines.find(machine=>machine.id===task.machineId),provider:data.runtimes.find(runtime=>runtime.id===task.runtimeId)?.provider??bot?.provider}
+}
+
+export type ConversationTail =
+ | {kind:'plan';plan:NonNullable<ConversationWork['plan']>}
+ | {kind:'artifact';artifact:Artifact;current:boolean}
+ | {kind:'plugin';view:ConversationPanelView}
+ | {kind:'retry';taskId:string;failed:boolean}
+
+/** One read-only ordering contract for both clients. Live plans belong to the latest turn. */
+export function presentConversation(data:Snapshot,id:string,panels?:ReturnType<typeof createConversationPanels>){
+ const tasks=conversationTasks(data,id),work=conversationWork(data,id)
+ return {
+  key:conversationKey(data,id),work,files:conversationFiles(data,id),
+  turns:tasks.map((task,index)=>{
+   const latest=index===tasks.length-1,tail:ConversationTail[]=[]
+   const artifact=data.artifacts.find(item=>item.id===task.artifactId)
+   if(latest&&work?.plan)tail.push({kind:'plan',plan:work.plan})
+   if(latest&&(task.status==='failed'||task.status==='cancelled'))tail.push({kind:'retry',taskId:task.id,failed:task.status==='failed'})
+   if(artifact)tail.push({kind:'artifact',artifact,current:isCurrentArtifact(data,artifact)})
+   for(const view of panels?.resolve(task,artifact)??[])if(view.surfaces.includes('inline'))tail.push({kind:'plugin',view})
+   return {...presentChatTurn(data,task),tail}
+  }),
+ }
 }
 
 /** Browser-only mock context. Raw files and image bytes are never persisted. */
@@ -73,18 +99,4 @@ export function answerFor(data:Snapshot,task:Task):string {return task.answer??(
 export function streamedAnswer(data:Snapshot,task:Task,now:number):string {
  const full=mockAnswer(data,task),elapsed=now-task.started
  return full.slice(0,Math.floor(full.length*Math.max(0,Math.min(1,(elapsed-600)/7000))))
-}
-/** Safe subset: text, headings, list items and fenced code; no raw HTML execution. */
-export function chatBlocks(value:string):{key:number;kind:'paragraph'|'heading'|'item'|'code';text:string}[]{
- const blocks:{key:number;kind:'paragraph'|'heading'|'item'|'code';text:string}[]=[]
- let code:string[]|undefined,codeKey=0,offset=0
- for(const line of value.split('\n')){
-  const key=offset;offset+=line.length+1
-  if(line.startsWith('```')){if(code){blocks.push({key:codeKey,kind:'code',text:code.join('\n')});code=undefined}else{code=[];codeKey=key}continue}
-  if(code){code.push(line);continue}
-  if(!line.trim())continue
-  blocks.push(line.startsWith('## ')?{key,kind:'heading',text:line.slice(3)}:line.startsWith('- ')?{key,kind:'item',text:line.slice(2)}:{key,kind:'paragraph',text:line})
- }
- if(code)blocks.push({key:codeKey,kind:'code',text:code.join('\n')})
- return blocks
 }

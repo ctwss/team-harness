@@ -4,7 +4,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { text, type Word } from '../../../../packages/demo/i18n'
 import { createViewStore,uiFace } from '../framework/ui-face'
 import { createConversationPanels } from '../../../../packages/demo/conversation-panels'
-import { Shell,Sidebar,Main } from '../ui/Workspace'
+import { Shell,Sidebar,Main,TaskMain } from '../ui/Workspace'
 import { Preview } from '../ui/ConversationWorkspace'
 import { pages } from './navigation'
 export const inject=['slots','team','teamNavigation']
@@ -23,6 +23,7 @@ export function apply(ctx:Context):void{
  ctx.slots.register({...base,name:'root',children:{'team.sidebar':{kind:'single',scope:'root'},'team.main':{kind:'keyed',scope:'root'},'team.preview':{kind:'single',scope:'root'}}},Shell)
  ctx.slots.register({...base,name:'team.sidebar'},Sidebar)
  ctx.slots.register({...base,name:'team.preview'},Preview)
- for(const page of [...pages,'task','share'])ctx.slots.register({...base,name:'team.main',key:page},Main)
+ for(const page of [...pages,'share'])ctx.slots.register({...base,name:'team.main',key:page},Main)
+ ctx.slots.register({...base,name:'team.main',key:'task',children:{'team.conversation.extension':{kind:'keyed',scope:'root'}}},TaskMain)
 }
 

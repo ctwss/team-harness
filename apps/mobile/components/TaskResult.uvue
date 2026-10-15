@@ -1,14 +1,14 @@
 <template>
  <view class="task-result" data-testid="task-result" :aria-label="t('chatResult')">
   <view class="result-head"><view class="result-icon"><Icon name="artifacts" :size="22"/></view><view class="result-copy"><text class="result-caption">{{t('chatResult')}} · v{{artifact.version}}</text><text class="result-title">{{artifact.title}}</text><text class="result-status" role="status" :class="{approved:artifact.approved}">{{t(artifact.approved?'approved':'chatResultReady')}}</text></view></view>
-  <view class="result-actions"><button role="button" tabindex="0" class="result-open" @click="emit('preview')" @keydown="activate"><Icon name="external" :size="15"/><text>{{t('open')}}</text></button><button role="button" tabindex="0" class="result-approve" :disabled="artifact.approved" @click="emit('approve')" @keydown="activate"><Icon v-if="artifact.approved" name="check" :size="15"/><text>{{t(artifact.approved?'approved':'approve')}}</text></button></view>
+  <view class="result-actions"><button role="button" tabindex="0" class="result-open" @click="emit('preview')" @keydown="activate"><Icon name="external" :size="15"/><text>{{t('open')}}</text></button><button role="button" tabindex="0" class="result-approve" :disabled="artifact.approved||!current" @click="emit('approve')" @keydown="activate"><Icon v-if="artifact.approved" name="check" :size="15"/><text>{{t(artifact.approved?'approved':'approve')}}</text></button></view>
  </view>
 </template>
 <script setup>
 import Icon from './Icon.uvue'
 import type {Artifact} from '../../../packages/demo/model'
 import {text as t} from '../../../packages/demo/i18n'
-defineProps<{artifact:Artifact}>()
+withDefaults(defineProps<{artifact:Artifact;current?:boolean}>(),{current:true})
 const emit=defineEmits<{preview:[];approve:[]}>()
 function activate(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){event.preventDefault();const button=event.currentTarget as HTMLElement;if(button.getAttribute('disabled')!=='true')button.click()}}
 </script>

@@ -8,6 +8,7 @@ import {text as t} from '../../../packages/demo/i18n'
 import type {IconName} from '../../../packages/demo/icons'
 const props=defineProps<{label:string;value:string;options:{id:string;label:string;disabled?:boolean}[];disabled?:boolean;icon?:IconName;iconOnly?:boolean;quiet?:boolean;placeholder?:string}>()
 const emit=defineEmits<{change:[id:string]}>()
+defineExpose({show:()=>{if(!props.disabled)open.value=true}})
 const open=ref(false),dialogId='select-'+getCurrentInstance()?.uid+'-'+props.label
 let release
 watch(open,async (value,previous,onCleanup)=>{let active=true;onCleanup(()=>active=false);release?.();release=undefined;if(value){await nextTick();if(!active||!open.value)return;const element=document.getElementById(dialogId);if(element){const close=()=>open.value=false;const untrap=trapDialog(element,close);window.addEventListener('hashchange',close);release=()=>{window.removeEventListener('hashchange',close);untrap()}}}})

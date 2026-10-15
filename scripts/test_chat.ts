@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,type StoragePort} from '../packages/demo/model'
-import {answerFor,chatBlocks,conversationTasks,conversationWork,conversationFiles,conversationKey,readChatFiles,validateAttachments,presentChatTurn,taskActivity} from '../packages/demo/chat'
-import {createConversationPanels,resolveConversationPanels,reviewConversationPanel} from '../packages/demo/conversation-panels'
+import {answerFor,presentConversation,conversationTasks,conversationWork,conversationFiles,conversationKey,readChatFiles,validateAttachments,presentChatTurn,taskActivity} from '../packages/demo/chat'
+import {createConversationPanels,reviewConversationPanel} from '../packages/demo/conversation-panels'
+import {markdownDocument,markdownHref} from '../packages/demo/markdown'
+import {composerShortcut} from '../packages/demo/web-ui'
 import {mobileComposer,saveMobileComposer,clearMobileComposers} from '../apps/mobile/model'
 let now=10000
+const enter={key:'Enter',shiftKey:false,ctrlKey:false,metaKey:false,altKey:false,isComposing:false,keyCode:13}
+assert.equal(composerShortcut(enter,'你好',false),'submit')
+assert.equal(composerShortcut(enter,'你好',true),undefined)
+for(const modifier of ['isComposing','shiftKey','ctrlKey','metaKey','altKey'])assert.equal(composerShortcut({...enter,[modifier]:true},'你好',false),undefined)
+assert.equal(composerShortcut({...enter,keyCode:229},'你好',false),undefined)
+assert.equal(composerShortcut({...enter,key:'/'},'',false),'context')
+assert.equal(composerShortcut({...enter,key:'/'},'目录',false),undefined)
 const values=new Map<string,string>(),storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
 const model=new DemoModel(storage,()=>now,false)
 const files=await readChatFiles([new File(['标题与验收条件'], 'brief.md',{type:'text/markdown',lastModified:1})])
@@ -85,16 +94,59 @@ const upgrade=new DemoModel(storage,()=>now,false)
 assert.ok(answerFor(upgrade.getSnapshot(),upgrade.getSnapshot().tasks.find(task=>task.status==='succeeded')!))
 assert.equal(upgrade.getSnapshot().tasks.length,legacy.tasks.length)
 assert.equal(conversationWork(upgrade.getSnapshot(),'task-demo')?.goal?.status,'complete')
-assert.deepEqual(chatBlocks('<script>alert(1)</script>'),[{key:0,kind:'paragraph',text:'<script>alert(1)</script>'}])
+assert.equal(markdownDocument('<script>alert(1)</script>')[0].tag,'text')
+assert.equal(markdownHref('javascript:alert(1)'),undefined)
+assert.equal(markdownHref('/private/file'),undefined)
+const rich=markdownDocument('## 标题\n\n**加粗**与[链接](https://example.com)\n\n1. 第一项\n2. 第二项\n\n| 文件 | 状态 |\n| --- | --- |\n| a.ts | 完成 |\n\n```ts\nconst x = 1\n```')
+assert.deepEqual(rich.map(node=>node.tag),['h2','p','ol','table','pre'])
+assert.equal(rich[1].children[0].tag,'strong')
+assert.equal(rich.at(-1)?.text,'const x = 1')
+assert.equal(markdownDocument('```ts\nconst x =')[0].tag,'pre')
+assert.equal(markdownDocument('[引用][target]\n\n> [target]: https://example.com')[0].children[0].href,'https://example.com/')
+assert.equal(markdownDocument('[引用][target]\n\n[target]: https://first.example\n[target]: https://second.example')[0].children[0].href,'https://first.example/')
 const panels=createConversationPanels()
 let updates=0
 const unsubscribe=panels.subscribe(()=>updates++)
 const removeReview=panels.register(reviewConversationPanel)
-assert.equal(resolveConversationPanels(panels.getSnapshot(),done,restored.getSnapshot().artifacts[0])[0].draftSuggestion.includes('请检查本轮成果'),true)
+assert.equal(panels.resolve(done,restored.getSnapshot().artifacts[0])[0].actions[0].value.includes('请检查本轮成果'),true)
 assert.throws(()=>panels.register(reviewConversationPanel),/already registered/)
+const projected=presentConversation(restored.getSnapshot(),done.id,panels)
+assert.deepEqual(projected.turns.at(-1)?.tail.map(item=>item.kind),['plan','artifact','plugin'])
+const history=presentConversation(restored.getSnapshot(),next,panels)
+assert.equal(history.turns.length,2)
+assert.deepEqual(history.turns[0].tail.map(item=>item.kind),['artifact','plugin'])
+assert.deepEqual(history.turns[1].tail.map(item=>item.kind),['plan','artifact','plugin'])
+assert.notEqual(history.turns[0].tail.find(item=>item.kind==='artifact')?.artifact.id,history.turns[1].tail.find(item=>item.kind==='artifact')?.artifact.id)
+assert.equal(presentConversation(restored.getSnapshot(),question,panels).turns[0].tail.length,0)
+assert.equal(rich[0].key,markdownDocument('## 标题新增')[0].key)
+
+const failure=new Error('private plugin context'),warnings:unknown[][]=[],warn=console.warn
+let broken=true
+const contribution={id:'broken',resolve:({task}:{task:typeof done})=>{if(broken&&task.id===done.id)throw failure;return undefined}}
+const removeBroken=panels.register(contribution),otherPanels=createConversationPanels()
+const removeOther=otherPanels.register(contribution)
+console.warn=(...args)=>{warnings.push(args)}
+try{
+ assert.equal(panels.resolve(done).at(-1)?.kind,'notice')
+ assert.equal(panels.getFailure('broken',done.id)?.error,failure)
+ assert.equal(panels.getFailure('broken',done.id)?.taskId,done.id)
+ assert.ok(presentConversation(restored.getSnapshot(),done.id,panels).turns.length>0)
+ panels.resolve(restored.getSnapshot().tasks.find(task=>task.id===next)!)
+ assert.equal(panels.getFailure('broken',done.id)?.error,failure)
+ assert.equal(otherPanels.getFailure('broken',done.id),undefined)
+ assert.equal(warnings.length,1)
+ assert.deepEqual(warnings[0],['Conversation panel resolver failed',{code:'resolver-failed',pluginId:'broken',taskId:done.id}])
+ broken=false
+ otherPanels.resolve(done)
+ removeOther()
+ assert.equal(panels.getFailure('broken',done.id)?.error,failure)
+ panels.resolve(done)
+ assert.equal(panels.getFailure('broken',done.id),undefined)
+}finally{console.warn=warn}
+removeBroken()
 removeReview();removeReview();unsubscribe()
 assert.equal(panels.getSnapshot().length,0)
-assert.equal(updates,2)
+assert.equal(updates,4)
 await upgrade.reset(true);assert.equal(upgrade.getSnapshot().tasks.length,0);assert.equal(upgrade.getSnapshot().conversationWork.length,0)
 model.dispose();restored.dispose();upgrade.dispose()
 console.log('PASS mock conversation streaming, optional goals/plans, question-only replies, plan revision, pause/stop, attachment boundaries and legacy recovery')

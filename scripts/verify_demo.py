@@ -42,7 +42,7 @@ def check(name):
     report["checks"].append(name)
     print("PASS " + name, flush=True)
 def screenshot(name):
-    wait("document.fonts.status === 'loaded'")
+    wait("document.fonts.status === 'loaded' && !document.querySelector('[data-markdown-loading]')")
     wait("document.getAnimations().every(animation=>animation.effect?.getTiming().iterations===Infinity || animation.playState==='finished' || (animation.playState==='paused' && animation.effect?.target?.closest('[data-home-art][data-motion=settled],.home-art[data-motion=settled],[data-motion=suspended]')))")
     command("screenshot", str(REPORTS / name))
     report["screenshots"].append(name)
@@ -54,7 +54,7 @@ def mobile(page="index", query=""):
     # These are direct-entry checks. A hash-only browser navigation can reuse a
     # cached uni-app page without onLoad; in-product navigation uses uni.reLaunch.
     command("reload")
-    wait("!!document.querySelector('.screen .bottom-nav') && document.querySelector('.screen').classList.contains('dark') === (JSON.parse(localStorage.getItem('team-harness.demo.v1') || '{}').theme === 'dark')")
+    wait("!!document.querySelector('.screen .topbar') && document.querySelector('.screen').classList.contains('dark') === (JSON.parse(localStorage.getItem('team-harness.demo.v1') || '{}').theme === 'dark')")
 def no_overflow():
     wait("Array.from(document.images).every(img=>img.complete&&img.naturalWidth>0)")
     assert evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "horizontal overflow"
@@ -107,7 +107,11 @@ try:
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'cancelled'")
     wait("window.lottie.getRegisteredAnimations().length === 0")
     check("actual typing animation, live reduced-motion preference and player disposal on stop")
-    click("重试")
+    # The stop transition changes transcript and footer geometry. Exercise the
+    # actual keyboard entry rather than clicking a moving pointer coordinate.
+    command("focus", "[data-testid=chat-transcript] [class*=retry] button")
+    command("press", "Enter")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].attempt === 2")
     command("reload")
     wait("window.__TEAM_APP__?.ready === true")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
@@ -274,7 +278,9 @@ try:
     check("Bot profile, machine files/logs/screen, connection failure, inbox and takeover lifecycle")
 
     desktop("task/task-demo")
+    wait("!document.querySelector('[data-markdown-loading]')")
     evaluate("document.querySelector('details summary').scrollIntoView({block:'center'})")
+    wait("document.querySelector('details summary').getBoundingClientRect().bottom<=document.querySelector('[data-chat-scroll]').getBoundingClientRect().bottom")
     command("click","details summary")
     command("fill", 'textarea[aria-label="回复当前任务"]', "请先检查行动按钮的表达")
     click("发送")

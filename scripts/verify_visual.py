@@ -46,7 +46,10 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                 no_overflow()
                 assert evaluate("Math.abs(document.querySelector('.topbar').getBoundingClientRect().height-56)<=1")
                 assert evaluate("getComputedStyle(document.querySelector('.screen')).fontFamily.includes('Segoe UI Variable Display')")
-                assert evaluate("document.querySelector('.bottom-nav').getBoundingClientRect().bottom<=innerHeight+1")
+                if page=='task':
+                    assert evaluate("!document.querySelector('.bottom-nav') && !document.querySelector('.workspace-bar')")
+                else:
+                    assert evaluate("document.querySelector('.bottom-nav').getBoundingClientRect().bottom<=innerHeight+1")
                 if width==390 and height==844:
                     clear_notice()
                     screenshot('manus-ui/mobile-'+page+'-'+theme+'.png')
