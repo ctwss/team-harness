@@ -8,7 +8,7 @@ DSH = ROOT.parent / "forma/deepseek-harness"
 HBUILDER = Path("/opt/HBuilderX/plugins/uniapp-cli-vite/node_modules")
 rows, texts = [], []
 def add(name, version, directory):
-    candidates = [directory / name for name in ("LICENSE", "LICENSE.txt", "LICENSE.md", "license", "LICENSE-MIT")]
+    candidates = sorted(path for path in directory.iterdir() if path.is_file() and path.name.lower() in {"license", "license.txt", "license.md", "license-mit", "license-mit.txt"})
     license_path = next((path for path in candidates if path.is_file()), None)
     if not license_path:
         raise RuntimeError("Missing runtime license text: " + name)
@@ -27,6 +27,14 @@ for name in ["react", "react-dom", "scheduler", "zustand", "immer", "clsx", "use
         directory = (desktop / "react-dom").resolve().parent.parent / "node_modules" / name
     manifest = json.loads((directory / "package.json").read_text())
     add(name, manifest["version"], directory)
+# Root lock owns Markdown runtime dependencies used by both clients and DSH.
+locked = json.loads((ROOT / "package-lock.json").read_text())
+for relative, package in sorted(locked["packages"].items()):
+    if not relative or package.get("dev"):
+        continue
+    directory = ROOT / relative
+    manifest = json.loads((directory / "package.json").read_text())
+    add(manifest["name"], manifest["version"], directory)
 for name in ["vue", "@vue/runtime-core", "@vue/runtime-dom", "@vue/reactivity", "@vue/shared", "@dcloudio/uni-h5", "@dcloudio/uni-shared", "@dcloudio/uni-components"]:
     directory = HBUILDER / name
     manifest = json.loads((directory / "package.json").read_text())

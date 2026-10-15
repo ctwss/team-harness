@@ -8,6 +8,7 @@ export const project = path.resolve(path.dirname(fileURLToPath(import.meta.url))
 export const reference = path.resolve(project, '../../../forma/deepseek-harness')
 export const revision = 'd743267388641bc76f17c45ce8b4c231aed1d32c'
 export const requireProject = createRequire(path.join(project, 'package.json'))
+export const markdownDependencies=Object.keys(JSON.parse(fs.readFileSync(path.resolve(project,'../../package.json'),'utf8')).dependencies)
 
 /** Resolve only explicit source faces from the pinned local checkout. */
 export const packages = new Map()

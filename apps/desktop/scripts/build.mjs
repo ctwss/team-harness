@@ -53,7 +53,7 @@ for (const [id, source, inject] of rows) {
     external: externals,
     plugins: [resolveSource()],
     define: browserDefines,
-    loader: { '.module.css': 'local-css', '.css': 'css' },
+    loader: { '.module.css': 'local-css', '.css': 'css', '.woff2':'dataurl', '.woff':'dataurl', '.ttf':'dataurl' },
     metafile: true,
   })
   const jsFile = result.outputFiles.find((file) => file.path.endsWith('.js'))

@@ -1,4 +1,13 @@
 export const words = {
+  "pluginUnavailable": "插件暂不可用",
+  "pluginUnavailableHint": "这部分内容暂时无法显示，你可以继续对话。",
+  "copyCode": "复制代码",
+  "codeBlock": "代码",
+  "wrapCode": "自动换行",
+  "unwrapCode": "保留原始行",
+  "footnotes": "注释",
+  "conversationEnvironment": "模型与执行位置",
+  "viewGoal": "查看目标与计划",
   "chatResult": "本轮成果",
   "chatResultReady": "可预览 · 待审核",
   "chatExecutionDetails": "执行详情",

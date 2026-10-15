@@ -8,6 +8,7 @@ import {
   checkReference,
   requireProject,
   platformFaces,
+  markdownDependencies,
 } from './reference.mjs'
 checkReference()
 const paths = {}
@@ -58,6 +59,14 @@ for (const name of ['zustand', 'immer', 'clsx', '@standard-schema/spec']) {
   paths[name] = [d]
   paths[`${name}/*`] = [path.join(d, '*')]
 }
+// Reference source resolves its dependencies through this delivery's pinned
+// runtime, just as the two bundlers do. Never mutate the reference checkout.
+for(const name of markdownDependencies){
+ paths[name]=[path.resolve(project,'../../node_modules',name)]
+ paths[name+'/*']=[path.resolve(project,'../../node_modules',name,'*')]
+}
+paths.mdast=[path.resolve(project,'../../node_modules/@types/mdast/index.d.ts')]
+paths.katex=[path.resolve(project,'../../node_modules/@types/katex/index.d.ts')]
 const options = {
   strict: true,
   noEmit: true,
@@ -75,7 +84,13 @@ const options = {
 }
 const shared = path.resolve(project, '../../packages/demo')
 const files = [...ts.sys.readDirectory(path.join(project, 'src'), ['.ts', '.tsx'], undefined, undefined), ...ts.sys.readDirectory(shared, ['.ts'], undefined, undefined)]
-const program = ts.createProgram(files, options)
+const compilerHost=ts.createCompilerHost(options)
+compilerHost.resolveModuleNames=(names,containingFile)=>names.map(name=>{
+ const direct=ts.resolveModuleName(name,containingFile,options,compilerHost).resolvedModule
+ if(direct||name.startsWith('.')||name.startsWith('/'))return direct
+ return ts.resolveModuleName(name,path.join(project,'src','__reference_dependencies__.ts'),options,compilerHost).resolvedModule
+})
+const program = ts.createProgram(files, options,compilerHost)
 const diagnostics = ts.getPreEmitDiagnostics(program)
 const owned = diagnostics.filter(
   (d) => !d.file || d.file.fileName.startsWith(path.join(project, 'src')) || d.file.fileName.startsWith(shared),
