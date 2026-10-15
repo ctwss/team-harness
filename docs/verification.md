@@ -4,7 +4,7 @@ status: implemented
 ---
 # 静态演示验证记录
 
-本记录对应 2026-10-15 的 AI 对话前端交付及任务页显示与结构复核，保留此前 Manus compact 主题、设置和动画成果。源码位于 apps/desktop、apps/mobile 与 packages/demo，独立静态输出位于 dist。项目没有初始化 Git，没有提交、推送、发布或部署。DSH 固定为 d743267388641bc76f17c45ce8b4c231aed1d32c，参考目录保持只读。
+本记录对应 2026-10-15 的 AI 对话前端交付及任务页显示与结构复核，保留此前 Manus compact 主题、设置和动画成果。源码位于 apps/desktop、apps/mobile 与 packages/demo，独立静态输出位于 dist。本次审查与交付以 Git 9bc6156 为基准。DSH 固定为 d743267388641bc76f17c45ce8b4c231aed1d32c，参考目录保持只读。
 
 下文既有统计保留前次交付记录；本轮 AI 对话结构的最终结果见末节。
 
@@ -52,6 +52,34 @@ uni-app x 已配置 Vapor，当前 HBuilderX Web 输出明确为 VDOM。本次�
 
 草稿和未发送附件按任务父链根 ID 隔离，桌面切换首页与已有会话、手机离开任务页后返回均可恢复各自输入；插件面板由可撤销贡献表驱动，桌面新增独立 `team.review` Cordis 插件，移动端使用相同的面板数据契约。任务对话与预览组件已从桌面 Workspace 分离，业务 mock 和既有成果契约未改。当前仍只交付前端演示，不执行真实插件动作。
 
-最新 `make docs-check`、`make test-demo`、`make build-demo`、`make verify-demo` 均通过。严格类型检查覆盖 38 个交付源码；上游 53 条诊断仍单独记录，手机 Web 编译沿用已记录的共享源码 rootDir、DOM 与 Transition 提示。启动图包含 5 个动态 Cordis 插件。最新 `reports/browser.json` 为 PASS，共 39 组检查、4551 个本地请求和 46 张截图；对话专项增加桌面草稿隔离与手机导航后草稿恢复检查。96 个页面、主题和视口组合、24 张完整截图及参考动画比较均通过。React Doctor 在本次修改的 6 个 TSX 文件中仅报告 2 条既有复杂度警告；由于项目没有 Git HEAD，`--scope changed` 无法运行，改用定向源码扫描。
+此前 `make docs-check`、`make test-demo`、`make build-demo`、`make verify-demo` 均通过。严格类型检查覆盖 38 个交付源码；上游 53 条诊断仍单独记录，手机 Web 编译沿用已记录的共享源码 rootDir、DOM 与 Transition 提示。启动图包含 5 个动态 Cordis 插件。当轮 `reports/browser.json` 为 PASS，共 39 组检查、4551 个本地请求和 46 张截图；对话专项增加桌面草稿隔离与手机导航后草稿恢复检查。96 个页面、主题和视口组合、24 张完整截图及参考动画比较均通过。React Doctor 在本次修改的 6 个 TSX 文件中仅报告 2 条既有复杂度警告；由于项目没有 Git HEAD，`--scope changed` 无法运行，改用定向源码扫描。
 
 React Doctor 0.9.18 的全目录扫描得分 43，包含生成的 `public/plugins` 诊断；手写 `src` 中有 Experience.tsx 的原有两条复杂度提示，以及本轮 Workspace.tsx 的两条复杂度提示，没有错误。当前仓库没有 Git HEAD，无法运行依赖 Git diff 的 scoped 模式；此结果是质量提示，不影响上述构建和浏览器验收。
+
+## 对话排版与轮次贡献验收
+
+本轮基于 Git 9bc6156 实施。presentConversation 统一拥有双端轮次顺序、按需计划、历史成果、插件和重试的投影；成果审核继续复用 isCurrentArtifact。桌面由任务 Slot 唯一声明消息扩展入口，插件 resolver 与 React 展示异常分别隔离；打开历史插件或成果时保留轮次归属，进入新轮次默认显示当前成果。移动端使用独立布局与受控贡献数据，未引入 React 或真实插件执行。
+
+桌面正文复用 DSH MarkdownText，解析、公式与高亮按需加载，主入口 JavaScript 未压缩大小由约 6.32 MB 降至 264 KB；这不表示正文依赖被移除。移动 Web 使用 CommonMark/GFM 数据树与递归展示组件，HTML 不执行，危险链接不成为导航。标题、引用、列表、代码、表格与任务列表已检查；代码复制、局部滚动、追加内容时保持已有节点、目标暂存/继续、回到末尾恢复跟随，以及 160px 长输入限制都有浏览器断言。手机详情隐藏全局导航和工作区栏，目标保留 44px 触控区域；真机软键盘和原生编译仍未验收。
+
+四张任务页完整截图逐张审阅后更新，旧图、前后 SHA-256 和原因保存在 reports/conversation-polish/baseline-before 与 baseline-review.json；其他二十张基线未修改，比较器仍只读。共享模型测试同时覆盖历史成果、可选计划、无目标问答、贡献撤销与 resolver 失败隔离。新增根依赖锁和运行依赖许可由构建维护，没有改写只读 DSH 参考及后台依赖缓存。
+
+最终 `make docs-check`、`make test-demo`、`make build-demo`、`make verify-demo` 均通过。严格类型检查覆盖 42 个交付源码，上游 53 条诊断仍单独记录；HBuilderX 保留共享源码 rootDir、DOM 和 Transition 的既有提示，新增 Markdown 的定义节点类型提示已修复。`reports/browser.json` 为 PASS，共 40 组检查、48 张截图；96 个页面/主题/视口组合、24 张完整截图、156 个参考动画样本及 Cordis 卸载通过。正常流程只有本地资源且无资源失败、控制台错误或未捕获异常。完整截图最大差异比例为 0.000959104938271605，低于 1% 阈值。React Doctor 的 changed 扫描得分 91，无新增问题；日志分别保存在 reports/conversation-build.log、conversation-verify.log、conversation-target.log 与 doctor-after.log。该轮验收时尚未提交，既有预览服务保留，测试浏览器和临时服务已退出。
+
+## open-claude-ui 输入区优化验收
+
+在既有未提交对话改动上继续实施，参考版本与选择归属 [参考依据](references.md#open-claude-ui-的输入与交互经验)。双端续聊改为单一编辑表面和紧凑环境入口，待发送附件保持单行横向滚动。桌面将环境栏、工具栏、提示与提交生命周期分开；移动 Web 由独立 ChatEditor 直接管理原生文本域，修复 uni-app 外层 composition 事件未到达守卫的问题。两端使用共享键盘策略，不按中文按钮名称互相查找。
+
+专项浏览器检查已覆盖 composition 生命周期中 isComposing=false 的回车、keyCode 229、模板插入后焦点恢复、五个长文件名附件的局部滚动，以及环境入口的键盘访问。共享测试覆盖普通 Enter、Shift/Ctrl/Alt/Meta、输入法与 / 触发边界。手机长草稿保持 160px 高度上限、44px 操作区域和 16px 续聊字号；当前是 Web 事件验证，尚未进行真机输入法、软键盘或原生端验收。
+
+四张任务页深浅主题截图已逐张审阅并更新，旧图、前后哈希和原因保存在 reports/open-claude-ui/baseline-before 与 baseline-review.json。其他二十张基线保留，比较器未修改。React Doctor changed 扫描为 91 分，无新增诊断；构建沿用 42 个交付源码的严格检查和单独记录的 53 条上游诊断，没有引入新的运行依赖。
+
+最终 `make docs-check`、`make test-demo`、`make build-demo`、`make verify-demo` 均通过；reports/browser.json 为 PASS，共 42 组检查、48 张截图和 4415 个本地请求。96 个页面/主题/视口组合、24 张完整截图、156 个参考动画样本及框架卸载检查通过；截图最大差异比例为 0.0031139871187264552，低于 1% 阈值。正常流程无外部请求、资源失败或未捕获错误。构建、浏览器与结构检查日志位于 reports/open-claude-build.log、open-claude-verify.log 和 open-claude-doctor.log；该轮验收时尚未提交。
+
+## 提交前审查与修复
+
+本次审查覆盖相对 9bc6156 的全部已跟踪及新增源码、依赖锁、许可证、文档与视觉基线。使用 codex review，显式指定 review_model=gpt-6-sol、model=gpt-6-sol、medium；实际审查头部与完整输出保存在 reports/precommit-review.log。专用审查期间未编辑源码，模型测试、双端构建与完整浏览器回归通过。
+
+审查指出 resolver 异常降级后缺少可诊断原因，现已由各注册表统一解析，并按插件与轮次保留所属内存诊断，并只向控制台记录错误码及关联 ID；不输出原始异常正文。另经最小样例复现并修复移动 Markdown 的嵌套引用定义遗漏及重复定义后项覆盖问题，补充解析与插件诊断隔离、恢复和日志边界的自动化断言。
+
+修复后 make test-demo、make docs-check 和 make build-demo 均通过；严格类型仍覆盖 42 个交付源码，53 条上游诊断单独保留。最终 Sol medium 针对性复核未发现可操作问题，见 reports/precommit-final-review.log；React Doctor changed 为 91 分，无新增问题。最终编译产物复用原有 verify_chat 专项执行双端对话回归，7 组检查通过，288 个请求全部为本地且无资源失败、控制台错误或未捕获异常，报告为 reports/precommit-chat.json；专项浏览器与临时服务已退出。完整审查时 make verify-demo 为 PASS，42 组检查、48 张截图、4595 个本地请求，24 张视觉基线最大差异为 0.0031139871187264552；此次修复没有修改截图或动画行为，沿用该完整比较。

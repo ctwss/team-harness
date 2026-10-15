@@ -32,7 +32,7 @@ DSH 的维护技能在这里是学习资料；其上游 fetch、发行、双语�
 | [生命周期教程](https://github.com/deepseek-ai/deepseek-harness/blob/d743267388641bc76f17c45ce8b4c231aed1d32c/docs/cordis-tutorial/02-lifecycle-and-effects.md) | 依赖驱动加载，注册和外部资源随插件释放 | [扩展边界](architecture.md#dsh-扩展) |
 | [testing.md](https://github.com/deepseek-ai/deepseek-harness/blob/d743267388641bc76f17c45ce8b4c231aed1d32c/docs/testing.md) | 验证真实入口和外部结果，只 mock 必要边界，测试拥有清理 | [验证策略](testing.md#测试分层) |
 
-上表是面向 Team Harness 的归纳与选择，不是 DSH 对本项目的兼容背书。DSH 的全量覆盖率门槛、包命名、发行机制、历史资料结构和具体工具链不原样移植；本项目按真实源码和风险增加必要检查。当前项目尚未初始化 Git，文档要求不意味着自动执行初始化、提交或远程写入。
+上表是面向 Team Harness 的归纳与选择，不是 DSH 对本项目的兼容背书。DSH 的全量覆盖率门槛、包命名、发行机制、历史资料结构和具体工具链不原样移植；本项目按真实源码和风险增加必要检查。提交与远程写入遵循用户当前授权。
 
 ## DSH 框架与现有领域
 
@@ -101,6 +101,16 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 2026-10-15（Asia/Hong_Kong）查阅 [Manus Projects](https://www.manus.im/features/projects)、[Claude Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) 和 [Genspark Super Agent](https://www.genspark.ai/helpcenter/super-agent) 官方页面。Manus 将项目上下文与任务集中组织；Claude 描述在对话旁查看和编辑成果；Genspark 区分会话中的工作文件与交付卡片。本项目据此保留紧凑工作区，把本轮实际 Artifact 的名称、版本与审核操作组合为成果卡。这里属于交互设计参考，没有接入或复制这些产品的服务、品牌与媒体。
 
 本地只读 DSH 的 `ui-chat/src/client/chat/TurnProcessNodeView.tsx`、`contract/turn-process.ts` 与 `ui-deliverables/src/client/PresentedFileCard.tsx` 提供更具体的结构依据：完成过程可折叠、未完成与失败过程保持诊断可见，成果信息与操作分离。Team Harness 在每轮消息内呈现步骤摘要，完成默认收起，运行、暂停、失败和停止默认展开；用户选择留在该轮 UI。状态仍由共享 mock 模型决定。Manus 4173 的 compact 几何和本地视觉资源继续作为原有外观基准。
+
+## open-claude-ui 的输入与交互经验
+
+2026-10-15（UTC）联网阅读 [open-claude-ui](https://github.com/Caho1/open-claude-ui) 的固定 revision `2834bc158a4849f21c97cbb2e0b10525f6e646f1`。该仓库提供独立组件示例，不作为本项目运行时依赖；README 对官方客户端逆向的表述属于作者说明，本项目只依据实际源码选择可用经验。
+
+[ChatComposer](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/code-examples/ChatComposer.tsx) 展示整体输入表面、自适应文本域和单行附件；[RichComposerWithMentions](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/code-examples/RichComposerWithMentions.tsx) 补充 composition 生命周期、isComposing 与 keyCode 229 的输入法保护，以及模板选择后回到输入框。Team Harness 据此收紧双端续聊编辑器的边界、环境入口与附件排列，并由共享 Web 适配器统一键盘策略；不增加示例中的模拟模型、Token 估算和未接入命令。
+
+[useClaudeScrollPinning](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/code-examples/useClaudeScrollPinning.ts)、[ScrollFadeContainer](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/code-examples/ScrollFadeContainer.tsx) 与 [useClaudeRovingFocus](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/code-examples/useClaudeRovingFocus.ts) 提供滚动与键盘组织的参考。现有跟随控制和 DSH Menu 已有对应职责，继续复用；没有叠加另一套滚动 hook、焦点引擎或正文渐隐遮罩。品牌、配色及动效保持当前主题。
+
+仓库 [LICENSE](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/LICENSE) 为 MIT。本轮只参考交互方法，自行实现双端调整，没有引入其组件源码、图片、字体、音频或其他资源。
 
 ## 调查证据如何使用
 

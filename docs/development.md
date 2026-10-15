@@ -14,6 +14,8 @@ DSH 参考检出为 /data/code/personal/forma/deepseek-harness，固定 revision
 
 本机后台 node_modules 是指向既有演示依赖缓存的符号链接，仅用于读取。不要在该链接上运行实际安装。需要独立安装时，在没有此缓存链接的新副本中进入 apps/desktop，执行 pnpm install --frozen-lockfile；锁文件已生成并检查，独立依赖安装尚未在本轮验证。
 
+根目录 package.json/package-lock.json 锁定移动 GFM 解析及桌面 DSH Markdown 所需依赖。在根目录执行 `npm ci --ignore-scripts --no-audit --no-fund` 恢复独立依赖树；本轮已执行安装并完成双端构建。它与只读后台缓存分开，不向缓存链接或上游参考安装依赖。
+
 移动构建使用 /opt/HBuilderX 中已有的 uniapp-cli-vite 与内置 Node。默认编译器版本 5.26，Web 输出 VDOM；工程开启 Vapor，原生编译后续验证。移动模块说明和入口见 [apps/mobile](../apps/mobile/README.md)。
 
 浏览器回归需要 PATH 中可运行的 agent-browser 和 Chrome。本机已具备，验证脚本不自动下载浏览器或安装工具。
