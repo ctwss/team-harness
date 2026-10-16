@@ -1,3 +1,4 @@
+import {taskStatusLabel} from '../../../../packages/demo/conversation/presentation'
 import { useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { UIProps } from '../framework/ui-face'
@@ -48,18 +49,6 @@ export function MachineDetail(props:UIProps){
  {tab==='terminal'&&<><p className={css.muted}>{text('sampleTerminal')}</p><pre className={css.terminal}>{'$ workspace '+machine.path+'\n[demo] '+text(machine.connected?'ready':'offline')+'\n'+tasks.map(task=>'['+text(task.status)+'] '+task.title+'\n  '+text('attempt')+': '+task.attempt).join('\n')}</pre></>}
  {tab==='screen'&&<><div className={css.screen}><div className={css.screenBar}><i/><i/><i/><span>{text('screenSample')}</span></div><div className={css.screenBody}><Icon name="build" size={38}/><h2>Starlight workspace</h2><p>{machine.control==='human'?text('controlHuman'):machine.control==='requested'?text('controlHint'):text('controlIdle')}</p><code>{machine.path}</code></div></div><div className={css.actions}>{machine.control==='idle'?<Button variant="outline" disabled={!machine.connected} onClick={()=>void props.control(machine.id,'request')}>{text('requestControl')}</Button>:machine.control==='requested'?<Button variant="primary" disabled={!machine.connected} onClick={()=>void props.control(machine.id,'take')}>{text('takeControl')}</Button>:<Button variant="primary" disabled={!machine.connected} onClick={()=>void props.control(machine.id,'release')}>{text('releaseControl')}</Button>}</div></>}
  </section></div>
-}
-export function TaskWorkspace(props:UIProps&{taskId:string}){
- const [tab,setTab]=useState<Word>('taskDiscussion'),[draft,setDraft]=useState('')
- const data=props.useData(s=>s),task=data.tasks.find(t=>t.id===props.taskId)
- if(!task)return null
- const artifact=data.artifacts.find(a=>a.id===task.artifactId),previous=data.artifacts.find(a=>a.id===task.previousArtifactId)
- const messages=data.messages.filter(m=>m.taskId===task.id)
- return <section className={css.taskWorkspace}><div className={css.tabs} role="tablist" aria-label={text('taskContext')}>{(['taskDiscussion','changes','deliverables'] as const).map(key=><button key={key} id={'task-tab-'+key} aria-controls="task-panel" role="tab" aria-selected={tab===key} onClick={()=>setTab(key)}>{text(key)}</button>)}</div><div id="task-panel" role="tabpanel" aria-labelledby={'task-tab-'+tab}>
- {tab==='taskDiscussion'&&<><p className={css.muted}>{text('taskNote')}</p>{messages.map(m=><article className={css.message} key={m.id}><strong>{m.author}</strong><p>{m.content}</p></article>)}<div className={css.reply}><textarea aria-label={text('taskReply')} placeholder={text('taskNote')} maxLength={2000} value={draft} onChange={e=>setDraft(e.target.value)}/><Button variant="outline" disabled={!draft.trim()} onClick={async()=>{if(await props.message(draft,task.id))setDraft('')}}>{text('send')}</Button></div></>}
- {tab==='changes'&&<><p className={css.muted}>{text('safeScenario')} · src/App.tsx</p><pre className={css.diff}><span>- {'<h1>'}{previous?.presentation?.headline??previous?.title??text('previewTitle')}{'</h1>'}</span>{'\n'}<strong>+ {'<h1>'}{artifact?.presentation?.headline??artifact?.title??text('waiting')}{'</h1>'}</strong>{'\n'}<span>- {'<button>'}{previous?.presentation?.action??text('previewAction')}{'</button>'}</span>{'\n'}<strong>+ {'<button>'}{artifact?.presentation?.action??text('previewAction')}{'</button>'}</strong></pre>{artifact&&<Button variant="outline" onClick={()=>{props.actions.selected(artifact.id);props.actions.preview(true)}}>{text('reviewFeedback')}</Button>}</>}
- {tab==='deliverables'&&<><p className={css.muted}>{text('revisionHistory')}</p>{previous&&<article className={css.version}><span>v{previous.version} · {text('previousVersion')}</span><p>{previous.title}</p><Button variant="outline" onClick={()=>{props.actions.selected(previous.id);props.go({page:'artifacts'})}}>{text('open')}</Button></article>}{artifact?<article className={css.version}><span>v{artifact.version} · {text('currentVersion')}</span><p>{artifact.title}</p><Button variant="outline" data-preview-open={artifact.id} onClick={()=>{props.actions.selected(artifact.id);props.actions.preview(true)}}>{text('open')}</Button></article>:<p>{text('waiting')}</p>}</>}
- </div></section>
 }
 export function ReviewPanel(props:UIProps&{artifact:Artifact;target:FeedbackTarget;onTarget:(target:FeedbackTarget)=>void}){
  const {artifact,target,onTarget:setTarget}=props

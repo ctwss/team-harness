@@ -1,0 +1,22 @@
+<template>
+   <view class="page task-page">
+    <template v-if="conversation">
+     <Chat v-if="conversation" :key="conversation.key" :turns="conversation.turns" :timeline="conversation.timeline" :scope="conversation.key" :dark="dark" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="trigger=>emit('plan',trigger)" @plugin="(taskId,trigger)=>emit('plugin',taskId,trigger)" @retry="key=>emit('retry',key)" @preview="artifact=>emit('preview',artifact)" @develop="(taskId,command)=>emit('develop',currentTask?.id??taskId,command)"/>
+     <button v-if="currentTask?.development&&['queued','running'].includes(currentTask.status)&&conversation?.turns.some(turn=>!!turn.task.artifactId)" role="button" tabindex="0" @keydown="activateButton" class="outline wide" @click="emit('previewLive')">{{t('devOpen')}} · {{t('devGenerating')}}</button>
+     <view v-if="currentTask?.pausedAt!==undefined" class="error"><text>{{t('waitingControl')}}</text><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="emit('machine',currentTask?.machineId??'')">{{t('machineWorkspace')}}</button></view>
+
+    </template><view v-else class="empty"><text>{{t('missing')}}</text><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="emit('home')">{{t('returnHome')}}</button></view>
+   </view>
+</template>
+<script setup>
+import {activateWebButton as activateButton} from '../../../../packages/demo/web-ui'
+import Chat from './Chat.uvue'
+import {text as t} from '../../../../packages/demo/i18n'
+import type {Task,Artifact} from '../../../../packages/demo/model'
+import type {presentConversation} from '../../../../packages/demo/conversation/presentation'
+import type {DevelopmentCommand} from '../../../../packages/demo/development'
+defineProps<{conversation:ReturnType<typeof presentConversation>|undefined;currentTask?:Task;dark:boolean}>()
+const emit=defineEmits<{edit:[value:string];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];preview:[artifact:Artifact];previewLive:[];develop:[id:string,command:DevelopmentCommand];machine:[id:string];home:[]}>()
+</script>
+
+<style src="../web/workspace-controls.css"></style>

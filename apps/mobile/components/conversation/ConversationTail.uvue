@@ -1,0 +1,27 @@
+<template>
+ <view v-if="items.length" class="conversation-tail">
+  <template v-for="item in items" :key="item.kind==='artifact'?item.artifact.id:item.kind==='plugin'?item.view.id:item.kind">
+   <button v-if="item.kind==='plan'" role="button" tabindex="0" @keydown="activateWebButton" class="plan-link" data-testid="conversation-plan" :aria-label="t('workDetails')" @click="emit('plan',$event.currentTarget)"><Icon name="tasks" :size="16"/><view><text>{{t('plan')}} · v{{item.plan.revision}}</text><text class="plan-summary">{{item.plan.summary}}</text></view><text class="plan-open">{{t('workDetails')}}</text><Icon name="chevron" :size="14"/></button>
+   <view v-else-if="item.kind==='retry'" class="retry"><text v-if="item.failed">{{t('failure')}}</text><button role="button" tabindex="0" @keydown="activateWebButton" class="outline" @click="emit('retry',item.taskId)">{{t('retry')}}</button></view>
+   <DevelopmentCard v-else-if="item.kind==='artifact'&&item.artifact.development" :artifact="item.artifact" :current="item.current" :decision="item.decision" @preview="emit('preview',item.artifact)" @develop="command=>emit('develop',item.artifact.taskId,command)"/>
+   <TaskResult v-else-if="item.kind==='artifact'" :artifact="item.artifact" :current="item.current" @preview="emit('preview',item.artifact)"/>
+   <ConversationExtension v-else-if="item.kind==='plugin'" :view="item.view" @open="emit('plugin',$event)"/>
+  </template>
+ </view>
+</template>
+<script setup>
+import type {ConversationTail} from '../../../../packages/demo/conversation/presentation'
+import type {Artifact} from '../../../../packages/demo/model'
+import {text as t} from '../../../../packages/demo/i18n'
+import type {DevelopmentCommand} from '../../../../packages/demo/development'
+import DevelopmentCard from '../artifacts/DevelopmentCard.uvue'
+import TaskResult from '../artifacts/TaskResult.uvue'
+import ConversationExtension from './ConversationExtension.uvue'
+import Icon from '../Icon.uvue'
+import {activateWebButton} from '../../../../packages/demo/web-ui'
+defineProps<{items:ConversationTail[]}>()
+const emit=defineEmits<{plan:[trigger:EventTarget|null];plugin:[trigger:EventTarget|null];retry:[id:string];preview:[artifact:Artifact];develop:[id:string,command:DevelopmentCommand]}>()
+</script>
+<style scoped>
+.conversation-tail{min-width:0;margin-top:16px}.plan-link{display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;text-align:left;min-height:52px;margin:0;padding:12px 0;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--secondary)}.plan-link>view{flex:1;min-width:0}.plan-link>view>text{display:block;font-size:13px;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plan-link .plan-summary{font-size:12px;line-height:20px;color:var(--muted)}.plan-open{font-size:12px;white-space:nowrap}.retry{margin:12px 0}.retry>text{display:block;color:var(--error);font-size:13px;line-height:22px;margin-bottom:8px}
+</style>

@@ -76,6 +76,13 @@
         "navigationStyle": "custom",
         "navigationBarTitleText": "Team Harness"
       }
+    },
+    {
+      "path": "pages/customize/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Team Harness"
+      }
     }
   ],
   "globalStyle": {

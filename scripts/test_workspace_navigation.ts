@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import {seed,type Task} from '../packages/demo/model'
+import {conversationList,customizeSection,isCustomizePage,primaryNavigation,routePages} from '../packages/demo/workspace-navigation'
+const data=seed(),sample=data.tasks[0]
+const task=(id:string,parentTaskId:string|undefined,started:number,prompt=id):Task=>({...sample,id,title:id,prompt,parentTaskId,started,events:[],answer:'回复 '+id})
+const turns=[task('followup','root',30,'修改登录页面'),task('root',undefined,10,'设计首页'),task('branch','root',40),task('other',undefined,20)]
+const list=conversationList({tasks:turns})
+assert.equal(list.length,2)
+assert.equal(list[0].id,'root');assert.equal(list[0].latestId,'branch');assert.equal(list[0].title,'root')
+assert.ok(list[0].search.includes('修改登录页面'));assert.ok(list[0].search.includes('设计首页'))
+assert.equal(conversationList({tasks:[...turns].reverse()})[0].latestId,'branch')
+assert.deepEqual(conversationList({tasks:[]}),[])
+assert.equal(conversationList({tasks:[task('orphan','missing',10)]})[0].id,'orphan')
+assert.equal(conversationList({tasks:[task('cycle-a','cycle-b',10),task('cycle-b','cycle-a',20)]}).length,1)
+const long=Array.from({length:1000},(_,i)=>task('turn-'+i,i?'turn-'+(i-1):undefined,i))
+assert.equal(conversationList({tasks:long.reverse()})[0].latestId,'turn-999')
+const sameTime=Array.from({length:50},(_,i)=>task('turn-'+i,i?'turn-'+(i-1):undefined,0))
+assert.equal(conversationList({tasks:sameTime.reverse()})[0].latestId,'turn-49')
+const activeBranch=task('active','root',20);activeBranch.events=[{status:'succeeded',at:50}]
+assert.equal(conversationList({tasks:[...turns,activeBranch]})[0].latestId,'active')
+assert.equal(customizeSection('machines','bots'),'environments')
+assert.equal(customizeSection('infrastructure'),'environments')
+assert.equal(customizeSection('customize','invalid'),'bots')
+assert.equal(customizeSection('customize','resources'),'environments')
+assert.equal(customizeSection('customize','connectors'),'connectors')
+assert.ok(isCustomizePage('team'));assert.ok(isCustomizePage('machines'));assert.ok(!isCustomizePage('task'))
+assert.deepEqual(primaryNavigation.map(item=>item.page),['tasks','artifacts'])
+for(const page of ['overview','team','machines','infrastructure','activity','task','share','customize'])assert.ok(routePages.includes(page as typeof routePages[number]))
+console.log('PASS workspace navigation ownership, conversation grouping, latest branch, search, legacy orphans/cycles and 1000-turn ancestry')

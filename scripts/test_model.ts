@@ -6,9 +6,9 @@ const memory = ():StoragePort => {
  return {getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
 }
 let now=10000
-const storage=memory(), model=new DemoModel(storage,()=>now,false)
-const first=await model.create('验证任务','developer','workstation')
-assert.equal(await model.create('验证任务','developer','workstation'),first)
+const storage=memory(), model=new DemoModel(storage,()=>now,false,false)
+const first=await model.create('生成验证文档，需要审核','developer','workstation')
+assert.equal(await model.create('生成验证文档，需要审核','developer','workstation'),first)
 assert.equal(model.getSnapshot().tasks.filter(task=>task.id===first).length,1)
 now+=2100;model.advance()
 assert.equal(model.getSnapshot().tasks[0].status,'running')
@@ -42,14 +42,14 @@ await model.bot('developer')
 await assert.rejects(model.create('已停用 Bot','developer','workstation'))
 await model.bot('developer')
 const recovery=await model.create('刷新恢复','developer','workstation')
-const restored=new DemoModel(storage,()=>now,false)
+const restored=new DemoModel(storage,()=>now,false,false)
 now+=8100;restored.advance()
 assert.equal(restored.getSnapshot().tasks.find(t=>t.id===recovery)?.status,'succeeded')
 await restored.reset(true)
 assert.equal(restored.getSnapshot().tasks.length,0)
 assert.equal(restored.getSnapshot().shares.length,0)
 const malformed=memory();malformed.setItem(STORAGE_KEY,'{"schema":2}')
-assert.throws(()=>new DemoModel(malformed,()=>now,false))
+assert.throws(()=>new DemoModel(malformed,()=>now,false,false))
 assert.doesNotThrow(()=>assertGraphDependencies([{id:'a',inject:[]},{id:'b',inject:['a']}]))
 assert.throws(()=>assertGraphDependencies([{id:'a',inject:['missing']}]),/Missing plugin dependency/)
 assert.throws(()=>assertGraphDependencies([{id:'a',inject:['b']},{id:'b',inject:['a']}]),/cycle/)
@@ -58,7 +58,7 @@ console.log('PASS mock transitions, duplicate handling, stop/retry, failure, fro
 
 
 // Review is version-bound, repeatable and does not mutate an earlier shared artifact.
-const reviewStorage=memory(),review=new DemoModel(reviewStorage,()=>now,false)
+const reviewStorage=memory(),review=new DemoModel(reviewStorage,()=>now,false,false)
 const v1=review.getSnapshot().artifacts[0]
 const original=JSON.stringify(v1)
 const frozenShare=await review.share(v1.id)
@@ -69,11 +69,12 @@ await assert.rejects(review.approve(v1.taskId),/反馈/)
 const revision=await review.revise(v1.id,'developer')
 assert.equal(await review.revise(v1.id,'developer'),revision)
 await assert.rejects(review.feedback(v1.id,'hero','另一条反馈'))
-const reloaded=new DemoModel(reviewStorage,()=>now,false)
+const reloaded=new DemoModel(reviewStorage,()=>now,false,false)
 now+=8100;reloaded.advance()
 const revisedTask=reloaded.getSnapshot().tasks.find(t=>t.id===revision)!
 const v2=reloaded.getSnapshot().artifacts.find(a=>a.id===revisedTask.artifactId)!
 assert.equal(v2.version,2)
+assert.equal(v2.reviewRequired,v1.reviewRequired,'revision retains the explicit review requirement')
 assert.equal(v2.previousArtifactId,v1.id)
 assert.equal(v2.presentation?.action,'开启团队协作')
 assert.equal(reloaded.getSnapshot().feedback[0].status,'resolved')
@@ -109,7 +110,7 @@ delete old.feedback
 for(const machine of old.machines){delete machine.control;delete machine.connectionError}
 for(const bot of old.bots){delete bot.collaborators;delete bot.defaultMachineId;delete bot.responsibility;delete bot.memory}
 reviewStorage.setItem(STORAGE_KEY,JSON.stringify(old))
-const migrated=new DemoModel(reviewStorage,()=>now,false)
+const migrated=new DemoModel(reviewStorage,()=>now,false,false)
 assert.equal(migrated.getSnapshot().bots[0].collaborators.length,2)
 assert.equal(migrated.getSnapshot().machines[0].control,'idle')
 assert.equal(migrated.getSnapshot().tasks.length,old.tasks.length)
@@ -117,7 +118,7 @@ review.dispose();reloaded.dispose();migrated.dispose()
 console.log('PASS version-bound feedback, repeat submission, frozen prior share, revised preview, exact review, task replies, takeover pause/resume and additive data upgrade')
 
 // A runtime is one Agent on one machine, independent of the long-lived Bot.
-const connectionStorage=memory(),connections=new DemoModel(connectionStorage,()=>now,false)
+const connectionStorage=memory(),connections=new DemoModel(connectionStorage,()=>now,false,false)
 assert.equal(connections.getSnapshot().runtimes.filter(r=>r.machineId==='workstation').length,3)
 assert.equal(preferredMachine(connections.getSnapshot(),'developer'),'remote')
 assert.equal(executionBlock(connections.getSnapshot(),'designer','remote'),'runtimeMissing')
@@ -144,10 +145,22 @@ delete legacy.runtimes
 for(const machine of legacy.machines){delete machine.host;delete machine.link}
 for(const task of legacy.tasks)delete task.runtimeId
 connectionStorage.setItem(STORAGE_KEY,JSON.stringify(legacy))
-const upgraded=new DemoModel(connectionStorage,()=>now,false)
+const upgraded=new DemoModel(connectionStorage,()=>now,false,false)
 assert.equal(upgraded.getSnapshot().tasks.find(t=>t.id==='task-demo')?.runtimeId,'runtime-local-codex')
 assert.equal(upgraded.getSnapshot().machines.length,legacy.machines.length)
 connections.dispose();upgraded.dispose()
 console.log('PASS per-machine Agent runtimes, readiness gates, remote binding, duplicate connections, input boundaries and legacy runtime inference')
 
 await import('./test_chat')
+
+await import('./test_development')
+
+await import('./test_navigation')
+
+await import('./test_workspace_navigation')
+await import('./test_connectors')
+
+await import('./test_collaboration')
+await import('./test_showcase')
+
+await import("./test_artifact_views")

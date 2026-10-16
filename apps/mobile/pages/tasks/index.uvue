@@ -1,7 +1,7 @@
-<template><Workspace initial-page="tasks" :initial-id="id" /></template>
+<template><Workspace initial-page="tasks" :initial-search="search" :initial-id="id" /></template>
 <script setup>
 import Workspace from '../../components/Workspace.uvue'
-const id=ref('')
-onLoad(options=>{id.value=options?.id??''})
+const id=ref(''),search=ref(false)
+onLoad(options=>{id.value=options?.id??'';search.value=options?.search==='1'})
 </script>
 

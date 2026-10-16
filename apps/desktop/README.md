@@ -10,7 +10,7 @@ status: implemented
 
 src/main.ts 使用原始 Modules、bootClient 和 mountClient 启动。scripts/reference.mjs 固定参考版本及显式源码解析，共享 React、Cordis 和 store 实例。scripts/build.mjs 输出 WebBootGraph 与五个本地动态 bundle：Renderer、mock、导航、UI 和审阅插件。缺失依赖、循环和资源加载失败会报告启动错误。
 
-src/plugins/mock.ts 管理业务模型及销毁；navigation.ts 管理 hash；ui.tsx 注册 Slots、字典、主题和交互 store。src/ui/Workspace.tsx 组合页面外壳，src/ui/Experience.tsx 提供成员与机器详情、待处理、任务上下文和版本审核组件。它们通过 Renderer 绑定 hooks 和回调获取数据，继续组合独立基础组件。基础组件和 Dock 尺寸能力只解析已知源文件，不引入上游业务插件内部界面。预览宽度使用 DSH clampSizes 约束，默认占工作区 45%，两侧至少 320px；分隔条支持拖动、左右键及 Home/End。
+src/plugins/mock.ts 管理业务模型及销毁；navigation.ts 管理 hash；ui.tsx 注册 Slots、字典、主题和交互 store。src/ui/Workspace.tsx 组合页面外壳，src/ui/Experience.tsx 提供成员与机器详情、待处理、任务上下文和版本审核组件。它们通过 Renderer 绑定 hooks 和回调获取数据，继续组合独立基础组件。基础组件和 Dock 尺寸能力只解析已知源文件，不引入上游业务插件内部界面。预览宽度使用 DSH clampSizes 约束，首次打开占工作区 55%，两侧至少 320px；分隔条支持拖动、左右键及 Home/End。
 
 入口为 /desktop/#/overview，另有 inbox、tasks、team、team/:id、machines、machines/:id、infrastructure、artifacts、activity、settings、task/:id、share/:id。详情可直接打开和刷新，不存在的对象显示返回入口。Ctrl/Cmd+K 打开任务搜索；Enter 提交，Shift+Enter 换行；Escape 关闭成果面板；预览关闭有过渡，焦点恢复到对应入口。重置使用 DSH Modal 和 Manus 主题，保留焦点约束与恢复。系统字体、SVG 图标与动画参数由共享模块拥有。选择器复用 DSH Menu；设计、实施与审核使用独立页签。页面、任务缺失与分享失效有返回入口。
 
@@ -28,20 +28,38 @@ node scripts/build.mjs
 
 模型与恢复语义见 [共享 mock](../../packages/demo/README.md)。后台本轮 strict 检查涵盖本项目及共享源码；不改变上游 53 条参考诊断。
 
-Connections.tsx 提供 Agent 连接列表、演示连接表单和复用的运行时列表；Bot 选择和任务派发按共享匹配规则确定执行位置，任务详情显示实际运行时与目录。
+Connections.tsx 提供运行环境列表、演示连接表单和复用的运行时列表；Bot 选择和任务派发按共享匹配规则确定执行位置，任务详情显示实际运行时与目录。
 
-首页输入区分为执行环境栏和白色编辑器：上层选择机器及当前项目，下层以圆形按钮提供附件/模板、Bot、会话上下文和发送。空输入时按 / 打开模板菜单；语音入口明确禁用，未连接麦克风。项目菜单只列当前演示项目，不创建额外项目数据。右上“打开工作区”显示带标签栏的启动面板，入口跳转现有成果、Agent 连接、基础设施和讨论；任务预览沿用同一标签栏、Dock 和审核逻辑。
+首页输入区分为运行环境栏和白色编辑器：上层选择机器，下层提供附件、Bot、连接器、会话上下文和发送。空输入时按 / 打开文件菜单，语音入口明确禁用；Bot 与运行环境选择器提供管理跳转。当前范围由工作空间提供，不展示单选项目菜单。成果通过卡片主动打开，功能导航使用侧栏，不再保留右侧启动器。
 
 Settings.tsx 是仅接收数据与回调的展示组件，使用 Settings.module.css 的分栏窗口、设置搜索、分组行和主题缩略图。侧栏按分组定位，搜索同时匹配设置名称和相关操作；重置继续由外壳的 DSH Modal 确认。设置与工作区没有新增业务服务或持久化模型。
 
 菜单以 150ms 淡入、4px 位移和 0.98→1 缩放开启，继续由 DSH Menu 管理定位、键盘与关闭卸载。编辑器采用参考的 8% 静态、20% 聚焦黑色边框和 12px/32px 柔和阴影，深色对应独立语义变量；设置搜索在键盘聚焦时显示边框反馈。关闭菜单仍遵循 DSH 的条件卸载，没有增加另一套菜单生命周期实现。
 
-Chat.tsx 用普通 props 展示共享 presentConversation 生成的轮次，正文复用 DSH MarkdownText 的 CommonMark/GFM、增量解析、代码高亮与复制，framework/Markdown.tsx 在需要正文时才加载解析、公式和高亮依赖；同一节点承载生成中、完成、停止和失败状态。回复逐步显示时跟随最新位置，用户上滚后暂停跟随，并提供回到最新消息。用户与回复都可复制，用户消息可编辑回草稿；停止按钮与任务服务共用，结束后通过底部输入继续对话。原任务讨论、变更和成果标签收进“任务上下文与审核”，保留原业务。输入法组合输入不提交，Shift+Enter 换行，运行中可编辑草稿但不排队发送。
+features/conversation/Chat.tsx 用普通 props 展示共享 presentConversation 生成的轮次，正文复用 DSH MarkdownText 的 CommonMark/GFM、增量解析、代码高亮与复制，framework/Markdown.tsx 在需要正文时才加载解析、公式和高亮依赖；同一节点承载生成中、完成、停止和失败状态。回复逐步显示时跟随最新位置，用户上滚后暂停跟随，并提供回到最新消息。用户与回复都可复制，用户消息可编辑回草稿；停止按钮与任务服务共用，结束后通过底部输入继续对话。计划、文件、插件与运行详情由顶部上下文入口打开，历史讨论按作者插入统一时间线，新增留言与需求使用底部输入。输入法组合输入不提交，Shift+Enter 换行，运行中可编辑草稿、发送定向给人的留言，新的 Bot 请求不排队发送。
 
 useChatFiles.ts 管理本地文件读取与卸载后不再发布；输入支持选择、拖放和文件粘贴，附件可查看文本摘录并移除。ComposerContext.tsx 通过 DSH Modal 展示当前 Bot、执行位置和附件说明，管理焦点及恢复。附件与回复契约由 [共享 mock](../../packages/demo/README.md#ai-对话与本地附件)拥有。交互参考只读 DSH 的 InputBar、AssistantNodeView、MessageIconActions 与 TurnProcessNodeView，不加载其真实 Session、模型、文件服务或其他业务插件内部组件。
 
-Composer.tsx 与 Composer.module.css 独立拥有桌面输入、执行环境选择、附件和发送状态，Workspace 只组合首页与任务页；ComposerContext 使用同一输入区样式。任务页使用固定紧凑标题和居中的阅读栏，每轮 Chat 内由 TaskActivity 显示活动摘要与可展开的执行位置，会话计划卡片与输入区上方的目标条按需出现；右侧面板可切换计划、附件、演示插件和成果。TaskResult 从实际成果对象显示标题、版本、预览与审核入口。失败详情默认展开，其余状态默认收起；手动选择不会被模型刷新覆盖。聊天活动文案和暂停语义来自共享 chat.ts，不再由两端各自组合状态条件。
+Composer.tsx 与 Composer.module.css 独立拥有桌面输入、执行环境选择、附件和发送状态，Workspace 只组合首页与任务页；ComposerContext 使用同一输入区样式。任务页使用固定紧凑标题和居中的阅读栏，每轮 Chat 内由 TaskActivity 显示活动摘要与可展开的执行位置，会话计划卡片与输入区上方的目标条按需出现；右侧面板可切换计划、附件、演示插件和成果。TaskResult 从实际成果对象显示标题、版本、预览与审核入口。失败详情默认展开，其余状态默认收起；手动选择不会被模型刷新覆盖。聊天活动文案和暂停语义来自共享 conversation/presentation.ts，不再由两端各自组合状态条件。
 
-会话草稿和未发送附件按任务父链的根 ID 保存在界面 store 中，`new` 单独保存首页草稿；切换任务或轮次不会串入其他会话。ConversationWorkspace.tsx 拥有任务对话和右侧预览，Workspace.tsx 保留页面路由、通用页面与布局。team.review 是独立 Cordis 插件，通过 teamConversationPanels 服务注册可撤销的演示面板；其他桌面插件可按同一前端契约贡献面板及消息内摘要。team.conversation.extension 由任务入口唯一声明，审阅插件通过真实 DSH keyed Slot 注册组件，ctx.effect 管理数据贡献撤销；resolver 异常与 React 展示异常分别隔离。Contribution 的 surfaces 控制 inline/panel 位置，actions 为受控草稿动作。历史轮次按自身成果打开插件详情，后续请求不会替换旧卡片；面板只有草稿建议，没有真实 DSH Session 或插件执行。
+会话草稿和未发送附件按任务父链的根 ID 保存在界面 store 中，`new` 单独保存首页草稿；切换任务或轮次不会串入其他会话。features/conversation/ConversationPage.tsx 组合任务对话，features/artifacts/ArtifactWorkspace.tsx 作为 DSH 预览插槽入口拥有版本与通用操作，Workspace.tsx 保留页面路由、通用页面与布局。team.review 是独立 Cordis 插件，通过 teamConversationPanels 服务注册可撤销的演示面板；其他桌面插件可按同一前端契约贡献面板及消息内摘要。team.conversation.extension 由任务入口唯一声明，审阅插件通过真实 DSH keyed Slot 注册组件，ctx.effect 管理数据贡献撤销；resolver 异常与 React 展示异常分别隔离。Contribution 的 surfaces 控制 inline/panel 位置，actions 为受控草稿动作。历史轮次按自身成果打开插件详情，后续请求不会替换旧卡片；面板只有草稿建议，没有真实 DSH Session 或插件执行。
 
-续聊输入区使用单一 20px 圆角编辑表面与紧凑环境入口，不再显示不可切换的首页选择器和禁用语音按钮。ComposerEnvironment 和 ComposerToolbar 分别拥有环境栏和工具布局，useComposerSubmission 管理提交锁与异步状态释放，Composer 组合附件读取及草稿，ChatEditor 拥有文本域与 composition 生命周期；模板通过 Select 的原生触发器引用打开，不依赖中文文案查询 DOM。待发送附件单行横向滚动；共享 composerShortcut 处理输入法确认回车、换行和 / 模板入口，Ctrl/Alt/Meta 组合交给浏览器。
+续聊输入区使用单一 20px 圆角编辑表面与协调者选择，不再显示不可切换的首页选择器和禁用语音按钮。ComposerEnvironment 和 ComposerToolbar 分别拥有起始页环境栏和工具布局，useComposerSubmission 管理提交锁与异步状态释放，Composer 组合附件读取及草稿，ChatEditor 拥有文本域与 composition 生命周期；模板通过 Select 的原生触发器引用打开，不依赖中文文案查询 DOM。待发送附件单行横向滚动；共享 composerShortcut 处理输入法确认回车、换行和 / 模板入口，Ctrl/Alt/Meta 组合交给浏览器。
+
+软件开发场景由 DevelopmentCard、DevelopmentWorkspace 和 DevelopmentApp 分别拥有消息内决策、阶段工作区与本地交互页面。三套设计方向、全部页面、交互预览、元素批注和版本选择沿用 Manus 紧凑灰阶外壳；样例应用内部可展示独立配色。阶段和变化来自 [共享模型](../../packages/demo/README.md#软件开发场景)，React 组件只管理当前页面、预览尺寸与尚未保存的输入。
+
+对话采用唯一输入框、顶部上下文入口与主动打开的统一成果容器。历史轮次定位及窄屏行为见 [演示范围](../../docs/demo.md#对话布局与历史定位)，当前验证范围见 [验证记录](../../docs/verification.md)。
+
+## 工作空间导航
+
+侧栏由独立导航组件消费共享导航描述；路由集合仍用于解析和 DSH Slots 注册，不直接生成菜单。自定义页组织 Bot、连接器和运行环境，资源通过运行环境的二级入口访问；旧详情地址继续可用，空间身份与设置归属见 [演示范围](../../docs/demo.md#工作空间导航)。搜索请求由现有视图 store 交给页面外壳，在列表挂载后聚焦；草稿仍由原会话 scope 拥有。
+
+ConnectorDirectory.tsx 与 ConnectorPicker.tsx 分别提供外部能力管理和本轮选择，目录组件按浏览、详情与创建表单组合；搜索、能力与服务标识来自共享 connectors.ts，Picker 复用其模型操作；模拟边界见 [连接器与运行环境](../../docs/demo.md#连接器与运行环境)。
+
+ConversationParticipants.tsx 使用 DSH Modal 展示参与者、协调职责与本轮分工，CollaborationActivity 默认折叠演示分工。Composer 使用共享发送规则；旧 activity 地址归一为工作空间讨论的 task 路由，避免重复声明扩展插槽。协作能力与兼容边界见 [共享模型](../../packages/demo/README.md#统一会话与协作)。
+
+## 对话前端组合
+
+src/plugins 继续拥有 Cordis 服务与 Slots 注册，framework/ui-face.ts 绑定数据、动作和界面 store；src/ui/Workspace.tsx 只组合页面与布局。features/conversation 收拢消息、参与者、执行过程、轮次导航、上下文及输入组件；features/artifacts 收拢成果卡、成果容器与开发预览。普通子组件使用数据和回调；需要 Renderer hooks 的 ConversationPage、Composer、ArtifactWorkspace 保留在功能入口，Composer 仅声明所需服务能力。AttachmentList 独立于消息列表，输入组件不再导入聊天记录模块。
+
+ResultPreview 仅根据成果数据呈现文档、旧版页面或开发内容，由成果工作区、全局成果列表和分享页复用。审核与开发能力读取共享 artifacts/presentation.ts；业务模型、固定版本关系和原 DSH 生命周期保持不变。Workspace.module.css 继续拥有共用页面布局，功能内 CSS Modules 随组件归属迁移，避免目录整理改变视觉规范。

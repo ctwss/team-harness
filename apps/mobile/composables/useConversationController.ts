@@ -1,0 +1,59 @@
+import {computed,onMounted,onUnmounted,ref,shallowRef,triggerRef,watch,type Ref} from 'vue'
+import type {Snapshot,DemoModel} from '../../../packages/demo/model'
+import type {ChatAttachment} from '../../../packages/demo/attachments'
+import {conversationInfo,conversationTask} from '../../../packages/demo/collaboration'
+import {conversationKey} from '../../../packages/demo/conversation/queries'
+import {presentConversation,taskStatusLabel} from '../../../packages/demo/conversation/presentation'
+import {conversationComposer} from '../../../packages/demo/composer'
+import {enabledConnections} from '../../../packages/demo/connectors'
+import {mobileComposer,saveMobileComposer,mobileConversationPanels} from '../model'
+import {text} from '../../../packages/demo/i18n'
+
+type Run=<T>(operation:()=>Promise<T>)=>Promise<T|undefined>
+interface ConversationControllerOptions {
+ data:Ref<Snapshot>;scope:Ref<string|undefined>;selectedBot:Ref<string>;selectedMachine:Ref<string>
+ model:()=>DemoModel;run:Run;navigate:(id:string)=>void
+}
+
+/** The cached page owns this controller; the App continues to own the only business model. */
+export function useConversationController({data,scope,selectedBot,selectedMachine,model,run,navigate}:ConversationControllerOptions){
+ const draft=ref(''),attachments=ref<ChatAttachment[]>([]),connectorIds=ref<string[]|undefined>(),sending=ref(false)
+ const panels=shallowRef(mobileConversationPanels)
+ let unsubscribePanels:(()=>void)|undefined
+ onMounted(()=>{unsubscribePanels=panels.value.subscribe(()=>triggerRef(panels))})
+ onUnmounted(()=>unsubscribePanels?.())
+ const composerScope=computed(()=>conversationKey(data.value,scope.value))
+ let restoring=false
+ watch(composerScope,key=>{restoring=true;const saved=mobileComposer(key);draft.value=saved.draft;attachments.value=saved.attachments;connectorIds.value=saved.connectorIds;restoring=false},{immediate:true,flush:'sync'})
+ watch([draft,attachments,connectorIds],()=>{if(!restoring)saveMobileComposer(composerScope.value,draft.value,attachments.value,connectorIds.value)},{flush:'sync'})
+ const currentTask=computed(()=>scope.value?conversationTask(data.value,scope.value):undefined)
+ const currentInfo=computed(()=>scope.value?conversationInfo(data.value,scope.value):undefined)
+ const conversation=computed(()=>scope.value&&currentInfo.value?presentConversation(data.value,scope.value,panels.value):undefined)
+ const routing=computed(()=>conversationComposer(data.value,scope.value,draft.value,selectedBot.value,selectedMachine.value))
+ const botId=computed(()=>routing.value.botId),machineId=computed(()=>routing.value.machineId)
+ const recipientHint=computed(()=>routing.value.recipientHint)
+ const blocked=computed(()=>routing.value.blocked?text(routing.value.blocked):'')
+ const activeConnectorIds=computed(()=>enabledConnections(data.value.appConnections,connectorIds.value??currentTask.value?.connectors?.map(c=>c.id)??[]).map(c=>c.id))
+ const statusLabel=computed(()=>currentTask.value?taskStatusLabel(currentTask.value):'queued')
+ const work=computed(()=>conversation.value?.work),goal=computed(()=>work.value?.goal),files=computed(()=>conversation.value?.files??[])
+ async function submit(fail=false){
+  if(sending.value||scope.value&&(!conversation.value||routing.value.busy))return
+  sending.value=true
+  const submittedScope=composerScope.value,submittedId=scope.value
+  const prompt=draft.value,files=attachments.value,bot=botId.value,machine=machineId.value,connectors=activeConnectorIds.value,selection=connectorIds.value
+  try{
+   const result=await run(()=>fail?model().create('演示：设计并实现团队首页',bot,machine,true):model().converse(submittedId,prompt,bot,machine,files,connectors))
+   if(result){
+    if(!submittedId)saveMobileComposer(result,'',[],connectors)
+    // Clear the submitted draft before routing to the next turn of the same conversation.
+    saveMobileComposer(submittedScope,'',[],submittedId?selection:[])
+    if(composerScope.value===submittedScope){
+     draft.value='';attachments.value=[];if(!submittedId)connectorIds.value=[]
+     navigate(result)
+    }
+   }
+  }finally{sending.value=false}
+ }
+ function stop(){const task=currentTask.value;if(task)void run(()=>model().stop(task.id))}
+ return {draft,attachments,connectorIds,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
+}

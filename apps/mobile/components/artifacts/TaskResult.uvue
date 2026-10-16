@@ -1,0 +1,14 @@
+<template><button role="button" tabindex="0" @keydown="activateWebButton" class="result-card compact-result" data-testid="task-result" @click="emit('preview')"><Icon name="artifacts" :size="20"/><view><text class="result-label">{{t(artifactKind(artifact))}} · v{{artifact.version}}{{artifact.approved?' · '+t('approved'):''}}</text><text class="result-name">{{artifact.title}}</text></view><Icon name="external" :size="16"/></button></template>
+<script setup>
+import {activateWebButton} from '../../../../packages/demo/web-ui'
+import Icon from '../Icon.uvue'
+import {artifactKind} from '../../../../packages/demo/artifacts/presentation'
+import type {Artifact} from '../../../../packages/demo/model'
+import {text as t} from '../../../../packages/demo/i18n'
+withDefaults(defineProps<{artifact:Artifact;current?:boolean}>(),{current:true})
+const emit=defineEmits<{preview:[]}>()
+
+</script>
+
+
+<style scoped>.compact-result{display:flex;align-items:center;flex-direction:row;gap:12px;width:100%;text-align:left;background:var(--surface);color:var(--text);padding:12px;margin:8px 0;border:1px solid var(--border);border-radius:12px;min-height:64px}.compact-result>view{flex:1;min-width:0}.result-label{display:block;color:var(--muted);font-size:12px;line-height:18px}.result-name{display:block;font-size:14px;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>

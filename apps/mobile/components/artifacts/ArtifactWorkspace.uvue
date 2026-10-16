@@ -1,0 +1,28 @@
+<template>
+  <view :id="dialogId" class="mobile-preview" role="dialog" aria-modal="true" :aria-label="t('implementation')"><view class="preview-head"><text>{{artifact?.title}}</text><Select :label="t('version')" :value="artifact?.id??''" :options="versionOptions" @change="key=>emit('version',key)"/><button role="button" tabindex="0" @keydown="activateButton" class="text-button" @click="emit('share',artifact.id)">{{t('share')}}</button><Select :label="t('moreActions')" value="" :options="artifactActions" @change="artifactAction"/><button role="button" tabindex="0" @keydown="activateButton" class="text-button" :aria-label="t('close')" @click="emit('close')"><Icon name="close" :size="20"/></button></view><scroll-view v-if="showReview" class="preview-scroll" scroll-y><view class="preview-inner"><Experience kind="review" :key="artifact?.id??''" :object-id="artifact?.id??''" :data="data" :perform="performExperience"/></view></scroll-view><DevelopmentWorkspace v-else-if="artifact?.development" :key="artifact?.id??''" :artifact="artifact" :task="task" :data="data" :pinned="pinned" :perform="performDevelopment"/><scroll-view v-else class="preview-scroll" scroll-y><view class="preview-inner"><ResultCard :key="artifact?.id??''" :artifact="artifact" :reviewable="!!capabilities?.canAnnotateLegacy" @pick="()=>showReview=true"/></view></scroll-view></view>
+</template>
+<script setup>
+import {activateWebButton as activateButton} from '../../../../packages/demo/web-ui'
+import {computed,ref,watch} from 'vue'
+import Select from '../Select.uvue'
+import Icon from '../Icon.uvue'
+import Experience from '../Experience.uvue'
+import ResultCard from './ResultCard.uvue'
+import DevelopmentWorkspace from './DevelopmentWorkspace.uvue'
+import {artifactVersions,type Artifact,type Task,type Snapshot} from '../../../../packages/demo/model'
+import {artifactCapabilities} from '../../../../packages/demo/artifacts/presentation'
+import type {DevelopmentAction} from '../../../../packages/demo/development'
+import type {ExperienceAction} from '../../../../packages/demo/experience'
+import {text as t} from '../../../../packages/demo/i18n'
+const props=defineProps<{artifact:Artifact;task?:Task;data:Snapshot;pinned:boolean;dialogId:string;performDevelopment:(action:DevelopmentAction)=>Promise<boolean>;performExperience:(action:ExperienceAction)=>Promise<boolean>}>()
+const emit=defineEmits<{close:[];version:[id:string];share:[id:string];download:[artifact:Artifact];approve:[taskId:string,artifactId:string]}>()
+const showReview=ref(false)
+watch(()=>props.artifact.id,()=>showReview.value=false)
+const capabilities=computed(()=>artifactCapabilities(props.data,props.artifact))
+const versionOptions=computed(()=>artifactVersions(props.data,props.artifact).map(a=>({id:a.id,label:'v'+a.version})))
+const artifactActions=computed(()=>[{id:'download',label:t('download')},...(capabilities.value.canReview?[{id:'review',label:t('reviewFeedback')},...(capabilities.value.canApprove?[{id:'approve',label:t('approve')}]:[])]:[])])
+function artifactAction(key:string){if(key==='download')emit('download',props.artifact);else if(key==='review')showReview.value=!showReview.value;else emit('approve',props.artifact.taskId,props.artifact.id)}
+</script>
+
+<style src="../web/workspace-controls.css"></style>
+<style src="../web/workspace-overlay.css"></style>

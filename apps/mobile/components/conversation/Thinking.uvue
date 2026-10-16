@@ -1,0 +1,11 @@
+<template><view :id="hostId" class="th-typing" aria-hidden="true"/></template>
+<script setup>
+import {onMounted,onUnmounted,watch} from 'vue'
+import {mountTyping} from '../../../../packages/demo/typing'
+const props=defineProps({dark:{type:Boolean,default:false},hostId:{type:String,required:true}})
+let dispose:(()=>void)|undefined
+function mount(){dispose?.();const host=document.getElementById(props.hostId);if(!host)throw new Error('Typing animation host is missing');dispose=mountTyping(host,props.dark)}
+onMounted(mount)
+watch(()=>props.dark,mount)
+onUnmounted(()=>{dispose?.()})
+</script>

@@ -15,103 +15,103 @@
     "font": "system stack",
     "masks": []
   },
-  "policy": "Reviewed open-claude-ui-inspired composer refinement on 2026-10-15; four task screenshots individually inspected and revised; other twenty preserved. Comparator remains read-only and never updates baselines.",
+  "policy": "2026-10-16: reviewed connector configuration polish; eight Bot/environment desktop/mobile baselines updated; sixteen unrelated baselines retained. Original evidence preserved in reports/connector-polish/before/baselines; verifier never updates baselines.",
   "screenshots": [
     {
       "file": "desktop-overview-light.png",
-      "sha256": "b5b82eeca691abf0346a1687997f255e62fc4840ec1e0b4ff5228d559edc4387"
+      "sha256": "d06c5749cb6c7652c90c20642da31c82c02a50dcf18cb59659afc75a82f0f1cf"
     },
     {
       "file": "desktop-task-light.png",
-      "sha256": "c9a729382e8c24f441c855766ab7ee6dc88a5d60304ac61ef91291bf17dfd0d5"
+      "sha256": "936b6c625903be47e915a58867be8a1a69ce82304049e7cfc1f961cce3a134b3"
     },
     {
       "file": "desktop-team-light.png",
-      "sha256": "83515084abc06b6555f0f6457dd2bff5dc70978d19cb94285e774e06b3335e1c"
+      "sha256": "8dbfe0ffd0a52e1282a2c86ee553211afa483c7afe4968aa238e30873cde7740"
     },
     {
       "file": "desktop-machines-light.png",
-      "sha256": "3ee699a5a489f6f6e9d8bc1e47b480a79399c2df9d602114e8ac84c977d0f6e4"
+      "sha256": "61dfdd574b5967f57135637a27b652628c24f889fa964c361bd84d37f43d07aa"
     },
     {
       "file": "desktop-artifacts-light.png",
-      "sha256": "c6706564bcfe8177b7d403e28e03cb21ef43069d72d56027dec72a5c6564de5f"
+      "sha256": "751ccb38eb4fe270498984500c3c6c5e82c0f91236b6c34d161988ad54a82d3e"
     },
     {
       "file": "desktop-settings-light.png",
-      "sha256": "8f803287d17848c5d640b5627de66152bd84336b11022cdf56b24ad44241c0eb"
+      "sha256": "1348540d51b7bd8c1e605350592faf9b080fe6b1559d67644945dd723bb1df87"
     },
     {
       "file": "desktop-overview-dark.png",
-      "sha256": "caccc616ba5839c4128617d68519d7e5dd0af86dab65120ae7f07f3c04eb086e"
+      "sha256": "fac504cbb93a3ae648424a69f7ce8d2808b3c2f52de41ffd2c4305c11c233c3d"
     },
     {
       "file": "desktop-task-dark.png",
-      "sha256": "80b49d1fd20f258506d7d71eb240bdaedd3a11f7fdb276de182dfce039713001"
+      "sha256": "4d4d9dab9da29cbb291d607853f408889a455e0b31d69ce3f590a62718ba09b6"
     },
     {
       "file": "desktop-team-dark.png",
-      "sha256": "0ea759b653c0f1a237badb783173c2dfff8d1bf4894e661ad932a78dedc71859"
+      "sha256": "1d5835f4751cd0bd3d5c94ede8cdc714b25c073bdf52133c4a32e126083a70a4"
     },
     {
       "file": "desktop-machines-dark.png",
-      "sha256": "bbb9917af69ad4bee9a4f92a0155bff564b1577628b3dfb3f2632f72f12b280b"
+      "sha256": "b21173be97bbd4803804479bd5d0a6d96e334d0ba2ebf5946af41dcc369e80d1"
     },
     {
       "file": "desktop-artifacts-dark.png",
-      "sha256": "0e4da9124dc758448c42d38839ae8ff75009ad5031e5efe4b68718cd96ea1d04"
+      "sha256": "1abe1fc01eeae680fd5b7dbad56b2443e1cd355bbebe1503e073125835ca142c"
     },
     {
       "file": "desktop-settings-dark.png",
-      "sha256": "53b0206545e958a657d350174fb008784c4a4be151aa6bc35be80b6e2a8de797"
+      "sha256": "94cc306f63327c6bda21f4161e989a70657c36663d8785af81e4c32db972a7e2"
     },
     {
       "file": "mobile-index-light.png",
-      "sha256": "1002e807890f6da47fc3ddc6d95551017bbcfe444c987d68edffee420440b916"
+      "sha256": "efb0dd917ac45670a138879ead75c6deda7ce90e04a47aa4d4bdca6e46b1b897"
     },
     {
       "file": "mobile-task-light.png",
-      "sha256": "7689cdc0d2b723bdde30c61335cccf1334dae517b5c863888e6b4e12006fa1a0"
+      "sha256": "7fc53a495174b2f165540c696efd8ec95d5a678f3cb16b004f7d5eaf98bd0d1d"
     },
     {
       "file": "mobile-team-light.png",
-      "sha256": "d289fcbfc24aac00c3763a6d02fe73398cd86faa87283f8e1385e99579454853"
+      "sha256": "69c9735edf7c1cbc3b53195804126d8e7e8307fe28d3914216ea5afaf127b10b"
     },
     {
       "file": "mobile-machines-light.png",
-      "sha256": "cb1f3159eb9dcc3df3d8befcb9284b1de1bac8861a1a5144e7249ad0cce9470b"
+      "sha256": "58591731d52ff6fffc066bd841fedf991ca33f582bfb76bc8e5f25695b0f3674"
     },
     {
       "file": "mobile-artifacts-light.png",
-      "sha256": "a067d1658a367a7c2b7390d01309b9856251a40c70f371c8364a612ed43ea5af"
+      "sha256": "fd32b36c5a72ee64d1873d79d8ac9b72454eb1efea8c2360d38dd2aa3516ba86"
     },
     {
       "file": "mobile-settings-light.png",
-      "sha256": "4fb3e8fd7c603054a4d4230e1c639c0809587cf8935fcf224526706a38ff797b"
+      "sha256": "6d7dbfa39a21155531ccdc166c026b9e1e17e1c0c9746953be549080d87e8297"
     },
     {
       "file": "mobile-index-dark.png",
-      "sha256": "22ed4d6c702c0d04ecd51def41452ffcfdc36314ec0b939b3f780a858239577b"
+      "sha256": "7e0a643d0be4a7777cb8b7855c6e7a1deaa9e62000209d2fea270139b34bec93"
     },
     {
       "file": "mobile-task-dark.png",
-      "sha256": "d855ffbf69fc6ee0e17a022be269ee4c71c1e526e9eac195db97b96070426328"
+      "sha256": "3d152bf8044217f821b9f8279ae7ff08b808dc0043c5f77f89f3ff3cab1c508a"
     },
     {
       "file": "mobile-team-dark.png",
-      "sha256": "8bb3f4112f91ee0f1c82eb199e2ab1e3847f8a11aa26c375c6034886479f2f24"
+      "sha256": "35abc7e24f9b9485068f1a2c6d9118d438c82ff01f944896e6e7dbd2fffe96a1"
     },
     {
       "file": "mobile-machines-dark.png",
-      "sha256": "7a78d2ae77c7e305f2541183bb528b976d9bd409aabd5b530c7c4a879777cf5b"
+      "sha256": "638b28112c2a1d181c137187065cbe6560986625b46b3aac6952898d6b54bbc3"
     },
     {
       "file": "mobile-artifacts-dark.png",
-      "sha256": "da95a7c7e036f0f5f70b18787036bc059574f43ab889c560e8900fd5dad42ef6"
+      "sha256": "50a47d8a223253ca26605f65b7e5d2f124df6db55046e3fbfec68d9d4e427b03"
     },
     {
       "file": "mobile-settings-dark.png",
-      "sha256": "002ad41da4d9e483dac055016b2f32cb26b3a985cacafa7e67a49754d6ce497d"
+      "sha256": "57b214807a2ae2771cda7a0c5ba7275918e9921461a345980dcb7a9f483f7c61"
     }
   ]
 }

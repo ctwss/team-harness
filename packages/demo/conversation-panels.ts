@@ -1,3 +1,4 @@
+import {artifactStatusLabel} from './artifacts/presentation'
 import type { Artifact, Task } from './model'
 import { text } from './i18n'
 
@@ -53,8 +54,8 @@ export function createConversationPanels(){
 export const reviewConversationPanel:ConversationPanelContribution={
  id:'review',
  resolve:({task,artifact})=>{
-  if(!artifact)return undefined
+  if(!artifact||!/(检查|审查|审核|review)/i.test(task.prompt))return undefined
   const subject=artifact?.title??task.title
-  return {id:'review',kind:'suggestion',surfaces:['inline','panel'],label:text('plugin'),title:text('pluginReview'),description:text('pluginHint'),subject,status:text('chatResultReady'),actions:[{kind:'draft',label:text('insertContext'),value:'请检查本轮成果：'+subject+'，重点关注交互和交付说明。'}]}
+  return {id:'review',kind:'suggestion',surfaces:['inline','panel'],label:text('plugin'),title:text('pluginReview'),description:text('pluginHint'),subject,status:artifact.development?text(artifactStatusLabel(artifact)):text('chatResultReady'),actions:[{kind:'draft',label:text('insertContext'),value:'请检查本轮成果：'+subject+'，重点关注交互和交付说明。'}]}
  },
 }

@@ -26,7 +26,7 @@ export function RuntimeList(props:UIProps&{machineId:string}) {
 export function Connections(props:UIProps) {
  const data=props.useData(s=>s)
  const [adding,setAdding]=useState(false),[name,setName]=useState(''),[host,setHost]=useState(''),[path,setPath]=useState('/workspaces/starlight'),[provider,setProvider]=useState<Engine>('Codex')
- return <div className={css.page}><span className={css.eyebrow}>{text('workspace')}</span><div className={css.connectionHeading}><h1>{text('agentConnections')}</h1><Button variant="primary" aria-expanded={adding} onClick={()=>setAdding(v=>!v)}><Icon name="plus" size={15}/>{text('addConnection')}</Button></div><p className={css.muted}>{text('connectionIntro')}</p>
+ return <div className={css.page}><div className={css.connectionHeading}><h1>{text('agentConnections')}</h1><Button variant="primary" aria-expanded={adding} onClick={()=>setAdding(v=>!v)}><Icon name="plus" size={15}/>{text('addConnection')}</Button></div><p className={css.muted}>{text('connectionIntro')}</p>
  {adding&&<form className={css.card} onSubmit={async event=>{event.preventDefault();await props.addConnection({name,host,path,provider})}}><h2>{text('addConnection')}</h2><p className={css.muted}>{text('connectionHelp')}</p><div className={css.connectionForm}>
   <label>{text('connectionName')}<input aria-label={text('connectionName')} required maxLength={60} value={name} onChange={event=>setName(event.target.value)} placeholder={text('connectionNameExample')}/></label>
   <label>{text('connectionHost')}<input aria-label={text('connectionHost')} required maxLength={120} value={host} onChange={event=>setHost(event.target.value)} placeholder="dev.example"/></label>

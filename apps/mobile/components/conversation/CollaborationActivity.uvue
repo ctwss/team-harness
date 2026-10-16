@@ -1,0 +1,13 @@
+<template><view v-if="turn.collaboration.length" class="collaboration" data-testid="collaboration-activity"><button role="button" tabindex="0" data-chat-disclosure :aria-expanded="open" @click="open=!open" @keydown="activate"><Icon :name="open?'down':'chevron'" :size="14"/><text>{{t('collaboration')}} · {{turn.collaboration.map(item=>item.bot?.name??item.botId).join('、')}}</text><text class="collaboration-status">{{t(turn.collaborationStatus)}}</text></button><view v-if="open" class="collaboration-details"><text class="collaboration-caption">{{t('collaborationDemo')}}</text><view v-for="item in turn.collaboration" :key="item.botId"><text>{{item.bot?.name}}</text><text class="collaboration-caption">{{item.assignment}}</text></view></view></view></template>
+<script setup>
+import {ref} from 'vue'
+import type {presentChatTurn} from '../../../../packages/demo/conversation/presentation'
+import {text as t} from '../../../../packages/demo/i18n'
+import Icon from '../Icon.uvue'
+defineProps<{turn:ReturnType<typeof presentChatTurn>}>()
+const open=ref(false)
+function activate(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){event.preventDefault();(event.currentTarget as HTMLElement).click()}}
+</script>
+<style scoped>
+.collaboration{margin-top:10px}.collaboration>button{display:flex;flex-direction:row;align-items:center;gap:6px;width:100%;padding:0;margin:0;min-height:44px;background:transparent;color:var(--muted);text-align:left}.collaboration>button>text{font-size:12px;line-height:20px;flex:1}.collaboration>button>.collaboration-status{flex:none}.collaboration-details{padding-left:20px}.collaboration-details>view{margin:8px 0}.collaboration-details>view>text{display:block;font-size:13px;line-height:22px}.collaboration-caption{display:block;font-size:12px!important;line-height:20px!important;color:var(--muted)}
+</style>

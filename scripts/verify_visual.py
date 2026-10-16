@@ -27,12 +27,11 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                 assert evaluate("Math.abs(document.querySelector('header').getBoundingClientRect().height-48)<=1")
                 assert evaluate("Math.abs(document.querySelector('aside').getBoundingClientRect().width-240)<=1")
                 if page=='overview':
-                    geometry=evaluate("""(()=>{const card=document.querySelector('[data-home-art=build]').closest('button'),right=document.querySelector('[data-home-art=folder]').closest('button');return {height:card.getBoundingClientRect().height,right:right.getBoundingClientRect().width,rounding:getComputedStyle(card).borderRadius,nav:document.querySelector('[data-testid=nav-team]').getBoundingClientRect().height}})()""")
-                    assert abs(geometry['height']-130)<=1 and abs(geometry['right']-270)<=1,geometry
-                    assert geometry['rounding']=='12px' and abs(geometry['nav']-32)<=1,geometry
+                    assert evaluate("document.querySelectorAll('aside nav button').length===2 && !document.querySelector('[data-home-art]') && document.querySelectorAll('[class*=suggestions] button').length===2")
+                    assert evaluate("Math.abs(document.querySelector('[data-testid=nav-tasks]').getBoundingClientRect().height-32)<=1")
                 if page.startswith('task/'):
                     assert evaluate("Array.from(document.querySelectorAll('main,aside[data-open=true]')).every(e=>e.getBoundingClientRect().width>=320)")
-                    wait("!!document.querySelector('aside[data-open=true] .Workspace_result h2') && !document.querySelector('aside[data-open=true] .Workspace_result').closest('[hidden]')")
+                    assert evaluate("!document.querySelector('aside[data-open=true]')")
                     command('wait','250')
                 if width==1440:
                     clear_notice()
@@ -49,7 +48,7 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                 if page=='task':
                     assert evaluate("!document.querySelector('.bottom-nav') && !document.querySelector('.workspace-bar')")
                 else:
-                    assert evaluate("document.querySelector('.bottom-nav').getBoundingClientRect().bottom<=innerHeight+1")
+                    assert evaluate("!document.querySelector('.bottom-nav')")
                 if width==390 and height==844:
                     clear_notice()
                     screenshot('manus-ui/mobile-'+page+'-'+theme+'.png')
@@ -61,6 +60,7 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     check('24 full product screenshots match the reviewed immutable baseline without masks')
     command('set','viewport','1440','900')
     desktop('task/task-demo')
+    command('find','role','button','click','--name','打开预览','--exact')
     separator='[role=separator][aria-orientation=vertical]'
     wait("document.querySelector('"+separator+"')!==null")
     command('focus',separator)
@@ -72,16 +72,10 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     command('press','End')
     wait("Math.abs(document.querySelector('main').getBoundingClientRect().width-320)<=1")
     desktop()
-    # Hover timeline reaches its actual endpoint and reverses from the current progress.
-    command('hover','[data-home-art=build]')
-    wait("Number(document.querySelector('[data-home-art=build]').dataset.progress)===380")
-    command('hover','header')
-    wait("Number(document.querySelector('[data-home-art=build]').dataset.progress)===0")
     command('set','media','dark','reduced-motion')
-    wait("!document.getAnimations().some(a=>a.effect?.target?.hasAttribute('data-card-motion'))")
-    assert evaluate("document.querySelectorAll('[data-home-art] img').length>10")
+    assert evaluate("!document.querySelector('[data-home-art]') && document.querySelectorAll('[class*=suggestions] button').length===2")
     command('set','media','dark')
-    check('preview keyboard resizing with 320px limits and reversible illustration/reduced-motion lifecycle')
+    check('preview keyboard resizing with 320px limits and simplified reduced-motion start page')
     command('set','viewport','390','844')
     mobile()
     command('find','role','button','click','--name','执行 Bot','--exact')
@@ -90,11 +84,11 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     wait("document.querySelector('.ms-sheet')===null")
     assert evaluate("document.activeElement.getAttribute('aria-label')==='执行 Bot'")
     mobile('task','?id=task-demo')
-    command('click','[data-testid=task-result] .result-open')
+    command('click','[data-testid=task-result]')
     wait("document.querySelector('.mobile-preview[aria-label=实施效果]')!==null")
     command('click','.mobile-preview[aria-label=实施效果] .preview-head [aria-label=关闭]')
     wait("document.querySelector('.mobile-preview[aria-label=实施效果]')===null && location.hash.includes('id=task-demo')")
-    assert evaluate("document.activeElement.textContent==='打开预览'")
+    assert evaluate("!!document.activeElement.closest('[data-testid=task-result]')")
     # Query-only changes on a cached page must update the selected entity.
     mobile('team','?id=developer')
     evaluate("location.hash='/pages/team/index?id=designer'")

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,type StoragePort} from '../packages/demo/model'
-import {answerFor,presentConversation,conversationTasks,conversationWork,conversationFiles,conversationKey,readChatFiles,validateAttachments,presentChatTurn,taskActivity} from '../packages/demo/chat'
+import {answerFor} from '../packages/demo/mock/replies'
+import {presentConversation,presentChatTurn,taskActivity} from '../packages/demo/conversation/presentation'
+import {conversationTasks,conversationWork,conversationFiles,conversationKey} from '../packages/demo/conversation/queries'
+import {readChatFiles} from '../packages/demo/browser/files'
+import {validateAttachments} from '../packages/demo/attachments'
 import {createConversationPanels,reviewConversationPanel} from '../packages/demo/conversation-panels'
 import {markdownDocument,markdownHref} from '../packages/demo/markdown'
 import {composerShortcut} from '../packages/demo/web-ui'
@@ -14,7 +18,7 @@ assert.equal(composerShortcut({...enter,keyCode:229},'你好',false),undefined)
 assert.equal(composerShortcut({...enter,key:'/'},'',false),'context')
 assert.equal(composerShortcut({...enter,key:'/'},'目录',false),undefined)
 const values=new Map<string,string>(),storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
-const model=new DemoModel(storage,()=>now,false)
+const model=new DemoModel(storage,()=>now,false,false)
 const files=await readChatFiles([new File(['标题与验收条件'], 'brief.md',{type:'text/markdown',lastModified:1})])
 assert.equal(files[0].excerpt,'标题与验收条件')
 assert.equal((await readChatFiles([new File(['标题与验收条件'],'brief.md',{type:'text/markdown',lastModified:1})],files)).length,1)
@@ -22,10 +26,10 @@ await assert.rejects(readChatFiles([new File(['no'],'script.exe')]),/支持/)
 assert.throws(()=>validateAttachments([{...files[0],size:20*1024*1024+1}]),/20 MB/)
 assert.throws(()=>validateAttachments(Array.from({length:6},(_,index)=>({...files[0],id:String(index)}))),/最多/)
 assert.equal((await readChatFiles([new File(['a'.repeat(5000)],'long.txt')]))[0].excerpt?.length,4000)
-const id=await model.create('', 'developer','workstation',false,undefined,files)
+const id=await model.create('请生成需求文档', 'developer','workstation',false,undefined,files)
 assert.ok(conversationWork(model.getSnapshot(),id)?.goal)
 assert.equal(conversationFiles(model.getSnapshot(),id)[0].name,'brief.md')
-assert.equal(await model.create('','developer','workstation',false,undefined,files),id)
+assert.equal(await model.create('请生成需求文档','developer','workstation',false,undefined,files),id)
 assert.equal(model.getSnapshot().tasks[0].attachments?.[0].name,'brief.md')
 assert.equal(answerFor(model.getSnapshot(),model.getSnapshot().tasks[0]),'')
 now+=1200;model.advance()
@@ -47,13 +51,13 @@ await model.stop(id)
 const stopped=model.getSnapshot().tasks[0].answer
 now+=12000;model.advance();assert.equal(model.getSnapshot().tasks[0].answer,stopped)
 assert.equal(taskActivity(model.getSnapshot().tasks[0]).events.at(-1)?.status,'cancelled')
-const restored=new DemoModel(storage,()=>now,false)
+const restored=new DemoModel(storage,()=>now,false,false)
 assert.equal(restored.getSnapshot().tasks[0].answer,stopped)
 await restored.retry(id);assert.equal(restored.getSnapshot().tasks[0].answer,'')
 now+=8100;restored.advance()
 const done=restored.getSnapshot().tasks[0]
 assert.ok(done.answer?.includes('标题与验收条件'))
-assert.ok(done.answer?.includes('未调用真实模型'))
+assert.ok(!done.answer?.includes('执行与交付'))
 const doneActivity=taskActivity(done)
 assert.equal(doneActivity.defaultExpanded,false)
 assert.equal(doneActivity.events.at(-1)?.status,'succeeded')
@@ -90,7 +94,7 @@ const legacy=JSON.parse(values.get(STORAGE_KEY)!)
 for(const task of legacy.tasks){delete task.answer;delete task.attachments}
 delete legacy.conversationWork
 values.set(STORAGE_KEY,JSON.stringify(legacy))
-const upgrade=new DemoModel(storage,()=>now,false)
+const upgrade=new DemoModel(storage,()=>now,false,false)
 assert.ok(answerFor(upgrade.getSnapshot(),upgrade.getSnapshot().tasks.find(task=>task.status==='succeeded')!))
 assert.equal(upgrade.getSnapshot().tasks.length,legacy.tasks.length)
 assert.equal(conversationWork(upgrade.getSnapshot(),'task-demo')?.goal?.status,'complete')
@@ -108,14 +112,14 @@ const panels=createConversationPanels()
 let updates=0
 const unsubscribe=panels.subscribe(()=>updates++)
 const removeReview=panels.register(reviewConversationPanel)
-assert.equal(panels.resolve(done,restored.getSnapshot().artifacts[0])[0].actions[0].value.includes('请检查本轮成果'),true)
+assert.equal(panels.resolve({...done,prompt:'请检查本轮成果'},restored.getSnapshot().artifacts[0])[0].actions[0].value.includes('请检查本轮成果'),true)
 assert.throws(()=>panels.register(reviewConversationPanel),/already registered/)
 const projected=presentConversation(restored.getSnapshot(),done.id,panels)
-assert.deepEqual(projected.turns.at(-1)?.tail.map(item=>item.kind),['plan','artifact','plugin'])
+assert.deepEqual(projected.turns.at(-1)?.tail.map(item=>item.kind),['artifact'])
 const history=presentConversation(restored.getSnapshot(),next,panels)
 assert.equal(history.turns.length,2)
-assert.deepEqual(history.turns[0].tail.map(item=>item.kind),['artifact','plugin'])
-assert.deepEqual(history.turns[1].tail.map(item=>item.kind),['plan','artifact','plugin'])
+assert.deepEqual(history.turns[0].tail.map(item=>item.kind),['artifact'])
+assert.deepEqual(history.turns[1].tail.map(item=>item.kind),['artifact'])
 assert.notEqual(history.turns[0].tail.find(item=>item.kind==='artifact')?.artifact.id,history.turns[1].tail.find(item=>item.kind==='artifact')?.artifact.id)
 assert.equal(presentConversation(restored.getSnapshot(),question,panels).turns[0].tail.length,0)
 assert.equal(rich[0].key,markdownDocument('## 标题新增')[0].key)
