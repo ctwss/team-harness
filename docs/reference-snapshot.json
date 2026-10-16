@@ -64,6 +64,10 @@
         {
           "path": "docs/cordis-tutorial/02-lifecycle-and-effects.md",
           "sha256": "109dec778aa71245e17beb2df51d12e9a962db4e2ef7f1221ade268ac4b8a019"
+        },
+        {
+          "path": "packages/client/ui-chat/src/client/chat/TurnNavigator.tsx",
+          "sha256": "be03cfad53e5b0211651ba17a3d5170872139c8f3d7c086e60625f5d38a0998f"
         }
       ],
       "declaredPackageVersion": "0.2.1-alpha.2"

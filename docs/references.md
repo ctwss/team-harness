@@ -80,6 +80,8 @@ Rakazo 本地 LICENSE 为 Apache-2.0，Orca 为 MIT。本次没有复制两者�
 
 本项目借鉴“设计 → 实施预览 → 效果展示 → 分享”的用户链路，不承诺复刻完整 eazo 产品，也不复制提取资源作为自己的品牌或可再分发素材。资源许可尚未确认；后续界面重建与实际资源来源分别记录。功能设计归属 [artifacts.md](subsystems/artifacts.md)。
 
+2026-10-16 补充核对 [Eazo 官方首次创建流程](https://eazo.ai/docs/zh-CN/getting-started/first-app)、[创作模式](https://eazo.ai/docs/zh-CN/create-and-edit/creation-modes)、[选定设计与构建页面](https://eazo.ai/docs/zh-CN/create-and-edit/choose-design-and-build-pages)及用户指定的 [演示文章](https://www.xmsumi.com/detail/4348) 第三节。参考其软件开发场景的阶段展示：对话内决策、多个视觉方向、同方向页面原型、开发预览与继续修改。原型不等于完整服务，软件开发流程不应强加到普通问答；本项目的工作台视觉仍以 Manus 为准，仅重建受控前端交互，未复制 Eazo 媒体进入产品。
+
 ## zk_pay_center
 
 本地目录为 `/data/code/company/repos/zk_pay_center`。阅读项目约定、`docs/context/01-engine-brief.md`、`docs/status/backend-module-maturity.md` 及资源、应用、部署、受限 Agent 动作的相关源码。
@@ -116,3 +118,5 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 
 实现前重新核对相关文件、许可和公开接口；不同检出或工作树变化可能使快照过期。快照只覆盖列出的文件，不宣称完整冻结整个参考仓库，也不允许检查器自动切换版本、改写工作树或连接服务。外部网页内容可能更新，版本结论以固定本地材料及后续真实兼容验证为准。
 
+
+2026-10-16 只读查看同一 DSH 固定 revision 的 `TurnNavigator.tsx`、`TurnNavigator.module.css`、`turn-rail-items.ts`、`use-chat-navigation.ts` 及轮次导航测试，参考固定间距、窗口化、独立滚动、摘要和阅读所有权。Team Harness 自行实现共享 Web 滚动适配和双端导航组件，不导入上游内部组件。较新的本地 Claude 移动演示 `claude-web-static` 未发现轮次定位功能；手机定位列表参考 [Material 底部面板](https://github.com/material-components/material-components-android/blob/master/docs/components/BottomSheet.md) 与 [列表](https://m3.material.io/components/lists/overview)，不将其宣称为 Claude 原版功能。
