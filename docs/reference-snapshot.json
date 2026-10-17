@@ -249,6 +249,99 @@
           "sha256": "6f0af97c2092c400ffa312d960f22363e798fb86254d7a361a13ae74b3fb261e"
         }
       ]
+    },
+    {
+      "id": "open-claude-ui",
+      "path": "/data/code/personal/forma/open-claude-ui",
+      "head": "ddf3aea1711db62fd6d24343bbab500a5ae69f64",
+      "capturedAt": "2026-10-17T01:11:17+00:00",
+      "trackedChangedFiles": 0,
+      "selectedFiles": [
+        {
+          "path": "README.md",
+          "sha256": "97d602ed57378e3ab6ad709888175719780a782aad2d9dbdb373c7e155c36898"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "623d6fdcde280ee7294f9b8a79a22cb16eaf2b20940358aaeff787f8912cd2c9"
+        },
+        {
+          "path": "package.json",
+          "sha256": "0e12cc36b0062e214c9b6fa696f6d45433445890cb1a4f96972683a1bc833411"
+        },
+        {
+          "path": "code-examples/ChatMessageBubbles.tsx",
+          "sha256": "2ca7e2ef08d3c1a08cec60bb58a5cb563114fc310309e7552b613bb8ce9fe066"
+        },
+        {
+          "path": "code-examples/ChatComposerChin.tsx",
+          "sha256": "c82db4397ba8743b35e18b056357863a1c1990f8cd93d698a22638e33dcdf6f9"
+        },
+        {
+          "path": "code-examples/CdsButton.tsx",
+          "sha256": "d387f50f343ef15522013f53191adcc71e1a218d2a858673ce096efa203fa339"
+        },
+        {
+          "path": "code-examples/ThinkingAccordion.tsx",
+          "sha256": "d260f2de6a9e3751b1606cc8d74023561716161df6f6c506ef9343f6060ee3c2"
+        },
+        {
+          "path": "code-examples/McpToolDecisionCard.tsx",
+          "sha256": "2f9b3c2bae3318bb02573d35da7d1bbb1a667785fc960471705e0265cdee550a"
+        },
+        {
+          "path": "code-examples/StreamingDiffViewer.tsx",
+          "sha256": "b086e9a24c1e32e09d20e7636d971efa8f479175ae4c62c2bd52a84c6153e954"
+        },
+        {
+          "path": "code-examples/ContainerResponsiveBar.tsx",
+          "sha256": "5dee302bbc2eaabebb6f4dd18c1a76447dc510c244cd6526019ae7a63a997455"
+        },
+        {
+          "path": "code-examples/ArtifactsSplitPaneResizer.tsx",
+          "sha256": "b271d4d719b2863f7fd82815351253a4e8b697836129872f3fd141b857f065b3"
+        },
+        {
+          "path": "code-examples/useClaudeScrollPinning.ts",
+          "sha256": "98a36dc6ef4ed790e4935d1ff424b224b718df2f23f4126a130ae113ddb7a212"
+        },
+        {
+          "path": "code-examples/useClaudeSharedElementTransition.ts",
+          "sha256": "9d9922d87d3d54ee5d513e0ed969c1bce5f96a6edf1646864495a22db6eaf8ce"
+        },
+        {
+          "path": "code-examples/EpitaxyIframeBridge.tsx",
+          "sha256": "a3985008f7d39a53cd6b950fc395f4569ab76a68b77c11374b6bed7ee56b2599"
+        },
+        {
+          "path": "code-examples/CoworkAgentCanvas.tsx",
+          "sha256": "2d4fbbf081dcbb5364bc433b37fa62280a62efe39307d91b842c093621d7b433"
+        },
+        {
+          "path": "code-examples/ModelSelectorEffort.tsx",
+          "sha256": "691bf18dec7b4015765346990f0bcc9b7d0cc1d91c8cf4f3bd30971effa36bf0"
+        },
+        {
+          "path": "docs/v1/01-设计哲学与设计令牌体系.md",
+          "sha256": "05975f3967e3bf1840d868e34b607d36b0d8eb78addefc1bb783fba73e1d4923"
+        },
+        {
+          "path": "docs/v1/03-会话核心流与指令交互引擎.md",
+          "sha256": "8da7065deabc1c92c00f1f4260f6aab82b5ceea4e2f4240d5748489c13a7af44"
+        },
+        {
+          "path": "docs/v1/07-工程配置与资产代码库总览.md",
+          "sha256": "2bad15877e75ea1415484979301b9cd507c95dfa68817f5bbb31c906dca00ed6"
+        },
+        {
+          "path": "docs/v2/02-新增特性深度逆向.md",
+          "sha256": "f8f39920ef40e3b4264cbbc18548699df800f6c6f913c063438d7e7adff72945"
+        },
+        {
+          "path": "docs/v2/04-系统底座全景解密.md",
+          "sha256": "db253d6d750b1a7529dfaee21e250d4d9356782ba0f6adf1ce11a774ff3a45e2"
+        }
+      ]
     }
   ],
   "extractedReferences": [

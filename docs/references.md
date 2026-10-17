@@ -106,6 +106,8 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 
 ## open-claude-ui 的输入与交互经验
 
+2026-10-17 重新核实该仓库的最新固定版本，并按用户要求完整克隆到 `/data/code/personal/forma/open-claude-ui`。本轮 revision、许可、所读入口、[本地深入阅读](conversation-ui-after-reference.md#本地检出与进一步阅读)和限制统一记录于[阅读后分析](conversation-ui-after-reference.md)，选定文件摘要见[参考快照](reference-snapshot.json)；修订后的建议见[会话内容与交互设计](conversation-ui-design.md)。下文保留 2026-10-15 调查的版本与当时已采用经验，不把其固定链接当作最新版本。
+
 2026-10-15（UTC）联网阅读 [open-claude-ui](https://github.com/Caho1/open-claude-ui) 的固定 revision `2834bc158a4849f21c97cbb2e0b10525f6e646f1`。该仓库提供独立组件示例，不作为本项目运行时依赖；README 对官方客户端逆向的表述属于作者说明，本项目只依据实际源码选择可用经验。
 
 [ChatComposer](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/code-examples/ChatComposer.tsx) 展示整体输入表面、自适应文本域和单行附件；[RichComposerWithMentions](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/code-examples/RichComposerWithMentions.tsx) 补充 composition 生命周期、isComposing 与 keyCode 229 的输入法保护，以及模板选择后回到输入框。Team Harness 据此收紧双端续聊编辑器的边界、环境入口与附件排列，并由共享 Web 适配器统一键盘策略；不增加示例中的模拟模型、Token 估算和未接入命令。
