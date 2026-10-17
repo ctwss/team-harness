@@ -1,11 +1,13 @@
 import { Button,MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives'
 import { useEffect,useRef,useState,type ReactNode } from 'react'
-import { timelineSummaries,type ConversationTail,type ConversationTimeline,type presentConversation } from '../../../../../packages/demo/conversation/presentation'
+import { timelineSummaries,type ConversationContent,type ConversationTimeline,type presentConversation } from '../../../../../packages/demo/conversation/presentation'
 import { text as t } from '../../../../../packages/demo/i18n'
 import type { ChatNavigationState } from '../../../../../packages/demo/web-ui'
 import { copyBrowserText,followChatTranscript } from '../../../../../packages/demo/web-ui'
 import { Icon } from '../../ui/Icon'
 import { markdownLabels } from '../../ui/markdown-labels'
+import type {ContextReference} from '../../../../../packages/demo/conversation/context'
+import {ReferenceList} from './ReferenceList'
 import { AttachmentList } from './AttachmentList'
 import css from './Chat.module.css'
 import { CollaborationActivity } from './ConversationParticipants'
@@ -61,7 +63,8 @@ export function ChatTranscript({
   dark,
   onEdit,
   notify,
-  renderTail,
+  renderContent,
+  onReference,
 }: {
   turns: ReturnType<typeof presentConversation>['turns']
   timeline:ConversationTimeline
@@ -69,7 +72,8 @@ export function ChatTranscript({
   dark:boolean
   onEdit: (prompt: string) => void
   notify: (value: string) => void
-  renderTail: (items:ConversationTail[],taskId:string)=>ReactNode
+  onReference:(reference:ContextReference)=>void
+  renderContent: (content:ConversationContent,taskId:string)=>ReactNode
 }) {
   const root = useRef<HTMLDivElement>(null),
     controller = useRef<ReturnType<typeof followChatTranscript>>()
@@ -94,8 +98,8 @@ export function ChatTranscript({
     >
       <TurnNavigator scope={scope} items={timelineSummaries(timeline)} state={navigation} onNavigate={id=>controller.current?.navigateToTurn(id)} onLatest={()=>controller.current?.jump()}/>
       {timeline.map(item => {
-        if(item.kind==='message')return <section key={item.id} data-turn-id={item.id} className={css.turn}><article className={item.author.kind==='human'&&item.author.id==='member'?css.user:css.assistant} data-message-id={item.id}><header>{item.author.id!=='member'&&<span className={css.avatar}>{item.author.name[0]}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header><p className={css.messageText}>{item.message.content}</p><AttachmentList files={item.message.attachments??[]}/><div className={css.messageActions}><CopyButton value={item.message.content} label={t('copyPrompt')} notify={notify}/></div></article></section>
-        const {task,bot,response,busy,generating,statusLabel,tail,activity,machine,provider}=item.turn
+        if(item.kind==='message')return <section key={item.id} data-turn-id={item.id} className={css.turn}><article className={item.author.kind==='human'&&item.author.id==='member'?css.user:css.assistant} data-message-id={item.id}><header>{item.author.id!=='member'&&<span className={css.avatar}>{item.author.name[0]}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header><p className={css.messageText}>{item.message.content}</p><ReferenceList references={item.message.references??[]} onOpen={onReference}/><AttachmentList files={item.message.attachments??[]}/><div className={css.messageActions}><CopyButton value={item.message.content} label={t('copyPrompt')} notify={notify}/></div></article></section>
+        const {task,bot,response,busy,generating,statusLabel,contents,activity,machine,provider}=item.turn
         return (
           <section
             className={css.turn}
@@ -108,7 +112,7 @@ export function ChatTranscript({
                 <strong>{t('member')}</strong>
                 {task.attempt > 1 && <span>{t('attempt')} {task.attempt}</span>}
               </header>
-              <p>{task.prompt}</p>
+              <p>{task.prompt}</p><ReferenceList references={task.references??[]} onOpen={onReference}/>
               <AttachmentList files={task.attachments ?? []} />
               <div className={css.messageActions}>
                 <CopyButton value={task.prompt} label={t('copyPrompt')} notify={notify} />
@@ -130,16 +134,9 @@ export function ChatTranscript({
                 <strong>{bot?.name ?? 'Agent'}</strong>
                 <small>{bot?.provider}</small>
               </header>
-              <CollaborationActivity turn={item.turn}/>
-              <TaskActivity activity={activity} machine={machine} provider={provider} dark={dark}/>
-              <div className={css.answer} aria-busy={generating} data-testid="ai-answer">
-                {response ? (
-                  <MarkdownText text={response} streaming={generating} labels={markdownLabels}/>
-                ) : (
-                  <p className={css.thinking}>{t(generating ? 'chatThinking' : statusLabel)}</p>
-                )}
-              </div>
-              {renderTail(tail,task.id)}
+              {contents.map(content=><div key={content.id} data-content-id={content.id}>
+               {content.kind==='collaboration'?<CollaborationActivity turn={item.turn}/>:content.kind==='activity'?<TaskActivity activity={activity} machine={machine} provider={provider} dark={dark}/>:content.kind==='text'?<div className={css.answer} aria-busy={generating} data-testid="ai-answer">{response?<MarkdownText text={response} streaming={generating} labels={markdownLabels}/>:<p className={css.thinking}>{t(generating?'chatThinking':statusLabel)}</p>}</div>:renderContent(content,task.id)}
+              </div>)}
               <div className={css.messageActions}>
                 {response && <CopyButton value={response} label={t('copyAnswer')} notify={notify} />}
                 {(task.status==='failed'||task.status==='cancelled'||task.pausedAt!==undefined)&&<span role="status">{t(statusLabel)}</span>}

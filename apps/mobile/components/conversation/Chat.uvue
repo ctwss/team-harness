@@ -2,20 +2,22 @@
  <view :id="transcriptId" class="transcript" role="region" :aria-label="t('chat')" data-testid="chat-transcript" :data-reading-scope="scope+':'+(turns[turns.length-1]?.task.id??'messages')">
   <TurnNavigator :items="timelineSummaries(timeline)" :active-id="activeId" @navigate="id=>controller?.navigateToTurn(id)" @latest="controller?.jump()"/>
   <view v-for="item in timeline" :key="item.id" class="turn" :data-turn-id="item.id" :data-state="item.kind==='turn'?(item.turn.activity.paused?'paused':item.turn.generating?'streaming':item.turn.task.status):'message'">
-   <view v-if="item.kind==='message'" :class="item.author.kind==='human'&&item.author.id==='member'?'user':'assistant'" :data-message-id="item.id"><view class="message-head"><text class="author">{{item.author.name}}</text><text v-if="item.message.recipient" class="muted">→ {{item.message.recipient.name}}</text></view><text class="user-text">{{item.message.content}}</text><view v-for="file in item.message.attachments??[]" :key="file.id" class="file"><Icon name="paperclip" :size="15"/><text>{{file.name}} · {{fileSize(file.size)}}</text></view><view class="message-actions"><button role="button" tabindex="0" :aria-label="t('copyPrompt')" @click="copy(item.message.content,item.id)" @keydown="activate"><Icon name="copy" :size="16"/></button></view></view>
+   <view v-if="item.kind==='message'" :class="item.author.kind==='human'&&item.author.id==='member'?'user':'assistant'" :data-message-id="item.id"><view class="message-head"><text class="author">{{item.author.name}}</text><text v-if="item.message.recipient" class="muted">→ {{item.message.recipient.name}}</text></view><text class="user-text">{{item.message.content}}</text><ReferenceList :references="item.message.references??[]" :interactive="true" @open="reference=>emit('intent',{kind:'view',reference})"/><view v-for="file in item.message.attachments??[]" :key="file.id" class="file"><Icon name="paperclip" :size="15"/><text>{{file.name}} · {{fileSize(file.size)}}</text></view><view class="message-actions"><button role="button" tabindex="0" :aria-label="t('copyPrompt')" @click="copy(item.message.content,item.id)" @keydown="activate"><Icon name="copy" :size="16"/></button></view></view>
    <template v-else>
    <view class="user">
     <view v-if="item.turn.task.attempt>1" class="message-head"><text class="muted">{{t('attempt')}} {{item.turn.task.attempt}}</text></view>
-    <text class="user-text">{{item.turn.task.prompt}}</text>
+    <text class="user-text">{{item.turn.task.prompt}}</text><ReferenceList :references="item.turn.task.references??[]" :interactive="true" @open="reference=>emit('intent',{kind:'view',reference})"/>
     <view v-for="file in (item.turn.task.attachments??[])" :key="file.id" class="file"><Icon name="paperclip" :size="15"/><text>{{file.name}} · {{fileSize(file.size)}}</text></view>
     <view class="message-actions"><button role="button" tabindex="0" :aria-label="copied===item.turn.task.id+'user'?t('chatCopied'):t('copyPrompt')" @click="copy(item.turn.task.prompt,item.turn.task.id+'user')" @keydown="activate"><Icon :name="copied===item.turn.task.id+'user'?'check':'copy'" :size="16"/></button><button role="button" tabindex="0" :aria-label="t('editResend')" @click="emit('edit',item.turn.task.prompt)" @keydown="activate"><Icon name="edit" :size="16"/></button></view>
    </view>
    <view class="assistant">
     <view class="message-head"><Icon name="sparkles" :size="20"/><text class="author">{{item.turn.bot?.name}}</text><text class="muted">{{item.turn.bot?.provider}}</text></view>
-    <CollaborationActivity :turn="item.turn"/>
-    <TaskActivity :activity="item.turn.activity" :machine="item.turn.machine" :provider="item.turn.provider" :dark="dark"/>
-    <view class="answer" :aria-busy="item.turn.generating" data-testid="ai-answer"><MarkdownBody v-if="item.turn.response" :source="item.turn.response" @notice="emit('notice',$event)"/><text v-else class="block muted">{{t(item.turn.generating?'chatThinking':item.turn.statusLabel)}}</text></view>
-    <ConversationTail :items="item.turn.tail" @plan="emit('plan',$event)" @plugin="emit('plugin',item.turn.task.id,$event)" @retry="emit('retry',$event)" @preview="emit('preview',$event)" @develop="(id,command)=>emit('develop',id,command)"/>
+    <view v-for="content in item.turn.contents" :key="content.id" :data-content-id="content.id">
+     <CollaborationActivity v-if="content.kind==='collaboration'" :turn="item.turn"/>
+     <TaskActivity v-else-if="content.kind==='activity'" :activity="item.turn.activity" :machine="item.turn.machine" :provider="item.turn.provider" :dark="dark"/>
+     <view v-else-if="content.kind==='text'" class="answer" :aria-busy="item.turn.generating" data-testid="ai-answer"><MarkdownBody v-if="item.turn.response" :source="item.turn.response" @notice="emit('notice',$event)"/><text v-else class="block muted">{{t(item.turn.generating?'chatThinking':item.turn.statusLabel)}}</text></view>
+     <ConversationContent v-else :item="content" @intent="intent=>emit('intent',intent)" @plan="emit('plan',$event)" @plugin="emit('plugin',item.turn.task.id,$event)" @retry="emit('retry',$event)"/>
+    </view>
     <view class="message-actions"><button v-if="item.turn.response" role="button" tabindex="0" :aria-label="copied===item.turn.task.id+'ai'?t('chatCopied'):t('copyAnswer')" @click="copy(item.turn.response,item.turn.task.id+'ai')" @keydown="activate"><Icon :name="copied===item.turn.task.id+'ai'?'check':'copy'" :size="16"/></button><text v-if="item.turn.task.status==='failed'||item.turn.task.status==='cancelled'||item.turn.activity.paused" class="muted" role="status">{{t(item.turn.statusLabel)}}</text></view>
    </view>
    </template>
@@ -31,16 +33,16 @@ import TaskActivity from './TaskActivity.uvue'
 import TurnNavigator from './TurnNavigator.uvue'
 import {timelineSummaries,type ConversationTimeline} from '../../../../packages/demo/conversation/presentation'
 import CollaborationActivity from './CollaborationActivity.uvue'
-import type {DevelopmentCommand} from '../../../../packages/demo/development'
-import type {Artifact} from '../../../../packages/demo/model'
+import type {ConversationIntent} from '../../../../packages/demo/conversation/context'
 import MarkdownBody from '../web/MarkdownBody.vue'
-import ConversationTail from './ConversationTail.uvue'
+import ConversationContent from './ConversationContent.uvue'
+import ReferenceList from './ReferenceList.uvue'
 import {type presentConversation} from '../../../../packages/demo/conversation/presentation'
 import {fileSize} from '../../../../packages/demo/attachments'
 import {copyBrowserText,followChatTranscript} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
 const props=defineProps<{turns:ReturnType<typeof presentConversation>['turns'];timeline:ConversationTimeline;scope:string;dark:boolean}>()
-const emit=defineEmits<{edit:[value:string];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];preview:[artifact:Artifact];develop:[id:string,command:DevelopmentCommand]}>()
+const emit=defineEmits<{intent:[intent:ConversationIntent];edit:[value:string];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string]}>()
 const copied=ref(''),activeId=ref('')
 const transcriptId='transcript-'+getCurrentInstance()?.uid,showLatest=ref(false)
 let controller:ReturnType<typeof followChatTranscript>|undefined

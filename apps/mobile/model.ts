@@ -1,16 +1,18 @@
+import {text} from '../../packages/demo/i18n'
 import { DemoModel } from '../../packages/demo/model'
-import type {ChatAttachment} from '../../packages/demo/attachments'
+import {readComposers,emptyComposer,type ComposerDraft} from '../../packages/demo/browser/composers'
 import {createConversationPanels,reviewConversationPanel} from '../../packages/demo/conversation-panels'
 
 // uni-app keeps visited pages mounted. One App-owned service keeps their
 // subscriptions consistent even when no storage event fires in this window.
 let model: DemoModel | undefined
-const composers = new Map<string,{draft:string;attachments:ChatAttachment[];connectorIds?:string[]}>()
+let composers:Record<string,ComposerDraft>|undefined
+function draftStore(){if(!composers){try{composers=typeof localStorage==='undefined'?{}:readComposers(localStorage,'team-harness.composers.mobile.v1')}catch{composers={};getMobileModel().notify(text('composerStorageError'))}}return composers}
 export const mobileConversationPanels=createConversationPanels()
 mobileConversationPanels.register(reviewConversationPanel)
-export function mobileComposer(key:string):{draft:string;attachments:ChatAttachment[];connectorIds?:string[]}{return composers.get(key)??{draft:'',attachments:[] as ChatAttachment[]}}
-export function saveMobileComposer(key:string,draft:string,attachments:ChatAttachment[],connectorIds?:string[]){composers.set(key,{draft,attachments,connectorIds})}
-export function clearMobileComposers(){composers.clear()}
+export function mobileComposer(key:string):ComposerDraft{return draftStore()[key]??emptyComposer()}
+export function saveMobileComposer(key:string,value:ComposerDraft){draftStore()[key]=value;try{if(typeof localStorage!=='undefined')localStorage.setItem('team-harness.composers.mobile.v1',JSON.stringify(composers))}catch{getMobileModel().notify(text('composerStorageError'))}}
+export function clearMobileComposers(){composers={};if(typeof localStorage!=='undefined')localStorage.removeItem('team-harness.composers.mobile.v1')}
 export function getMobileModel(): DemoModel {
   if (!model) model = new DemoModel(localStorage)
   return model

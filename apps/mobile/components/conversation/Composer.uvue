@@ -26,7 +26,7 @@
       <view v-if="attachments.length" class="attachments">
         <view v-for="file in attachments" :key="file.id" class="attachment">
           <Icon name="paperclip" :size="15" />
-          <text>{{ file.name }}</text>
+          <button role="button" tabindex="0" @keydown="activate" class="file-preview-button" @click="selectedFile=file;context=true">{{file.name}}</button>
           <button
             role="button"
             tabindex="0"
@@ -43,6 +43,8 @@
           </button>
         </view>
       </view>
+      <view v-if="references?.length" class="composer-references"><ReferenceList :references="references" interactive removable @open="reference=>emit('openReference',reference)" @remove="id=>emit('references',(references??[]).filter(item=>item.id!==id))"/></view>
+      <view v-if="failed" class="chat-hint" role="status"><text>{{t('sendFailedDraft')}}</text><button role="button" tabindex="0" @keydown="activate" @click="emit('recover')">{{t('restoreSubmitted')}}</button></view>
       <ChatEditor
         :draft="draft"
         :compact="locked"
@@ -159,7 +161,7 @@
     >
       <view class="context-panel">
         <view class="context-head">
-          <text>{{ t('chatContext') }} </text>
+          <text>{{selectedFile?.name??t('chatContext')}}</text>
           <button
             role="button"
             tabindex="0"
@@ -170,7 +172,7 @@
             <Icon name="close" :size="18" />
           </button>
         </view>
-        <text class="context-info">{{ t('chatContextHint') }} </text>
+        <template v-if="selectedFile"><ImagePreview v-if="selectedFile.type.startsWith('image/')" :file="selectedFile"/><text v-else class="context-info">{{selectedFile?.excerpt??t('attachmentMetadata')}}</text></template><template v-else>        <text class="context-info">{{ t('chatContextHint') }} </text>
         <text class="context-line"
           >{{ bots.find((bot) => bot.id === botId)?.label }}
         </text>
@@ -181,29 +183,32 @@
         <text class="context-info"
           >{{ t('chatContextCount') }} {{ attachments.length }} / 5
         </text>
-        <text class="context-info">{{ t('attachmentHint') }} </text>
+        <text class="context-info">{{ t('attachmentHint') }} </text></template>
       </view>
     </view>
   </view>
 </template>
 <script setup>
 import {ref,watch,nextTick,onUnmounted,getCurrentInstance} from 'vue'
+import ImagePreview from '../web/ImagePreview.vue'
 import ChatFileInput from '../web/ChatFileInput.vue'
 import ChatEditor from '../web/ChatEditor.vue'
 import {readChatFiles} from '../../../../packages/demo/browser/files'
 import {type ChatAttachment} from '../../../../packages/demo/attachments'
 import {trapDialog,activateWebButton as activate} from '../../../../packages/demo/web-ui'
+import ReferenceList from './ReferenceList.uvue'
+import type {ContextReference} from '../../../../packages/demo/conversation/context'
 import Icon from '../Icon.uvue'
 import Select from '../Select.uvue'
 import ConnectorPicker from '../ConnectorPicker.uvue'
 import type {AppConnection} from '../../../../packages/demo/connectors'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;sending?:boolean;attachments:ChatAttachment[]}>()
-const emit=defineEmits<{connectors:[ids:string[]];manage:[section:string];draft:[value:string];bot:[id:string];machine:[id:string];submit:[];stop:[];attachments:[files:ChatAttachment[]];notice:[value:string]}>()
-const fileInput=ref(),addMenu=ref(),reading=ref(false),context=ref(false)
+const props=defineProps<{references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;sending?:boolean;attachments:ChatAttachment[]}>()
+const emit=defineEmits<{references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string];draft:[value:string];bot:[id:string];machine:[id:string];submit:[];stop:[];attachments:[files:ChatAttachment[]];notice:[value:string]}>()
+const fileInput=ref(),addMenu=ref(),reading=ref(false),selectedFile=ref<ChatAttachment>(),context=ref(false)
 const instanceId=getCurrentInstance()?.uid,dialogId='chat-context-'+instanceId
 let alive=true,release
-watch(context,async(value,previous,onCleanup)=>{let active=true;onCleanup(()=>active=false);release?.();release=undefined;if(value){await nextTick();if(!active||!context.value)return;const node=document.getElementById(dialogId);if(node){const close=()=>context.value=false,untrap=trapDialog(node,close);window.addEventListener('hashchange',close);release=()=>{window.removeEventListener('hashchange',close);untrap()}}}})
+watch(context,async(value,previous,onCleanup)=>{if(!value)selectedFile.value=undefined;let active=true;onCleanup(()=>active=false);release?.();release=undefined;if(value){await nextTick();if(!active||!context.value)return;const node=document.getElementById(dialogId);if(node){const close=()=>context.value=false,untrap=trapDialog(node,close);window.addEventListener('hashchange',close);release=()=>{window.removeEventListener('hashchange',close);untrap()}}}})
 onUnmounted(()=>{alive=false;release?.()})
 function addFile(){fileInput.value?.pick()}
 async function addFiles(files:File[]){if(reading.value||!files.length)return;reading.value=true;try{const result=await readChatFiles(files,props.attachments);if(alive)emit('attachments',result)}catch(error){if(alive)emit('notice',error instanceof Error?error.message:String(error))}finally{if(alive)reading.value=false}}
@@ -240,6 +245,7 @@ function submit(){
   height: 44px;
   flex-shrink: 0;
 }
+.composer-references{padding:0 12px}
 .editor {
   border: 1px solid var(--composer-border);
   box-shadow: var(--composer-shadow);
@@ -348,7 +354,7 @@ function submit(){
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.attachment > button,
+.attachment > button:not(.file-preview-button),
 .context-head > button {
   width: 44px;
   height: 44px;
@@ -415,3 +421,5 @@ function submit(){
   margin-top: 12px;
 }
 </style>
+
+<style scoped>.file-preview-button{display:flex;align-items:center;min-width:44px;width:auto;text-align:left;justify-content:flex-start;font:12px/20px var(--th-font);min-height:44px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0 4px;margin:0;color:var(--text)}.context-panel{max-height:80dvh;overflow:auto}</style>

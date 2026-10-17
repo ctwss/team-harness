@@ -1,4 +1,4 @@
-<template><button role="button" tabindex="0" @keydown="activateWebButton" class="result-card compact-result" data-testid="task-result" @click="emit('preview')"><Icon name="artifacts" :size="20"/><view><text class="result-label">{{t(artifactKind(artifact))}} · v{{artifact.version}}{{artifact.approved?' · '+t('approved'):''}}</text><text class="result-name">{{artifact.title}}</text></view><Icon name="external" :size="16"/></button></template>
+<template><button role="button" tabindex="0" @keydown="activateWebButton" class="result-card compact-result" data-testid="task-result" :data-preview-open="artifact.id" @click="emit('preview')"><Icon name="artifacts" :size="20"/><view><text class="result-label">{{t(artifactKind(artifact))}} · v{{artifact.version}}{{artifact.approved?' · '+t('approved'):''}}</text><text class="result-name">{{artifact.title}}</text></view><Icon name="external" :size="16"/></button></template>
 <script setup>
 import {activateWebButton} from '../../../../packages/demo/web-ui'
 import Icon from '../Icon.uvue'

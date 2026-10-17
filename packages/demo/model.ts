@@ -1,3 +1,4 @@
+import {validReferences,resolveReferences,type ContextReference,type ConversationIntent} from './conversation/context'
 import {conversationScope,conversationTask,conversationInfo,resolveRecipient,draftDelegations,type Conversation,type Author,type Delegation} from './collaboration'
 import {validateConnectorInput,validAppConnections,validConnectorUses,enabledConnections,connectorDefinitions,type AppConnection,type ConnectorInput,type ConnectorUse} from './connectors'
 import {validateAttachments,type ChatAttachment} from './attachments'
@@ -16,14 +17,14 @@ export type Status = 'queued'|'running'|'succeeded'|'failed'|'cancelled'|'approv
 export interface Bot { id:string; name:string; role:string; provider:string; color:string; enabled:boolean; capabilities:string[]; defaultMachineId:string; collaborators:string[]; responsibility:string; memory:string }
 export interface Machine { id:string; name:string; host:string; link:'local'|'remote'; system:string; location:string; connected:boolean; path:string; cpu:number; memory:string; connectionError:boolean; control:'idle'|'requested'|'human' }
 export type ChatEventStatus=Status|'waitingControl'
-export interface Task { conversationId?:string; delegations?:Delegation[]; connectors?:ConnectorUse[]; output?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; title:string; prompt:string; botId:string; machineId:string; runtimeId?:string; status:Status; started:number; step:number; attempt:number; failFirst:boolean; chatOnly?:boolean; events?:{status:ChatEventStatus;at:number}[]; artifactId?:string; parentTaskId?:string; previousArtifactId?:string; feedbackIds?:string[]; pausedAt?:number; answer?:string; attachments?:ChatAttachment[] }
+export interface Task { references?:ContextReference[]; conversationId?:string; delegations?:Delegation[]; connectors?:ConnectorUse[]; output?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; title:string; prompt:string; botId:string; machineId:string; runtimeId?:string; status:Status; started:number; step:number; attempt:number; failFirst:boolean; chatOnly?:boolean; events?:{status:ChatEventStatus;at:number}[]; artifactId?:string; parentTaskId?:string; previousArtifactId?:string; feedbackIds?:string[]; pausedAt?:number; answer?:string; attachments?:ChatAttachment[] }
 export interface ConversationWork {rootTaskId:string;goal?:{title:string;status:'active'|'paused'|'complete'};plan?:{revision:number;summary:string;items:string[]};todos:{title:string;status:'active'|'done'}[]}
-export interface Artifact { kind?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; taskId:string; title:string; version:number; approved:boolean; content:string; created:number; previousArtifactId?:string; presentation?:{headline:string;action:string;summary:string} }
+export interface Artifact { references?:ContextReference[]; kind?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; taskId:string; title:string; version:number; approved:boolean; content:string; created:number; previousArtifactId?:string; presentation?:{headline:string;action:string;summary:string} }
 export interface Feedback {anchor?:DevelopmentAnchor; id:string; artifactId:string; target:FeedbackTarget; content:string; status:'open'|'submitted'|'resolved'; created:number; revisionTaskId?:string}
 export type FeedbackTarget = 'hero'|'action'|'layout'|'code'
 export const feedbackTargets:FeedbackTarget[]=['hero','action','layout','code']
 export interface Share { id:string; artifact:Artifact; revoked:boolean }
-export interface Message { conversationId?:string; authorRef?:Author; recipient?:Author; attachments?:ChatAttachment[]; id:string; author:string; content:string; created:number; taskId?:string }
+export interface Message { references?:ContextReference[]; conversationId?:string; authorRef?:Author; recipient?:Author; attachments?:ChatAttachment[]; id:string; author:string; content:string; created:number; taskId?:string }
 export interface Resource { id:string; name:string; kind:string; region:string; status:'ready'|'preparing'; load:number; acceptedAt?:number }
 export interface Snapshot { showcaseInitialized?:boolean; conversations:Conversation[]; appConnections:AppConnection[]; schema:1; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
 export interface StoragePort { getItem(key:string):string|null; setItem(key:string,value:string):void }
@@ -68,11 +69,13 @@ export function readPortableArtifact(payload:string|undefined):Artifact|undefine
  if(!value||typeof value!=='object'||!('id' in value)||typeof value.id!=='string'||!('taskId' in value)||typeof value.taskId!=='string'||!('title' in value)||typeof value.title!=='string'||!('content' in value)||typeof value.content!=='string'||!('version' in value)||typeof value.version!=='number'||!('approved' in value)||typeof value.approved!=='boolean'||!('created' in value)||typeof value.created!=='number')return undefined
  const kind='kind' in value?value.kind:undefined,reviewRequired='reviewRequired' in value?value.reviewRequired:undefined
  if(kind!==undefined&&kind!=='document'&&kind!=='website'||reviewRequired!==undefined&&typeof reviewRequired!=='boolean')return undefined
+ const references='references' in value?value.references:undefined
+ if(references!==undefined&&!validReferences(references))return undefined
  const development='development' in value?value.development:undefined
  if(development!==undefined&&!isDevelopmentTurn(development))return undefined
  const presentation='presentation' in value?value.presentation:undefined
  if(presentation!==undefined&&(!presentation||typeof presentation!=='object'||!['headline','action','summary'].every(k=>typeof Reflect.get(presentation,k)==='string')))return undefined
- return {kind:kind as Artifact['kind'],reviewRequired:reviewRequired as boolean|undefined,development:development as DevelopmentTurn|undefined,presentation:presentation as Artifact['presentation'],id:value.id,taskId:value.taskId,title:value.title,content:value.content,version:value.version,approved:value.approved,created:value.created}
+ return {...(references?{references}:{}),kind:kind as Artifact['kind'],reviewRequired:reviewRequired as boolean|undefined,development:development as DevelopmentTurn|undefined,presentation:presentation as Artifact['presentation'],id:value.id,taskId:value.taskId,title:value.title,content:value.content,version:value.version,approved:value.approved,created:value.created}
 }
 export function seed():Snapshot {
  const taskId='task-demo'
@@ -157,6 +160,7 @@ export class DemoModel {
   const validAuthor=(a:unknown):boolean=>!!a&&typeof a==='object'&&['human','bot'].includes(Reflect.get(a,'kind'))&&typeof Reflect.get(a,'id')==='string'&&typeof Reflect.get(a,'name')==='string'
   for(const message of restored.messages){
    if(!message||typeof message.id!=='string'||typeof message.author!=='string'||typeof message.content!=='string'||!Number.isFinite(message.created)||message.taskId!==undefined&&typeof message.taskId!=='string'||message.conversationId!==undefined&&typeof message.conversationId!=='string'||message.authorRef!==undefined&&!validAuthor(message.authorRef)||message.recipient!==undefined&&!validAuthor(message.recipient))throw new Error(text('schemaError'))
+   if(message.references!==undefined&&!validReferences(message.references))throw new Error(text('schemaError'))
    if(message.attachments!==undefined)validateAttachments(message.attachments)
   }
   restored.appConnections??=[]
@@ -174,6 +178,7 @@ export class DemoModel {
    if(task.output!==undefined&&!['document','website'].includes(task.output)||task.reviewRequired!==undefined&&typeof task.reviewRequired!=='boolean')throw new Error(text('schemaError'))
    if(task.chatOnly!==undefined&&typeof task.chatOnly!=='boolean')throw new Error(text('schemaError'))
    if(task.events!==undefined&&(!Array.isArray(task.events)||task.events.some(event=>!event||!['queued','running','succeeded','failed','cancelled','approved','waitingControl'].includes(event.status)||typeof event.at!=='number')))throw new Error(text('schemaError'))
+   if(task.references!==undefined&&!validReferences(task.references))throw new Error(text('schemaError'))
    if(task.attachments!==undefined)validateAttachments(task.attachments)
    if(task.connectors!==undefined&&!validConnectorUses(task.connectors))throw new Error(text('schemaError'))
   }
@@ -182,7 +187,7 @@ export class DemoModel {
   if(restored.conversationWork===undefined){const demo=restored.tasks.find(task=>task.id==='task-demo');restored.conversationWork=demo?[{...defaults.conversationWork[0],goal:{title:demo.title,status:['succeeded','approved'].includes(demo.status)?'complete' as const:'active' as const}}]:[]}
   if(!Array.isArray(restored.conversationWork)||restored.conversationWork.some(work=>!work||typeof work.rootTaskId!=='string'||!Array.isArray(work.todos)||work.todos.some(todo=>typeof todo.title!=='string'||!['active','done'].includes(todo.status))||work.goal&& (typeof work.goal.title!=='string'||!['active','paused','complete'].includes(work.goal.status))||work.plan&&(typeof work.plan.revision!=='number'||typeof work.plan.summary!=='string'||!Array.isArray(work.plan.items)||work.plan.items.some(item=>typeof item!=='string'))))throw new Error(text('schemaError'))
   if(!Array.isArray(restored.feedback)||restored.feedback.some(f=>!f||typeof f.id!=='string'||typeof f.artifactId!=='string'||!feedbackTargets.includes(f.target)||typeof f.content!=='string'||!['open','submitted','resolved'].includes(f.status)))throw new Error(text('schemaError'))
-  for(const artifact of [...restored.artifacts,...restored.shares.map(share=>share.artifact)])if(artifact.development!==undefined&&!isDevelopmentTurn(artifact.development))throw new Error(text('schemaError'))
+  for(const artifact of [...restored.artifacts,...restored.shares.map(share=>share.artifact)]){if(artifact.development!==undefined&&!isDevelopmentTurn(artifact.development)||artifact.references!==undefined&&!validReferences(artifact.references))throw new Error(text('schemaError'))}
   if(restored.feedback.some(f=>f.anchor!==undefined&&!isDevelopmentAnchor(f.anchor)))throw new Error(text('schemaError'))
   return restored
  }
@@ -195,19 +200,22 @@ export class DemoModel {
  }
  private id(prefix:string){return prefix+'-'+this.now().toString(36)+'-'+this.state.revision}
  notify(message:string){this.update(()=>{},message)}
- async create(prompt:string,botId='developer',machineId='workstation',failFirst=false,context?:{coordinatorId?:string;conversationId?:string;parentTaskId?:string;previousArtifactId?:string;development?:DevelopmentTurn;chatOnly?:boolean;feedbackIds?:string[]},attachments:ChatAttachment[]=[],connectorIds?:string[]):Promise<string>{
+ async create(prompt:string,botId='developer',machineId='workstation',failFirst=false,context?:{references?:ContextReference[];coordinatorId?:string;conversationId?:string;parentTaskId?:string;previousArtifactId?:string;development?:DevelopmentTurn;chatOnly?:boolean;feedbackIds?:string[]},attachments:ChatAttachment[]=[],connectorIds?:string[]):Promise<string>{
   validateAttachments(attachments)
   const cleaned=prompt.trim()||(attachments.length?text('attachmentOnlyPrompt'):'')
   if(!cleaned||cleaned.length>2000)throw new Error(text('invalid'))
   let id=''
   this.update(s=>{
+   const references=context?.references??[]
+   resolveReferences(s,context?.parentTaskId??context?.conversationId,references)
    const blocked=executionBlock(s,botId,machineId);if(blocked)throw new Error(text(blocked))
    if(context?.coordinatorId&&!s.bots.some(bot=>bot.id===context.coordinatorId&&bot.enabled))throw new Error(text('botDisabled'))
    const selectedIds=connectorIds??enabledConnections(s.appConnections,s.tasks.find(t=>t.id===context?.parentTaskId)?.connectors?.map(c=>c.id)??[]).map(c=>c.id)
    if(!Array.isArray(selectedIds)||selectedIds.some(id=>typeof id!=='string'||!s.appConnections.some(c=>c.id===id)))throw new Error(text('connectorUnavailable'))
    const connectors=enabledConnections(s.appConnections,selectedIds).map(({id,name})=>({id,name}))
-   const prior=s.tasks.find(t=>t.prompt===cleaned&&t.botId===botId&&t.machineId===machineId&&t.parentTaskId===context?.parentTaskId&&t.conversationId===context?.conversationId&&(context?.parentTaskId||context?.conversationId||conversationInfo(s,t.id)?.coordinatorId===(context?.coordinatorId??botId))&&JSON.stringify(t.attachments??[])===JSON.stringify(attachments)&&JSON.stringify(t.connectors??[])===JSON.stringify(connectors)&&['queued','running'].includes(t.status))
+   const prior=s.tasks.find(t=>t.prompt===cleaned&&t.botId===botId&&t.machineId===machineId&&t.parentTaskId===context?.parentTaskId&&t.conversationId===context?.conversationId&&(context?.parentTaskId||context?.conversationId||conversationInfo(s,t.id)?.coordinatorId===(context?.coordinatorId??botId))&&JSON.stringify(t.attachments??[])===JSON.stringify(attachments)&&JSON.stringify(t.connectors??[])===JSON.stringify(connectors)&&JSON.stringify(t.references??[])===JSON.stringify(references)&&['queued','running'].includes(t.status))
    if(prior){id=prior.id;return}
+   if(references.length&&!context?.chatOnly){const target=s.artifacts.find(a=>a.id===context?.previousArtifactId);if(!target||references.some(ref=>ref.artifactId!==target.id)||target.approved||!isCurrentArtifact(s,target))throw new Error(text('referenceExpired'))}
    id=this.id('task')
    const discussion=context?.chatOnly||discussionRequest(cleaned)
    const development=context?.development??(!context?.parentTaskId&&!discussion?initialDevelopment(cleaned):undefined)
@@ -232,9 +240,10 @@ export class DemoModel {
   return id
  }
  /** The only composer submission path: humans produce messages, Bots produce execution turns. */
- async converse(scope:string|undefined,prompt:string,botId='developer',machineId='workstation',attachments:ChatAttachment[]=[],connectorIds?:string[]):Promise<string>{
+ async converse(scope:string|undefined,prompt:string,botId='developer',machineId='workstation',attachments:ChatAttachment[]=[],connectorIds?:string[],references:ContextReference[]=[]):Promise<string>{
   const info=scope?conversationInfo(this.state,scope):undefined
   if(scope&&!info)throw new Error(text('missing'))
+  resolveReferences(this.state,scope,references)
   const recipient=resolveRecipient(this.state,prompt,info?.coordinatorId??botId)
   if(recipient.kind==='unknown')throw new Error(text('recipientUnknown'))
   if(recipient.kind==='human'){
@@ -243,12 +252,12 @@ export class DemoModel {
    let conversationId=info?.id??''
    this.update(s=>{
     if(!conversationId){conversationId=this.id('conversation');s.conversations.push({id:conversationId,title:prompt.trim().slice(0,60),coordinatorId:botId})}
-    s.messages.push({id:this.id('message'),author:text('member'),authorRef:{id:'member',kind:'human',name:text('member')},recipient,conversationId,content:prompt.trim(),created:this.now(),...(attachments.length?{attachments}:{})})
+    s.messages.push({id:this.id('message'),author:text('member'),authorRef:{id:'member',kind:'human',name:text('member')},recipient,conversationId,...(references.length?{references}:{}),content:prompt.trim(),created:this.now(),...(attachments.length?{attachments}:{})})
    },text('toastSent'))
    return scope??conversationId
   }
   const parent=scope?conversationTask(this.state,scope):undefined
-  if(parent)return this.followup(parent.id,prompt,attachments,connectorIds,recipient.id)
+  if(parent)return this.followup(parent.id,prompt,attachments,connectorIds,recipient.id,references)
   return this.create(prompt,recipient.id,recipient.id===botId?machineId:preferredMachine(this.state,recipient.id),false,info?{conversationId:info.id}:recipient.id!==botId?{coordinatorId:botId}:undefined,attachments,connectorIds)
  }
  async coordinator(scope:string,botId:string){
@@ -266,29 +275,39 @@ export class DemoModel {
   },text('toastCreated'))
  }
  async approve(id:string,artifactId?:string){this.update(s=>{const task=s.tasks.find(t=>t.id===id);const artifact=s.artifacts.find(a=>a.id===task?.artifactId);if(!task||!artifact||artifactId&&artifact.id!==artifactId)throw new Error(text('noArtifact'));if(!isCurrentArtifact(s,artifact))throw new Error(text('reviewReadonly'));if(s.feedback.some(f=>f.artifactId===artifact.id&&f.status!=='resolved'))throw new Error(text('reviewPending'));if(!artifact.approved){task.status='approved';task.events??=[];task.events.push({status:'approved',at:this.now()});artifact.approved=true}},text('toastApproved'))}
- async followup(id:string,prompt:string,attachments:ChatAttachment[]=[],connectorIds?:string[],botId?:string):Promise<string>{
+ async followup(id:string,prompt:string,attachments:ChatAttachment[]=[],connectorIds?:string[],botId?:string,references:ContextReference[]=[]):Promise<string>{
   const task=this.state.tasks.find(t=>t.id===id)
   if(!task)throw new Error(text('missing'))
   if(['queued','running'].includes(task.status))throw new Error(text('taskBusy'))
-  const artifact=developmentArtifact(this.state,task)
+  const targets=resolveReferences(this.state,id,references)
+  const modifying=!!references.length&&!discussionRequest(prompt)&&/(修改|改为|改成|改叫|替换|缩短|调整|优化|完善|继续开发|重新|增[加添]|删除|去掉|保留|换成)/.test(prompt)
+  if(modifying&&new Set(targets.map(a=>a.id)).size!==1)throw new Error(text('referenceInvalid'))
+  const artifact=modifying?targets[0]:developmentArtifact(this.state,task)
   const source=developmentTask(this.state,task)
-  let development=source?.development
-  const discussion=discussionRequest(prompt)
+  let development=modifying?artifact?.development:source?.development
+  const discussion=references.length?!modifying:discussionRequest(prompt)
   if(development&&!discussion){
    const stage=/原型/.test(prompt)?'prototype':/开始开发|继续开发|直接开发/.test(prompt)?'build':/设计方向|设计方案/.test(prompt)?'design':development.stage
    development=nextDevelopment(development,{stage})
-   if(artifact?!isCurrentArtifact(this.state,artifact):!source||!['failed','cancelled'].includes(source.status))throw new Error(text('devDecisionExpired'))
+   if(!modifying&&(artifact?!isCurrentArtifact(this.state,artifact):!source||!['failed','cancelled'].includes(source.status)))throw new Error(text('devDecisionExpired'))
+   if(modifying)development=revisedDevelopment(development,references.filter(ref=>ref.anchor).map(ref=>({id:ref.id,artifactId:ref.artifactId,target:'layout',anchor:ref.anchor,content:prompt,status:'open',created:this.now()})))
   }else development=undefined
   const responder=botId??task.botId,machine=responder===task.botId?task.machineId:preferredMachine(this.state,responder)
-  return this.create(prompt,responder,machine,false,{conversationId:task.conversationId,parentTaskId:id,previousArtifactId:discussion?undefined:development?artifact?.id:[...conversationTasks(this.state,id)].reverse().find(t=>t.artifactId)?.artifactId,...(development?{development,feedbackIds:this.continuationFeedback(source)}:{}),...(discussion?{chatOnly:true}:{})},attachments,connectorIds)
+  return this.create(prompt,responder,machine,false,{...(references.length?{references}:{}),conversationId:task.conversationId,parentTaskId:id,previousArtifactId:discussion?undefined:modifying?artifact?.id:development?artifact?.id:[...conversationTasks(this.state,id)].reverse().find(t=>t.artifactId)?.artifactId,...(development?{development,feedbackIds:this.continuationFeedback(source)}:{}),...(discussion?{chatOnly:true}:{})},attachments,connectorIds)
  }
 
- async develop(id:string,command:DevelopmentCommand):Promise<string>{
+ async submitIntent(scope:string,intent:Extract<ConversationIntent,{kind:'submit'}>):Promise<string>{
+  resolveReferences(this.state,scope,[intent.reference])
+  return this.develop(scope,intent.command,intent.reference.artifactId)
+ }
+
+ async develop(id:string,command:DevelopmentCommand,artifactId?:string):Promise<string>{
   const task=this.state.tasks.find(t=>t.id===id)
   if(!task)throw new Error(text('missing'))
   if(['queued','running'].includes(task.status))throw new Error(text('taskBusy'))
   const artifact=developmentArtifact(this.state,task)
   const source=developmentTask(this.state,task)
+  if(artifactId&&artifact?.id!==artifactId)throw new Error(text('referenceExpired'))
   const current=source?.development
   if(!current)throw new Error(text('missing'))
   const development=nextDevelopment(current,command)
@@ -403,7 +422,7 @@ export class DemoModel {
      if(!s.artifacts.some(a=>a.id===id)){
       const previous=s.artifacts.find(a=>a.id===task.previousArtifactId)
       const comments=s.feedback.filter(f=>task.feedbackIds?.includes(f.id))
-      s.artifacts.unshift({kind:task.output??(task.development?'website':'document'),reviewRequired:task.reviewRequired===true,id,taskId:task.id,title:previous?.title??task.development?.name??task.title,version:previous?previous.version+task.attempt:task.attempt,approved:false,content:task.prompt+'\n\n'+text('resultText'),created:this.now(),previousArtifactId:previous?.id,...(task.development?{development:task.development}:{}),
+      s.artifacts.unshift({...(task.references?.length?{references:task.references}:{}),kind:task.output??(task.development?'website':'document'),reviewRequired:task.reviewRequired===true,id,taskId:task.id,title:previous?.title??task.development?.name??task.title,version:previous?previous.version+task.attempt:task.attempt,approved:false,content:task.prompt+'\n\n'+text('resultText'),created:this.now(),previousArtifactId:previous?.id,...(task.development?{development:task.development}:{}),
        presentation:previous?.presentation?{headline:comments.some(f=>f.target==='hero')?text('revisedHeadline'):previous.presentation?.headline??previous.title,action:comments.some(f=>f.target==='action')?text('revisedAction'):previous.presentation?.action??text('previewAction'),summary:comments.some(f=>f.target==='layout'||f.target==='code')?text('revisedSummary'):previous.presentation?.summary??text('previewSub')}:undefined})
       for(const comment of comments)comment.status='resolved'
      }

@@ -10,7 +10,7 @@ export function TaskActivity({activity,machine,provider,dark}:{activity:TaskActi
   const [choice, setChoice] = useState<boolean | null>(null)
   const panelId = useId()
   const open = choice ?? activity.defaultExpanded
-  return <div className={css.process} data-testid="turn-activity" data-state={activity.paused?'paused':activity.generating?'running':'settled'}>
+  return <div className={css.process} data-testid="turn-activity" data-state={activity.paused?'paused':activity.generating?'running':activity.summary==='chatSettled'?'settled':'attention'}>
     <div className={css.summary}>
       <button type="button" data-chat-disclosure aria-label={t('chatExecutionDetails')} aria-controls={panelId} aria-expanded={open} onClick={() => setChoice(!open)}>
         <Icon name={open ? 'down' : 'chevron'} size={14}/><span>{t(activity.summary)}</span>

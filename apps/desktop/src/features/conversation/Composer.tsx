@@ -1,8 +1,11 @@
+import {submissionSnapshot} from '../../../../../packages/demo/browser/composers'
+import {ReferenceList} from './ReferenceList'
 import {conversationComposer} from '../../../../../packages/demo/composer'
 import {enabledConnections} from '../../../../../packages/demo/connectors'
 import {ConnectorPicker} from '../../ui/ConnectorPicker'
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -27,7 +30,7 @@ import {conversationKey} from '../../../../../packages/demo/conversation/queries
 import { ChatEditor } from './ChatEditor'
 import css from './Composer.module.css'
 
-export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|'notify'|'converse'|'coordinator'|'stop'|'go'> & { followupId?: string }) {
+export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|'notify'|'converse'|'coordinator'|'stop'|'go'|'useRoute'|'openReference'> & { followupId?: string }) {
   const { useData, useStore, actions, t } = props
   const data = useData((s) => s)
   const view = useStore((s) => s)
@@ -35,6 +38,10 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
   const composer = composerFor(view.composers, draftKey)
   const [file, setFile] = useState<ChatAttachment | null>(null),
     [context, setContext] = useState(false)
+  const route=props.useRoute(s=>s)
+  const activeRoute=useRef(route),mounted=useRef(true)
+  useLayoutEffect(()=>{activeRoute.current=route},[route])
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[])
   const input = useRef<HTMLInputElement>(null),
     contextMenu = useRef<HTMLButtonElement>(null)
   const {parent,botId,machineId,busy,blocked,recipientHint}=conversationComposer(data,props.followupId,composer.draft,view.bot,view.machine)
@@ -57,12 +64,14 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
     disabled,
     filesReading,
     async () => {
-      const id = await props.converse(props.followupId,composer.draft,botId,machineId,composer.attachments,connectorIds)
-      if (id) {
-        if(!props.followupId){actions.connectors(connectorIds,id);actions.connectors([],draftKey)}
-        actions.draft('', draftKey)
-        actions.attachments([], draftKey)
-      }
+      const submitted=submissionSnapshot({...composer,connectorIds})
+      const sourceRoute=route
+      const id=await props.converse(props.followupId,submitted.draft,botId,machineId,submitted.attachments,submitted.connectorIds,submitted.references)
+      if(id){
+        const active=mounted.current&&activeRoute.current===sourceRoute
+        actions.submitted(draftKey,submitted,id,active)
+        if(active)props.go({page:'task',id})
+      }else actions.submissionFailed(draftKey,submitted)
     },
   )
   const addFile=()=>input.current?.click()
@@ -90,6 +99,8 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
         />
       )}
       <div className={css.composer} data-testid="task-composer-editor">
+        <ReferenceList references={composer.references??[]} onRemove={id=>actions.references((composer.references??[]).filter(item=>item.id!==id),draftKey)} onOpen={reference=>props.openReference(reference,props.followupId)}/>
+        {composer.failed&&<div className={css.recovery} role="status"><span>{t('sendFailedDraft')}</span><Button onClick={()=>{try{actions.restoreSubmitted(draftKey)}catch(error){props.notify(error instanceof Error?error.message:String(error))}}}>{t('restoreSubmitted')}</Button></div>}
         <AttachmentList
           files={composer.attachments}
           onRemove={(id) =>

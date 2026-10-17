@@ -10,7 +10,7 @@
   --dsw-radius-panel: 16px;
   --dsw-alias-bg-base: var(--bg);
   --dsw-alias-bg-layer-1: var(--surface);
-  --dsw-alias-bg-layer-2: var(--surface2);
+  --dsw-alias-bg-layer-2: var(--surface);
   --dsw-alias-bg-layer-3: var(--surface3);
   --dsw-alias-bg-layer-4: var(--surface3);
   --dsw-alias-bg-mask-1: #0006;

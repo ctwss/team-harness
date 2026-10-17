@@ -98,7 +98,8 @@ def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_
     screenshot('eazo/desktop-revision.png')
     download = Path(__file__).resolve().parents[1] / 'reports/eazo/development-download.txt'
     click('更多操作')
-    command('download', '[role=menuitem]', str(download))
+    evaluate("Array.from(document.querySelectorAll('[role=menuitem]')).find(item=>item.textContent.includes('下载')).setAttribute('data-download-item','')")
+    command('download', '[role=menuitem][data-download-item]', str(download))
     assert '今天也有新发现' in download.read_text()
     assert 'export const app' in download.read_text()
     check('software workflow: three complete design specimens, selected direction, interactive pages, retained preview, anchored revision and immutable history')

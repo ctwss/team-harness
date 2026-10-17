@@ -1,9 +1,14 @@
 <template>
-  <view :id="dialogId" class="mobile-preview" role="dialog" aria-modal="true" :aria-label="t('implementation')"><view class="preview-head"><text>{{artifact?.title}}</text><Select :label="t('version')" :value="artifact?.id??''" :options="versionOptions" @change="key=>emit('version',key)"/><button role="button" tabindex="0" @keydown="activateButton" class="text-button" @click="emit('share',artifact.id)">{{t('share')}}</button><Select :label="t('moreActions')" value="" :options="artifactActions" @change="artifactAction"/><button role="button" tabindex="0" @keydown="activateButton" class="text-button" :aria-label="t('close')" @click="emit('close')"><Icon name="close" :size="20"/></button></view><scroll-view v-if="showReview" class="preview-scroll" scroll-y><view class="preview-inner"><Experience kind="review" :key="artifact?.id??''" :object-id="artifact?.id??''" :data="data" :perform="performExperience"/></view></scroll-view><DevelopmentWorkspace v-else-if="artifact?.development" :key="artifact?.id??''" :artifact="artifact" :task="task" :data="data" :pinned="pinned" :perform="performDevelopment"/><scroll-view v-else class="preview-scroll" scroll-y><view class="preview-inner"><ResultCard :key="artifact?.id??''" :artifact="artifact" :reviewable="!!capabilities?.canAnnotateLegacy" @pick="()=>showReview=true"/></view></scroll-view></view>
+  <view :id="dialogId" class="mobile-preview" role="dialog" aria-modal="true" :aria-label="t('implementation')"><view class="preview-head"><text>{{artifact?.title}}</text><Select :label="t('version')" :value="artifact?.id??''" :options="versionOptions" @change="key=>emit('version',key)"/><button role="button" tabindex="0" @keydown="activateButton" class="text-button" @click="emit('share',artifact.id)">{{t('share')}}</button><Select :label="t('moreActions')" value="" :options="artifactActions" @change="artifactAction"/><button role="button" tabindex="0" @keydown="activateButton" class="text-button" :aria-label="t('close')" @click="emit('close')"><Icon name="close" :size="20"/></button></view><scroll-view v-if="showDiff&&comparison" class="preview-scroll" scroll-y><view class="preview-inner"><button role="button" tabindex="0" @keydown="activateButton" class="text-button" @click="mode='preview'">{{t('backToPreview')}}</button><ContentDiff :comparison="comparison"/></view></scroll-view><scroll-view v-else-if="showReview" class="preview-scroll" scroll-y><view class="preview-inner"><Experience kind="review" :key="artifact?.id??''" :object-id="artifact?.id??''" :data="data" :perform="performExperience"/></view></scroll-view><DevelopmentWorkspace v-else-if="artifact?.development" :key="artifact?.id??''" :artifact="artifact" :task="task" :data="data" :pinned="pinned" :perform="performDevelopment" :state="viewState" @state="patch=>emit('viewState',patch)" @reference="anchor=>emit('reference',artifactReference(data,artifact,anchor))"/><scroll-view v-else class="preview-scroll" scroll-y><view class="preview-inner"><DocumentPreview v-if="!artifact.development&&!artifact.presentation" :content="artifact.content" :source="documentSource?.artifactId===artifact.id?documentSource:undefined" @reference="range=>emit('reference',documentReference(data,artifact,range))"/><ResultCard v-else :key="artifact?.id??''" :artifact="artifact" :reviewable="!!capabilities?.canAnnotateLegacy" @pick="()=>mode='review'"/></view></scroll-view></view>
 </template>
 <script setup>
+import {documentReference,artifactReference,type ContextReference} from '../../../../packages/demo/conversation/context'
 import {activateWebButton as activateButton} from '../../../../packages/demo/web-ui'
+import type {DevelopmentViewState} from '../../../../packages/demo/artifacts/view-state'
 import {computed,ref,watch} from 'vue'
+import {artifactComparison,type DocumentRange} from '../../../../packages/demo/artifacts/content'
+import DocumentPreview from '../web/DocumentPreview.vue'
+import ContentDiff from '../web/ContentDiff.vue'
 import Select from '../Select.uvue'
 import Icon from '../Icon.uvue'
 import Experience from '../Experience.uvue'
@@ -14,14 +19,15 @@ import {artifactCapabilities} from '../../../../packages/demo/artifacts/presenta
 import type {DevelopmentAction} from '../../../../packages/demo/development'
 import type {ExperienceAction} from '../../../../packages/demo/experience'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{artifact:Artifact;task?:Task;data:Snapshot;pinned:boolean;dialogId:string;performDevelopment:(action:DevelopmentAction)=>Promise<boolean>;performExperience:(action:ExperienceAction)=>Promise<boolean>}>()
-const emit=defineEmits<{close:[];version:[id:string];share:[id:string];download:[artifact:Artifact];approve:[taskId:string,artifactId:string]}>()
-const showReview=ref(false)
-watch(()=>props.artifact.id,()=>showReview.value=false)
+const props=defineProps<{documentSource?:{artifactId:string;range:DocumentRange;request:number};viewState?:DevelopmentViewState;artifact:Artifact;task?:Task;data:Snapshot;pinned:boolean;dialogId:string;performDevelopment:(action:DevelopmentAction)=>Promise<boolean>;performExperience:(action:ExperienceAction)=>Promise<boolean>}>()
+const emit=defineEmits<{viewState:[patch:Partial<DevelopmentViewState>];reference:[reference:ContextReference];close:[];version:[id:string];share:[id:string];download:[artifact:Artifact];approve:[taskId:string,artifactId:string]}>()
+const mode=ref<'preview'|'review'|'diff'>('preview'),comparison=computed(()=>artifactComparison(props.data,props.artifact))
+const showDiff=computed(()=>mode.value==='diff'),showReview=computed(()=>mode.value==='review')
+watch([()=>props.artifact.id,()=>props.documentSource?.request],()=>{mode.value='preview'})
 const capabilities=computed(()=>artifactCapabilities(props.data,props.artifact))
 const versionOptions=computed(()=>artifactVersions(props.data,props.artifact).map(a=>({id:a.id,label:'v'+a.version})))
-const artifactActions=computed(()=>[{id:'download',label:t('download')},...(capabilities.value.canReview?[{id:'review',label:t('reviewFeedback')},...(capabilities.value.canApprove?[{id:'approve',label:t('approve')}]:[])]:[])])
-function artifactAction(key:string){if(key==='download')emit('download',props.artifact);else if(key==='review')showReview.value=!showReview.value;else emit('approve',props.artifact.taskId,props.artifact.id)}
+const artifactActions=computed(()=>[{id:'reference',label:t('referenceToChat')},{id:'download',label:t('download')},...(comparison.value?[{id:'compare',label:t('compareVersion')}]:[]),...(capabilities.value.canReview?[{id:'review',label:t('reviewFeedback')},...(capabilities.value.canApprove?[{id:'approve',label:t('approve')}]:[])]:[])])
+function artifactAction(key:string){if(key==='reference')emit('reference',artifactReference(props.data,props.artifact));else if(key==='download')emit('download',props.artifact);else if(key==='compare')mode.value=mode.value==='diff'?'preview':'diff';else if(key==='review')mode.value=mode.value==='review'?'preview':'review';else emit('approve',props.artifact.taskId,props.artifact.id)}
 </script>
 
 <style src="../web/workspace-controls.css"></style>

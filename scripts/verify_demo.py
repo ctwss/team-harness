@@ -74,7 +74,7 @@ def state_contrast():
 def clean_network():
     requests = command("network", "requests").get("requests", [])
     for request in requests:
-        assert request["url"].startswith(BASE + "/"), "external request: " + request["url"]
+        assert request["url"].startswith((BASE + "/", "blob:" + BASE + "/")), "external request: " + request["url"]
         assert request.get("status", 0) < 400, "resource failure: " + request["url"]
     assert not command("errors").get("errors"), "uncaught browser errors"
     messages = command("console").get("messages", [])
@@ -130,6 +130,8 @@ try:
     click("更多操作");command("find","role","menuitem","click","--name","通过审核","--exact")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'approved'")
     command("press", "Escape")
+    assert evaluate("document.activeElement===document.querySelector('aside[data-open=true]')"), "first Escape leaves inner controls and focuses the content region"
+    command("press", "Escape")
     wait("document.querySelector('aside[data-open=false]')?.getBoundingClientRect().width === 0")
     assert evaluate("document.querySelector('aside[data-open=false]').inert")
     click("打开预览")
@@ -137,7 +139,8 @@ try:
     wait("document.querySelector('aside[data-open=false]')?.getBoundingClientRect().width === 0")
     assert evaluate("document.activeElement.hasAttribute('data-preview-open')")
     click("打开预览");click("更多操作")
-    command("download", '[role=menuitem]', str(REPORTS / "download.txt"))
+    evaluate("Array.from(document.querySelectorAll('[role=menuitem]')).find(item=>item.textContent.includes('下载')).setAttribute('data-download-item','')")
+    command("download", '[role=menuitem][data-download-item]', str(REPORTS / "download.txt"))
     assert (REPORTS / "download.txt").read_text().startswith("# 浏览器回归")
     check("explicit review, click-only preview, focus restoration and actual document download")
     click("创建分享")
@@ -453,6 +456,11 @@ try:
     verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
     from verify_development import verify_development
     verify_development(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    from verify_context import verify_context,verify_artifact_details
+    verify_context(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    verify_artifact_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    from verify_content import verify_content
+    verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
     from verify_visual import verify_visual
     from verify_showcase import verify_showcase
     verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)

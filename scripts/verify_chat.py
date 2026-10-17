@@ -73,7 +73,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
             assert evaluate("document.querySelector('textarea').value==='解释一下刚才的文档？'")
             command('click','main [aria-label=查看计划与文件]')
             command('find','role','menuitem','click','--name','运行详情','--exact')
-            wait("document.querySelector('[role=dialog]')?.textContent.includes('未调用真实模型')")
+            wait("document.querySelector('aside[data-open=true]')?.textContent.includes('未调用真实模型') && !document.querySelector('[role=dialog]')")
             command('press','Escape')
         else:
             command('click','[aria-label=查看计划与文件]')

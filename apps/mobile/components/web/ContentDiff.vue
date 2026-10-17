@@ -1,0 +1,7 @@
+<template><section class="content-diff" data-testid="content-diff"><h2>{{t('contentChanges')}} · v{{comparison.previous.version}}</h2><p v-if="comparison.truncated" role="status">{{t('diffLimit')}}</p><p v-if="!comparison.lines.some(line=>line.kind!=='same')">{{t('noContentChanges')}}</p><div class="lines"><div v-for="(line,index) in comparison.lines" :key="index" :data-kind="line.kind"><span>{{line.before??''}}</span><span>{{line.after??''}}</span><span>{{line.kind==='add'?'+':line.kind==='remove'?'−':' '}}</span><code>{{line.text||' '}}</code></div></div></section></template>
+<script setup lang="ts">
+import type {artifactComparison} from '../../../../packages/demo/artifacts/content'
+import {text as t} from '../../../../packages/demo/i18n'
+defineProps<{comparison:NonNullable<ReturnType<typeof artifactComparison>>}>()
+</script>
+<style scoped>.content-diff{padding:12px 0}h2{font-size:15px;margin:0 0 16px}.lines{font:12px/22px monospace;overflow:auto;border:1px solid var(--border);border-radius:8px}.lines>div{display:flex;min-width:max-content}.lines span{min-width:24px;padding:0 4px;text-align:right;color:var(--muted);user-select:none}.lines span:nth-child(3){min-width:16px}.lines code{white-space:pre;padding-right:16px;color:var(--text)}[data-kind=add]{background:color-mix(in srgb,var(--success) 12%,transparent)}[data-kind=remove]{background:color-mix(in srgb,var(--error) 12%,transparent)}</style>

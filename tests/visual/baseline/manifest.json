@@ -15,7 +15,7 @@
     "font": "system stack",
     "masks": []
   },
-  "policy": "2026-10-16: reviewed connector configuration polish; eight Bot/environment desktop/mobile baselines updated; sixteen unrelated baselines retained. Original evidence preserved in reports/connector-polish/before/baselines; verifier never updates baselines.",
+  "policy": "2026-10-17: manually reviewed completed-activity disclosure styling; only desktop-task light/dark updated, other 22 retained. Old images and review hashes in reports/conversation-details/baseline-before and baseline-review.json. Comparison remains read-only, 1% threshold, no masks.",
   "screenshots": [
     {
       "file": "desktop-overview-light.png",
@@ -23,7 +23,7 @@
     },
     {
       "file": "desktop-task-light.png",
-      "sha256": "936b6c625903be47e915a58867be8a1a69ce82304049e7cfc1f961cce3a134b3"
+      "sha256": "bfbf462a8d1a329d66b5e9468f451b3accd76c0fb62935831edcbbc06780a1f7"
     },
     {
       "file": "desktop-team-light.png",
@@ -47,7 +47,7 @@
     },
     {
       "file": "desktop-task-dark.png",
-      "sha256": "4d4d9dab9da29cbb291d607853f408889a455e0b31d69ce3f590a62718ba09b6"
+      "sha256": "9ad712c90f3ad4e2c0caf015c2dfd9291b20fd12681ef510130457f76c7a3e13"
     },
     {
       "file": "desktop-team-dark.png",

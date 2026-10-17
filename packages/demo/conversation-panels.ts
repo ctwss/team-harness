@@ -1,3 +1,4 @@
+import {fixedArtifactReference,validReferences,type ConversationIntent} from './conversation/context'
 import {artifactStatusLabel} from './artifacts/presentation'
 import type { Artifact, Task } from './model'
 import { text } from './i18n'
@@ -14,10 +15,10 @@ export interface ConversationPanelView {
  status:string
  actions:readonly ConversationDraftAction[]
 }
-export interface ConversationDraftAction {kind:'draft';label:string;value:string}
+export interface ConversationDraftAction {label:string;intent:Extract<ConversationIntent,{kind:'reference'}>}
 export interface ConversationPanelContribution {
  id:string
- resolve(context:{task:Task;artifact?:Artifact}):ConversationPanelView|undefined
+ resolve(context:{task:Task;artifact?:Artifact;conversationId:string}):ConversationPanelView|undefined
 }
 
 export function createConversationPanels(){
@@ -28,9 +29,9 @@ export function createConversationPanels(){
  const publish=()=>{for(const listener of listeners)listener()}
  return {
   getSnapshot:()=>entries,
-  resolve:(task:Task,artifact?:Artifact):ConversationPanelView[]=>{
+  resolve:(task:Task,artifact?:Artifact,conversationId=task.conversationId??task.id):ConversationPanelView[]=>{
    return entries.flatMap(entry=>{
-    try{const view=entry.resolve({task,artifact});failures.get(entry)?.delete(task.id);return view?[view]:[]}
+    try{const view=entry.resolve({task,artifact,conversationId});if(view&&(!['suggestion','notice'].includes(view.kind)||!Array.isArray(view.surfaces)||view.surfaces.some(surface=>!['inline','panel'].includes(surface))||!Array.isArray(view.actions)||view.actions.some(action=>action.intent?.kind!=='reference'||!validReferences([action.intent.reference]))))throw new Error('Invalid conversation panel payload');failures.get(entry)?.delete(task.id);return view?[view]:[]}
     catch(error){
      let taskFailures=failures.get(entry)
      if(!taskFailures){taskFailures=new Map();failures.set(entry,taskFailures)}
@@ -53,9 +54,9 @@ export function createConversationPanels(){
 
 export const reviewConversationPanel:ConversationPanelContribution={
  id:'review',
- resolve:({task,artifact})=>{
+ resolve:({task,artifact,conversationId})=>{
   if(!artifact||!/(检查|审查|审核|review)/i.test(task.prompt))return undefined
   const subject=artifact?.title??task.title
-  return {id:'review',kind:'suggestion',surfaces:['inline','panel'],label:text('plugin'),title:text('pluginReview'),description:text('pluginHint'),subject,status:artifact.development?text(artifactStatusLabel(artifact)):text('chatResultReady'),actions:[{kind:'draft',label:text('insertContext'),value:'请检查本轮成果：'+subject+'，重点关注交互和交付说明。'}]}
+  return {id:'review',kind:'suggestion',surfaces:['inline','panel'],label:text('plugin'),title:text('pluginReview'),description:text('pluginHint'),subject,status:artifact.development?text(artifactStatusLabel(artifact)):text('chatResultReady'),actions:[{label:text('insertContext'),intent:{kind:'reference',reference:fixedArtifactReference(conversationId,artifact),prompt:'请检查这份成果，重点关注交互和交付说明。'}}]}
  },
 }

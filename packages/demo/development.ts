@@ -13,7 +13,7 @@ export interface DevelopmentTurn {
 export type DevelopmentElement = 'home.title'|'home.action'|'topics.title'|'history.title'
 export interface DevelopmentAnchor {page:DevelopmentPage;element:DevelopmentElement}
 export interface DevelopmentCommand {stage:DevelopmentStage;direction?:DirectionId}
-export type DevelopmentAction = {kind:'advance';taskId:string;command:DevelopmentCommand}|{kind:'feedback';artifactId:string;anchor:DevelopmentAnchor;content:string}|{kind:'revise';artifactId:string}
+export type DevelopmentAction = {kind:'advance';taskId:string;artifactId?:string;command:DevelopmentCommand}|{kind:'feedback';artifactId:string;anchor:DevelopmentAnchor;content:string}|{kind:'revise';artifactId:string}
 
 export const directions:readonly {id:DirectionId;title:Word;description:Word;number:string}[]=[
  {id:'clear',title:'devClear',description:'devClearDescription',number:'01'},
@@ -24,7 +24,8 @@ export const developmentStages:readonly DevelopmentStage[]=['brief','design','pr
 export const developmentPages:readonly DevelopmentPage[]=['home','topics','history']
 const elements:readonly DevelopmentAnchor[]=[{page:'home',element:'home.title'},{page:'home',element:'home.action'},{page:'topics',element:'topics.title'},{page:'history',element:'history.title'}]
 export const stageLabel=(stage:DevelopmentStage):Word=>({brief:'devBrief',design:'devDesign',prototype:'devPrototype',build:'devBuild'} as const)[stage]
-export const pageLabel=(page:DevelopmentPage):Word=>({home:'devHome',topics:'devTopics',history:'devHistory'} as const)[page]
+export const developmentKind=(dev:DevelopmentTurn)=>dev.name===t('devFamilyName')?'family':dev.name===t('devSiteName')?'site':'notes'
+export const pageLabel=(page:DevelopmentPage,dev?:DevelopmentTurn):Word=>page==='topics'&&dev&&developmentKind(dev)==='site'?'devCases':page==='topics'&&dev&&developmentKind(dev)==='notes'?'devLibrary':({home:'devHome',topics:'devTopics',history:'devHistory'} as const)[page]
 export const elementLabel=(element:DevelopmentElement):Word=>({'home.title':'devHeading','home.action':'devMainAction','topics.title':'devTopicHeading','history.title':'devHistoryHeading'} as const)[element]
 export const anchorLabel=(anchor:DevelopmentAnchor)=>t(pageLabel(anchor.page))+' · '+t(elementLabel(anchor.element))
 export const isDevelopmentAnchor=(value:unknown):value is DevelopmentAnchor=>!!value&&typeof value==='object'&&elements.some(a=>a.page===Reflect.get(value,'page')&&a.element===Reflect.get(value,'element'))
@@ -74,7 +75,7 @@ export function developmentArtifact(data:Snapshot,task:Task):Artifact|undefined 
 export function developmentValue(dev:DevelopmentTurn,element:DevelopmentElement):string {
  if(dev.changes[element])return dev.changes[element]!
  const family=dev.name===t('devFamilyName'),site=dev.name===t('devSiteName')
- return t(element==='home.title'?family?'devFamilyHeading':site?'devSiteHeading':'devNotesHeading':element==='home.action'?family?'devFamilyAction':site?'devSiteAction':'devNotesAction':element==='topics.title'?'devTopicHeading':'devHistoryHeading')
+ return t(element==='home.title'?family?'devFamilyHeading':site?'devSiteHeading':'devNotesHeading':element==='home.action'?family?'devFamilyAction':site?'devSiteAction':'devNotesAction':element==='topics.title'?family?'devTopicHeading':pageLabel('topics',dev):'devHistoryHeading')
 }
 export function developmentChanges(dev:DevelopmentTurn){
  return elements.flatMap(({element})=>dev.changes[element]?[{element,label:t(elementLabel(element)),value:dev.changes[element]!}]:[])
@@ -97,11 +98,12 @@ export function developmentTodos(stage:DevelopmentStage,complete:boolean){
  return developmentPlan().map((title,index)=>({title,status:(index<(stage==='brief'?0:stage==='design'?1:2)||index===2&&stage==='build'&&complete?'done':'active') as 'done'|'active'}))
 }
 export function developmentSource(dev:DevelopmentTurn):string {
- return '// '+t('devSourceNote')+'\nexport const app = '+JSON.stringify({name:dev.name,direction:dev.direction,pages:developmentPages.map(id=>({id,title:id==='home'?developmentValue(dev,'home.title'):t(pageLabel(id))})),changes:dev.changes},null,2)
+ return '// '+t('devSourceNote')+'\nexport const app = '+JSON.stringify({name:dev.name,direction:dev.direction,pages:developmentPages.map(id=>({id,title:id==='home'?developmentValue(dev,'home.title'):t(pageLabel(id,dev))})),changes:dev.changes},null,2)
 }
 
 export interface DemoItem {id:string;title:string;detail:string;symbol:string}
 export function developmentItems(dev:DevelopmentTurn):readonly DemoItem[] {
+ if(developmentKind(dev)==='site')return [{id:'product',title:t('devCaseProduct'),detail:t('devCaseProductDetail'),symbol:'01'},{id:'design',title:t('devCaseDesign'),detail:t('devCaseDesignDetail'),symbol:'02'},{id:'build',title:t('devCaseBuild'),detail:t('devCaseBuildDetail'),symbol:'03'}]
  if(dev.name===t('devFamilyName'))return [
   {id:'cat',title:t('devCat'),detail:t('devAnimal'),symbol:'🐈'},
   {id:'sunflower',title:t('devSunflower'),detail:t('devPlant'),symbol:'🌻'},

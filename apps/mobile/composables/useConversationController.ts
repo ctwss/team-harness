@@ -1,3 +1,5 @@
+import {consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
+import {type ContextReference} from '../../../packages/demo/conversation/context'
 import {computed,onMounted,onUnmounted,ref,shallowRef,triggerRef,watch,type Ref} from 'vue'
 import type {Snapshot,DemoModel} from '../../../packages/demo/model'
 import type {ChatAttachment} from '../../../packages/demo/attachments'
@@ -12,20 +14,23 @@ import {text} from '../../../packages/demo/i18n'
 type Run=<T>(operation:()=>Promise<T>)=>Promise<T|undefined>
 interface ConversationControllerOptions {
  data:Ref<Snapshot>;scope:Ref<string|undefined>;selectedBot:Ref<string>;selectedMachine:Ref<string>
- model:()=>DemoModel;run:Run;navigate:(id:string)=>void
+ model:()=>DemoModel;run:Run;navigate:(id:string)=>void;active?:()=>boolean
 }
 
 /** The cached page owns this controller; the App continues to own the only business model. */
-export function useConversationController({data,scope,selectedBot,selectedMachine,model,run,navigate}:ConversationControllerOptions){
- const draft=ref(''),attachments=ref<ChatAttachment[]>([]),connectorIds=ref<string[]|undefined>(),sending=ref(false)
+export function useConversationController({data,scope,selectedBot,selectedMachine,model,run,navigate,active=()=>true}:ConversationControllerOptions){
+ const draft=ref(''),attachments=ref<ChatAttachment[]>([]),connectorIds=ref<string[]|undefined>(),references=ref<ContextReference[]>([]),failed=ref<SubmittedDraft>(),sending=ref(false)
  const panels=shallowRef(mobileConversationPanels)
  let unsubscribePanels:(()=>void)|undefined
  onMounted(()=>{unsubscribePanels=panels.value.subscribe(()=>triggerRef(panels))})
  onUnmounted(()=>unsubscribePanels?.())
  const composerScope=computed(()=>conversationKey(data.value,scope.value))
  let restoring=false
- watch(composerScope,key=>{restoring=true;const saved=mobileComposer(key);draft.value=saved.draft;attachments.value=saved.attachments;connectorIds.value=saved.connectorIds;restoring=false},{immediate:true,flush:'sync'})
- watch([draft,attachments,connectorIds],()=>{if(!restoring)saveMobileComposer(composerScope.value,draft.value,attachments.value,connectorIds.value)},{flush:'sync'})
+ function restore(saved:ComposerDraft){restoring=true;draft.value=saved.draft;attachments.value=saved.attachments;connectorIds.value=saved.connectorIds;references.value=saved.references??[];failed.value=saved.failed;restoring=false}
+ watch(composerScope,key=>restore(mobileComposer(key)),{immediate:true,flush:'sync'})
+ watch([draft,attachments,connectorIds,references,failed],()=>{if(!restoring)saveMobileComposer(composerScope.value,{draft:draft.value,attachments:attachments.value,connectorIds:connectorIds.value,references:references.value,failed:failed.value})},{flush:'sync'})
+ function addReference(reference:ContextReference,prompt?:string){const next=addComposerReference(mobileComposer(composerScope.value),reference,prompt);saveMobileComposer(composerScope.value,next);restore(next)}
+ function recover(){void run(async()=>{const next=restoreSubmission(mobileComposer(composerScope.value));saveMobileComposer(composerScope.value,next);restore(next)})}
  const currentTask=computed(()=>scope.value?conversationTask(data.value,scope.value):undefined)
  const currentInfo=computed(()=>scope.value?conversationInfo(data.value,scope.value):undefined)
  const conversation=computed(()=>scope.value&&currentInfo.value?presentConversation(data.value,scope.value,panels.value):undefined)
@@ -40,20 +45,22 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
   if(sending.value||scope.value&&(!conversation.value||routing.value.busy))return
   sending.value=true
   const submittedScope=composerScope.value,submittedId=scope.value
-  const prompt=draft.value,files=attachments.value,bot=botId.value,machine=machineId.value,connectors=activeConnectorIds.value,selection=connectorIds.value
+  const submitted=submissionSnapshot({...mobileComposer(submittedScope),connectorIds:activeConnectorIds.value}),bot=botId.value,machine=machineId.value
   try{
-   const result=await run(()=>fail?model().create('演示：设计并实现团队首页',bot,machine,true):model().converse(submittedId,prompt,bot,machine,files,connectors))
+   const result=await run(()=>fail?model().create('演示：设计并实现团队首页',bot,machine,true):model().converse(submittedId,submitted.draft,bot,machine,submitted.attachments,submitted.connectorIds,submitted.references))
    if(result){
-    if(!submittedId)saveMobileComposer(result,'',[],connectors)
-    // Clear the submitted draft before routing to the next turn of the same conversation.
-    saveMobileComposer(submittedScope,'',[],submittedId?selection:[])
-    if(composerScope.value===submittedScope){
-     draft.value='';attachments.value=[];if(!submittedId)connectorIds.value=[]
-     navigate(result)
+    const remaining=consumeSubmission(mobileComposer(submittedScope),submitted)
+    saveMobileComposer(submittedScope,remaining)
+    if(active()&&composerScope.value===submittedScope){
+     if(!submittedId){saveMobileComposer(result,{...remaining,connectorIds:submitted.connectorIds});saveMobileComposer(submittedScope,{draft:'',attachments:[]})}
+     restore(remaining);navigate(result)
     }
+   }else{
+    const remaining={...mobileComposer(submittedScope),failed:submitted};saveMobileComposer(submittedScope,remaining)
+    if(composerScope.value===submittedScope)restore(remaining)
    }
   }finally{sending.value=false}
  }
  function stop(){const task=currentTask.value;if(task)void run(()=>model().stop(task.id))}
- return {draft,attachments,connectorIds,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
+ return {draft,attachments,connectorIds,references,failed,addReference,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
 }

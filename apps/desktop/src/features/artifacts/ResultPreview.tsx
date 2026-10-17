@@ -1,15 +1,17 @@
-import { Button,MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { useState } from 'react'
 import { text } from '../../../../../packages/demo/i18n'
 import type { Artifact,FeedbackTarget } from '../../../../../packages/demo/model'
 import { Icon } from '../../ui/Icon'
-import { markdownLabels } from '../../ui/markdown-labels'
 import css from '../../ui/Workspace.module.css'
+import {DocumentPreview} from './DocumentPreview'
+import type {DocumentRange} from '../../../../../packages/demo/artifacts/content'
 import { DevelopmentApp } from './DevelopmentApp'
 
-export function ResultPreview({artifact,onPick,selected}:{artifact:Artifact;onPick?:(target:FeedbackTarget)=>void;selected?:FeedbackTarget}){
- return artifact.development?<DevelopmentApp development={artifact.development}/>:!artifact.presentation?<section className={css.workPanel}><h2>{artifact.title}</h2><MarkdownText text={artifact.content} labels={markdownLabels}/></section>:<LegacyResultPreview artifact={artifact} onPick={onPick} selected={selected}/>
+export function ResultPreview({artifact,onPick,selected,onReference,source}:{artifact:Artifact;onPick?:(target:FeedbackTarget)=>void;selected?:FeedbackTarget;onReference?:(range:DocumentRange)=>void;source?:{range:DocumentRange;request:number}}){
+ return artifact.development?<DevelopmentApp development={artifact.development}/>:!artifact.presentation?<DocumentPreview content={artifact.content} onReference={onReference} source={source}/>:<LegacyResultPreview artifact={artifact} onPick={onPick} selected={selected}/>
 }
+
 function LegacyResultPreview({artifact,onPick,selected}:{artifact:Artifact;onPick?:(target:FeedbackTarget)=>void;selected?:FeedbackTarget}){
  const [clicked,setClicked]=useState(false),[annotating,setAnnotating]=useState(false)
  const picking=annotating&&!!onPick

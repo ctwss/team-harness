@@ -39,11 +39,11 @@ Chat.uvue 通过 props 呈现与后台相同的多轮对话、逐步回复、复
 
 任务详情将标题与状态放入固定页头，以对话为主体；Chat 使用共享只读消息投影，TaskActivity 按每轮任务拥有展开状态并呈现活动摘要与执行位置，目标条位于输入区上方，计划、会话文件与演示插件使用全屏面板。TaskResult 通过 props 和事件展示各轮真实成果、版本、预览与审核，已被修订的版本保留预览并禁用审核。失败默认展开，其他状态默认收起；手动选择优先。新增组件保持独立样式与至少 44px 的操作区域，业务订阅和成果版本仍由现有模型拥有。
 
-App 模块按任务父链根 ID 保存草稿和未发送附件，页面重建后恢复对应会话输入；演示数据重置会清空这些输入。mobileConversationPanels 在移动端注册共享的示例面板数据，Workspace 订阅注册表并用 uni-app 页面组件呈现，桌面的 React 插件组件不会进入移动端。
+App 模块按任务父链根 ID 保存草稿、未发送附件与固定引用，页面重建和刷新后从独立本地键恢复对应会话输入；演示数据重置会清空这些输入。mobileConversationPanels 在移动端注册共享的示例面板数据，Workspace 订阅注册表并用 uni-app 页面组件呈现，桌面的 React 插件组件不会进入移动端。
 
 会话详情隐藏全局底栏与工作区栏，固定页头、轻量目标条和紧凑输入区围绕正文布局。追问输入自动增高并限制最大高度，工具栏收敛为附件、环境、上下文和发送。目标详情与暂存/继续操作位于计划面板，普通问答不强制显示目标。
 
-web/MarkdownBody.vue 与 MarkdownNodes.vue 使用共享 CommonMark/GFM AST 投影，支持嵌套列表、表格、引用、任务列表、围栏代码复制与安全绝对链接；代码、表格在局部横向滚动，HTML 作为文字显示，图片仅呈现替代文字。节点以源码位置保持 key，追加内容保留已有 DOM；当前每次解析完整正文，不声明桌面式增量解析或语法高亮。ConversationTail 按共享顺序呈现计划、成果、插件与重试，ConversationExtension 渲染受控数据，不加载桌面 React 组件或任意插件脚本。Web visualViewport 同时处理高度与可见区域偏移，跟随逻辑监听实际滚动回到末尾；真机软键盘仍需另行验证。
+web/MarkdownBody.vue 与 MarkdownNodes.vue 使用共享 CommonMark/GFM AST 投影，支持嵌套列表、表格、引用、任务列表、围栏代码复制与安全绝对链接；代码、表格在局部横向滚动，HTML 作为文字显示，图片仅呈现替代文字。节点以源码位置保持 key，追加内容保留已有 DOM；当前每次解析完整正文，不声明桌面式增量解析或语法高亮。Chat 按共享 contents 顺序组合过程与正文，ConversationContent 呈现计划、成果、插件与重试，ConversationExtension 渲染受控数据，不加载桌面 React 组件或任意插件脚本。Web visualViewport 同时处理高度与可见区域偏移，跟随逻辑监听实际滚动回到末尾；真机软键盘仍需另行验证。
 
 续聊编辑器保留单一外边界和 16px 输入字号；待发送附件单行横向滚动，不随数量堆叠工具区。web/ChatEditor.vue 直接管理原生文本域的 composition 事件、高度和焦点，避免 uni-app Web 事件转发遗漏；模板选择后回到本实例的输入框，环境入口支持 Enter/Space 和关闭弹层后的焦点恢复；Select 暴露 show 供输入快捷键调用，组件不通过按钮中文名称互相查找。composition 生命周期与 keyCode 229 守卫通过共享 Web 键盘策略防止确认候选词时误发送。
 
@@ -65,4 +65,16 @@ ConversationParticipants.uvue 以安全区底部面板显示参与者、协调�
 
 components/Workspace.uvue 保留页面路由、唯一模型订阅、导航抽屉与全局操作；components/conversation/ConversationPage.uvue 仅组合消息和执行提示，ConversationContext.uvue 展示上下文，components/artifacts/ArtifactWorkspace.uvue 组合版本操作与成果内容。消息、输入、执行活动和轮次导航归 conversation，成果卡及开发预览归 artifacts；各自保持 uni-app x 组件和样式，不导入 React。
 
-composables/useConversationController.ts 拥有会话投影、输入路由、草稿恢复及发送锁；useConversationContext.ts 拥有上下文选择、插入草稿和焦点约束；useArtifactPreview.ts 拥有主动打开、固定/生成版本选择及预览焦点约束。它们复用 App 的唯一 DemoModel 和原草稿缓存，不建立新存储或后台服务；组件卸载释放监听，路由适配器继续关闭离开的成果预览。审核及开发能力由共享 artifacts/presentation.ts 计算，组件只保存展示与尚未提交的交互状态。页面布局由 Workspace 拥有；按钮与文字工具样式来自 web/workspace-controls.css，成果和上下文布局来自 web/workspace-overlay.css。相关组件显式导入，适配 HBuilderX 对 .uvue 样式的组件隔离，不依赖父组件样式穿透。
+composables/useConversationController.ts 拥有会话投影、输入路由、草稿恢复及发送锁；useConversationContext.ts 拥有上下文选择、插入草稿和焦点约束；useArtifactPreview.ts 拥有主动打开、固定/生成版本选择及预览焦点约束。它们复用 App 的唯一 DemoModel 和原草稿 owner 与独立客户端草稿本地键，不建立后台服务；组件卸载释放监听，路由适配器继续关闭离开的成果预览。审核及开发能力由共享 artifacts/presentation.ts 计算，组件只保存展示与尚未提交的交互状态。页面布局由 Workspace 拥有；按钮与文字工具样式来自 web/workspace-controls.css，成果和上下文布局来自 web/workspace-overlay.css。相关组件显式导入，适配 HBuilderX 对 .uvue 样式的组件隔离，不依赖父组件样式穿透。
+
+## 固定上下文与视图恢复
+
+ReferenceList 使用原生按钮展示固定版本、选区与摘要；输入区支持移除，已发送消息支持回看；摘要通过独立按钮展开，查看来源会定位固定版本中的页面和元素，不依赖悬停提示。成果全屏中选择引用后关闭预览并聚焦唯一主输入，不清空草稿。useConversationController 使用共享提交快照、条件消费及失败恢复；缓存页面失活或会话变化后旧回调不导航当前页面。结构、持久化键及 mock 修改规则由[共享模块](../../packages/demo/README.md#固定引用与发送)拥有。
+
+useArtifactPreview 按成果 ID 保存轻量 DevelopmentViewState；DevelopmentToolbar 是受控叶子视图，页面、模式、选区及未提交批注在关闭重开后恢复，刷新仍保持预览关闭。批注按元素保存，切换选区不清空；工具栏将页面切换收进显示选项，引用与批注直接显示，目标至少 44px，不依赖横向滑动。不复制桌面组件，不缓存所有历史页面实例。Web 短视口和按钮焦点验收不能代替原生 UTS 或真机软键盘验证。
+
+## 关联内容阅读
+
+成果仍由唯一全屏 ArtifactWorkspace 展示。Web DocumentPreview 按实际 Markdown 段落引用，固定版本来源回看可定位原段；ContentDiff 使用共享的有界差异数据，切换版本或查看来源恢复正文。useArtifactPreview 先通过 Escape 结束局部选区/批注模式，再退出全屏，保留未提交草稿。
+
+Composer 的附件名称可打开阅读层；Web ImagePreview 只读取本标签页的原始 File，关闭或替换时撤销对象 URL；CSV DataPreview 使用附件的有界摘录显示数据表或数值图。刷新后原图不可用时显示重选说明，不持久化图片内容。DevelopmentHome 独立拥有应用内容与方向样式，网站、笔记和亲子应用共享外壳，内容结构各自呈现。

@@ -164,3 +164,7 @@ await import('./test_collaboration')
 await import('./test_showcase')
 
 await import("./test_artifact_views")
+
+await import('./test_context')
+
+await import('./test_content')

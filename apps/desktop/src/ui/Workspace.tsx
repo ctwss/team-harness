@@ -1,7 +1,7 @@
 import {conversationInfo,conversationTask} from '../../../../packages/demo/collaboration'
 import {taskStatusLabel} from '../../../../packages/demo/conversation/presentation'
 import {artifactStatusLabel} from '../../../../packages/demo/artifacts/presentation'
-import { useEffect,useState,useRef,useLayoutEffect } from 'react'
+import { useEffect,useState,useRef,useLayoutEffect,useCallback } from 'react'
 import { Button,Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
 import type {Route} from '../plugins/navigation'
@@ -18,6 +18,7 @@ import {ConnectorDirectory} from './ConnectorDirectory'
 import { Connections } from './Connections'
 import { Select } from './Select'
 import {Settings} from './Settings'
+import {ReferenceList} from '../features/conversation/ReferenceList'
 import {Composer} from '../features/conversation/Composer'
 import {conversationArtifact,conversationKey} from '../../../../packages/demo/conversation/queries'
 import { clampSizes } from '@deepseek-ai/dsh-client-ui-dockkit'
@@ -29,7 +30,10 @@ import {StatusTag} from './StatusTag'
 export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|'team.preview'>){
  const {useData,useRoute,useStore,actions,renderSlot,t,go}=props
  const route=useRoute(s=>s);const state=useStore(s=>s)
- const workspace=useRef<HTMLDivElement>(null)
+ const persistedComposers=useRef(state.composers)
+ useEffect(()=>{if(persistedComposers.current===state.composers)return;persistedComposers.current=state.composers;try{localStorage.setItem('team-harness.composers.desktop.v1',JSON.stringify(state.composers))}catch{props.notify(t('composerStorageError'))}},[state.composers,props.notify,t])
+ const workspace=useRef<HTMLDivElement>(null),resizeStart=useRef<number>()
+ const cancelResize=useCallback(()=>{if(resizeStart.current!==undefined){actions.previewWidth(resizeStart.current);resizeStart.current=undefined;setDragging(false)}},[actions])
  const [available,setAvailable]=useState(960),[dragging,setDragging]=useState(false)
  useLayoutEffect(()=>{const node=workspace.current;if(!node)return;const observer=new ResizeObserver(()=>setAvailable(node.clientWidth));observer.observe(node);setAvailable(node.clientWidth);return()=>observer.disconnect()},[])
  const fractions=clampSizes([1-state.previewWidth,state.previewWidth],320/Math.max(640,available-6))
@@ -42,19 +46,34 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
  const previousScope=useRef(previewScope)
  useLayoutEffect(()=>{if(previousScope.current!==previewScope){previousScope.current=previewScope;actions.preview(false);actions.context(false)}},[previewScope,actions])
  const preview=!!artifact&&(route.page==='task'&&!!conversation||route.page==='artifacts')
+ const panelOpen=!!(state.contextOpen&&route.page==='task'||preview&&state.preview)
+ const panel=useRef<HTMLElement>(null),returnFocus=useRef<HTMLElement|null>(null),wasOpen=useRef(false)
+ const previousContext=useRef(state.contextOpen),previousSource=useRef(state.documentSource?.request)
+ useLayoutEffect(()=>{
+  if(panelOpen){
+   if(!wasOpen.current)returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null
+   if(!wasOpen.current||previousContext.current!==state.contextOpen||state.documentSource?.request!==undefined&&previousSource.current!==state.documentSource.request)panel.current?.focus()
+  }
+  else if(wasOpen.current&&returnFocus.current?.isConnected)returnFocus.current.focus()
+  wasOpen.current=panelOpen;previousContext.current=state.contextOpen;previousSource.current=state.documentSource?.request
+ },[panelOpen,state.contextOpen,state.documentSource?.request])
  useEffect(()=>{
   const handler=(event:KeyboardEvent)=>{
    if(event.defaultPrevented||document.querySelector('[role=dialog]'))return
    if(event.key==='Escape'){
-    const restore=document.activeElement?.closest('aside[data-open]')
-    actions.preview(false);if(restore){if(artifact)focusPreviewTrigger(artifact.id)}
+    if(resizeStart.current!==undefined){event.preventDefault();cancelResize();return}
+    const surface=panel.current
+    if(!panelOpen)return
+    if(!state.contextOpen&&artifact?.development){const current=state.artifactViews[artifact.id];if(current?.anchor||current?.annotating||current?.referencing){event.preventDefault();actions.artifactView(artifact,{anchor:undefined,annotating:false,referencing:false});surface?.focus();return}}
+    if(surface?.contains(document.activeElement)&&document.activeElement!==surface){event.preventDefault();surface.focus();return}
+    event.preventDefault();if(state.contextOpen)actions.context(false);else actions.preview(false)
    }
    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
     event.preventDefault();actions.search(true);go({page:'tasks'})
    }
   }
   window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)
- },[actions,go,artifact?.id])
+ },[actions,go,artifact,cancelResize,panelOpen,state.contextOpen,state.artifactViews])
  useEffect(()=>{if(route.page==='tasks'&&state.searchRequested){document.getElementById('team-search')?.focus();actions.search(false)}},[route.page,state.searchRequested,actions])
  return <div className={css.shell} data-compact={!state.nav||undefined}>
   {renderSlot('team.sidebar',{})}
@@ -62,8 +81,8 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
    <div className={css.row}><Button className={css.headerIcon} aria-label={t('toggleNav')} onClick={actions.nav}><Icon name="panel" size={18}/></Button><span>{t(navigationTitle(route.page))}</span></div>
    <div className={css.row}><span className={css.tag}>{t('noBackend')}</span><a className={css.smallLink} href="../mobile/">{t('mobile')}<Icon name="external" size={13}/></a></div>
   </header><div ref={workspace} className={css.workspace} data-dragging={dragging}><main className={css.main}>{renderSlot('team.main',{},{entryKey:route.page})}</main>
-   {preview&&state.preview&&<div className={css.resizeHandle} role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('resizePreview')} aria-valuemin={320} aria-valuemax={Math.floor(available-326)} aria-valuenow={Math.round(previewPixels)} onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();resize(previewPixels+(event.key==='ArrowLeft'?24:-24))}else if(event.key==='Home'){event.preventDefault();resize(320)}else if(event.key==='End'){event.preventDefault();resize(available-326)}}} onPointerDown={event=>{event.currentTarget.setPointerCapture(event.pointerId);setDragging(true)}} onPointerMove={event=>{if(dragging)resize(workspace.current!.getBoundingClientRect().right-event.clientX)}} onPointerUp={event=>{event.currentTarget.releasePointerCapture(event.pointerId);setDragging(false)}} onLostPointerCapture={()=>setDragging(false)}/>}
-   {preview&&<aside className={css.preview} style={{width:state.preview?previewPixels:0}} data-open={state.preview} aria-hidden={!state.preview} {...(state.preview?{}:{inert:''})}>{renderSlot('team.preview',{})}</aside>}
+   {panelOpen&&<div className={css.resizeHandle} role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('resizePreview')} aria-valuemin={320} aria-valuemax={Math.floor(available-326)} aria-valuenow={Math.round(previewPixels)} onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();resize(previewPixels+(event.key==='ArrowLeft'?24:-24))}else if(event.key==='Home'){event.preventDefault();resize(320)}else if(event.key==='End'){event.preventDefault();resize(available-326)}}} onDoubleClick={()=>actions.previewWidth(.55)} onPointerDown={event=>{resizeStart.current=state.previewWidth;event.currentTarget.focus();event.currentTarget.setPointerCapture(event.pointerId);setDragging(true)}} onPointerMove={event=>{if(resizeStart.current!==undefined)resize(workspace.current!.getBoundingClientRect().right-event.clientX)}} onPointerUp={event=>{resizeStart.current=undefined;event.currentTarget.releasePointerCapture(event.pointerId);setDragging(false)}} onPointerCancel={cancelResize} onLostPointerCapture={cancelResize}/>}
+   {(preview||state.contextOpen)&&<aside ref={panel} tabIndex={-1} aria-label={t(state.contextOpen?'chatContext':'implementation')} className={css.preview} style={{width:panelOpen?previewPixels:0}} data-open={panelOpen} aria-hidden={!panelOpen} {...(panelOpen?{}:{inert:''})}>{renderSlot('team.preview',{})}</aside>}
   </div></div>{notice&&<div className={css.toast} role="status"><span>{notice}</span><Button aria-label={t('close')} onClick={()=>props.notify('')}><Icon name="close" size={16}/></Button></div>}
  <Modal open={!!state.confirmation} onClose={()=>actions.confirmation(null)} title={t('reset')} headless className={css.confirmation} backdropBlur={false}>
   <header><h2>{t('reset')}</h2><Button aria-label={t('close')} onClick={()=>actions.confirmation(null)}><Icon name="close" size={18}/></Button></header><p>{t('resetConfirm')}</p><footer><Button variant="outline" data-modal-autofocus onClick={()=>actions.confirmation(null)}>{t('cancel')}</Button><Button variant="primary" onClick={async()=>{const ok=await props.reset(state.confirmation==='empty');if(ok){actions.resetComposers();actions.clear();actions.confirmation(null)}}}>{t('confirm')}</Button></footer>
@@ -124,7 +143,7 @@ function SharePage(props:UIProps){
   const portable=readPortableArtifact(route.snapshot)
   const share=local??(portable?{id:route.id??'portable',artifact:portable,revoked:false}:undefined)
   if(!share||share.revoked)return <Empty {...props} missing/>
-  return <div className={css.page}><Heading page="shareTitle" subtitle="shareDesc" t={t}/><h2>{share.artifact.title}</h2><div className={css.sharedCanvas}><ResultPreview artifact={share.artifact}/></div><p className={css.muted}>{t('shareLimit')}</p><label>{t('copy')}<input className={css.shareInput} readOnly value={location.href} onFocus={e=>e.target.select()}/></label>{local&&<Button variant="outline" onClick={()=>void props.revoke(share.id)}>{t('revoke')}</Button>}</div>
+  return <div className={css.page}><Heading page="shareTitle" subtitle="shareDesc" t={t}/><h2>{share.artifact.title}</h2><ReferenceList references={share.artifact.references??[]}/><div className={css.sharedCanvas}><ResultPreview artifact={share.artifact}/></div><p className={css.muted}>{t('shareLimit')}</p><label>{t('copy')}<input className={css.shareInput} readOnly value={location.href} onFocus={e=>e.target.select()}/></label>{local&&<Button variant="outline" onClick={()=>void props.revoke(share.id)}>{t('revoke')}</Button>}</div>
 }
 function customizeContent(route:Route){
  if(route.page==='infrastructure'||route.section==='resources')return InfrastructurePage

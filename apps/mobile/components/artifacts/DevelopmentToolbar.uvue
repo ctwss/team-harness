@@ -1,0 +1,28 @@
+<template>
+ <view class="dev-toolbar" data-testid="development-toolbar">
+  <button role="button" tabindex="0" @keydown="activateWebButton" class="tool" :aria-label="t(showCode?'devPreview':'devCode')" :title="t(showCode?'devPreview':'devCode')" :aria-pressed="showCode" @click="emit('state',{mode:showCode?'preview':'code'})"><Icon :name="showCode?'external':'build'" :size="17"/></button>
+  <template v-if="!showCode&&(stage==='prototype'||stage==='build')">
+   <Select quiet :label="t('devViewOptions')" :value="state.overview?'overview':'page'" :options="[{id:'page',label:t('devInteract')},{id:'overview',label:t('devAllPages')}]" @change="id=>emit('state',{overview:id==='overview',annotating:false,referencing:false})"/>
+   <view class="tools">
+    <button v-if="!state.overview" role="button" tabindex="0" @keydown="activateWebButton" class="tool" :aria-label="t('referenceSelect')" :title="t('referenceSelect')" :aria-pressed="state.referencing" @click="emit('state',{referencing:!state.referencing,annotating:false})"><Icon name="tasks" :size="17"/></button>
+    <button v-if="!state.overview&&editable" role="button" tabindex="0" @keydown="activateWebButton" class="tool" :aria-label="t(state.annotating?'devExitAnnotate':'devAnnotate')" :title="t(state.annotating?'devExitAnnotate':'devAnnotate')" :aria-pressed="state.annotating" @click="emit('state',{annotating:!state.annotating,referencing:false})"><Icon name="activity" :size="17"/></button>
+   </view>
+  </template>
+  <text v-else class="stage">{{t(stageLabel(stage))}}</text>
+ </view>
+</template>
+<script setup>
+import {computed} from 'vue'
+import type {DevelopmentViewState} from '../../../../packages/demo/artifacts/view-state'
+import {stageLabel,type DevelopmentStage} from '../../../../packages/demo/development'
+import {text as t} from '../../../../packages/demo/i18n'
+import {activateWebButton} from '../../../../packages/demo/web-ui'
+import Icon from '../Icon.uvue'
+import Select from '../Select.uvue'
+const props=defineProps<{stage:DevelopmentStage;state:DevelopmentViewState;editable:boolean}>()
+const emit=defineEmits<{state:[patch:Partial<DevelopmentViewState>]}>()
+const showCode=computed(()=>props.state.mode==='code')
+</script>
+<style scoped>
+.dev-toolbar{display:flex;flex-direction:row;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid var(--border);min-height:52px;flex-shrink:0;box-sizing:border-box}.tool{display:flex;flex-direction:row;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);flex-shrink:0}.tool[aria-pressed=true]{background:var(--surface3);color:var(--text)}.tools{display:flex;flex-direction:row;gap:4px;margin-left:auto}.stage{font-size:12px;color:var(--muted)}
+</style>

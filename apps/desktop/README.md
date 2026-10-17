@@ -42,7 +42,7 @@ useChatFiles.ts 管理本地文件读取与卸载后不再发布；输入支持�
 
 Composer.tsx 与 Composer.module.css 独立拥有桌面输入、执行环境选择、附件和发送状态，Workspace 只组合首页与任务页；ComposerContext 使用同一输入区样式。任务页使用固定紧凑标题和居中的阅读栏，每轮 Chat 内由 TaskActivity 显示活动摘要与可展开的执行位置，会话计划卡片与输入区上方的目标条按需出现；右侧面板可切换计划、附件、演示插件和成果。TaskResult 从实际成果对象显示标题、版本、预览与审核入口。失败详情默认展开，其余状态默认收起；手动选择不会被模型刷新覆盖。聊天活动文案和暂停语义来自共享 conversation/presentation.ts，不再由两端各自组合状态条件。
 
-会话草稿和未发送附件按任务父链的根 ID 保存在界面 store 中，`new` 单独保存首页草稿；切换任务或轮次不会串入其他会话。features/conversation/ConversationPage.tsx 组合任务对话，features/artifacts/ArtifactWorkspace.tsx 作为 DSH 预览插槽入口拥有版本与通用操作，Workspace.tsx 保留页面路由、通用页面与布局。team.review 是独立 Cordis 插件，通过 teamConversationPanels 服务注册可撤销的演示面板；其他桌面插件可按同一前端契约贡献面板及消息内摘要。team.conversation.extension 由任务入口唯一声明，审阅插件通过真实 DSH keyed Slot 注册组件，ctx.effect 管理数据贡献撤销；resolver 异常与 React 展示异常分别隔离。Contribution 的 surfaces 控制 inline/panel 位置，actions 为受控草稿动作。历史轮次按自身成果打开插件详情，后续请求不会替换旧卡片；面板只有草稿建议，没有真实 DSH Session 或插件执行。
+会话草稿、未发送附件和引用按任务父链的根 ID 保存在界面 store 中，并仅将 composers 同步到独立本地键，`new` 单独保存首页草稿；切换任务或轮次不会串入其他会话。features/conversation/ConversationPage.tsx 组合任务对话，features/artifacts/ArtifactWorkspace.tsx 作为 DSH 预览插槽入口拥有版本与通用操作，Workspace.tsx 保留页面路由、通用页面与布局。team.review 是独立 Cordis 插件，通过 teamConversationPanels 服务注册可撤销的演示面板；其他桌面插件可按同一前端契约贡献面板及消息内摘要。team.conversation.extension 由任务入口唯一声明，审阅插件通过真实 DSH keyed Slot 注册组件，ctx.effect 管理数据贡献撤销；resolver 异常与 React 展示异常分别隔离。Contribution 的 surfaces 控制 inline/panel 位置，actions 为带固定成果来源的受控 reference 意图。历史轮次按自身成果打开插件详情，后续请求不会替换旧卡片；面板只添加可见草稿建议及引用，没有真实 DSH Session 或插件执行。
 
 续聊输入区使用单一 20px 圆角编辑表面与协调者选择，不再显示不可切换的首页选择器和禁用语音按钮。ComposerEnvironment 和 ComposerToolbar 分别拥有起始页环境栏和工具布局，useComposerSubmission 管理提交锁与异步状态释放，Composer 组合附件读取及草稿，ChatEditor 拥有文本域与 composition 生命周期；模板通过 Select 的原生触发器引用打开，不依赖中文文案查询 DOM。待发送附件单行横向滚动；共享 composerShortcut 处理输入法确认回车、换行和 / 模板入口，Ctrl/Alt/Meta 组合交给浏览器。
 
@@ -63,3 +63,15 @@ ConversationParticipants.tsx 使用 DSH Modal 展示参与者、协调职责与�
 src/plugins 继续拥有 Cordis 服务与 Slots 注册，framework/ui-face.ts 绑定数据、动作和界面 store；src/ui/Workspace.tsx 只组合页面与布局。features/conversation 收拢消息、参与者、执行过程、轮次导航、上下文及输入组件；features/artifacts 收拢成果卡、成果容器与开发预览。普通子组件使用数据和回调；需要 Renderer hooks 的 ConversationPage、Composer、ArtifactWorkspace 保留在功能入口，Composer 仅声明所需服务能力。AttachmentList 独立于消息列表，输入组件不再导入聊天记录模块。
 
 ResultPreview 仅根据成果数据呈现文档、旧版页面或开发内容，由成果工作区、全局成果列表和分享页复用。审核与开发能力读取共享 artifacts/presentation.ts；业务模型、固定版本关系和原 DSH 生命周期保持不变。Workspace.module.css 继续拥有共用页面布局，功能内 CSS Modules 随组件归属迁移，避免目录整理改变视觉规范。
+
+## 关联内容与视图
+
+Chat 消费共享有序 contents，ConversationContent 分派成果、插件、计划入口及重试，正文与过程仍由原组件展示；不再保留 ConversationTail 路径。ReferenceList 同时用于输入区与已发送消息，固定版本可以回看，输入区可移除；摘要可显式展开，来源打开按固定版本恢复页面和元素位置。ConversationPage 绑定 view/reference/submit；提交意图经模型校验，查看只修改界面选择。Composer 固定提交快照，完成时只清理已消费项，并检查原路由仍活跃；失败提供恢复入口，不覆盖新草稿。草稿格式和行为由[共享模块](../../packages/demo/README.md#固定引用与发送)拥有。
+
+ArtifactWorkspace 负责固定版本及通用操作，DevelopmentWorkspace 组合受控视图；DevelopmentToolbar、DevelopmentStages 和 DevelopmentComment 分别负责工具栏、brief/design 内容与批注提交。已有 UI store 按成果 ID 保留轻量视图状态，关闭重开恢复未提交批注与应用页面；重置清空。批注草稿按元素保存，切换选区不会覆盖其他输入。工具栏按自身容器宽度收敛标签，将页面与设备选项移入显示菜单，引用与批注保持直接可用，不依赖横向滚动。重型内容只渲染所选版本；刷新不恢复预览展开。分栏拖动保留原 owner，Escape、pointercancel 或捕获意外丢失会撤销本次拖动并保留预览，键盘调整和减少动态效果继续有效。
+
+## 关联内容阅读
+
+ConversationContext 使用现有预览插槽显示计划、文件、插件和运行详情，context-tabs 只声明可用栏目；该区域不使用 Modal，不阻止继续对话，切回成果沿用此前选定版本。Shell 负责打开后的区域焦点、分层 Escape 与分隔条双击恢复 55%。DSH 弹窗的第二层背景使用不透明 surface 变量。
+
+DocumentPreview 显示实际 Markdown 段落，引用由共享固定来源契约创建，回看时定位原范围。ContentDiff 只比较明确前一版实际文档或软件配置；局部比较/审核显示不持久化，来源定位优先显示正文。ImagePreview 仅在存在本标签页原始 File 时创建可撤销的对象 URL；CSV 的 DataPreview 提供表格、数值图和排序，不修改摘录。DevelopmentHome 对网站案例、笔记阅读与亲子猜猜使用不同内容组合。

@@ -1,6 +1,7 @@
-import { Button,Modal } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
 import { useSyncExternalStore } from 'react'
+import type {ContextReference} from '../../../../../packages/demo/conversation/context'
 import { conversationInfo } from '../../../../../packages/demo/collaboration'
 import { presentConversation,taskStatusLabel } from '../../../../../packages/demo/conversation/presentation'
 import { conversationArtifact } from '../../../../../packages/demo/conversation/queries'
@@ -14,20 +15,21 @@ import css from '../../ui/Workspace.module.css'
 import { ChatTranscript } from './Chat'
 import { Composer } from './Composer'
 import { ConversationExtension,ConversationExtensionBoundary } from './ConversationExtension'
-import { WorkContent } from './ConversationPanel'
+import { contextTabs } from './context-tabs'
 import { ConversationParticipants } from './ConversationParticipants'
-import { ConversationTail } from './ConversationTail'
+import { ConversationContentView } from './ConversationContent'
 
 export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlots<'team.conversation.extension'>&{id:string;task?:Task;data:Snapshot}){
  const {actions,t,go}=props
  useSyncExternalStore(props.panels.subscribe,props.panels.getSnapshot)
- const info=conversationInfo(data,id),bot=data.bots.find(b=>b.id===info?.coordinatorId),machine=data.machines.find(m=>m.id===task?.machineId)
+ const info=conversationInfo(data,id),bot=data.bots.find(b=>b.id===info?.coordinatorId)
  const conversation=presentConversation(data,id,props.panels)
+ const addReference=(reference:ContextReference,prompt?:string)=>{try{actions.reference(reference,conversation.key,prompt);actions.context(false);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('textarea')?.focus())}catch(error){props.notify(error instanceof Error?error.message:String(error))}}
  const work=conversation.work
  const view=props.useStore(s=>s)
  const panelTask=data.tasks.find(item=>item.id===view.panelTaskId)??task
- const panels=panelTask?props.panels.resolve(panelTask,conversationArtifact(data,panelTask.id)).filter(p=>p.surfaces.includes('panel')):[]
- const options=[...(work?.plan||work?.goal?[{id:'plan',label:t('plan')}]:[]),...(conversation.files.length?[{id:'files',label:t('files')}]:[]),...(panels.length?[{id:'plugin',label:t('plugin')}]:[]),{id:'details',label:t('contextDetails')}]
+ const panels=panelTask?props.panels.resolve(panelTask,conversationArtifact(data,panelTask.id),conversation.key).filter(p=>p.surfaces.includes('panel')):[]
+ const options=contextTabs(work,conversation.files,panels,t)
  return <div className={css.taskPage}>
   <div className={css.taskHeader}>
    <Button className={css.headerIcon} aria-label={t('back')} title={t('back')} onClick={()=>go({page:'tasks'})}><Icon name="back" size={18}/></Button>
@@ -46,16 +48,16 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
     scope={conversation.key}
     dark={data.theme==='dark'}
     notify={props.notify}
+    onReference={reference=>props.openReference(reference,task?.id)}
     onEdit={prompt=>{
      actions.draft(prompt,conversation.key)
      document.querySelector<HTMLTextAreaElement>('textarea[aria-label="'+t('title')+'"]')?.focus()
     }}
-    renderTail={(items,turnId)=><ConversationTail
-     items={items}
+    renderContent={(item,turnId)=><ConversationContentView
+     item={item}
      onPlan={()=>actions.workPanel('plan',task?.id)}
      onRetry={id=>void props.retry(id)}
-     onOpen={value=>actions.selected(value.id,task?.id)}
-     onDevelop={(_id,command)=>{if(task)void props.develop(task.id,command)}}
+     onIntent={intent=>{if(intent.kind==='view')props.openReference(intent.reference,task?.id);else if(intent.kind==='reference')addReference(intent.reference,intent.prompt);else if(task)void props.submitIntent(task.id,intent)}}
      renderExtension={view=>{
       const onOpen=()=>actions.workPanel('plugin',turnId)
       const fallback=<ConversationExtension view={view} onOpen={onOpen}/>
@@ -68,9 +70,6 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
 
   </div></div>
   <div className={css.taskInput}><Composer {...props} followupId={id}/></div>
-  <Modal closeLabel={t('close')} open={view.contextOpen} onClose={()=>actions.context(false)} title={t('chatContext')} className={css.contextDialog}>
-   <div className={css.previewTabs} role="tablist" aria-label={t('chatContext')}>{options.map(option=><button key={option.id} role="tab" aria-selected={view.workPanel===option.id} onClick={()=>actions.workPanel(option.id as 'plan'|'files'|'plugin'|'details')}>{option.label}</button>)}</div>
-   {view.workPanel==='details'?<section className={css.workPanel}><h2>{t('contextDetails')}</h2><p>{t('chatMockDisclosure')}</p><p>{task?.id}</p><p>{bot?.name} · {machine?.name} · {machine?.path}</p></section>:<WorkContent panel={view.workPanel} work={work} files={conversation.files} panels={panels} t={t} onGoalStatus={()=>{if(work?.goal)void props.goalStatus(work.rootTaskId,work.goal.status==='paused'?'active':'paused')}} onInsert={value=>{const draft=composerFor(view.composers,conversation.key).draft;actions.draft(draft.trim()?draft.trimEnd()+'\n\n'+value:value,conversation.key);actions.context(false);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('textarea')?.focus())}}/>}
-  </Modal>
+
  </div>
 }
