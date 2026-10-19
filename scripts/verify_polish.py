@@ -8,6 +8,17 @@ def verify_polish(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,ch
         mobile('task','?id=example-project-32') if phone else desktop('task/example-project-32')
         wait("document.querySelectorAll('[data-turn-id]').length===32")
         evaluate("document.querySelector('[class*=toast] [aria-label=关闭]')?.click()")
+        sources='[data-testid=turn-sources]'
+        assert evaluate("Array.from(document.querySelectorAll('"+sources+"')).some(node=>node.textContent.includes('来源') && node.textContent.includes('5'))"),'delivery turn exposes fixed source summary'
+        command('focus',sources+' summary');command('press','Enter')
+        wait("document.querySelector('"+sources+"').open")
+        assert evaluate("document.querySelectorAll('"+sources+" :is(button,[role=button])').length===5")
+        command('focus',sources+' :is(button,[role=button])');command('press','Enter')
+        wait("!!document.querySelector('aside[data-open=true],.mobile-preview')")
+        assert evaluate("document.querySelector('aside[data-open=true],.mobile-preview').textContent.includes('需求与验收')")
+        command('click','.mobile-preview .preview-head [aria-label=关闭]' if phone else 'aside[data-open=true] header [aria-label=关闭]')
+        wait("!document.querySelector('aside[data-open=true],.mobile-preview')")
+        assert evaluate("document.activeElement===document.querySelector('"+sources+" :is(button,[role=button])')"),'closing a source preview returns focus to its trigger'
         group='[data-testid=collaboration-group]'
         assert evaluate("!!document.querySelector('"+group+" details:not([open])')")
         member=evaluate("document.querySelector('"+group+" details:not([open]) [data-turn-id]').dataset.turnId")

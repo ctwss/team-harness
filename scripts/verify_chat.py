@@ -55,6 +55,20 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
         wait("!!document.querySelector('[data-testid=task-result]')")
         assert evaluate("!document.querySelector('aside[data-open=true],.mobile-preview')")
         assert evaluate("document.querySelectorAll('textarea').length===1")
+        turn='[data-turn-id="'+first+'"]'
+        composer=':is([data-testid=task-composer-editor],.task-composer) textarea'
+        wait("!!document.querySelector('"+turn+" [data-testid=turn-activity]') && !!document.querySelector('"+turn+" [data-testid=turn-completion]')")
+        assert evaluate("document.querySelector('"+turn+" [data-testid=turn-completion]').textContent.includes('已完成')")
+        assert evaluate("document.querySelector('"+turn+" [data-testid=turn-completion]').getAttribute('role')==='status'")
+        assert evaluate("(()=>{const node=document.querySelector('"+turn+" [data-testid=turn-completion]');if(!node||!node.getClientRects().length)return false;for(let current=node;current;current=current.parentElement)if(getComputedStyle(current).opacity==='0')return false;return true})()"),'completion must be visible without hover'
+        assert evaluate("document.querySelectorAll('"+turn+" [data-testid=turn-followups] :is(button,[role=button])').length===3")
+        assert evaluate("document.querySelector('"+turn+" [data-testid=turn-followups]').getAttribute('role')==='group'")
+        suggestion=evaluate("document.querySelector('"+turn+" [data-testid=turn-followups] :is(button,[role=button])').getAttribute('data-followup-prompt')")
+        command('fill',composer,'保留的草稿')
+        command('click',turn+' [data-testid=turn-followups] :is(button,[role=button])')
+        wait("document.activeElement===document.querySelector('"+composer+"')")
+        assert evaluate("(()=>{const value=document.querySelector('"+composer+"').value;return value.startsWith('保留的草稿\\n\\n')&&value.includes("+repr(suggestion)+")})()"),'follow-up must append to the current draft'
+        command('fill',composer,'')
         command('click','[data-testid=task-result]') if client=='mobile' else click('打开预览')
         wait("!!document.querySelector('aside[data-open=true],.mobile-preview')")
         assert evaluate("document.querySelectorAll('aside[data-open=true] [role=tablist],.mobile-preview [role=tablist]').length===0")
@@ -85,7 +99,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
             command('click','.mobile-preview [aria-label=关闭]')
             assert evaluate("document.querySelector('textarea').value==='会话草稿'")
         no_overflow();screenshot('chat-ui/'+client+'-conversation-light.png')
-        check(client+' chat: single composer, stop/retry/reload, click-only preview, document rendering, discussion ancestry, draft and context')
+        check(client+' chat: work summary, completion/followups, single composer, stop/retry/reload, click-only preview, document rendering, discussion ancestry, draft and context')
     command('set','viewport','1440','900');desktop()
     for prompt in ['测试','111','现在几点？']:
         command('fill','textarea',prompt);command('press','Enter');wait(f"{store}.tasks[0].status==='succeeded'")

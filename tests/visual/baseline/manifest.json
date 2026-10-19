@@ -15,7 +15,7 @@
     "font": "system stack",
     "masks": []
   },
-  "policy": "2026-10-17: reviewed five long histories. Update 12 desktop screenshots for recent history/sidebar and 2 mobile artifact-library screenshots; retain other 10. Before: reports/long-showcases/baseline-before. Review: reports/long-showcases/baseline-review.json and contact-light/contact-dark.png. Read-only comparison remains at 1%, no masks. 2026-10-17 conversation polish: review 8 start/conversation screenshots; before reports/conversation-polish/baseline-before-20261017; contacts review-light.png/review-dark.png. Other 16 unchanged; threshold remains 1%, no masks. 2026-10-17 reading refinement: review desktop artifact library light/dark heading hierarchy after shared Markdown document tokens; update those two baselines only. Threshold remains 1%, no masks.",
+  "policy": "2026-10-17: reviewed five long histories. Update 12 desktop screenshots for recent history/sidebar and 2 mobile artifact-library screenshots; retain other 10. Before: reports/long-showcases/baseline-before. Review: reports/long-showcases/baseline-review.json and contact-light/contact-dark.png. Read-only comparison remains at 1%, no masks. 2026-10-17 conversation polish: review 8 start/conversation screenshots; before reports/conversation-polish/baseline-before-20261017; contacts review-light.png/review-dark.png. Other 16 unchanged; threshold remains 1%, no masks. 2026-10-17 reading refinement: review desktop artifact library light/dark heading hierarchy after shared Markdown document tokens; update those two baselines only. Threshold remains 1%, no masks. 2026-10-19 agent experience: review task light/dark screenshots after adding work summary, completion, sources and follow-up suggestions; update those four baselines only. Threshold remains 1%, no masks. 2026-10-19 audit: refresh the same four task baselines after neutral streaming/final lead copy and verified follow-up/source behavior; other 20 screenshots and 1% threshold unchanged, no masks.",
   "screenshots": [
     {
       "file": "desktop-overview-light.png",
@@ -23,7 +23,7 @@
     },
     {
       "file": "desktop-task-light.png",
-      "sha256": "d204e328078505fd0b8383eb4dd24df3ff2147ea88b78470a6f90d80a853a6a2"
+      "sha256": "8f38a1e2f59f6ea90bf8cf7d36e3d326e544af1215871c2de206a60d3bd99861"
     },
     {
       "file": "desktop-team-light.png",
@@ -47,7 +47,7 @@
     },
     {
       "file": "desktop-task-dark.png",
-      "sha256": "c2d843da70425424b682b855e6de7b7968cb61e5de68492c69dbfd06f7fb3b4a"
+      "sha256": "c317099d2ee9b06c004db57e9c060c8689e3965aebe1f9f138026464256be2c4"
     },
     {
       "file": "desktop-team-dark.png",
@@ -71,7 +71,7 @@
     },
     {
       "file": "mobile-task-light.png",
-      "sha256": "d51798d186b10ac14f523c81bf22845a0599349649266bcc3eec8be206a8e2c0"
+      "sha256": "611ca1fdd31efa5e677c90d561e7fce686b7b8dbafec65cabfb139c455972a93"
     },
     {
       "file": "mobile-team-light.png",
@@ -95,7 +95,7 @@
     },
     {
       "file": "mobile-task-dark.png",
-      "sha256": "d38d6963b950f33a357dc2b51360f2f4d20149197aab617938f1af26876d34c7"
+      "sha256": "69377902af0363ea55990be5015a67411c3a8e54736a131fe3a3fa4b87dc0775"
     },
     {
       "file": "mobile-team-dark.png",
