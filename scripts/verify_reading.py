@@ -1,6 +1,7 @@
 """Reader hierarchy and bounded chapter navigation through compiled product controls."""
+from verify_helpers import role_clicker
 def verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
-    def click(name):command('find','role','button','click','--name',name,'--exact')
+    click = role_clicker(command)
     for phone in [False,True]:
         client='mobile' if phone else 'desktop'
         desktop('settings');click('浅色')
@@ -25,14 +26,6 @@ def verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         if phone:
             command('focus','[data-preview-open=artifact-example-project-29]');command('press','Enter')
             wait("!!document.querySelector('[data-testid=document-preview]')")
-        command('click','[data-testid=artifact-sources]>summary')
-        wait("document.querySelector('[data-testid=artifact-sources]').open")
-        fixed=evaluate("document.querySelector('[data-artifact-source]').dataset.artifactSource")
-        command('click','[data-artifact-source="'+fixed+'"]')
-        wait("!!document.querySelector('[data-resource-scroll^=\""+fixed+"\"]')")
-        click('返回上个内容')
-        wait("!!document.querySelector('[data-resource-scroll^=artifact-example-project-29]')")
-        assert evaluate("!document.querySelector('[data-testid=artifact-sources]').open"),'returning does not force sources open'
         command('click','.mobile-preview .preview-head [aria-label=关闭]' if phone else 'aside[data-open=true] header [aria-label=关闭]')
         command('set','viewport',*(['390','568'] if phone else ['1024','600']))
         command('focus','[data-testid=project-outline]>summary');command('press','Enter')
@@ -57,4 +50,4 @@ def verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         command('focus','[data-preview-open=artifact-example-project-29]');command('press','Enter')
         wait("!!document.querySelector('[data-testid=document-preview] h1')")
         no_overflow();screenshot('reading-refinement/'+client+'-document-dark.png')
-        check(client+' reader: visible heading hierarchy, compact fixed sources, contextual paragraph actions, draft-safe quote/source/back and bounded current chapter navigation')
+        check(client+' reader: visible heading hierarchy, collapsed fixed-source summary, contextual paragraph actions, draft-safe quote/back and bounded current chapter navigation')

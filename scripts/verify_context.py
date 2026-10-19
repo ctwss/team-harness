@@ -1,24 +1,22 @@
 """Fixed-version context feedback through the compiled desktop and mobile UI."""
+from verify_helpers import STORE, reset_desktop, role_clicker
 from pathlib import Path
 import json
 
 
 def verify_context(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
     (Path(__file__).resolve().parents[1] / 'reports/conversation-content').mkdir(exist_ok=True)
-    store = "JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
+    store = STORE
     latest = store + '.tasks[0]'
 
-    def click(name):
-        command('find', 'role', 'button', 'click', '--name', name, '--exact')
+    click = role_clicker(command)
 
     def settled():
         wait("!!document.querySelector('aside[data-open=true]')")
         wait("!document.querySelector('aside[data-open=true]')?.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity)")
 
     command('set', 'viewport', '1600', '1000')
-    desktop('settings')
-    click('重置演示数据');click('确认')
-    wait("location.hash==='#/overview'")
+    reset_desktop(desktop, click, wait)
     command('fill', 'textarea[aria-label=任务目标]', '直接开发一个亲子猜猜应用')
     command('press', 'Enter')
     wait(f"{latest}.status==='succeeded'&&{latest}.development?.stage==='build'")
@@ -134,13 +132,12 @@ def verify_context(command, evaluate, wait, desktop, mobile, screenshot, no_over
 def verify_artifact_details(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
     """Regress element drafts, source reveals and toolbar fit at actual pane widths."""
     (Path(__file__).resolve().parents[1] / 'reports/conversation-details').mkdir(exist_ok=True)
-    store = "JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
+    store = STORE
     composer = ':is([data-testid=task-composer],.task-composer)'
     app = '[data-testid=development-app]'
     editor = '[data-testid=development-comment] textarea'
 
-    def click(name):
-        command('find', 'role', 'button', 'click', '--name', name, '--exact')
+    click = role_clicker(command)
 
     def assert_draft(value):
         wait("document.querySelector(" + json.dumps(editor) + ")?.value===" + json.dumps(value))
@@ -153,8 +150,7 @@ def verify_artifact_details(command, evaluate, wait, desktop, mobile, screenshot
         no_overflow()
 
     command('set', 'viewport', '1280', '900')
-    desktop('settings');click('重置演示数据');click('确认')
-    wait("location.hash==='#/overview'")
+    reset_desktop(desktop, click, wait)
     command('fill', 'textarea[aria-label=任务目标]', '直接开发一个亲子猜猜应用')
     command('press', 'Enter')
     wait(f"{store}.tasks[0].status==='succeeded'&&{store}.tasks[0].development?.stage==='build'")

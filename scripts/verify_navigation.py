@@ -1,4 +1,5 @@
 """History navigation and reader ownership, using only the verifier's isolated browser."""
+from verify_helpers import reset_desktop, role_clicker
 import json
 
 def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
@@ -18,8 +19,8 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
             wait("!Array.from(document.querySelectorAll('[data-testid=chat-transcript] button,[data-testid=chat-transcript] [role=button]')).some(e=>e.textContent.trim()==='回到最新消息')")
     def fixture(count):
         evaluate("""(()=>{const s=JSON.parse(localStorage.getItem('team-harness.demo.v1'));s.tasks=Array.from({length:"""+str(count)+"""},(_,i)=>({id:'nav-'+i,title:'历史定位 '+(i+1),prompt:'第 '+(i+1)+' 轮：检查界面布局',answer:('定位阅读内容 '+(i+1)+'。\\n\\n').repeat(20),botId:'developer',machineId:'workstation',runtimeId:'runtime-workstation-codex',status:'succeeded',started:0,step:4,attempt:1,failFirst:false,chatOnly:true,parentTaskId:i?'nav-'+(i-1):undefined}));s.artifacts=[];s.messages=[];s.conversations=[];s.conversationWork=[];s.revision++;localStorage.setItem('team-harness.demo.v1',JSON.stringify(s));return true})()""")
-    command('set','viewport','1440','900');desktop('settings')
-    command('find','role','button','click','--name','重置演示数据','--exact');command('find','role','button','click','--name','确认','--exact')
+    click = role_clicker(command)
+    command('set','viewport','1440','900');reset_desktop(desktop, click, wait)
     fixture(1000);desktop('task/nav-999');command('reload')
     wait("!!document.querySelector('nav[aria-label=轮次] [aria-current=true]')")
     assert evaluate("document.querySelectorAll('nav[aria-label=轮次] button').length<60")

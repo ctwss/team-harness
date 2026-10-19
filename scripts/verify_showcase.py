@@ -1,5 +1,7 @@
 """Five sustained histories, discovered and operated through both compiled product clients."""
+from verify_helpers import STORE, reset_both, reset_desktop, reset_mobile, role_clicker
 def verify_recent_showcases(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,client):
+    click=role_clicker(command)
     phone=client=='mobile'
     draft='旧演示草稿仍保留，但不进入最近对话'
     def visit_seed():
@@ -22,25 +24,19 @@ def verify_recent_showcases(command,evaluate,wait,desktop,mobile,screenshot,no_o
     assert evaluate("document.querySelector('textarea').value")==draft,'hidden recent entry retains its draft and direct URL'
     command('fill','textarea','')
     # Opening the legacy route can persist conversation metadata; reset only this test's fixture.
-    if phone:mobile('settings')
-    else:desktop('settings')
-    command('find','role','button','click','--name','重置演示数据','--exact')
-    command('find','role','button','click','--name','确认','--exact')
-    wait("!document.querySelector('.confirm-mask.is-open')" if phone else "!document.querySelector('[role=dialog]')")
+    reset_mobile(mobile, click, wait) if phone else reset_desktop(desktop, click, wait)
     history()
     wait("document.querySelectorAll('[data-conversation-id]').length===5")
     check(client+' recent history excludes drafted retired demos while full history, direct URL and draft remain available')
 
 def verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
-    store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
-    def click(name):command('find','role','button','click','--name',name,'--exact')
+    store=STORE
+    click = role_clicker(command)
     for client in clients:
         phone=client=='mobile'
         button='[role=button]' if phone else 'button'
         # Each client owns its drafts. Reset both through product controls for a clean default fixture.
-        mobile('settings');click('重置演示数据');click('确认');wait("!document.querySelector('.confirm-mask.is-open')")
-        desktop('settings');click('重置演示数据');click('确认')
-        wait("!document.querySelector('[role=dialog]')")
+        reset_both(desktop, mobile, click, wait)
         command('set','viewport','390' if phone else '1440','844' if phone else '900')
         verify_recent_showcases(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,client)
         def visit(root,last):

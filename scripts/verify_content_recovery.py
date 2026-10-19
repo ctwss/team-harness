@@ -1,9 +1,10 @@
 """Inject one DOM reader fault in a separate browser session; never corrupt product data."""
+from verify_helpers import STORE, role_clicker
 from pathlib import Path
 
 def verify_content_recovery(command,evaluate,wait,desktop,mobile,screenshot,check):
-    store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
-    def click(name):command('find','role','button','click','--name',name,'--exact')
+    store=STORE
+    click = role_clicker(command)
     desktop()
     for phone in [False,True]:
         command('set','viewport',*(['390','844'] if phone else ['1440','900']))

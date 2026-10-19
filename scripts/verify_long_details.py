@@ -1,6 +1,7 @@
 """Long-history reading contracts, using actual controls in both compiled clients."""
+from verify_helpers import role_clicker
 def verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
-    def click(name):command('find','role','button','click','--name',name,'--exact')
+    click = role_clicker(command)
     for client in clients:
         phone=client=='mobile'
         command('set','viewport',*(['390','844'] if phone else ['1440','900']))

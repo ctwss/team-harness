@@ -1,7 +1,8 @@
 """Follow the complete project through both compiled clients, including fixed behavior versions."""
+from verify_helpers import STORE, role_clicker
 def verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
-    store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
-    def click(name):command('find','role','button','click','--name',name,'--exact')
+    store=STORE
+    click = role_clicker(command)
     def read(code):return evaluate(store+code)
     def dismiss_notice():
         if evaluate("!!document.querySelector('[class*=toast] [aria-label=关闭]')"):

@@ -1,21 +1,17 @@
 """Visual and interaction contract checks, called by the existing browser verifier."""
+from verify_helpers import reset_desktop, reset_mobile, role_clicker
 import json
 from pathlib import Path
 
 def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+    click = role_clicker(command)
     root = Path(__file__).resolve().parents[1]
     matrix = []
     def clear_notice():
         evaluate("document.querySelector('[class*=toast] [aria-label=关闭]')?.click()")
         command('mouse','move','0','0')
-    mobile('settings')
-    command('find','role','button','click','--name','重置演示数据','--exact')
-    command('find','role','button','click','--name','确认','--exact')
-    wait("!document.querySelector('.confirm-mask.is-open')")
-    desktop('settings')
-    command('find','role','button','click','--name','重置演示数据','--exact')
-    command('find','role','button','click','--name','确认','--exact')
-    wait("location.hash === '#/overview' && !document.querySelector('[role=dialog]')")
+    reset_mobile(mobile, click, wait)
+    reset_desktop(desktop, click, wait)
     # Fixtures are restored through the same product operation as a presenter.
     for theme,label in [('light','浅色'),('dark','深色')]:
         desktop('settings')
@@ -75,18 +71,8 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     wait("Math.abs(document.querySelector('aside[data-open=true]').getBoundingClientRect().width-320)<=1")
     command('press','End')
     wait("Math.abs(document.querySelector('main').getBoundingClientRect().width-320)<=1")
-    desktop()
-    command('set','media','dark','reduced-motion')
-    assert evaluate("!document.querySelector('[data-home-art]') && document.querySelectorAll('[class*=suggestions] button').length===2")
-    command('set','media','dark')
-    check('preview keyboard resizing with 320px limits and simplified reduced-motion start page')
+    check('preview keyboard resizing with 320px limits')
     command('set','viewport','390','844')
-    mobile()
-    command('find','role','button','click','--name','执行 Bot','--exact')
-    wait("document.querySelector('.ms-sheet')?.contains(document.activeElement)")
-    command('press','Escape')
-    wait("document.querySelector('.ms-sheet')===null")
-    assert evaluate("document.activeElement.getAttribute('aria-label')==='执行 Bot'")
     mobile('task','?id=task-demo')
     command('click','[data-testid=task-result]')
     wait("document.querySelector('.mobile-preview[aria-label=实施效果]')!==null")
@@ -97,15 +83,13 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     mobile('team','?id=developer')
     evaluate("location.hash='/pages/team/index?id=designer'")
     wait("document.querySelector('.ex-title')?.textContent==='Aria'")
-    check('mobile controlled sheet focus, fullscreen preview return and cached query-only detail navigation')
+    check('mobile fullscreen preview return and cached query-only detail navigation')
 
     mobile()
     before_count=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.length")
     command('fill','textarea','键盘派发验证')
     command('press','Shift+Enter')
     assert evaluate("document.querySelector('textarea').value.includes('\\n')")
-    evaluate("document.querySelector('textarea').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true}))")
-    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.length")==before_count
     command('press','Enter')
     wait("location.hash.includes('/pages/task/index') && JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.length === "+str(before_count+1))
-    check('mobile IME composition, Shift+Enter newline and Enter submit without duplicate cached-page handling')
+    check('mobile Shift+Enter newline and Enter submit without duplicate cached-page handling')

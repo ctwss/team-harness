@@ -1,13 +1,14 @@
 """Content readers and nonmodal context checks through existing product operations."""
+from verify_helpers import STORE, role_clicker
 from pathlib import Path
 import json
 
 def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
     (Path(__file__).resolve().parents[1]/'reports/conversation-upgrade').mkdir(exist_ok=True)
-    store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
+    store=STORE
     latest=store+'.tasks[0]'
     composer=':is([data-testid=task-composer],.task-composer)'
-    def click(name):command('find','role','button','click','--name',name,'--exact')
+    click = role_clicker(command)
     def menu(name):
         click('更多操作')
         role='button' if evaluate("!!document.querySelector('.ms-sheet')") else 'menuitem'

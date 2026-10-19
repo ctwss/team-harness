@@ -1,12 +1,11 @@
 """External capabilities stay distinct from execution environments and per-turn selection."""
+from verify_helpers import STORE, reset_desktop, role_clicker
 from pathlib import Path
 def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
-    store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
-    def click(name):
-        command('find','role','button','click','--name',name,'--exact')
+    store=STORE
+    click = role_clicker(command)
     for client in clients:
-        desktop('settings');click('重置演示数据');click('确认')
-        wait("location.hash==='#/overview' && !document.querySelector('[role=dialog]')")
+        reset_desktop(desktop, click, wait)
         command('set','viewport',*('1440','900') if client=='desktop' else ('390','844'))
         def directory():
             if client=='desktop':desktop('customize?section=connectors')

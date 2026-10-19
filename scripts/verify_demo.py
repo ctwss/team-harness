@@ -10,6 +10,10 @@ import threading
 from urllib.parse import urlsplit,quote
 from serve_demo import Handler
 
+PROFILE = os.environ.get("TEAM_VERIFY_PROFILE", "full")
+if PROFILE not in {"full", "smoke"}:
+    raise SystemExit("TEAM_VERIFY_PROFILE must be full or smoke")
+
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 REPORTS.mkdir(exist_ok=True)
@@ -25,7 +29,7 @@ BASE = "http://127.0.0.1:" + str(server.server_port)
 SESSION = "team-harness-regression-" + str(os.getpid())
 session = SESSION
 sessions = {SESSION}
-report = {"checks": [], "base": BASE, "screenshots": [], "result": "RUNNING"}
+report = {"profile": PROFILE, "checks": [], "base": BASE, "screenshots": [], "result": "RUNNING"}
 def command(*args):
     result = subprocess.run(["agent-browser", "--session", session, *args, "--json"], capture_output=True, text=True, timeout=45)
     try:
@@ -453,50 +457,56 @@ try:
         mobile("machines", "?id=" + mobile_machine)
         no_overflow()
     check("mobile Agent connection form, remote runtime launch, execution binding and narrow connection layouts")
-    from verify_connectors import verify_connectors
-    verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_collaboration import verify_collaboration
-    verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_workspace_navigation import verify_workspace_navigation
-    verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_ui_detail import verify_ui_detail
-    verify_ui_detail(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_motion import verify_motion
-    verify_motion(command,evaluate,wait,desktop,mobile,check)
-    from verify_chat import verify_chat
-    verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_development import verify_development
-    verify_development(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_context import verify_context,verify_artifact_details
-    verify_context(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    verify_artifact_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_content import verify_content
-    verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_long_details import verify_long_details
-    verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    if PROFILE=='full':
+        from verify_connectors import verify_connectors
+        verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_collaboration import verify_collaboration
+        verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_workspace_navigation import verify_workspace_navigation
+        verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_ui_detail import verify_ui_detail
+        verify_ui_detail(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_motion import verify_motion
+        verify_motion(command,evaluate,wait,desktop,mobile,check)
+        from verify_chat import verify_chat
+        verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_navigation import verify_navigation
+        verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_development import verify_development
+        verify_development(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_context import verify_context,verify_artifact_details
+        verify_context(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        verify_artifact_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_content import verify_content
+        verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_long_details import verify_long_details
+        verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
 
-    from verify_polish import verify_polish
-    verify_polish(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_reading import verify_reading
-    verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_refinement import verify_refinement
-    verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_visual import verify_visual
-    from verify_showcase import verify_showcase
-    verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    from verify_complete_project import verify_complete_project
-    verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    verify_visual(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_polish import verify_polish
+        verify_polish(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_reading import verify_reading
+        verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_refinement import verify_refinement
+        verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_visual import verify_visual
+        from verify_showcase import verify_showcase
+        verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_complete_project import verify_complete_project
+        verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        verify_visual(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    else:
+        check('smoke profile completed base product flows; specialized suites and visual matrix skipped')
     report["local_request_count"] = clean_network()
     report["normal_flows_verified"] = True
     check("normal flows have only local requests, no resource failures or uncaught errors")
-    # Expected reader faults are isolated from the normal-flow console/network gate.
-    session = SESSION + "-reader-recovery"
-    sessions.add(session)
-    command("open",BASE+"/desktop/")
-    command("network","route","https://**","--abort")
-    from verify_content_recovery import verify_content_recovery
-    verify_content_recovery(command,evaluate,wait,desktop,mobile,screenshot,check)
+    if PROFILE=='full':
+        # Expected reader faults are isolated from the normal-flow console/network gate.
+        session = SESSION + "-reader-recovery"
+        sessions.add(session)
+        command("open",BASE+"/desktop/")
+        command("network","route","https://**","--abort")
+        from verify_content_recovery import verify_content_recovery
+        verify_content_recovery(command,evaluate,wait,desktop,mobile,screenshot,check)
     session = SESSION
     # The loaded framework must tear down plugins and mounted slots.
     desktop()
@@ -531,6 +541,7 @@ finally:
     server.server_close()
     if report["result"] != "PASS":
         report["result"] = "FAIL"
-    (REPORTS / "browser.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-print("PASS browser verification report: reports/browser.json", flush=True)
+    report_path = REPORTS / ("browser.json" if PROFILE == "full" else "browser-smoke.json")
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+print("PASS browser verification report: " + str(report_path.relative_to(ROOT)), flush=True)
 

@@ -1,10 +1,11 @@
 """Conversation contracts through both compiled clients; fixture writes use isolated storage."""
+from verify_helpers import STORE, reset_desktop, role_clicker
 import json
 from pathlib import Path
 
 def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
-    def click(name): command('find','role','button','click','--name',name,'--exact')
-    store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
+    click = role_clicker(command)
+    store=STORE
     def composer_input():
         field='textarea'
         command('fill',field,'中文输入确认')
@@ -35,7 +36,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     fixture=str(Path(__file__).resolve().parents[1]/'tests/fixtures/chat-brief.txt')
     for client in ['desktop','mobile']:
         command('set','viewport','1440' if client=='desktop' else '390','900' if client=='desktop' else '844')
-        desktop('settings');click('重置演示数据');click('确认')
+        reset_desktop(desktop, click, wait)
         if client=='mobile': mobile()
         composer_input()
         check(client+' composer: IME, attachment/settings add menu, start suggestions and contained attachment rail')
@@ -91,9 +92,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
         assert evaluate(f"!{store}.tasks[0].artifactId && !{store}.conversationWork.some(w=>w.rootTaskId==={store}.tasks[0].id)")
         desktop()
     check('Trivial input and simple questions create no goal, artifact or pending review')
-    from verify_navigation import verify_navigation
-    verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    desktop('settings');click('重置演示数据');click('确认')
+    reset_desktop(desktop, click, wait)
     # Seed only this isolated browser's saved answer; exercise the actual renderers.
     rich=(Path(fixture).parent/'chat-markdown.txt').read_text()
     def replace_answer(source):

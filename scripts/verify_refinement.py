@@ -1,18 +1,19 @@
 """Focused conversation refinements through compiled desktop/mobile product controls."""
+from verify_helpers import STORE, reset_desktop, role_clicker
 import json
 from pathlib import Path
 
 def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
     (Path(__file__).resolve().parents[1]/'reports/conversation-refinement').mkdir(exist_ok=True)
-    store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
+    store=STORE
     latest=store+'.tasks[0]'
-    def click(name):command('find','role','button','click','--name',name,'--exact')
+    click = role_clicker(command)
     def menu(name,phone):
         click('更多操作');command('find','role','button' if phone else 'menuitem','click','--name',name,'--exact')
     for phone in [False,True]:
         client='mobile' if phone else 'desktop'
         command('set','viewport',*(['390','844'] if phone else ['1440','900']))
-        desktop('settings');click('重置演示数据');click('确认');wait("location.hash==='#/overview'")
+        reset_desktop(desktop, click, wait)
         if phone:mobile()
         command('fill','textarea[aria-label=任务目标]','编写一份产品说明文档');command('press','Enter')
         wait("location.hash.includes('/task/')||location.hash.includes('/pages/task/')")

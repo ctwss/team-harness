@@ -1,11 +1,10 @@
 """Unified conversation behavior through both compiled clients in isolated storage."""
+from verify_helpers import STORE, reset_both, role_clicker
 def verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
-    store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
-    def click(name):command('find','role','button','click','--name',name,'--exact')
+    store=STORE
+    click = role_clicker(command)
     def reset():
-        mobile('settings');click('重置演示数据');click('确认');wait("!document.querySelector('.confirm-mask.is-open')")
-        desktop('settings');click('重置演示数据');click('确认')
-        wait("!document.querySelector('[role=dialog]')")
+        reset_both(desktop, mobile, click, wait)
     def select(client,label,name):
         click(label)
         if client=='desktop':command('find','role','menuitem','click','--name',name,'--exact')

@@ -1,13 +1,13 @@
 """Exercise the optional software workflow through real, compiled UI actions."""
+from verify_helpers import STORE, reset_desktop, role_clicker
 from pathlib import Path
 import json
 
 
 def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
-    def click(name):
-        command('find', 'role', 'button', 'click', '--name', name, '--exact')
+    click = role_clicker(command)
 
-    store = "JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
+    store = STORE
     latest = store + '.tasks[0]'
 
     def preview_settled():
@@ -21,10 +21,7 @@ def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_
         preview_settled()
 
     command('set', 'viewport', '1600', '1000')
-    desktop('settings')
-    click('重置演示数据')
-    click('确认')
-    wait("location.hash==='#/overview'")
+    reset_desktop(desktop, click, wait)
     command('fill', 'textarea[aria-label=任务目标]', '做一个亲子猜猜应用，先给三个设计方向')
     command('press', 'Enter')
     completed('design')
