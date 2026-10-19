@@ -62,9 +62,9 @@ docs-check 检查 Markdown 元数据、标题、围栏、JSON 示例、本地链
 
 test-demo 用可控时钟验证业务状态、重复处理、停止、失败重试、分享快照、能力限制、刷新恢复、重置和插件图错误。
 
-verify-smoke 与 verify-demo 都先执行 build-demo、docs-check 与 test-demo。verify-smoke 运行双端基础产品流、网络/控制台门禁、框架卸载与启动失败检查，跳过专项矩阵、故障恢复和冻结截图比较，报告写入 reports/browser-smoke.json；verify-demo 再对刚生成的 dist 运行完整专项、96 组页面/主题/视口与 24 张基线，报告写入 reports/browser.json。两者都通过独立 agent-browser 会话验证双端真实入口、操作、主题、尺寸、分享、下载、资源与销毁。等待具体状态，失败非零退出；报告写入 reports/browser.json，截图写入 reports。脚本结束释放自己的浏览器和临时服务，不停止预览服务。它不验证真实 Agent、原生设备或生产授权。
+verify-smoke 与 verify-demo 都先执行 build-demo、docs-check 与 test-demo。verify-smoke 运行双端基础产品流、网络/控制台门禁、框架卸载与启动失败检查，跳过专项矩阵、故障恢复和冻结截图比较，报告写入 reports/browser-smoke.json；verify-demo 再对刚生成的 dist 运行完整专项、96 组页面/主题/视口与 24 张基线，报告写入 reports/browser.json。两者都通过独立 agent-browser 会话验证双端真实入口、操作、主题、尺寸、分享、下载、资源与销毁。等待具体状态，失败非零退出；截图写入 reports，脚本结束释放自己的浏览器和临时服务，不停止预览服务。它不验证真实 Agent、原生设备或生产授权。
 
-同一入口包含 96 个视觉组合与 24 张完整产品截图基线，详细报告写入 reports/manus-ui。旧首页卡片和动画样本不再属于当前验收；基线检查只读，不提供失败后自动覆盖操作，调整视觉规格需要先审阅差异，再明确更新对应基线及清单。
+完整档 verify-demo 还包含 96 个视觉组合与 24 张完整产品截图基线，详细报告写入 reports/manus-ui。旧首页卡片和动画样本不再属于当前验收；基线检查只读，不提供失败后自动覆盖操作，调整视觉规格需要先审阅差异，再明确更新对应基线及清单。
 
 本项目严格类型检查与只读参考的 TS 诊断分开记录；参考代码的诊断不表示本项目通过了上游全量检查。已知限制和实际证据见 [验证记录](verification.md)。
 

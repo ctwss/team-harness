@@ -40,11 +40,11 @@ features/conversation/Chat.tsx 用普通 props 展示共享 presentConversation 
 
 useChatFiles.ts 管理本地文件读取与卸载后不再发布；输入支持选择、拖放和文件粘贴，附件可查看文本摘录并移除。ComposerContext.tsx 通过 DSH Modal 展示当前 Bot、执行位置和附件说明，管理焦点及恢复。附件与回复契约由 [共享 mock](../../packages/demo/README.md#ai-对话与本地附件)拥有。交互参考只读 DSH 的 InputBar、AssistantNodeView、MessageIconActions 与 TurnProcessNodeView，不加载其真实 Session、模型、文件服务或其他业务插件内部组件。
 
-Composer.tsx 与 Composer.module.css 独立拥有桌面输入、执行环境选择、附件和发送状态，Workspace 只组合首页与任务页；ComposerContext 使用同一输入区样式。任务页使用固定紧凑标题和居中的阅读栏，每轮 Chat 内由 TaskActivity 显示活动摘要与可展开的执行位置，会话计划卡片与输入区上方的目标条按需出现；右侧面板可切换计划、附件、演示插件和成果。TaskResult 从实际成果对象显示标题、版本、预览与审核入口。失败详情默认展开，其余状态默认收起；手动选择不会被模型刷新覆盖。聊天活动文案和暂停语义来自共享 conversation/presentation.ts，不再由两端各自组合状态条件。
+Composer.tsx 与 Composer.module.css 独立拥有桌面输入、执行环境选择、附件和发送状态，Workspace 只组合首页与任务页；ComposerContext 使用同一输入区样式。任务页使用固定紧凑标题和居中的阅读栏，每轮 Chat 内由 TaskActivity 显示活动摘要与可展开的执行位置；所有完成回合保留折叠执行详情；有真实事件时间时显示耗时与完成时间，最新完成轮次显示填入草稿的后续建议，最近一次带成果的轮次可展开固定来源摘要，会话计划卡片与输入区上方的目标条按需出现；右侧面板可切换计划、附件、演示插件和成果。TaskResult 从实际成果对象显示标题、版本、预览与审核入口。失败详情默认展开，其余状态默认收起；手动选择不会被模型刷新覆盖。聊天活动文案和暂停语义来自共享 conversation/presentation.ts，不再由两端各自组合状态条件。
 
 会话草稿、未发送附件和引用按任务父链的根 ID 保存在界面 store 中，并仅将 composers 同步到独立本地键，`new` 单独保存首页草稿；切换任务或轮次不会串入其他会话。features/conversation/ConversationPage.tsx 组合任务对话，features/artifacts/ArtifactWorkspace.tsx 作为 DSH 预览插槽入口拥有版本与通用操作，Workspace.tsx 保留页面路由、通用页面与布局。team.review 是独立 Cordis 插件，通过 teamConversationPanels 服务注册可撤销的演示面板；其他桌面插件可按同一前端契约贡献面板及消息内摘要。team.conversation.extension 由任务入口唯一声明，审阅插件通过真实 DSH keyed Slot 注册组件，ctx.effect 管理数据贡献撤销；resolver 异常与 React 展示异常分别隔离。Contribution 的 surfaces 控制 inline/panel 位置，actions 为带固定成果来源的受控 reference 意图。历史轮次按自身成果打开插件详情，后续请求不会替换旧卡片；面板只添加可见草稿建议及引用，没有真实 DSH Session 或插件执行。
 
-续聊输入区使用单一 20px 圆角编辑表面与协调者选择，不再显示不可切换的首页选择器和禁用语音按钮。ComposerEnvironment 和 ComposerToolbar 分别拥有起始页环境栏和工具布局，useComposerSubmission 管理提交锁与异步状态释放，Composer 组合附件读取及草稿，ChatEditor 拥有文本域与 composition 生命周期；模板通过 Select 的原生触发器引用打开，不依赖中文文案查询 DOM。待发送附件单行横向滚动；共享 composerShortcut 处理输入法确认回车、换行和 / 模板入口，Ctrl/Alt/Meta 组合交给浏览器。
+续聊输入区使用单一 20px 圆角编辑表面与协调者选择，不再显示不可切换的首页选择器和语音入口。ComposerToolbar 管理工具布局，本轮执行位置与连接器从添加菜单进入；运行提示使用当前任务的实际执行 Bot，并区分排队、运行与等待接管；useComposerSubmission 管理提交锁与异步状态释放，Composer 组合附件读取及草稿，ChatEditor 拥有文本域与 composition 生命周期；添加菜单通过 Select 的原生触发器引用打开，不依赖中文文案查询 DOM。待发送附件单行横向滚动；共享 composerShortcut 处理输入法确认回车、换行和 / 打开添加菜单，Ctrl/Alt/Meta 组合交给浏览器。
 
 软件开发场景由 DevelopmentCard、DevelopmentWorkspace 和 DevelopmentApp 分别拥有消息内决策、阶段工作区与本地交互页面。三套设计方向、全部页面、交互预览、元素批注和版本选择沿用 Manus 紧凑灰阶外壳；样例应用内部可展示独立配色。阶段和变化来自 [共享模型](../../packages/demo/README.md#软件开发场景)，React 组件只管理当前页面、预览尺寸与尚未保存的输入。
 
