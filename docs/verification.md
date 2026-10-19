@@ -353,3 +353,13 @@ make test-demo、make build-demo、make docs-check 与 diff 检查通过；严�
 视觉审查确认桌面成果库的文档标题层级是共享 Markdown 令牌修复后的预期变化，仅更新深浅两张 `desktop-artifacts` 冻结基线，其他 22 张保持；比较阈值仍为 1%，无遮罩。
 
 最终 `make docs-check`、`make test-demo`、`make build-demo` 与 `make verify-demo` 通过。严格类型覆盖 109 个交付源码，53 条既有参考诊断仍独立记录。完整浏览器报告 `reports/browser.json` 为 PASS，包含 87 组检查、183 张截图和 6742 次本地请求；96 组页面/主题/视口组合和 24 张冻结基线通过，最大像素差异约 0.0073%，正常流程无控制台错误、资源失败、未捕获异常或意外外联。临时浏览器和静态服务已释放；业务仍为本地 Web 模拟，未验证真实后端、原生端或真机软键盘。
+
+## 2026-10-19 回归整理与快速验证
+
+本轮只整理测试与验证结构，不改变产品功能、业务存储或视觉规格。新增 `scripts/verify_helpers.py`，统一按角色点击、桌面/移动重置和 localStorage 读取表达式，专项继续拥有各自业务断言。重复的输入法、移动底部面板生命周期、固定来源链、重置弹窗焦点和简化首页断言已收敛到单一主要 owner；桌面/手机的真实渲染器验证继续保留。
+
+模型测试将空状态清理集中到 `test_model.ts` 并校验持久化，删除后续套件对 tasks、conversations、conversationWork 的重复清理断言；普通输入不生成工作/成果以 `test_navigation.ts` 的表驱动检查为主；Composer 的通用消费、恢复和存储读取集中在 `test_context.ts`，range 与 codeRange 套件只保留各自位置类型的冻结快照断言。`verify_navigation.py` 改由聚合入口直接调度，不再隐藏在聊天专项中。
+
+`verify_demo.py` 增加 `TEAM_VERIFY_PROFILE=smoke` 快速档，执行双端基础产品流、网络/控制台门禁、框架卸载和启动失败检查，跳过专项矩阵、故障恢复与冻结截图比较；快速报告写入 `reports/browser-smoke.json`，完整报告继续写入 `reports/browser.json`。Makefile 新增 `make verify-smoke`，`make verify-demo` 保持完整门禁。
+
+最终 `make docs-check`、`make test-demo` 和桌面严格类型检查通过。使用现有构建直接运行快速档通过 26 组检查、19 张截图、1275 次本地请求，耗时约 130 秒；从构建、文档、模型测试到快速浏览器验收运行 `make verify-smoke` 约 223 秒；完整档通过 87 组检查、183 张截图、6683 次本地请求，耗时约 1106 秒，24 张冻结截图和 96 组页面/主题/视口检查通过，正常流程无控制台错误、资源失败或未捕获异常。两者均使用隔离浏览器与临时静态服务；业务仍为本地 Web 模拟，未验证真实后端、原生端或真机软键盘。

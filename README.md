@@ -26,6 +26,7 @@ status: implemented
 make docs-check
 make test-demo
 make build-demo
+make verify-smoke
 make verify-demo
 make serve-demo
 ```
