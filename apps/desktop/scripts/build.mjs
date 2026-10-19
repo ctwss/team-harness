@@ -97,6 +97,7 @@ await fs.writeFile(
     2,
   ),
 )
-await viteBuild({ configFile: path.join(project, 'vite.config.ts'), root: project })
+await viteBuild({ configFile: path.join(project, 'vite.config.ts'), root: project, configLoader: 'runner' })
+await fs.copyFile(path.join(project, '../..', 'THIRD_PARTY_NOTICES.txt'), path.join(project, 'dist/THIRD_PARTY_NOTICES.txt'))
 console.log(`Built ${entries.length} real Cordis plugins from Harness ${revision.slice(0, 12)}`)
 

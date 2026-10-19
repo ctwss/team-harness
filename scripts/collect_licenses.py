@@ -2,10 +2,11 @@
 """Retain local dependency license texts without changing reference checkouts."""
 import hashlib
 import json
+import os
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DSH = ROOT.parent / "forma/deepseek-harness"
-HBUILDER = Path("/opt/HBuilderX/plugins/uniapp-cli-vite/node_modules")
+HBUILDER = Path(os.environ.get("HBUILDER_DIR", "/opt/HBuilderX")) / "plugins/uniapp-cli-vite/node_modules"
 rows, texts = [], []
 def add(name, version, directory):
     candidates = sorted(path for path in directory.iterdir() if path.is_file() and path.name.lower() in {"license", "license.txt", "license.md", "license-mit", "license-mit.txt"})

@@ -12,5 +12,5 @@ build-demo:
 serve-demo:
 	python3 scripts/serve_demo.py
 
-verify-demo: docs-check test-demo
+verify-demo: build-demo docs-check test-demo
 	python3 scripts/verify_demo.py
