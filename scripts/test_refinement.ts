@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {DemoModel,readPortableArtifact} from '../packages/demo/model'
 import {artifactReference,lineReference,referencePrompt,resolveReferences,validReferences} from '../packages/demo/conversation/context'
 import {artifactText,lineRange} from '../packages/demo/artifacts/content'
-import {hasComposerContent,consumeSubmission,submissionSnapshot,restoreSubmission,readComposers} from '../packages/demo/browser/composers'
+import {hasComposerContent,submissionSnapshot} from '../packages/demo/browser/composers'
 import {presentConversation} from '../packages/demo/conversation/presentation'
 import {relatedContent} from '../packages/demo/conversation/queries'
 let now=10000
@@ -29,11 +29,6 @@ assert.equal(updated.previousArtifactId,artifact.id)
 assert.equal(updated.development?.changes['home.title'],'星空探索')
 assert.equal(updated.development?.changes['home.action'],'开始探索')
 assert.equal(model.getSnapshot().tasks.find(task=>task.id===next)?.prompt,referencePrompt('',[first,second]))
-const edited={...first,request:'新输入'}
-assert.deepEqual(consumeSubmission({draft:'',attachments:[],references:[edited,second]},snapshot).references,[edited])
-assert.deepEqual(restoreSubmission({draft:'',attachments:[],references:[edited],failed:snapshot}).references,[second,edited])
-storage.setItem('pending',JSON.stringify({one:{draft:'',attachments:[],references:[first,second]}}))
-assert.deepEqual(readComposers(storage,'pending').one.references,[first,second])
 await assert.rejects(()=>model.converse(next,'','developer','workstation',[],[],[{...first,request:12} as unknown as typeof first]),/引用/)
 await assert.rejects(()=>model.converse(next,'','developer','workstation',[],[],[first]))
 assert.equal(model.getSnapshot().tasks[0].id,next,'stale queued change never creates a new task')

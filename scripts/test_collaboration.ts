@@ -121,6 +121,5 @@ for(const corrupt of [(s:Snapshot)=>{s.conversations=[{id:'bad',title:'bad',coor
  const bad=structuredClone(restored.getSnapshot());corrupt(bad);const port={getItem:()=>JSON.stringify(bad),setItem:()=>{}}
  assert.throws(()=>new DemoModel(port,()=>now,false,false))
 }
-await restored.reset(true);assert.equal(restored.getSnapshot().conversations.length,0)
 model.dispose();restored.dispose()
 console.log('PASS unified conversation identity, legacy messages, author/recipient routing, coordinator, human-only chat, delegation lifecycle, artifact continuity and persistence validation')

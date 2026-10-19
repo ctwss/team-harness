@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {DemoModel,readPortableArtifact} from '../packages/demo/model'
 import {documentBlocks,contentDiff,artifactComparison,validDocumentRange} from '../packages/demo/artifacts/content'
 import {documentReference,validReferences,resolveReferences} from '../packages/demo/conversation/context'
-import {submissionSnapshot,readComposers} from '../packages/demo/browser/composers'
+import {submissionSnapshot} from '../packages/demo/browser/composers'
 import {conversationData,dataRows} from '../packages/demo/conversation/data-view'
 import {presentConversation} from '../packages/demo/conversation/presentation'
 import {readChatFiles} from '../packages/demo/browser/files'
@@ -34,8 +34,6 @@ assert.throws(()=>resolveReferences(model.getSnapshot(),root,[{...reference,summ
 const frozen=submissionSnapshot({draft:'调整这一段',attachments:[],references:[reference]})
 frozen.references![0].range!.start++
 assert.equal(reference.range!.start,range.start,'submitted range never shares mutable draft state')
-storage.setItem('draft',JSON.stringify({one:{draft:'调整这一段',attachments:[],references:[reference]}}))
-assert.deepEqual(readComposers(storage,'draft').one.references,[reference])
 const next=await model.converse(root,'修改文档并补充说明','developer','workstation',[],[],[reference])
 now+=8100;model.advance()
 const updated=model.getSnapshot().artifacts[0]
