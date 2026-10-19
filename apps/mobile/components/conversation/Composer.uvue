@@ -1,5 +1,5 @@
 <template>
-  <view class="task-composer" :class="{ 'followup-composer': locked }">
+  <view class="task-composer" data-testid="task-composer-editor" :class="{ 'followup-composer': locked }">
     <view
       class="editor"
       @dragover.prevent
@@ -37,7 +37,7 @@
         :draft="draft"
         :compact="locked"
         :label="t('title')"
-        :placeholder="t('conversationPrompt')"
+        :placeholder="composerPlaceholder"
         @draft="(value) => emit('draft', value)"
         @submit="submit"
         @context="addMenu?.show()"
@@ -115,8 +115,8 @@
     <text v-if="blocked || reading" class="blocked" role="status"
       >{{ reading ? t('fileReading') : blocked }}
     </text>
-    <text v-if="locked && busy" class="chat-hint"
-      >{{ t(busy ? 'chatBusyHint' : 'chatDraftHint') }}
+    <text v-if="locked && busy" class="chat-hint" role="status"
+      >{{ busyBotName }} · {{ busyHint }}
     </text>
     <view
       v-if="context"
@@ -164,7 +164,7 @@ import Select from '../Select.uvue'
 import ConnectorPicker from '../ConnectorPicker.uvue'
 import {enabledConnections,type AppConnection} from '../../../../packages/demo/connectors'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;sending?:boolean;attachments:ChatAttachment[]}>()
+const props=defineProps<{references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;busyState?:'queued'|'running'|'paused';busyBotId?:string;sending?:boolean;attachments:ChatAttachment[]}>()
 const emit=defineEmits<{references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string];draft:[value:string];bot:[id:string];machine:[id:string];submit:[];stop:[];attachments:[files:ChatAttachment[]];notice:[value:string]}>()
 const fileInput=ref(),addMenu=ref(),reading=ref(false),selectedFile=ref<ChatAttachment>(),context=ref(false)
 const instanceId=getCurrentInstance()?.uid,dialogId='chat-context-'+instanceId
@@ -172,6 +172,10 @@ let alive=true,release
 watch(context,async(value,previous,onCleanup)=>{let active=true;onCleanup(()=>active=false);release?.();release=undefined;if(value){await nextTick();if(!active||!context.value)return;const node=document.getElementById(dialogId);if(node){const close=()=>context.value=false,untrap=trapDialog(node,close);window.addEventListener('hashchange',close);release=()=>{window.removeEventListener('hashchange',close);untrap()}}}})
 onUnmounted(()=>{alive=false;release?.()})
 const activeConnectorCount=computed(()=>enabledConnections(props.connections,props.connectorIds).length)
+const composerBotName=computed(()=>props.bots.find(bot=>bot.id===props.botId)?.label.split(' · ')[0]??'Bot')
+const busyBotName=computed(()=>props.bots.find(bot=>bot.id===props.busyBotId)?.label.split(' · ')[0]??composerBotName.value)
+const busyHint=computed(()=>t(props.busyState==='paused'?'chatPausedHint':props.busyState==='queued'?'chatQueuedHint':'chatRunningHint'))
+const composerPlaceholder=computed(()=>t('chatMessageTo')+' '+composerBotName.value+'…')
 function manage(section:string){context.value=false;emit('manage',section)}
 function addFile(){fileInput.value?.pick()}
 async function addFiles(files:File[]){if(reading.value||!files.length)return;reading.value=true;try{const result=await readChatFiles(files,props.attachments);if(alive)emit('attachments',result)}catch(error){if(alive)emit('notice',error instanceof Error?error.message:String(error))}finally{if(alive)reading.value=false}}

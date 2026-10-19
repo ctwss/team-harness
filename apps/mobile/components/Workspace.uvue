@@ -18,7 +18,7 @@
    <view class="page new-conversation" v-if="page==='overview'">
 <text class="new-conversation-title">{{t('startConversation')}}</text><view class="conversation-suggestions"><button role="button" tabindex="0" @keydown="activateButton" @click="prepare('buildPrompt','developer')"><Icon name="build" :size="17"/><text>{{t('build')}}</text></button><button role="button" tabindex="0" @keydown="activateButton" @click="prepare('designPrompt','designer')"><Icon name="palette" :size="17"/><text>{{t('create')}}</text></button></view>
    </view>
-   <ConversationPage v-else-if="page==='task'" @intent="conversationIntent" :conversation="conversation" :current-task="currentTask" :dark="data.theme==='dark'" @edit="source=>{reuseHistory(source);nextTick(()=>currentScreen()?.querySelector('textarea')?.focus())}" @notice="value=>notice=value" @plan="trigger=>openWorkPanel('plan',trigger)" @plugin="(taskId,trigger)=>openWorkPanel('plugin',trigger,taskId)" @retry="key=>run(()=>model.retry(key))" @preview-live="previewId='live:'+currentTask?.id" @machine="key=>go('machines',key)" @home="go('overview')"/>
+   <ConversationPage v-else-if="page==='task'" @intent="conversationIntent" :conversation="conversation" :current-task="currentTask" :dark="data.theme==='dark'" @edit="source=>{reuseHistory(source);nextTick(()=>currentScreen()?.querySelector('[data-testid=task-composer-editor] textarea')?.focus())}" @notice="value=>notice=value" @plan="trigger=>openWorkPanel('plan',trigger)" @plugin="(taskId,trigger)=>openWorkPanel('plugin',trigger,taskId)" @retry="key=>run(()=>model.retry(key))" @followup="insertPrompt" @preview-live="previewId='live:'+currentTask?.id" @machine="key=>go('machines',key)" @home="go('overview')"/>
    <view class="page" v-else-if="page==='inbox'"><Experience kind="inbox" object-id="" :data="data" :perform="experienceAction"/></view>
    <view class="page" v-else-if="contentPage==='team'&&id"><Experience :key="id" kind="bot" :object-id="id" :data="data" :perform="experienceAction"/></view>
    <view class="page" v-else-if="contentPage==='machines'&&id"><Experience :key="id" kind="machine" :object-id="id" :data="data" :perform="experienceAction"/></view>
@@ -43,7 +43,7 @@
    </view>
   </scroll-view>
   <view v-if="notice||data.notice" class="toast"><text>{{notice||data.notice}}</text><button role="button" tabindex="0" @keydown="activateButton" class="toast-close" :aria-label="t('close')" @click="notice='';model.notify('')"><Icon name="close" :size="16"/></button></view>
-  <view v-if="page==='overview'||(page==='task'&&conversation)" class="input-dock" :inert="menu||!!previewArtifact||!!workPanel"><Composer :references="references" :failed="!!failed" @recover="recover" @references="value=>references=value" @open-reference="reference=>openReferencedArtifact(reference)" :recipient-hint="recipientHint" :connections="data.appConnections" :connector-ids="activeConnectorIds" @connectors="ids=>connectorIds=ids" :attachments="attachments" :busy="composerRouting.busy" :sending="sending" @attachments="value=>attachments=value" @notice="value=>notice=value" @stop="stopCurrent" :draft="draft" :bot-id="composerBotId" :machine-id="composerMachineId" :locked="page==='task'" :blocked="composerBlockMessage" :bots="data.bots.map(b=>({id:b.id,label:b.name+' · '+b.provider,disabled:!b.enabled}))" :machines="data.machines.map(m=>({id:m.id,label:m.name,disabled:!!executionBlock(data,composerBotId,m.id)}))" @draft="value=>draft=value" @bot="key=>selectCoordinator(key)" @machine="key=>machineIndex=data.machines.findIndex(m=>m.id===key)" @manage="section=>go('customize','','',section)" @submit="page==='overview'?create():followup()"/></view>
+  <view v-if="page==='overview'||(page==='task'&&conversation)" class="input-dock" :inert="menu||!!previewArtifact||!!workPanel"><Composer :references="references" :failed="!!failed" @recover="recover" @references="value=>references=value" @open-reference="reference=>openReferencedArtifact(reference)" :recipient-hint="recipientHint" :connections="data.appConnections" :connector-ids="activeConnectorIds" @connectors="ids=>connectorIds=ids" :attachments="attachments" :busy="composerRouting.busy" :busy-state="composerRouting.busyState" :busy-bot-id="composerRouting.busyBotId" :sending="sending" @attachments="value=>attachments=value" @notice="value=>notice=value" @stop="stopCurrent" :draft="draft" :bot-id="composerBotId" :machine-id="composerMachineId" :locked="page==='task'" :blocked="composerBlockMessage" :bots="data.bots.map(b=>({id:b.id,label:b.name+' · '+b.provider,disabled:!b.enabled}))" :machines="data.machines.map(m=>({id:m.id,label:m.name,disabled:!!executionBlock(data,composerBotId,m.id)}))" @draft="value=>draft=value" @bot="key=>selectCoordinator(key)" @machine="key=>machineIndex=data.machines.findIndex(m=>m.id===key)" @manage="section=>go('customize','','',section)" @submit="page==='overview'?create():followup()"/></view>
   <view class="mask" :class="{'is-open':menu}" :aria-hidden="!menu" :inert="!menu" @click="menu=false"><view :id="menuId" class="sheet drawer" role="dialog" aria-modal="true" :aria-label="t('navigation')" @click.stop>
    <view class="section-title"><text>{{t('workspace')}}</text><button role="button" tabindex="0" @keydown="activateButton" class="text-button" :aria-label="t('close')" @click="menu=false"><Icon name="close" :size="18"/></button></view>
    <button role="button" tabindex="0" @keydown="activateButton" class="menu-item space-name" :aria-expanded="spaceMenu" @click="spaceMenu=!spaceMenu"><text>{{t('workspaceName')}}</text><Icon name="down" :size="14"/></button>
@@ -62,7 +62,7 @@
  </view>
 </template>
 <script setup>
-import {addStoredAttachment} from '../../../packages/demo/browser/composers'
+import {addStoredAttachment,appendComposerPrompt} from '../../../packages/demo/browser/composers'
 import type {ChatAttachment} from '../../../packages/demo/attachments'
 import {activateWebButton as activateButton} from '../../../packages/demo/web-ui'
 import Select from './Select.uvue'
@@ -179,7 +179,7 @@ function followup(){return submit()}
 async function addAppConnection(input:ConnectorInput){const result=await run(()=>model.addAppConnection(input));if(result)go('customize',isCustomConnector(input.definitionId)?result:input.definitionId,'','connectors')}
 async function removeAppConnection(key:string){const result=await run(async()=>{await model.removeAppConnection(key);return true});if(result)go('customize','','','connectors')}
 function conversationIntent(intent:ConversationIntent){if(intent.kind==='view')openReferencedArtifact(intent.reference);else if(intent.kind==='reference')quoteReference(intent.reference,intent.prompt);else if(currentTask.value)void run(async()=>{const next=await model.submitIntent(currentTask.value!.id,intent);go('task',next)})}
-function quoteReference(reference:ContextReference,prompt?:string){try{const key=conversationKey(data.value,reference.taskId);if(conversationScope.value&&key===conversationKey(data.value,conversationScope.value))addReference(reference,prompt);else{saveMobileComposer(key,addComposerReference(mobileComposer(key),reference,prompt));go('task',reference.taskId)}closePreview(()=>currentScreen()?.querySelector('textarea')?.focus());return true}catch(error){notice.value=error instanceof Error?error.message:String(error);return false}}
+function quoteReference(reference:ContextReference,prompt?:string){try{const key=conversationKey(data.value,reference.taskId);if(conversationScope.value&&key===conversationKey(data.value,conversationScope.value))addReference(reference,prompt);else{saveMobileComposer(key,addComposerReference(mobileComposer(key),reference,prompt));go('task',reference.taskId)}closePreview(()=>currentScreen()?.querySelector('[data-testid=task-composer-editor] textarea')?.focus());return true}catch(error){notice.value=error instanceof Error?error.message:String(error);return false}}
 function revealFileOrigin(file:ChatAttachment){
  const source=conversationFileOrigin(data.value,id.value,file.id)
  if(!source)return
@@ -191,13 +191,14 @@ function useFile(file:ChatAttachment){
  try{
   attachments.value=addStoredAttachment({draft:draft.value,attachments:attachments.value,references:references.value},file).attachments
   workPanel.value='';notice.value=t('attachmentAdded')
-  const focus=()=>currentScreen()?.querySelector('textarea')?.focus()
+  const focus=()=>currentScreen()?.querySelector('[data-testid=task-composer-editor] textarea')?.focus()
   if(previewArtifact.value)closePreview(focus)
   else nextTick(()=>requestAnimationFrame(focus))
  }catch(error){notice.value=error instanceof Error?error.message:String(error)}
 }
 function revealArtifactOrigin(taskId:string){closePreview(()=>{if(!revealChatTurn(taskId))go('task',taskId)})}
-function editPrompt(value:string){draft.value=value;nextTick(()=>{currentScreen()?.querySelector('textarea')?.focus()})}
+function editPrompt(value:string){draft.value=value;nextTick(()=>requestAnimationFrame(()=>currentScreen()?.querySelector('[data-testid=task-composer-editor] textarea')?.focus()))}
+function insertPrompt(value:string){try{draft.value=appendComposerPrompt(draft.value,value);nextTick(()=>requestAnimationFrame(()=>currentScreen()?.querySelector('[data-testid=task-composer-editor] textarea')?.focus()))}catch(error){notice.value=error instanceof Error?error.message:String(error)}}
 async function share(artifactId:string){const result=await run(()=>model.share(artifactId));if(result){const share=data.value.shares.find(g=>g.id===result);go('share',result,share?JSON.stringify(share.artifact):'')}}
 function download(artifact:Artifact){downloadArtifact(artifact)}
 function reset(empty:boolean){confirmation.value=empty?'empty':'reset'}

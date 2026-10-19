@@ -44,7 +44,10 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[])
   const input = useRef<HTMLInputElement>(null),
     contextMenu = useRef<HTMLButtonElement>(null)
-  const {parent,botId,machineId,busy,blocked,recipientHint}=conversationComposer(data,props.followupId,composer.draft,view.bot,view.machine)
+  const {parent,botId,machineId,busy,busyState,busyBotId,blocked,recipientHint}=conversationComposer(data,props.followupId,composer.draft,view.bot,view.machine)
+  const botName=data.bots.find(bot=>bot.id===botId)?.name??'Bot'
+  const busyBotName=data.bots.find(bot=>bot.id===busyBotId)?.name??botName
+  const composerPlaceholder=t('chatMessageTo')+' '+botName+'…'
   const connectorIds=enabledConnections(data.appConnections,composer.connectorIds??parent?.connectors?.map(c=>c.id)??[]).map(c=>c.id)
   const {
     reading,
@@ -118,6 +121,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
         <ChatEditor
           draft={composer.draft}
           followup={!!props.followupId}
+          placeholder={composerPlaceholder}
           onDraft={(value) => actions.draft(value, draftKey)}
           onFiles={(files) => void addFiles(files)}
           onSubmit={() => void submit()}
@@ -150,7 +154,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
         </ComposerToolbar>
       </div>
       {recipientHint&&<p className={css.chatHint} role="status">{recipientHint}</p>}
-      <ComposerNotice reading={reading} blocked={blocked} busy={busy} />
+      <ComposerNotice reading={reading} blocked={blocked} busy={busy} busyState={busyState} botName={busyBotName} />
       {file&&<AttachmentPreview file={file} onClose={()=>setFile(null)}/>}
       <ComposerContext
         open={context}
@@ -175,12 +179,17 @@ function ComposerNotice({
   reading,
   blocked,
   busy,
+  busyState,
+  botName,
 }: {
   reading: boolean
   blocked: ReturnType<typeof executionBlock>
   busy: boolean
+  busyState?: 'queued' | 'running' | 'paused'
+  botName: string
 }) {
   const notice = reading ? 'fileReading' : blocked
+  const hint = busyState === 'paused' ? 'chatPausedHint' : busyState === 'queued' ? 'chatQueuedHint' : 'chatRunningHint'
   return (
     <>
       {notice && (
@@ -188,7 +197,7 @@ function ComposerNotice({
           {t(notice)}
         </p>
       )}
-      {busy && <p className={css.chatHint}>{t('chatBusyHint')}</p>}
+      {busy && <p className={css.chatHint} role="status">{botName} · {t(hint)}</p>}
     </>
   )
 }

@@ -18,7 +18,9 @@
      <ConversationContent v-else :item="content" @intent="intent=>emit('intent',intent)" @plan="emit('plan',$event)" @plugin="emit('plugin',item.turn.task.id,$event)" @retry="emit('retry',$event)"/>
     </view>
     <button v-if="item.turn.recovery" class="recovery-link" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.turn.recovery.id)">{{t('recoveryContinued')}} →</button>
-    <view class="message-actions"><button v-if="item.turn.response" role="button" tabindex="0" :aria-label="copied===item.turn.task.id+'ai'?t('chatCopied'):t('copyAnswer')" @click="emit('copy',item.turn.response,item.turn.task.id+'ai')" @keydown="activate"><Icon :name="copied===item.turn.task.id+'ai'?'check':'copy'" :size="16"/></button><text v-if="item.turn.task.status==='failed'||item.turn.task.status==='cancelled'||item.turn.activity.paused" class="muted" role="status">{{t(item.turn.statusLabel)}}</text></view>
+    <view class="message-actions"><view v-if="isSettled(item)" class="completion" :role="item.turn.isLatest?'status':undefined" data-testid="turn-completion"><Icon name="check" :size="14"/><text>{{completionLabel(item)}}</text></view><button v-if="item.turn.response" role="button" tabindex="0" :aria-label="copied===item.turn.task.id+'ai'?t('chatCopied'):t('copyAnswer')" @click="emit('copy',item.turn.response,item.turn.task.id+'ai')" @keydown="activate"><Icon :name="copied===item.turn.task.id+'ai'?'check':'copy'" :size="16"/></button><text v-if="item.turn.task.status==='failed'||item.turn.task.status==='cancelled'||item.turn.activity.paused" class="muted" role="status">{{t(item.turn.statusLabel)}}</text></view>
+    <details v-if="item.turn.showSources" class="turn-sources" data-testid="turn-sources"><summary>{{t('chatSourcesCount')}} · {{sourcesFor(item).length}}</summary><button role="button" tabindex="0" @keydown="activate" v-for="reference in sourcesFor(item)" :key="reference.id" :title="reference.summary" @click="emit('intent',{kind:'view',reference})">{{referenceLabel(reference)}}<Icon name="chevron" :size="13"/></button></details>
+    <view v-if="item.turn.showFollowups" class="followups" data-testid="turn-followups" role="group" :aria-label="t('chatFollowupTitle')"><text>{{t('chatFollowupTitle')}}</text><button role="button" tabindex="0" @keydown="activate" v-for="suggestion in followupsFor(item)" :key="suggestion.id" :data-followup-prompt="suggestion.prompt" @click="emit('followup',suggestion.prompt)"><text>{{t(suggestion.label)}}</text><Icon name="forward" :size="14"/></button></view>
    </view>
    </template>
   </view>
@@ -35,10 +37,16 @@ import type {Task} from '../../../../packages/demo/model'
 import type {ChatAttachment} from '../../../../packages/demo/attachments'
 import type {ConversationIntent} from '../../../../packages/demo/conversation/context'
 import {fileSize} from '../../../../packages/demo/attachments'
+import {referenceLabel} from '../../../../packages/demo/conversation/context'
 import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
 defineProps<{item:ConversationTimeline[number];dark:boolean;copied:string}>()
-const emit=defineEmits<{intent:[value:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[id:string,trigger:EventTarget|null];retry:[id:string];navigate:[id:string];copy:[value:string,id:string];attachment:[file:ChatAttachment]}>()
+const emit=defineEmits<{intent:[value:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[id:string,trigger:EventTarget|null];retry:[id:string];navigate:[id:string];copy:[value:string,id:string];attachment:[file:ChatAttachment];followup:[value:string]}>()
+const timeFormat=new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
+function isSettled(item:ConversationTimeline[number]){return item.kind==='turn'&&(item.turn.task.status==='succeeded'||item.turn.task.status==='approved')}
+function completionLabel(item:ConversationTimeline[number]){if(item.kind!=='turn')return '';const activity=item.turn.activity;return t('chatCompletedShort')+(activity.durationSeconds!==undefined?' · '+activity.durationSeconds+'s':'')+(activity.completedAt?' · '+timeFormat.format(activity.completedAt):'')}
+function sourcesFor(item:ConversationTimeline[number]){return item.kind==='turn'?item.turn.sources:[]}
+function followupsFor(item:ConversationTimeline[number]){return item.kind==='turn'?item.turn.followups:[]}
 </script>
 <style scoped>
 
@@ -46,4 +54,6 @@ const emit=defineEmits<{intent:[value:ConversationIntent];edit:[value:Task];noti
 @media(max-width:350px){.user{margin-left:12px;padding-left:12px;padding-right:12px}.block{line-height:24px}}
 .milestone{border-top:1px solid var(--border);padding:24px 0 18px;margin-bottom:16px}.milestone>text{display:block;font-size:12px;line-height:22px;color:var(--muted)}.milestone .milestone-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px}.milestone details{font-size:12px;line-height:22px;color:var(--muted);margin-top:8px}.milestone summary{min-height:44px;line-height:44px;cursor:pointer}.milestone ol{padding-left:20px}.handoff{padding:10px 14px;border-left:2px solid var(--border);color:var(--muted);margin-bottom:12px}
 .recovery-link{display:block;min-height:44px;margin:0;padding:8px 0;background:transparent;color:var(--secondary);text-align:left;font-size:12px}
+.completion{display:flex;flex-direction:row;align-items:center;gap:5px;margin-right:auto;color:var(--muted);font-family:var(--th-font);font-size:12px;line-height:18px}.completion>svg{color:var(--success)}
+.turn-sources{margin:4px 0 0 28px;color:var(--muted);font-family:var(--th-font);font-size:12px;line-height:18px}.turn-sources>summary{min-height:44px;line-height:44px;color:var(--secondary);cursor:pointer}.turn-sources>button{display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 0 6px 10px;margin:0;border:0;border-left:1px solid var(--border);background:transparent;color:var(--secondary);text-align:left;font-family:var(--th-font);font-size:12px;line-height:20px}.turn-sources>button>text{flex:1;min-width:0;overflow-wrap:anywhere}.followups{margin:8px 0 0 28px;border-top:1px solid var(--border);padding-top:4px}.followups>text{display:block;font-family:var(--th-font);font-size:12px;line-height:20px;color:var(--muted);padding:4px 0}.followups>button{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 0;margin:0;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--secondary);text-align:left;font-family:var(--th-font);font-size:13px;line-height:20px}.followups>button>text{flex:1;min-width:0;overflow-wrap:anywhere}.followups>button>svg{color:var(--muted)}
 </style>

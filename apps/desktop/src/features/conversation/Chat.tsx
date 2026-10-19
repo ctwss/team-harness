@@ -7,7 +7,7 @@ import { copyBrowserText,followChatTranscript } from '../../../../../packages/de
 import type {Task} from '../../../../../packages/demo/model'
 import { Icon } from '../../ui/Icon'
 import { markdownLabels } from '../../ui/markdown-labels'
-import type {ContextReference} from '../../../../../packages/demo/conversation/context'
+import {referenceLabel,type ContextReference} from '../../../../../packages/demo/conversation/context'
 import {ReferenceList} from './ReferenceList'
 import { AttachmentList } from './AttachmentList'
 import css from './Chat.module.css'
@@ -19,6 +19,8 @@ import { TurnNavigator } from './TurnNavigator'
 import {ConversationOutline} from './ConversationOutline'
 
 
+
+const completionTimeFormat=new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
 
 function CopyButton({
   value,
@@ -69,6 +71,7 @@ export function ChatTranscript({
   notify,
   renderContent,
   onReference,
+  onFollowup,
 }: {
   turns: ReturnType<typeof presentConversation>['turns']
   timeline:ConversationTimeline
@@ -77,6 +80,7 @@ export function ChatTranscript({
   onEdit: (task: Task) => void
   notify: (value: string) => void
   onReference:(reference:ContextReference)=>void
+  onFollowup:(prompt:string)=>void
   renderContent: (content:ConversationContent,taskId:string)=>ReactNode
 }) {
   const root = useRef<HTMLDivElement>(null),
@@ -95,7 +99,9 @@ export function ChatTranscript({
   useEffect(()=>controller.current?.refresh(),[turnIds])
   const renderItem=(item:ConversationTimeline[number])=>{
         if(item.kind==='message')return <section key={item.id} data-turn-id={item.id} className={css.turn}><article className={item.author.kind==='human'&&item.author.id==='member'?css.user:css.assistant} data-message-id={item.id}><header>{item.author.id!=='member'&&<span className={css.avatar}>{item.author.name[0]}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header><MessageText text={item.message.content}/><ReferenceList references={item.message.references??[]} onOpen={onReference}/><AttachmentList files={item.message.attachments??[]} onPreview={setAttachment}/><div className={css.messageActions}><CopyButton value={item.message.content} label={t('copyPrompt')} notify={notify}/></div></article></section>
-        const {task,bot,response,busy,generating,statusLabel,contents,activity,machine,provider}=item.turn
+        const {task,bot,response,busy,generating,statusLabel,contents,activity,machine,provider,sources,followups}=item.turn
+        const complete=task.status==='succeeded'||task.status==='approved'
+        const completedAt=activity.completedAt?completionTimeFormat.format(activity.completedAt):''
         return (
           <section
             className={css.turn}
@@ -136,9 +142,12 @@ export function ChatTranscript({
               </div>)}
               {item.turn.recovery&&<button className={css.recoveryLink} onClick={()=>controller.current?.navigateToTurn(item.turn.recovery!.id)}>{t('recoveryContinued')} →</button>}
               <div className={css.messageActions}>
+                {complete&&<span className={css.completion} role={item.turn.isLatest?'status':undefined} data-testid="turn-completion"><Icon name="check" size={14}/><span>{t('chatCompletedShort')}{activity.durationSeconds!==undefined?` · ${activity.durationSeconds}s`:''}{completedAt?` · ${completedAt}`:''}</span></span>}
                 {response && <CopyButton value={response} label={t('copyAnswer')} notify={notify} />}
                 {(task.status==='failed'||task.status==='cancelled'||task.pausedAt!==undefined)&&<span role="status">{t(statusLabel)}</span>}
               </div>
+              {item.turn.showSources&&<details className={css.turnSources} data-testid="turn-sources"><summary><Icon name="chevron" size={13}/><span>{t('chatSourcesCount')} · {sources.length}</span></summary><ul>{sources.map(reference=><li key={reference.id}><button onClick={()=>onReference(reference)} title={reference.summary}><span>{referenceLabel(reference)}</span><Icon name="chevron" size={13}/></button></li>)}</ul></details>}
+              {item.turn.showFollowups&&<section className={css.followups} data-testid="turn-followups" role="group" aria-label={t('chatFollowupTitle')}><p>{t('chatFollowupTitle')}</p>{followups.map(item=><button key={item.id} data-followup-prompt={item.prompt} onClick={()=>onFollowup(item.prompt)}><span>{t(item.label)}</span><Icon name="forward" size={14}/></button>)}</section>}
             </article>
           </section>
         )

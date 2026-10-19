@@ -7,6 +7,7 @@ import { presentConversation,taskStatusLabel } from '../../../../../packages/dem
 import type { Snapshot,Task } from '../../../../../packages/demo/model'
 import type { UIProps } from '../../framework/ui-face'
 import { composerFor } from '../../framework/ui-face'
+import { appendComposerPrompt } from '../../../../../packages/demo/browser/composers'
 import { Icon } from '../../ui/Icon'
 import {RelatedContent} from './RelatedContent'
 import { StatusTag } from '../../ui/StatusTag'
@@ -43,10 +44,11 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
     dark={data.theme==='dark'}
     notify={props.notify}
     onReference={reference=>props.openReference(reference,task?.id)}
+    onFollowup={prompt=>{try{actions.draft(appendComposerPrompt(composerFor(view.composers,conversation.key).draft,prompt),conversation.key)}catch(error){props.notify(error instanceof Error?error.message:String(error));return}requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[data-testid=task-composer-editor] textarea')?.focus())}}
     onEdit={source=>{
      try{actions.reuseHistory(source,conversation.key)}catch(error){props.notify(error instanceof Error?error.message:String(error));return}
      props.notify(t('historyAdded'))
-     document.querySelector<HTMLTextAreaElement>('textarea[aria-label="'+t('title')+'"]')?.focus()
+     document.querySelector<HTMLTextAreaElement>('[data-testid=task-composer-editor] textarea')?.focus()
     }}
     renderContent={(item,turnId)=><ConversationContentView
      item={item}

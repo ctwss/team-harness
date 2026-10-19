@@ -10,6 +10,8 @@ export function conversationComposer(data:Snapshot,scope:string|undefined,prompt
  const responder=recipient.kind==='bot'?recipient.id:botId
  const blocked=recipient.kind==='human'?undefined:executionBlock(data,responder,responder===botId?machineId:preferredMachine(data,responder))
  const busy=!!parent&&['queued','running'].includes(parent.status)&&recipient.kind!=='human'
+ const busyState:( 'paused'|'queued'|'running'|undefined)=!busy?undefined:parent?.pausedAt!==undefined?'paused':parent?.status==='queued'?'queued':'running'
+ const busyBotId=busy?parent?.botId:undefined
  const recipientHint=!prompt.trim().startsWith('@')?'':recipient.kind==='unknown'?text('recipientUnknown'):recipient.name+' · '+text(recipient.kind==='human'?'humanMessageHint':'botResponseHint')
- return {info,parent,botId,machineId,recipient,blocked,busy,recipientHint}
+ return {info,parent,botId,machineId,recipient,blocked,busy,busyState,busyBotId,recipientHint}
 }

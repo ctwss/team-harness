@@ -4,7 +4,7 @@ import {referencePrompt,validReferences,resolveReferences,type ContextReference,
 import {conversationScope,conversationTask,conversationInfo,recoverySuccessor,resolveRecipient,draftDelegations,type Conversation,type Author,type Delegation} from './collaboration'
 import {validateConnectorInput,validAppConnections,validConnectorUses,enabledConnections,connectorDefinitions,type AppConnection,type ConnectorInput,type ConnectorUse} from './connectors'
 import {validateAttachments,type ChatAttachment} from './attachments'
-import {streamedAnswer} from './mock/replies'
+import {mockAnswer,streamedAnswer} from './mock/replies'
 import {conversationTasks} from './conversation/queries'
 import {isCurrentArtifact,developmentDecisionTask} from './artifacts/queries'
 import { text, type Word } from './i18n'
@@ -166,6 +166,7 @@ export class DemoModel {
    if(task.attachments!==undefined)validateAttachments(task.attachments)
    if(task.connectors!==undefined&&!validConnectorUses(task.connectors))throw new Error(text('schemaError'))
   }
+  for(const task of restored.tasks)if(task.artifactId!==undefined&&!restored.artifacts.some(artifact=>artifact.id===task.artifactId&&artifact.taskId===task.id))throw new Error(text('schemaError'))
   const complete=new Set<string>(),visiting=new Set<string>(),taskMap=new Map(restored.tasks.map(task=>[task.id,task]))
   const visitDependency=(id:string):boolean=>{if(complete.has(id))return true;if(visiting.has(id))return false;visiting.add(id);if(!(taskMap.get(id)?.dependsOn??[]).every(visitDependency))return false;visiting.delete(id);complete.add(id);return true}
   if(!restored.tasks.every(task=>visitDependency(task.id)))throw new Error(text('schemaError'))
@@ -403,9 +404,9 @@ export class DemoModel {
     if(task.step===4){
      task.status='succeeded'
      task.events??=[];task.events.push({status:'succeeded',at:this.now()})
-     const work=s.conversationWork.find(item=>item.rootTaskId===conversationScope(s,task.id))
-     if(work&&(!task.chatOnly||(!discussionRequest(task.prompt)&&draftWork(task.prompt)))){if(task.development){work.todos=developmentTodos(task.development.stage,true);if(work.goal)work.goal.status=task.development.stage==='build'?'complete':'active'}else{if(work.goal)work.goal.status='complete';for(const todo of work.todos)todo.status='done'}}
-     if(task.chatOnly)continue
+     const work=s.conversationWork.find(item=>item.rootTaskId===conversationScope(s,task.id)),chatOnly=task.chatOnly??(!task.artifactId&&!task.output&&!task.development)
+     if(work&&(!chatOnly||(!discussionRequest(task.prompt)&&draftWork(task.prompt)))){if(task.development){work.todos=developmentTodos(task.development.stage,true);if(work.goal)work.goal.status=task.development.stage==='build'?'complete':'active'}else{if(work.goal)work.goal.status='complete';for(const todo of work.todos)todo.status='done'}}
+     if(chatOnly)continue
      const id='artifact-'+task.id+'-'+task.attempt;task.artifactId=id
      if(!s.artifacts.some(a=>a.id===id)){
       const previous=s.artifacts.find(a=>a.id===task.previousArtifactId)
@@ -414,6 +415,7 @@ export class DemoModel {
        presentation:previous?.presentation?{headline:comments.some(f=>f.target==='hero')?text('revisedHeadline'):previous.presentation?.headline??previous.title,action:comments.some(f=>f.target==='action')?text('revisedAction'):previous.presentation?.action??text('previewAction'),summary:comments.some(f=>f.target==='layout'||f.target==='code')?text('revisedSummary'):previous.presentation?.summary??text('previewSub')}:undefined})
       for(const comment of comments)comment.status='resolved'
      }
+     task.answer=mockAnswer(s,task)
     }
    }
    for(const resource of s.resources)if(resource.status==='preparing'&&this.now()-(resource.acceptedAt??0)>=4000)resource.status='ready'

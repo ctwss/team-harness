@@ -7,6 +7,7 @@ export interface ChatEditorHandle {
 interface ChatEditorProps {
   draft: string
   followup: boolean
+  placeholder?: string
   onDraft: (value: string) => void
   onFiles: (files: File[]) => void
   onSubmit: () => void
@@ -14,7 +15,7 @@ interface ChatEditorProps {
 }
 export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
   function ChatEditor(
-    { draft, followup, onDraft, onFiles, onSubmit, onContext },
+    { draft, followup, placeholder, onDraft, onFiles, onSubmit, onContext },
     ref,
   ) {
     const editor = useRef<HTMLTextAreaElement>(null)
@@ -37,7 +38,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
       <textarea
         ref={editor}
         aria-label={t('title')}
-        placeholder={t('conversationPrompt')}
+        placeholder={placeholder ?? t('conversationPrompt')}
         value={draft}
         maxLength={2000}
         onChange={(event) => onDraft(event.target.value)}

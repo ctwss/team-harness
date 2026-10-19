@@ -5,9 +5,9 @@
   <template v-for="entry in conversationEntries(timeline)" :key="entry.id">
    <view v-if="entry.kind==='group'" class="contribution-group" data-testid="collaboration-group" :data-owner-id="entry.ownerId">
     <view class="contribution-links"><strong>{{t('collaborationResult')}}</strong><button role="button" tabindex="0" @keydown="activate" v-for="item in entry.members" :key="item.id" @click="controller?.navigateToTurn(item.id)">{{item.turn.bot?.name}} · {{item.turn.task.title}}</button></view>
-    <details data-chat-group :open="entry.expanded||undefined"><summary data-chat-disclosure>{{t('collaborationProcess')}} · {{entry.members.length}}</summary><ConversationTurn v-for="item in entry.members" :key="item.id" :item="item" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file"/></details>
+    <details data-chat-group :open="entry.expanded||undefined"><summary data-chat-disclosure>{{t('collaborationProcess')}} · {{entry.members.length}}</summary><ConversationTurn v-for="item in entry.members" :key="item.id" :item="item" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)"/></details>
    </view>
-   <ConversationTurn v-else :item="entry" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file"/>
+   <ConversationTurn v-else :item="entry" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)"/>
   </template>
 
   <AttachmentReader v-if="attachment" :file="attachment" @close="attachment=null"/>
@@ -29,7 +29,7 @@ import {type presentConversation} from '../../../../packages/demo/conversation/p
 import {copyBrowserText,followChatTranscript} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
 const props=defineProps<{turns:ReturnType<typeof presentConversation>['turns'];timeline:ConversationTimeline;scope:string;dark:boolean}>()
-const emit=defineEmits<{intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string]}>()
+const emit=defineEmits<{intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];followup:[value:string]}>()
 const chapters=computed(()=>conversationChapters(props.timeline))
 const copied=ref(''),activeId=ref(''),attachment=ref<ChatAttachment|null>(null)
 const transcriptId='transcript-'+getCurrentInstance()?.uid,showLatest=ref(false)

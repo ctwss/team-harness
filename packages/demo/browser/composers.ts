@@ -8,6 +8,11 @@ export interface SubmittedDraft {draft:string;attachments:ChatAttachment[];conne
 export function hasComposerContent(current:Pick<ComposerDraft,'draft'|'attachments'|'references'>):boolean{return !!(current.draft.trim()||current.attachments.length||current.references?.some(ref=>ref.request?.trim()))}
 export const emptyComposer=():ComposerDraft=>({draft:'',attachments:[]})
 export function composerFor(composers:Record<string,ComposerDraft>,key:string):ComposerDraft{return composers[key]??emptyComposer()}
+export function appendComposerPrompt(draft:string,prompt:string):string{
+ const next=draft.trim()?draft.trimEnd()+'\n\n'+prompt:prompt
+ if(next.length>2000)throw new Error(text('followupDraftLimit'))
+ return next
+}
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
 export function addComposerReference(current:ComposerDraft,reference:ContextReference,prompt?:string):ComposerDraft{
  const draft=prompt?(current.draft.trim()?current.draft.trimEnd()+'\n\n'+prompt:prompt):current.draft
