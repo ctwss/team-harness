@@ -162,9 +162,13 @@ await import('./test_connectors')
 
 await import('./test_collaboration')
 await import('./test_showcase')
+await import('./test_complete_project')
 
 await import("./test_artifact_views")
 
 await import('./test_context')
 
 await import('./test_content')
+await import('./test_refinement')
+
+await import('./test_long_details')

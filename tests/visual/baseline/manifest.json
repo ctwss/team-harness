@@ -15,63 +15,63 @@
     "font": "system stack",
     "masks": []
   },
-  "policy": "2026-10-17: manually reviewed completed-activity disclosure styling; only desktop-task light/dark updated, other 22 retained. Old images and review hashes in reports/conversation-details/baseline-before and baseline-review.json. Comparison remains read-only, 1% threshold, no masks.",
+  "policy": "2026-10-17: reviewed five long histories. Update 12 desktop screenshots for recent history/sidebar and 2 mobile artifact-library screenshots; retain other 10. Before: reports/long-showcases/baseline-before. Review: reports/long-showcases/baseline-review.json and contact-light/contact-dark.png. Read-only comparison remains at 1%, no masks. 2026-10-17 conversation polish: review 8 start/conversation screenshots; before reports/conversation-polish/baseline-before-20261017; contacts review-light.png/review-dark.png. Other 16 unchanged; threshold remains 1%, no masks. 2026-10-17 reading refinement: review desktop artifact library light/dark heading hierarchy after shared Markdown document tokens; update those two baselines only. Threshold remains 1%, no masks.",
   "screenshots": [
     {
       "file": "desktop-overview-light.png",
-      "sha256": "d06c5749cb6c7652c90c20642da31c82c02a50dcf18cb59659afc75a82f0f1cf"
+      "sha256": "c657f8635c3aed922bed4b7f418b6d748ac697eadebeaba403685b014fed9757"
     },
     {
       "file": "desktop-task-light.png",
-      "sha256": "bfbf462a8d1a329d66b5e9468f451b3accd76c0fb62935831edcbbc06780a1f7"
+      "sha256": "d204e328078505fd0b8383eb4dd24df3ff2147ea88b78470a6f90d80a853a6a2"
     },
     {
       "file": "desktop-team-light.png",
-      "sha256": "8dbfe0ffd0a52e1282a2c86ee553211afa483c7afe4968aa238e30873cde7740"
+      "sha256": "68d7486371806831b7b6ef7820af4b54cbdb0b948aa1494eba664bfa443c07bf"
     },
     {
       "file": "desktop-machines-light.png",
-      "sha256": "61dfdd574b5967f57135637a27b652628c24f889fa964c361bd84d37f43d07aa"
+      "sha256": "7561219e20111a0dce8b93518e0627955460a8f3497bc1ac876380908fca336b"
     },
     {
       "file": "desktop-artifacts-light.png",
-      "sha256": "751ccb38eb4fe270498984500c3c6c5e82c0f91236b6c34d161988ad54a82d3e"
+      "sha256": "ebde6ccaeb5cb5a1a21d38b4d357ed866eb1ba4c91a30e3ce77caab219f5dc9e"
     },
     {
       "file": "desktop-settings-light.png",
-      "sha256": "1348540d51b7bd8c1e605350592faf9b080fe6b1559d67644945dd723bb1df87"
+      "sha256": "c7128c88eca5aa49a5c7322a9d468fb740612f1c3f835518c7496e6e9b696314"
     },
     {
       "file": "desktop-overview-dark.png",
-      "sha256": "fac504cbb93a3ae648424a69f7ce8d2808b3c2f52de41ffd2c4305c11c233c3d"
+      "sha256": "d363c52d161de066e77bd1619278f970482de2afb01279970fce765cfa234354"
     },
     {
       "file": "desktop-task-dark.png",
-      "sha256": "9ad712c90f3ad4e2c0caf015c2dfd9291b20fd12681ef510130457f76c7a3e13"
+      "sha256": "c2d843da70425424b682b855e6de7b7968cb61e5de68492c69dbfd06f7fb3b4a"
     },
     {
       "file": "desktop-team-dark.png",
-      "sha256": "1d5835f4751cd0bd3d5c94ede8cdc714b25c073bdf52133c4a32e126083a70a4"
+      "sha256": "9fb9a5eb1bbc6da42119cb502ea4eb2b198ca05a73c6fe45849a4e718eca507c"
     },
     {
       "file": "desktop-machines-dark.png",
-      "sha256": "b21173be97bbd4803804479bd5d0a6d96e334d0ba2ebf5946af41dcc369e80d1"
+      "sha256": "f65d618883495edc80a9d5ead6bcdaf9a9233b6d8298259278a1e667e0e6e35a"
     },
     {
       "file": "desktop-artifacts-dark.png",
-      "sha256": "1abe1fc01eeae680fd5b7dbad56b2443e1cd355bbebe1503e073125835ca142c"
+      "sha256": "dc2bfb84ac8605e933d47aaf3c3c0dae39c868d12325c66384bc96cbf49562fd"
     },
     {
       "file": "desktop-settings-dark.png",
-      "sha256": "94cc306f63327c6bda21f4161e989a70657c36663d8785af81e4c32db972a7e2"
+      "sha256": "684f71968762bb4e3e7132b304b26fedd848f58d52089199ec8d2cf342dab359"
     },
     {
       "file": "mobile-index-light.png",
-      "sha256": "efb0dd917ac45670a138879ead75c6deda7ce90e04a47aa4d4bdca6e46b1b897"
+      "sha256": "2381e349e26f7c3b239335026f7c3361b5ada064b71f84830a1e71285e0dd5f1"
     },
     {
       "file": "mobile-task-light.png",
-      "sha256": "7fc53a495174b2f165540c696efd8ec95d5a678f3cb16b004f7d5eaf98bd0d1d"
+      "sha256": "d51798d186b10ac14f523c81bf22845a0599349649266bcc3eec8be206a8e2c0"
     },
     {
       "file": "mobile-team-light.png",
@@ -83,7 +83,7 @@
     },
     {
       "file": "mobile-artifacts-light.png",
-      "sha256": "fd32b36c5a72ee64d1873d79d8ac9b72454eb1efea8c2360d38dd2aa3516ba86"
+      "sha256": "1cdcf6b58ca83cbd333d7ddada78780cacb9afb766a131d4464d2ea5cf756098"
     },
     {
       "file": "mobile-settings-light.png",
@@ -91,11 +91,11 @@
     },
     {
       "file": "mobile-index-dark.png",
-      "sha256": "7e0a643d0be4a7777cb8b7855c6e7a1deaa9e62000209d2fea270139b34bec93"
+      "sha256": "9a0a8e9f087bbad6e3d1b686645658ccab8bf3f762a4c85305048798014813dc"
     },
     {
       "file": "mobile-task-dark.png",
-      "sha256": "3d152bf8044217f821b9f8279ae7ff08b808dc0043c5f77f89f3ff3cab1c508a"
+      "sha256": "d38d6963b950f33a357dc2b51360f2f4d20149197aab617938f1af26876d34c7"
     },
     {
       "file": "mobile-team-dark.png",
@@ -107,7 +107,7 @@
     },
     {
       "file": "mobile-artifacts-dark.png",
-      "sha256": "50a47d8a223253ca26605f65b7e5d2f124df6db55046e3fbfec68d9d4e427b03"
+      "sha256": "29e2bdd1f54850ebff025bf738763cc9a5a98d4a6333162a7f1d57059c30a415"
     },
     {
       "file": "mobile-settings-dark.png",

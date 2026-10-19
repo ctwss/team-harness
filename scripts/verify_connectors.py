@@ -1,10 +1,10 @@
 """External capabilities stay distinct from execution environments and per-turn selection."""
 from pathlib import Path
-def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
     def click(name):
         command('find','role','button','click','--name',name,'--exact')
-    for client in ('desktop','mobile'):
+    for client in clients:
         desktop('settings');click('重置演示数据');click('确认')
         wait("location.hash==='#/overview' && !document.querySelector('[role=dialog]')")
         command('set','viewport',*('1440','900') if client=='desktop' else ('390','844'))
@@ -18,6 +18,12 @@ def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
                 click('主导航')
                 wait("document.querySelector('.drawer').getAnimations({subtree:true}).every(a=>a.playState==='finished')")
                 click('新对话');wait("!document.querySelector('.mask.is-open') && !!document.querySelector('textarea')")
+        def picker():
+            if not evaluate("!!document.querySelector('[role=dialog][aria-label=本轮设置]')"):
+                click('添加内容')
+                if client=='mobile':wait("Array.from(document.querySelectorAll('.ms-mask')).every(node=>node.getAnimations({subtree:true}).every(animation=>animation.playState==='finished'))")
+                command('click', '.screen:not([aria-hidden=true]) .ms-sheet .ms-option:last-child') if client=='mobile' else command('find','role','menuitem','click','--name','本轮设置','--exact')
+            click('本轮连接器')
         directory()
         labels=evaluate("Array.from(document.querySelectorAll('main nav[aria-label=自定义] button,.customize-categories [role=button]')).map(e=>e.textContent).join('|')")
         assert labels=='Bot|连接器|运行环境'
@@ -72,7 +78,7 @@ def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
         home();command('fill','textarea','保留连接器选择与草稿')
         command('upload','input[type=file]',str(Path(__file__).resolve().parents[1]/'tests/fixtures/chat-brief.txt'))
         wait("!!document.querySelector('[aria-label=\"移除附件 chat-brief.txt\"]')")
-        click('本轮连接器');wait("!!document.querySelector('[role=dialog][aria-label=本轮连接器]')")
+        picker();wait("!!document.querySelector('[role=dialog][aria-label=本轮连接器]')")
         # Installing a connector does not opt a conversation into using it.
         assert evaluate("!document.querySelector('[role=dialog][aria-label=本轮连接器] input[type=checkbox]')?.checked") if client=='desktop' else evaluate("document.querySelector('.cp-option')?.getAttribute('aria-pressed')==='false'")
         if client=='desktop':command('check','[role=dialog][aria-label=本轮连接器] input[type=checkbox]')
@@ -80,13 +86,14 @@ def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
         screenshot('connector-navigation/'+client+'-picker.png')
         command('press','Escape');wait("!document.querySelector('[role=dialog][aria-label=本轮连接器]')")
         assert evaluate("document.activeElement?.getAttribute('aria-label')==='本轮连接器'")
-        click('本轮连接器');click('添加与管理')
+        picker();click('添加与管理')
         wait("location.hash.includes('section=connectors')")
         home();wait("document.querySelector('textarea').value==='保留连接器选择与草稿'")
         assert evaluate("!!document.querySelector('[aria-label=\"移除附件 chat-brief.txt\"]')")
-        click('本轮连接器')
+        picker()
         assert evaluate("document.querySelector('[role=dialog] input[type=checkbox]')?.checked") if client=='desktop' else evaluate("document.querySelector('.cp-option')?.getAttribute('aria-pressed')==='true'")
         command('press','Escape');wait("!document.querySelector('[role=dialog][aria-label=本轮连接器]')")
+        command('press','Escape');wait("!document.querySelector('[role=dialog][aria-label=本轮设置]')")
         command('focus','textarea');command('press','Enter')
         wait(store+".tasks[0].connectors?.length===1")
         task_id=evaluate(store+'.tasks[0].id')
@@ -98,7 +105,7 @@ def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
         assert evaluate(store+".tasks.find(t=>t.id==='"+task_id+"').connectors[0].id")==connection
         if client=='desktop':desktop('task/'+task_id)
         else:mobile('task','?id='+task_id)
-        click('本轮连接器');wait("document.querySelector('[role=dialog][aria-label=本轮连接器]')?.textContent.includes('尚未添加连接器')")
+        picker();wait("document.querySelector('[role=dialog][aria-label=本轮连接器]')?.textContent.includes('尚未添加连接器')")
         command('press','Escape');directory()
         click('添加连接器')
         if client=='desktop':

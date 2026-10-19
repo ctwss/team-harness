@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 REPORTS.mkdir(exist_ok=True)
 (REPORTS / "eazo").mkdir(exist_ok=True)
+(REPORTS / "conversation-polish").mkdir(exist_ok=True)
+(REPORTS / "reading-refinement").mkdir(exist_ok=True)
 class QuietHandler(Handler):
     def log_message(self, *_):
         pass
@@ -401,14 +403,18 @@ try:
     added_runtime=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).runtimes.find(r=>r.machineId==='"+added_machine+"').id")
     screenshot("desktop-agent-connection.png")
     click("在此运行")
-    wait("location.hash === '#/overview' && document.querySelector('button[aria-label=执行位置]')?.textContent.includes('北京开发机')")
+    wait("location.hash === '#/overview'")
+    click('添加内容');command('find','role','menuitem','click','--name','本轮设置','--exact')
+    wait("document.querySelector('[role=dialog][aria-label=本轮设置] button[aria-label=执行位置]')?.textContent.includes('北京开发机')")
+    command('press','Escape')
     command("fill", 'textarea[aria-label="任务目标"]', "多机 Agent 执行演示")
     click("发送 ↑")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].runtimeId === '"+added_runtime+"'")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
-    wait("document.querySelector('[data-testid=turn-activity] [aria-expanded]')?.getAttribute('aria-expanded') === 'false'")
-    click("执行详情")
-    assert evaluate("document.querySelector('main').textContent.includes('bj-dev.example') && document.querySelector('main').textContent.includes('/workspaces/runtime-demo')")
+    wait("!document.querySelector('[data-testid=turn-activity]')")
+    click("关联内容")
+    command("find","role","menuitem","click","--name","运行详情","--exact")
+    wait("document.querySelector('aside[data-open=true]')?.textContent.includes('bj-dev.example') && document.querySelector('aside[data-open=true]')?.textContent.includes('/workspaces/runtime-demo')")
     screenshot("desktop-runtime-session.png")
     check("Agent connection creation, tool preparation, concrete runtime selection and remote task binding")
 
@@ -426,14 +432,19 @@ try:
     mobile_runtime=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).runtimes.find(r=>r.machineId==='"+mobile_machine+"').id")
     screenshot("mobile-agent-connection.png")
     click("在此运行")
-    wait("new URLSearchParams(location.hash.split('?')[1]).get('machine') === '"+mobile_machine+"' && document.body.innerText.includes('移动工作站')")
+    wait("new URLSearchParams(location.hash.split('?')[1]).get('machine') === '"+mobile_machine+"'")
+    click('添加内容');wait("Array.from(document.querySelectorAll('.ms-mask')).every(node=>node.getAnimations({subtree:true}).every(animation=>animation.playState==='finished'))")
+    command('click','.ms-sheet .ms-option:last-child')
+    wait("document.querySelector('[role=dialog][aria-label=本轮设置]')?.textContent.includes('移动工作站')")
+    command('press','Escape')
     command("fill", 'textarea', "手机选择远程 Agent 执行")
     wait("document.querySelector('uni-button[aria-label=\"发送 ↑\"]')?.getAttribute('disabled') !== 'true'")
     click("发送 ↑")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].runtimeId === '"+mobile_runtime+"'")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
-    wait("document.querySelector('[data-testid=turn-activity] [aria-expanded]')?.getAttribute('aria-expanded') === 'false'")
-    click("执行详情")
+    wait("!document.querySelector('[data-testid=turn-activity]')")
+    click("关联内容")
+    command("find","role","button","click","--name","运行详情","--exact")
     assert evaluate("document.body.innerText.includes('mobile-worker.example') && document.body.innerText.includes('/workspaces/mobile-demo')")
     for width in [320,390,430]:
         command("set", "viewport", str(width), "844")
@@ -461,13 +472,32 @@ try:
     verify_artifact_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
     from verify_content import verify_content
     verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    from verify_long_details import verify_long_details
+    verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+
+    from verify_polish import verify_polish
+    verify_polish(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    from verify_reading import verify_reading
+    verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    from verify_refinement import verify_refinement
+    verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
     from verify_visual import verify_visual
     from verify_showcase import verify_showcase
     verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+    from verify_complete_project import verify_complete_project
+    verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
     verify_visual(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
     report["local_request_count"] = clean_network()
     report["normal_flows_verified"] = True
     check("normal flows have only local requests, no resource failures or uncaught errors")
+    # Expected reader faults are isolated from the normal-flow console/network gate.
+    session = SESSION + "-reader-recovery"
+    sessions.add(session)
+    command("open",BASE+"/desktop/")
+    command("network","route","https://**","--abort")
+    from verify_content_recovery import verify_content_recovery
+    verify_content_recovery(command,evaluate,wait,desktop,mobile,screenshot,check)
+    session = SESSION
     # The loaded framework must tear down plugins and mounted slots.
     desktop()
     assert evaluate("(async()=>{await window.__TEAM_APP__.dispose();return !window.__TEAM_APP__.ready})()")

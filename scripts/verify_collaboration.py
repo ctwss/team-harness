@@ -3,6 +3,7 @@ def verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_over
     store="JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
     def click(name):command('find','role','button','click','--name',name,'--exact')
     def reset():
+        mobile('settings');click('重置演示数据');click('确认');wait("!document.querySelector('.confirm-mask.is-open')")
         desktop('settings');click('重置演示数据');click('确认')
         wait("!document.querySelector('[role=dialog]')")
     def select(client,label,name):
@@ -18,8 +19,8 @@ def verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_over
         else:mobile('tasks')
         assert evaluate("!document.querySelector('.conversation-categories') && !document.querySelector('main [class*=sectionNavigation]')")
         assert not evaluate("Array.from(document.querySelectorAll('[data-conversation-id]')).some(e=>e.textContent.includes('本轮回复已完成'))")
-        assert evaluate("document.querySelectorAll('[data-conversation-id=workspace-discussion]').length===1")
-        command('click','[data-conversation-id=workspace-discussion]')
+        assert evaluate("!document.querySelector('[data-conversation-id=workspace-discussion]')"),'untouched legacy discussion is no longer a default history'
+        desktop('activity') if client=='desktop' else mobile('activity')
         wait("!!document.querySelector('[data-testid=chat-transcript]') && document.querySelectorAll('textarea').length===1")
         assert evaluate("document.querySelector('[data-testid=chat-transcript]').textContent.includes('李明')")
         dialog_selector='[role=dialog]' if client=='desktop' else '.participants-panel'
@@ -36,6 +37,10 @@ def verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_over
         assert evaluate(store+'.tasks.length')==count
         assert evaluate(store+".messages.at(-1).recipient.kind==='human' && "+store+".messages.at(-1).conversationId==='workspace-discussion'")
         wait("document.querySelector('[data-testid=chat-transcript]').textContent.includes('@李明 保留参与者草稿')")
+        desktop('tasks') if client=='desktop' else mobile('tasks')
+        wait("document.querySelectorAll('[data-conversation-id=workspace-discussion]').length===1")
+        command('click','[data-conversation-id=workspace-discussion]')
+        wait("!!document.querySelector('[data-testid=chat-transcript]')")
         select(client,'协调者','Aria · DSH')
         wait(store+".conversations.some(c=>c.id==='workspace-discussion'&&c.coordinatorId==='designer')")
         command('fill','textarea','@Atlas 测试');command('press','Enter')
@@ -55,15 +60,20 @@ def verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_over
         assert evaluate(store+'.tasks.length')==count+2
         assert evaluate("document.querySelector('textarea').value==='@不存在 请处理'")
         command('fill','textarea','让多个 Bot 协作，分析页面布局');command('press','Enter')
-        wait("!!document.querySelector('[data-testid=collaboration-activity]')")
-        disclosure='[data-testid=collaboration-activity] [aria-expanded]'
-        assert evaluate("document.querySelector('"+disclosure+"').getAttribute('aria-expanded')==='false'")
-        command('click',disclosure)
-        wait("document.querySelector('[data-testid=collaboration-activity]').textContent.includes('未启动真实智能体')")
-        wait(store+".tasks[0].status==='succeeded'")
+        wait(store+".tasks[0].prompt==='让多个 Bot 协作，分析页面布局' && "+store+".tasks[0].status==='succeeded'")
         latest=evaluate(store+'.tasks[0].id')
-        command('click',disclosure)
-        if evaluate("Array.from(document.querySelectorAll('[data-testid=chat-transcript] button,[data-testid=chat-transcript] [role=button]')).some(e=>e.textContent.trim()==='回到最新消息')"):click('回到最新消息')
+        disclosure='[data-turn-id="'+evaluate(store+'.tasks[0].id')+'"] [data-testid=turn-activity] [aria-expanded]'
+        wait("!!document.querySelector('"+disclosure+"')")
+        assert evaluate("document.querySelector('"+disclosure+"').getAttribute('aria-expanded')==='false'"),'completed teamwork defaults to a single collapsed process'
+        command('focus',disclosure);command('press','Enter')
+        collaboration='[data-turn-id="'+latest+'"] [data-testid=collaboration-activity]'
+        wait("(()=>{const data="+store+",node=document.querySelector('"+collaboration+"');return node&&data.tasks[0].delegations.length===2&&data.tasks[0].delegations.every(item=>node.textContent.includes(item.assignment)&&node.textContent.includes(data.bots.find(bot=>bot.id===item.botId).name))})()")
+        assert evaluate("document.querySelectorAll('"+collaboration+" [aria-expanded]').length===0"),'collaboration has no second disclosure'
+        command('focus',disclosure);command('press','Enter')
+        wait("document.querySelector('"+disclosure+"').getAttribute('aria-expanded')==='false'")
+        # Screenshot setup: collapsing can reach the bottom and remove this transient control.
+        # Locate and activate it atomically so disappearance between two browser calls is harmless.
+        evaluate("Array.from(document.querySelectorAll('[data-testid=chat-transcript] button,[data-testid=chat-transcript] [role=button]')).find(e=>e.textContent.trim()==='回到最新消息'&&e.getClientRects().length)?.click()")
         no_overflow();screenshot('unified-conversation/'+client+'-timeline.png')
         click('参与者');wait("document.body.textContent.includes('本次协作')")
         no_overflow();screenshot('unified-conversation/'+client+'-participants.png')

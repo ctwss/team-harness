@@ -8,6 +8,10 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     def clear_notice():
         evaluate("document.querySelector('[class*=toast] [aria-label=关闭]')?.click()")
         command('mouse','move','0','0')
+    mobile('settings')
+    command('find','role','button','click','--name','重置演示数据','--exact')
+    command('find','role','button','click','--name','确认','--exact')
+    wait("!document.querySelector('.confirm-mask.is-open')")
     desktop('settings')
     command('find','role','button','click','--name','重置演示数据','--exact')
     command('find','role','button','click','--name','确认','--exact')
