@@ -1,0 +1,6 @@
+.sources{margin:0 8px 8px;border-bottom:1px solid var(--line);color:var(--secondary);font-size:12px}
+.sources summary{padding:10px 0;cursor:pointer;min-height:36px}
+.sources summary span{margin-left:8px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.sources nav{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 0 12px}
+.sources button{display:flex;align-items:center;gap:6px;min-height:36px;max-width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:6px 0;overflow-wrap:anywhere}
+.sources button:hover{text-decoration:underline;text-underline-offset:3px}

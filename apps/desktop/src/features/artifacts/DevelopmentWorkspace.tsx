@@ -1,10 +1,12 @@
-import type {DevelopmentViewState} from '../../../../../packages/demo/artifacts/view-state'
+import {acceptedComment,type DevelopmentViewState} from '../../../../../packages/demo/artifacts/view-state'
 import {useRef} from 'react'
 import {Button} from '@deepseek-ai/dsh-client-ui-primitives'
 import type {Artifact,Task,Snapshot} from '../../../../../packages/demo/model'
 import {developmentWorkspaceView} from '../../../../../packages/demo/artifacts/presentation'
 import {developmentPages,pageLabel,anchorLabel,developmentChanges,developmentSource,type DevelopmentAnchor,type DevelopmentCommand} from '../../../../../packages/demo/development'
 import {text as t} from '../../../../../packages/demo/i18n'
+import {CodePreview} from './CodePreview'
+import type {DocumentRange} from '../../../../../packages/demo/artifacts/content'
 import {DevelopmentApp} from './DevelopmentApp'
 import {DevelopmentToolbar} from './DevelopmentToolbar'
 import {DevelopmentBrief,DevelopmentGallery} from './DevelopmentStages'
@@ -12,9 +14,9 @@ import {DevelopmentComment} from './DevelopmentComment'
 import {Icon} from '../../ui/Icon'
 import css from './Development.module.css'
 
-export function DevelopmentWorkspace({artifact,task,data,pinned,onDevelop,onFeedback,onRevise,onReference,state,onState}:{
+export function DevelopmentWorkspace({artifact,task,data,pinned,onDevelop,onFeedback,onRevise,onReference,state,onState,source}:{
  state:DevelopmentViewState;onState:(patch:Partial<DevelopmentViewState>)=>void
- onReference:(anchor?:DevelopmentAnchor)=>void
+ source?:{range:DocumentRange;request:number};onReference:(anchor?:DevelopmentAnchor,request?:string)=>boolean
  artifact:Artifact;task?:Task;data:Snapshot;pinned:boolean;onDevelop:(id:string,command:DevelopmentCommand)=>void
  onFeedback:(anchor:DevelopmentAnchor,content:string)=>Promise<boolean|undefined>;onRevise:()=>void
 }){
@@ -31,14 +33,14 @@ export function DevelopmentWorkspace({artifact,task,data,pinned,onDevelop,onFeed
   <DevelopmentToolbar stage={stage} state={state} canModify={canModify} onState={onState}/>
   {generating&&<div className={css.liveStatus} role="status"><span className={css.pulse}/>{t(task?.pausedAt!==undefined?'waitingControl':live?'devLiveHint':'devGenerating')}<small>{t('devPartial')}</small></div>}
   {failed&&<p className={css.statusNote}>{t('devFailedHint')}</p>}
-  <div className={css.scroll} data-testid="development-scroll">
+  <div className={css.scroll} data-resource-scroll={artifact.id+':'+mode+':'+overview} {...(source?{'data-resource-focus':true}:{})} data-testid="development-scroll">
    <p className={css.disclosure}>{t(live?'devLiveHint':stage==='prototype'?'devPrototypeHint':'devFixtureHint')}</p>
    {referencing&&<p className={css.statusNote} role="status">{t('referenceSelectHint')}</p>}
-   {mode==='code'?<pre className={css.source}><code>{developmentSource(display)}</code></pre>:stage==='brief'?<DevelopmentBrief dev={dev} editable={editable} onDevelop={command=>onDevelop(task?.id??artifact.taskId,command)}/>:stage==='design'?<DevelopmentGallery dev={dev} direction={direction} onDirection={direction=>onState({direction})}/>:<>
+   {mode==='code'?<CodePreview content={developmentSource(display)} source={source}/>:stage==='brief'?<DevelopmentBrief dev={dev} editable={editable} onDevelop={command=>onDevelop(task?.id??artifact.taskId,command)}/>:stage==='design'?<DevelopmentGallery dev={dev} direction={direction} onDirection={direction=>onState({direction})}/>:<>
     {overview?<div className={css.pagesGrid}>{developmentPages.map(page=><div key={page}><div className={css.pageLabel}>{t(pageLabel(page,display))}</div><DevelopmentApp development={display} initialPage={page} mini/></div>)}</div>:<div className={css.previewCanvas} data-device={device}><DevelopmentApp key={artifact.id+':'+(live?'live':'ready')} development={display} state={state.app} onState={app=>onState({app})} annotating={referencing||annotating&&canModify} onPick={pick} reveal={state.reveal}/></div>}
-    {anchor&&<DevelopmentComment editable={canModify} artifact={artifact} anchor={anchor} state={state} inputRef={feedbackInput} onState={onState} onFeedback={onFeedback}/>}
+    {anchor&&<DevelopmentComment editable={canModify} artifact={artifact} anchor={anchor} state={state} inputRef={feedbackInput} onState={onState} onFeedback={onFeedback} onQueue={request=>{if(onReference(anchor,request))onState(acceptedComment(state,anchor,request))}}/>}
     {Object.keys(dev.changes).length>0&&<details className={css.changes}><summary>{t('devChanges')}</summary>{developmentChanges(dev).map(change=><p key={change.element}><strong>{change.label}</strong><span>{change.value}</span></p>)}</details>}
-    {feedback.length>0&&<section className={css.feedback}><h3>{t('devFeedback')} <small>{feedback.length}</small></h3>{feedback.map(f=><article key={f.id}><small>{f.anchor?anchorLabel(f.anchor):t(f.target)} · {t(f.status==='open'?'openFeedback':f.status)}</small><p>{f.content}</p></article>)}{canModify&&pending.length>0&&<Button variant="primary" onClick={onRevise}>{t('devSubmitChanges')} · {pending.length}<Icon name="forward" size={14}/></Button>}</section>}
+    {feedback.length>0&&<section className={css.feedback}><h3>{t('savedComment')} <small>{feedback.length}</small></h3>{feedback.map(f=><article key={f.id}><small>{f.anchor?anchorLabel(f.anchor):t(f.target)} · {t(f.status==='open'?'openFeedback':f.status)}</small><p>{f.content}</p>{canModify&&<Button onClick={()=>onReference(f.anchor,f.content)}>{t('queueChange')}</Button>}</article>)}{canModify&&pending.length>0&&<Button variant="primary" onClick={onRevise}>{t('devSubmitChanges')} · {pending.length}<Icon name="forward" size={14}/></Button>}</section>}
    </>}
   </div>
   {stage!=='build'&&<footer className={css.footer}><span>{!editable&&!busy?t('devVersionReadonly'):t('devStageHint')}</span>{stage==='design'&&<Button variant="primary" disabled={!editable} onClick={()=>onDevelop(task?.id??artifact.taskId,{stage:'prototype',direction})}>{t('devChoose')}<Icon name="forward" size={14}/></Button>}{stage==='prototype'&&<Button variant="primary" disabled={!editable} onClick={()=>onDevelop(task?.id??artifact.taskId,{stage:'build'})}>{t('devStartBuild')}<Icon name="forward" size={14}/></Button>}</footer>}

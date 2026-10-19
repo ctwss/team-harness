@@ -14,9 +14,16 @@ interface Options {
 export function useConversationContext({data,task,work,files,panels,scope,dialogId,onReference,screen,model,run}:Options){
  const panel=ref<ContextPanel|''>(''),panelTaskId=ref('')
  const pluginPanels=computed(()=>{const selected=conversationTasks(data.value,scope.value).find(item=>item.id===panelTaskId.value)??task.value;return selected?panels.value.resolve(selected,conversationArtifact(data.value,selected.id),conversationKey(data.value,scope.value)).filter(view=>view.surfaces.includes('panel')):[]})
- const tabs=computed<ContextPanel[]>(()=>[...(work.value?.plan||work.value?.goal?['plan' as const]:[]),...(files.value.length?['files' as const]:[]),...(pluginPanels.value.length?['plugin' as const]:[]),'details'])
+ const latestPluginTask=computed(()=>conversationTasks(data.value,scope.value).slice().reverse().find(item=>panels.value.resolve(item,conversationArtifact(data.value,item.id),conversationKey(data.value,scope.value)).some(view=>view.surfaces.includes('panel'))))
+ const tabs=computed<ContextPanel[]>(()=>[...(work.value?.plan||work.value?.goal?['plan' as const]:[]),...(files.value.length?['files' as const]:[]),...(latestPluginTask.value?['plugin' as const]:[]),'details'])
  let release:(()=>void)|undefined,returnFocus:HTMLElement|null=null,focusComposer=false
- function open(value:ContextPanel,trigger:EventTarget|null,taskId=scope.value){panelTaskId.value=taskId;returnFocus=trigger instanceof HTMLElement?trigger:screen()?.querySelector(value==='plugin'?'[data-testid=conversation-plugin] button':'[data-testid=conversation-plan]') as HTMLElement|null;panel.value=value}
+ function open(value:ContextPanel,trigger:EventTarget|null,taskId=scope.value){
+  const selected=conversationTasks(data.value,scope.value).find(item=>item.id===taskId)
+  const hasPanel=selected&&panels.value.resolve(selected,conversationArtifact(data.value,selected.id),conversationKey(data.value,scope.value)).some(view=>view.surfaces.includes('panel'))
+  panelTaskId.value=value==='plugin'&&!hasPanel?latestPluginTask.value?.id??taskId:taskId
+  returnFocus=trigger instanceof HTMLElement?trigger:screen()?.querySelector(value==='plugin'?'[data-testid=conversation-plugin] button':'[data-testid=conversation-plan]') as HTMLElement|null
+  panel.value=value
+ }
  async function close(){const target=returnFocus;returnFocus=null;panel.value='';await nextTick();requestAnimationFrame(()=>{if(target?.isConnected)target.focus()})}
  function insert(action:ConversationDraftAction){onReference(action);returnFocus=null;focusComposer=true;panel.value=''}
  function toggleGoal(){const current=work.value;if(current?.goal)void run(()=>model().goalStatus(current.rootTaskId,current.goal!.status==='paused'?'active':'paused'))}

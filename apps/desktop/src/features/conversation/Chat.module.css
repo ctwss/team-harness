@@ -46,27 +46,12 @@
   place-items: center;
 }
 .answer {
+  composes: body from "../../ui/Markdown.module.css";
   margin: 12px 0 0 32px;
   min-width: 0;
   min-height: 32px;
   overflow-wrap: anywhere;
-  --dsw-font-markdown-base: 15px/26px var(--th-font);
-  --dsw-font-markdown-base-strong: 600 15px/26px var(--th-font);
-  --dsw-font-markdown-h1: 600 24px/34px var(--th-font);
-  --dsw-font-markdown-h2: 600 19px/29px var(--th-font);
-  --dsw-font-markdown-h3: 600 16px/26px var(--th-font);
-  --dsw-font-markdown-h4: 600 15px/26px var(--th-font);
-  --dsw-font-markdown-code: 13px/22px ui-monospace,SFMono-Regular,Consolas,monospace;
-  --dsw-font-markdown-code-block: 13px/22px ui-monospace,SFMono-Regular,Consolas,monospace;
-  --dsw-font-markdown-table: 13px/22px var(--th-font);
-  --dsw-font-markdown-table-head: 600 13px/22px var(--th-font);
-  --ds-font-family-code: ui-monospace,SFMono-Regular,Consolas,monospace;
-  --dsw-alias-markdown-code-block: var(--surface2);
-  --dsw-alias-markdown-code-block-banner: var(--surface3);
-  --dsw-alias-markdown-inline-code: var(--surface2);
-  --dsw-alias-link: var(--text);
-  --shiki-foreground: var(--text);
-  --shiki-background: transparent;
+
 }
 .answer > :first-child > :first-child { margin-top: 0; }
 .answer :global(pre) { max-width: 100%; }
@@ -171,10 +156,18 @@
   box-shadow: var(--menu-shadow);
   z-index: 2;
 }
-@media(hover:hover) and (pointer:fine){.user>.messageActions{opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}.user:hover>.messageActions,.user:focus-within>.messageActions{opacity:1}}
+@media(hover:hover) and (pointer:fine){.messageActions{opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}.user:hover>.messageActions,.user:focus-within>.messageActions,.assistant:hover>.messageActions,.assistant:focus-within>.messageActions{opacity:1}}
 
 .transcript{position:relative;padding-right:20px}
 
 .messageText{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:24px;margin:10px 0}.assistant>header>small,.user>header>small{font-size:12px;color:var(--muted)}
 
 .assistant>.messageText{margin-left:32px}
+
+.prompt p[data-collapsed=true]{max-height:240px;overflow:hidden}.prompt>button{border:0;background:transparent;color:var(--secondary);font:inherit;font-size:12px;padding:6px 0;cursor:pointer}@media(prefers-reduced-motion:reduce){.messageActions{transition:none}}
+
+.milestone{padding:24px 0 18px;margin-bottom:16px;border-top:1px solid var(--line)}.milestone h3{font-size:15px;margin:0 0 8px}.milestone p,.milestone details{font-size:12px;line-height:22px;color:var(--muted);margin:0}.milestone summary{cursor:pointer}.milestone ol{padding-left:20px}.handoff{margin:0 0 12px;padding:10px 14px;border-left:2px solid var(--line);color:var(--secondary);font-size:13px}.handoff header{display:flex;gap:8px;align-items:center}.handoff small{color:var(--muted)}
+
+.recoveryLink{margin:8px 0 0 32px;color:var(--secondary);font-size:12px;padding:6px 0;text-align:left}.messageActions .iconButton{opacity:0}.user:hover .messageActions .iconButton,.assistant:hover>.messageActions .iconButton,.messageActions:focus-within .iconButton{opacity:1}@media(hover:none){.messageActions .iconButton{opacity:1}}
+
+.contributionGroup{margin:8px 0 28px;border-left:2px solid var(--line);padding-left:16px}.contributionLinks{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;color:var(--secondary)}.contributionLinks strong{font-weight:500}.contributionLinks button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:32px;border:0;background:none;color:var(--secondary);text-align:left;font:inherit;padding:4px 0}.contributionGroup>details>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:8px 0}.contributionGroup>details>.turn:last-child{padding-bottom:0}

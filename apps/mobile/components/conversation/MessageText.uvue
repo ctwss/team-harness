@@ -1,0 +1,9 @@
+<template><view class="message-text"><text :class="{'collapsed':long&&!expanded}">{{text}}</text><button role="button" tabindex="0" @keydown="activateWebButton" v-if="long" :aria-expanded="expanded" @click="expanded=!expanded">{{t(expanded?'collapseMessage':'expandMessage')}}</button></view></template>
+<script setup>
+import {activateWebButton} from '../../../../packages/demo/web-ui'
+import {ref,computed} from 'vue'
+import {text as t} from '../../../../packages/demo/i18n'
+const props=defineProps<{text:string}>(),expanded=ref(false)
+const long=computed(()=>props.text.length>600||props.text.split('\n').length>12)
+</script>
+<style scoped>.message-text>text{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/25px var(--th-font);color:var(--text)}.collapsed{max-height:240px;overflow:hidden}.message-text>button{display:block;min-height:44px;padding:8px 0;margin:0;border:0;background:transparent;color:var(--secondary);font:12px/20px var(--th-font);text-align:left}</style>

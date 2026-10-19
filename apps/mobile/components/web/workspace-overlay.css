@@ -14,3 +14,5 @@
 .preview-head>text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .preview-head .text-button{flex-shrink:0;min-width:44px}
 .work-panel .work-line{white-space:pre-wrap}
+
+.mobile-preview[aria-hidden=true]{visibility:hidden;pointer-events:none}.preview-head{gap:4px;padding-inline:12px}.preview-head>text{font-size:15px}.preview-head .ms-trigger{padding-inline:6px}.mobile-preview:has(.work-panel){z-index:36}

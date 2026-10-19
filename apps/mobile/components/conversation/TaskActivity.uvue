@@ -2,11 +2,14 @@
  <view class="task-activity" data-testid="turn-activity" :data-state="activity.paused?'paused':activity.generating?'running':activity.summary==='chatSettled'?'settled':'attention'">
   <view class="activity-summary">
    <button role="button" tabindex="0" class="activity-toggle" data-chat-disclosure :aria-label="t('chatExecutionDetails')" :aria-expanded="open" :aria-controls="detailsId" @click="choice=!open" @keydown="activate">
-    <Icon :name="open?'down':'chevron'" :size="14"/><text class="summary-label">{{t(activity.summary)}}</text>
+    <Icon :name="open?'down':'chevron'" :size="14"/><text class="summary-label">{{activity.label}}</text>
    </button>
    <Thinking v-if="activity.generating" :dark="dark" :host-id="detailsId+'-thinking'"/>
   </view>
   <view v-if="open" :id="detailsId" class="activity-details" :aria-label="t('chatExecutionDetails')">
+   <view v-if="collaboration?.length" data-testid="collaboration-activity"><text class="activity-event">{{t('collaboration')}} · {{collaborationStatus?t(collaborationStatus):''}}</text><text v-for="member in collaboration" :key="member.botId" class="activity-event">{{member.bot?.name??member.botId}} · {{member.assignment}}</text></view>
+   <view v-if="contributions?.length" class="dependencies" data-testid="collaboration-results"><text>{{t('collaborationResult')}}</text><button v-for="item in contributions" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.owner}} · {{item.title}}</text><text>{{t(item.status)}}</text></button></view>
+   <view v-if="dependencies?.length" class="dependencies" data-testid="task-dependencies"><text>{{t('projectDependencies')}}</text><button v-for="dependency in dependencies" :key="dependency.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',dependency.id)"><text>{{dependency.title}}</text><text>{{dependency.owner}} · {{t(dependency.status)}}</text></button></view>
    <text v-for="event in activity.events" :key="event.status+':'+event.at" class="activity-event">• {{t(activityEventLabel(event.status))}}</text>
    <view v-if="machine" class="execution-location"><text>{{machine.name}} · {{provider}}</text><text>{{machine.host}}{{machine.path?' · '+machine.path:''}}</text></view>
   </view>
@@ -17,9 +20,10 @@ import {computed,ref,getCurrentInstance} from 'vue'
 import Icon from '../Icon.uvue'
 import Thinking from './Thinking.uvue'
 import type {Machine} from '../../../../packages/demo/model'
-import {activityEventLabel,type TaskActivityView} from '../../../../packages/demo/conversation/presentation'
+import {activityEventLabel,type presentChatTurn,type TaskActivityView} from '../../../../packages/demo/conversation/presentation'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{activity:TaskActivityView;machine?:Machine;provider?:string;dark:boolean}>()
+const props=defineProps<{contributions?:ReturnType<typeof presentChatTurn>['contributions'];dependencies?:ReturnType<typeof presentChatTurn>['dependencies'];collaboration?:ReturnType<typeof presentChatTurn>['collaboration'];collaborationStatus?:ReturnType<typeof presentChatTurn>['collaborationStatus'];activity:TaskActivityView;machine?:Machine;provider?:string;dark:boolean}>()
+const emit=defineEmits<{navigate:[id:string]}>()
 const choice=ref<boolean|null>(null)
 const open=computed(()=>choice.value??props.activity.defaultExpanded)
 const detailsId='activity-details-'+getCurrentInstance()?.uid
@@ -28,4 +32,5 @@ function activate(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){
 <style scoped>
 .task-activity{min-width:0;margin:4px 0 8px}.activity-summary{display:flex;flex-direction:row;align-items:center;gap:4px}.activity-toggle{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:44px;min-width:44px;flex:1;margin:0;padding:5px 0;background:transparent;border:0;border-radius:6px;text-align:left;color:var(--muted);font-family:var(--th-font)}.summary-label{flex:1;min-width:0;font-size:12px;line-height:18px;overflow-wrap:anywhere}.activity-details{margin:0 0 8px 7px;padding:8px 0 0 13px;border-left:1px solid var(--border)}.activity-event{display:block;font-size:12px;line-height:22px;color:var(--muted)}.execution-location{margin-top:8px}.execution-location text{display:block;font-size:11px;line-height:18px;color:var(--muted);overflow-wrap:anywhere}.execution-location text+text{font-family:monospace;margin-top:2px}.activity-toggle:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
 .task-activity[data-state=running],.task-activity[data-state=paused],.task-activity[data-state=attention]{padding:4px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.dependencies{display:flex;flex-direction:column;gap:4px;margin:8px 0}.dependencies>text{font-size:12px;color:var(--muted)}.dependencies button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:44px;margin:0;padding:8px 0;background:transparent;color:var(--text);text-align:left}.dependencies button text{font-size:12px;line-height:20px;overflow-wrap:anywhere}.dependencies button text+text{font-size:11px;color:var(--muted)}
 </style>

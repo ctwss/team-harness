@@ -1,8 +1,7 @@
-import {submissionSnapshot} from '../../../../../packages/demo/browser/composers'
+import {hasComposerContent,submissionSnapshot} from '../../../../../packages/demo/browser/composers'
 import {ReferenceList} from './ReferenceList'
 import {conversationComposer} from '../../../../../packages/demo/composer'
 import {enabledConnections} from '../../../../../packages/demo/connectors'
-import {ConnectorPicker} from '../../ui/ConnectorPicker'
 import {
   useEffect,
   useLayoutEffect,
@@ -24,6 +23,7 @@ import { text as t } from '../../../../../packages/demo/i18n'
 import { Icon } from '../../ui/Icon'
 import { Select } from '../../ui/Select'
 import { AttachmentList } from './AttachmentList'
+import {AttachmentPreview} from './AttachmentPreview'
 import { ComposerContext } from './ComposerContext'
 import { useChatFiles } from './useChatFiles'
 import {conversationKey} from '../../../../../packages/demo/conversation/queries'
@@ -59,7 +59,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
     busy ||
     !!blocked ||
     reading ||
-    (!composer.draft.trim() && !composer.attachments.length)
+    !hasComposerContent(composer)
   const { sending, submit } = useComposerSubmission(
     disabled,
     filesReading,
@@ -89,17 +89,8 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
         void addFiles(Array.from(event.dataTransfer.files))
       }}
     >
-      {!props.followupId && (
-        <ComposerEnvironment
-          data={data}
-          botId={botId}
-          machineId={machineId}
-          onMachine={actions.machine}
-          onManage={() => props.go({page:"customize",section:"environments"})}
-        />
-      )}
       <div className={css.composer} data-testid="task-composer-editor">
-        <ReferenceList references={composer.references??[]} onRemove={id=>actions.references((composer.references??[]).filter(item=>item.id!==id),draftKey)} onOpen={reference=>props.openReference(reference,props.followupId)}/>
+        <ReferenceList onChange={refs=>actions.references(refs,draftKey)} references={composer.references??[]} onRemove={id=>actions.references((composer.references??[]).filter(item=>item.id!==id),draftKey)} onOpen={reference=>props.openReference(reference,props.followupId)}/>
         {composer.failed&&<div className={css.recovery} role="status"><span>{t('sendFailedDraft')}</span><Button onClick={()=>{try{actions.restoreSubmitted(draftKey)}catch(error){props.notify(error instanceof Error?error.message:String(error))}}}>{t('restoreSubmitted')}</Button></div>}
         <AttachmentList
           files={composer.attachments}
@@ -135,11 +126,10 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
         <ComposerToolbar
           data={data}
           botId={botId}
-          machineId={machineId}
           followup={!!props.followupId}
           triggerRef={contextMenu}
           onAttach={addFile}
-          connectorControl={<ConnectorPicker connections={data.appConnections} selected={connectorIds} onChange={ids=>actions.connectors(ids,draftKey)} onManage={()=>props.go({page:'customize',section:'connectors'})}/>}
+          connectorCount={enabledConnections(data.appConnections,connectorIds).length}
           onManageBots={()=>props.go({page:"customize",section:"bots"})}
           onBot={(id) => {
             if(props.followupId)void props.coordinator(props.followupId,id)
@@ -161,14 +151,17 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
       </div>
       {recipientHint&&<p className={css.chatHint} role="status">{recipientHint}</p>}
       <ComposerNotice reading={reading} blocked={blocked} busy={busy} />
+      {file&&<AttachmentPreview file={file} onClose={()=>setFile(null)}/>}
       <ComposerContext
-        open={!!file || context}
-        file={file}
+        open={context}
         data={data}
         botId={botId}
         machineId={machineId}
-        fileCount={composer.attachments.length}
-        connectors={enabledConnections(data.appConnections,connectorIds)}
+        locked={!!props.followupId}
+        connectorIds={connectorIds}
+        onMachine={actions.machine}
+        onConnectors={ids=>actions.connectors(ids,draftKey)}
+        onManage={section=>{setContext(false);props.go({page:'customize',section})}}
         onClose={() => {
           setFile(null)
           setContext(false)
@@ -229,43 +222,9 @@ function useComposerSubmission(
   return { sending, submit }
 }
 
-function ComposerEnvironment({
-  data,
-  botId,
-  machineId,
-  onMachine,
-  onManage,
-}: {
-  data: Snapshot
-  botId: string
-  machineId: string
-  onMachine: (id: string) => void
-  onManage: () => void
-}) {
-
-  return (
-    <div className={css.composerMeta}>
-      <Select
-        quiet
-        icon="cloud"
-        label={t('machine')}
-        value={machineId}
-        options={[...data.machines.map((m) => ({
-          id: m.id,
-          label: m.name,
-          disabled: !!executionBlock(data, botId, m.id),
-        })),{id:"manage-environments",label:t("manageEnvironments")}]}
-        onChange={id=>id==="manage-environments"?onManage():onMachine(id)}
-      />
-
-    </div>
-  )
-}
-
 function ComposerToolbar({
   data,
   botId,
-  machineId,
   followup,
   triggerRef,
   onAttach,
@@ -273,11 +232,10 @@ function ComposerToolbar({
   onManageBots,
   onContext,
   children,
-  connectorControl,
+  connectorCount,
 }: {
   data: Snapshot
   botId: string
-  machineId: string
   followup: boolean
   triggerRef: Ref<HTMLButtonElement>
   onAttach: () => void
@@ -285,7 +243,7 @@ function ComposerToolbar({
   onBot: (id: string) => void
   onContext: () => void
   children: ReactNode
-  connectorControl: ReactNode
+  connectorCount: number
 }) {
   return (
     <div className={css.composerFooter}>
@@ -298,8 +256,9 @@ function ComposerToolbar({
           value=""
           options={[
             { id: 'file', label: t('attachFile') },
+            { id: 'settings', label: t('inputSettings') },
           ]}
-          onChange={onAttach}
+          onChange={id=>id==='file'?onAttach():onContext()}
         />
         <Select
             quiet
@@ -314,27 +273,9 @@ function ComposerToolbar({
             })),{id:"manage-bots",label:t("manageBots")}]}
             onChange={id=>id==="manage-bots"?onManageBots():onBot(id)}
           />
-        {connectorControl}
+        {connectorCount>0&&<Button className={css.connectorBadge} aria-label={t('inputSettings')} onClick={onContext}><Icon name="cable" size={14}/>{connectorCount}</Button>}
       </div>
       <div className={css.composerTools}>
-        <Button
-          className={css.composerTool}
-          aria-label={t('chatContext')}
-          title={t('chatContext')}
-          onClick={onContext}
-        >
-          <Icon name="activity" size={16} />
-        </Button>
-        {!followup && (
-          <Button
-            className={css.composerTool}
-            aria-label={t('voiceUnavailable')}
-            title={t('voiceUnavailable')}
-            disabled
-          >
-            <Icon name="microphone" size={16} />
-          </Button>
-        )}
         {children}
       </div>
     </div>

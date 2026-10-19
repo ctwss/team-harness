@@ -10,7 +10,7 @@ status: implemented
 
 ## 页面与生命周期
 
-pages.json 注册十一个实际页面。主入口 /mobile/#/pages/index/index，其他页面为 inbox、tasks、team、machines、infrastructure、artifacts、activity、settings、task 和 share。team 和 machines 使用 id 参数打开详情，inbox 聚合待审核、失败和等待接管事项。任务与分享通过 id 参数直接打开，分享可携带经过校验的 snapshot。
+pages.json 注册十二个实际页面。主入口 /mobile/#/pages/index/index，其他页面为 inbox、tasks、team、machines、infrastructure、artifacts、activity、settings、task、share 和 customize。team 和 machines 使用 id 参数打开详情，inbox 聚合待审核、失败和等待接管事项。任务与分享通过 id 参数直接打开，分享可携带经过校验的 snapshot。
 
 每个页面组合 components/Workspace.uvue，成果展示复用 components/artifacts/ResultCard.uvue；Experience.uvue 通过数据和操作回调提供 Bot 与机器详情、任务上下文及批注审核，不创建额外模型或订阅。ResultCard 在标注模式下回传选择的位置，反馈与修订由共享模型处理；页面包装只拥有路由参数；Web hash 查询参数变化由独立适配器同步当前缓存页面，详情不会依赖再次触发 onLoad。任务长列表使用 list-view、list-item、稳定 key 和 flatten。当前共享业务模块为 TypeScript Web 代码，原生迁移需校验 StoragePort、DOM 下载和浏览器事件边界。
 
@@ -57,7 +57,7 @@ DevelopmentCard、DevelopmentWorkspace 和 DevelopmentApp 独立渲染软件开�
 
 ConnectorDirectory 与 ConnectorPicker 使用独立 uni-app 组件呈现同一共享连接器语义，目录在详情与添加页切换时定位顶部，返回目录恢复列表位置；选择面板通过现有 Web 焦点适配器管理退出与恢复。范围见 [连接器与运行环境](../../docs/demo.md#连接器与运行环境)。
 
-ConversationParticipants.uvue 以安全区底部面板显示参与者、协调职责和演示分工，CollaborationActivity.uvue 拥有折叠摘要。Chat 使用共享时间线展示人的消息和 Bot 轮次；旧 activity 页面接入同一对话外壳，不再提供独立讨论输入。发送和兼容规则由 [共享模型](../../packages/demo/README.md#统一会话与协作)拥有，参与者面板复用已有焦点约束与释放。
+ConversationParticipants.uvue 以安全区底部面板显示参与者、协调职责和演示分工，TaskActivity.uvue 将分工与执行事件合并为一个折叠摘要。Chat 使用共享时间线展示人的消息和 Bot 轮次；旧 activity 页面接入同一对话外壳，不再提供独立讨论输入。发送和兼容规则由 [共享模型](../../packages/demo/README.md#统一会话与协作)拥有，参与者面板复用已有焦点约束与释放。
 
 静态 Web 的页面导航直接写入标准 hash URL，与 observeWebRoute 使用同一查询编码规则；不再交给 uni.reLaunch 二次序列化。原生路由不在此适配范围，Web 的跨页、同页查询、刷新与前进后退由现有浏览器验收验证。
 
@@ -75,6 +75,11 @@ useArtifactPreview 按成果 ID 保存轻量 DevelopmentViewState；DevelopmentT
 
 ## 关联内容阅读
 
-成果仍由唯一全屏 ArtifactWorkspace 展示。Web DocumentPreview 按实际 Markdown 段落引用，固定版本来源回看可定位原段；ContentDiff 使用共享的有界差异数据，切换版本或查看来源恢复正文。useArtifactPreview 先通过 Escape 结束局部选区/批注模式，再退出全屏，保留未提交草稿。
+成果仍由唯一全屏 ArtifactWorkspace 展示。关联内容选择器复用现有预览与上下文 owner；上下文覆盖成果时暂停下层焦点约束，返回后恢复原成果。显式阅读标记按对象与模式保存内存滚动位置，正文滚动仍由原控制器拥有。ContentBoundary 隔离阅读组件异常，可重新挂载或将错误加入待发送修改。Web DocumentPreview 支持符合共享校验规则的精确文本选区与实际 Markdown 段落引用，固定版本来源回看可定位原段；ContentDiff 使用共享的有界差异数据，切换版本或查看来源恢复正文。useArtifactPreview 先通过 Escape 结束局部选区/批注模式，再退出全屏，保留未提交草稿。
 
-Composer 的附件名称可打开阅读层；Web ImagePreview 只读取本标签页的原始 File，关闭或替换时撤销对象 URL；CSV DataPreview 使用附件的有界摘录显示数据表或数值图。刷新后原图不可用时显示重选说明，不持久化图片内容。DevelopmentHome 独立拥有应用内容与方向样式，网站、笔记和亲子应用共享外壳，内容结构各自呈现。
+ReferenceList 在唯一主输入区编辑逐处修改要求，复用引用快照和失败恢复；空正文也可发送非空修改要求。长用户消息可展开折叠，开发设计方向统一在画廊选择。Composer 和历史消息的附件名称均可打开阅读层；Web ImagePreview 只读取本标签页的原始 File，关闭或替换时撤销对象 URL；CSV DataPreview 使用附件的有界摘录显示数据表或数值图。刷新后原图不可用时显示重选说明，不持久化图片内容。DevelopmentHome 独立拥有应用内容与方向样式，网站、笔记和亲子应用共享外壳，内容结构各自呈现。
+
+
+Chat 组合独立 ConversationOutline、阅读控制器与轮次导航；ConversationTurn 只渲染已有任务或人工消息并向上传递意图。明确分工的连续 Bot 贡献使用共享分组投影，定位折叠记录由原控制器展开。上下文文件与输入、历史附件共用 AttachmentReader；来源定位和用于下一轮先退出全屏阅读，避免焦点落入被遮挡输入区。共享 trapDialog 只允许最上层面板处理键盘退出。
+
+ConversationOutline 复用共享浏览器目录适配器限制展开高度及处理退出，正文仍由原控制器滚动。ArtifactSources 默认只展示关联数量，展开后提供固定来源跳转；文档与上下文使用独立标题层级，段落操作由点选或键盘聚焦触发。上述 DOM 行为仅作为当前 Web 适配，不声明原生支持。

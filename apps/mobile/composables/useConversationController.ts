@@ -1,7 +1,7 @@
-import {consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
+import {consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,continueFromHistory,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
 import {type ContextReference} from '../../../packages/demo/conversation/context'
 import {computed,onMounted,onUnmounted,ref,shallowRef,triggerRef,watch,type Ref} from 'vue'
-import type {Snapshot,DemoModel} from '../../../packages/demo/model'
+import type {Snapshot,Task,DemoModel} from '../../../packages/demo/model'
 import type {ChatAttachment} from '../../../packages/demo/attachments'
 import {conversationInfo,conversationTask} from '../../../packages/demo/collaboration'
 import {conversationKey} from '../../../packages/demo/conversation/queries'
@@ -30,6 +30,7 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  watch(composerScope,key=>restore(mobileComposer(key)),{immediate:true,flush:'sync'})
  watch([draft,attachments,connectorIds,references,failed],()=>{if(!restoring)saveMobileComposer(composerScope.value,{draft:draft.value,attachments:attachments.value,connectorIds:connectorIds.value,references:references.value,failed:failed.value})},{flush:'sync'})
  function addReference(reference:ContextReference,prompt?:string){const next=addComposerReference(mobileComposer(composerScope.value),reference,prompt);saveMobileComposer(composerScope.value,next);restore(next)}
+ function reuseHistory(task:Task){void run(async()=>{const next=continueFromHistory(mobileComposer(composerScope.value),task);saveMobileComposer(composerScope.value,next);restore(next);model().notify(text('historyAdded'))})}
  function recover(){void run(async()=>{const next=restoreSubmission(mobileComposer(composerScope.value));saveMobileComposer(composerScope.value,next);restore(next)})}
  const currentTask=computed(()=>scope.value?conversationTask(data.value,scope.value):undefined)
  const currentInfo=computed(()=>scope.value?conversationInfo(data.value,scope.value):undefined)
@@ -62,5 +63,5 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
   }finally{sending.value=false}
  }
  function stop(){const task=currentTask.value;if(task)void run(()=>model().stop(task.id))}
- return {draft,attachments,connectorIds,references,failed,addReference,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
+ return {draft,attachments,connectorIds,references,failed,addReference,reuseHistory,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
 }

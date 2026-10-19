@@ -3,11 +3,11 @@
     :is="'textarea'"
     ref="input"
     class="chat-editor"
-    :class="{ compact }"
+    :class="{ compact, framed }"
     :aria-label="label"
     :placeholder="placeholder"
     :value="draft"
-    :maxlength="2000"
+    :maxlength="maxLength??2000"
     @input="emit('draft', $event.target.value)"
     @keydown="shortcut"
     @compositionstart="composing = true"
@@ -23,6 +23,9 @@ import { composerShortcut } from '../../../../packages/demo/web-ui'
 const props = defineProps<{
   draft: string
   compact?: boolean
+  framed?: boolean
+  multiline?: boolean
+  maxLength?: number
   label: string
   placeholder: string
 }>()
@@ -42,6 +45,7 @@ function resize() {
   node.style.height = Math.min(160, Math.max(minimum, node.scrollHeight)) + 'px'
 }
 function shortcut(event: KeyboardEvent) {
+  if(props.multiline)return
   const action = composerShortcut(event, props.draft, composing)
   if (!action) return
   event.preventDefault()
@@ -84,4 +88,5 @@ defineExpose({ focus: () => input.value?.focus() })
 .chat-editor::placeholder {
   color: var(--disabled);
 }
+.chat-editor.framed{min-height:72px;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font:16px/24px var(--th-font)}
 </style>

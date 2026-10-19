@@ -8,7 +8,7 @@ import {DocumentPreview} from './DocumentPreview'
 import type {DocumentRange} from '../../../../../packages/demo/artifacts/content'
 import { DevelopmentApp } from './DevelopmentApp'
 
-export function ResultPreview({artifact,onPick,selected,onReference,source}:{artifact:Artifact;onPick?:(target:FeedbackTarget)=>void;selected?:FeedbackTarget;onReference?:(range:DocumentRange)=>void;source?:{range:DocumentRange;request:number}}){
+export function ResultPreview({artifact,onPick,selected,onReference,source}:{artifact:Artifact;onPick?:(target:FeedbackTarget)=>void;selected?:FeedbackTarget;onReference?:(range:DocumentRange,request?:string)=>void;source?:{range:DocumentRange;request:number}}){
  return artifact.development?<DevelopmentApp development={artifact.development}/>:!artifact.presentation?<DocumentPreview content={artifact.content} onReference={onReference} source={source}/>:<LegacyResultPreview artifact={artifact} onPick={onPick} selected={selected}/>
 }
 

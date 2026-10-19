@@ -2,7 +2,7 @@ import {createPortal} from 'react-dom'
 import {useCallback,useLayoutEffect,useRef,useState} from 'react'
 import {Modal,Button} from '@deepseek-ai/dsh-client-ui-primitives'
 import type {ChatNavigationState} from '../../../../../packages/demo/web-ui'
-import {turnWindow,TURN_PITCH,TURN_INSET,type TurnSummary} from '../../../../../packages/demo/turn-navigation'
+import {turnNavigationLabel,turnWindow,TURN_PITCH,TURN_INSET,type TurnSummary} from '../../../../../packages/demo/turn-navigation'
 import {text as t} from '../../../../../packages/demo/i18n'
 import css from './TurnNavigator.module.css'
 
@@ -24,7 +24,7 @@ function TurnList({items,activeId,open,onClose,onNavigate,onLatest}:{items:TurnS
   node?.querySelector<HTMLElement>('[aria-current=true]')?.scrollIntoView({block:'center'})
  },[])
  return <Modal closeLabel={t('close')} open={open} onClose={onClose} title={t('turnNavigation')} className={css.dialog}>
-  <div ref={revealCurrent} data-turn-list className={css.list}>{items.map(item=><button key={item.id} aria-current={item.id===activeId?'true':undefined} onClick={()=>{onClose();onNavigate(item.id)}}><small>{item.number}</small><span><strong>{item.prompt}</strong><p>{item.response}</p></span></button>)}</div>
+  <div ref={revealCurrent} data-turn-list className={css.list}>{items.map(item=><button key={item.id} aria-current={item.id===activeId?'true':undefined} onClick={()=>{onClose();onNavigate(item.id)}}><small>{turnNavigationLabel(item)}</small><span><strong>{item.prompt}</strong><p>{item.response}</p></span></button>)}</div>
   <Button onClick={()=>{onClose();onLatest()}}>{t('chatLatest')}</Button>
  </Modal>
 }
@@ -57,7 +57,7 @@ function TurnRail({items,state,onNavigate}:{items:TurnSummary[];state:ChatNaviga
 }
 
 function TurnMark({item,index,active,focused,preview,previewId,buttons,onPreview,onFocus,onNavigate,focus}:{item:TurnSummary;index:number;active:number;focused:number;preview:number;previewId:string;buttons:Map<number,HTMLButtonElement>;onPreview:(value:number)=>void;onFocus:(value:number)=>void;onNavigate:(id:string)=>void;focus:(index:number)=>void}){
- return <button ref={node=>{if(node)buttons.set(index,node);else buttons.delete(index)}} className={css.mark} style={{top:index*TURN_PITCH+TURN_INSET}} aria-label={t('turnJump')+' '+item.number+' '+t('turnUnit')} aria-current={index===active?'true':undefined} aria-describedby={index===preview?previewId:undefined} tabIndex={index===(focused>=0?focused:Math.max(0,active))?0:-1} onPointerMove={()=>onPreview(index)} onFocus={()=>{onFocus(index);onPreview(index)}} onBlur={()=>{onFocus(-1);onPreview(-1)}} onClick={()=>onNavigate(item.id)} onKeyDown={event=>{
+ return <button ref={node=>{if(node)buttons.set(index,node);else buttons.delete(index)}} className={css.mark} style={{top:index*TURN_PITCH+TURN_INSET}} aria-label={turnNavigationLabel(item)} aria-current={index===active?'true':undefined} aria-describedby={index===preview?previewId:undefined} tabIndex={index===(focused>=0?focused:Math.max(0,active))?0:-1} onPointerMove={()=>onPreview(index)} onFocus={()=>{onFocus(index);onPreview(index)}} onBlur={()=>{onFocus(-1);onPreview(-1)}} onClick={()=>onNavigate(item.id)} onKeyDown={event=>{
   const target={ArrowUp:index-1,ArrowDown:index+1,Home:0,End:Number.MAX_SAFE_INTEGER}[event.key]
   if(target!==undefined){event.preventDefault();focus(target)}
  }}/>

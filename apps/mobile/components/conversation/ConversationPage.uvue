@@ -16,7 +16,7 @@ import type {ConversationIntent} from '../../../../packages/demo/conversation/co
 import type {Task} from '../../../../packages/demo/model'
 import type {presentConversation} from '../../../../packages/demo/conversation/presentation'
 defineProps<{conversation:ReturnType<typeof presentConversation>|undefined;currentTask?:Task;dark:boolean}>()
-const emit=defineEmits<{intent:[intent:ConversationIntent];edit:[value:string];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];previewLive:[];machine:[id:string];home:[]}>()
+const emit=defineEmits<{intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];previewLive:[];machine:[id:string];home:[]}>()
 </script>
 
 <style src="../web/workspace-controls.css"></style>

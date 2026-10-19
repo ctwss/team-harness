@@ -1,0 +1,19 @@
+.body {
+  --dsw-font-markdown-base: 15px/26px var(--th-font);
+  --dsw-font-markdown-base-strong: 600 15px/26px var(--th-font);
+  --dsw-font-markdown-h1: 600 24px/34px var(--th-font);
+  --dsw-font-markdown-h2: 600 19px/29px var(--th-font);
+  --dsw-font-markdown-h3: 600 16px/26px var(--th-font);
+  --dsw-font-markdown-h4: 600 15px/26px var(--th-font);
+  --dsw-font-markdown-code: 13px/22px ui-monospace,SFMono-Regular,Consolas,monospace;
+  --dsw-font-markdown-code-block: 13px/22px ui-monospace,SFMono-Regular,Consolas,monospace;
+  --dsw-font-markdown-table: 13px/22px var(--th-font);
+  --dsw-font-markdown-table-head: 600 13px/22px var(--th-font);
+  --ds-font-family-code: ui-monospace,SFMono-Regular,Consolas,monospace;
+  --dsw-alias-markdown-code-block: var(--surface2);
+  --dsw-alias-markdown-code-block-banner: var(--surface3);
+  --dsw-alias-markdown-inline-code: var(--surface2);
+  --dsw-alias-link: var(--text);
+  --shiki-foreground: var(--text);
+  --shiki-background: transparent;
+}

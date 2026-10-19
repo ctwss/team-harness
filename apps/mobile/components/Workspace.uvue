@@ -1,10 +1,15 @@
 <template>
  <view class="screen" :class="{dark:data.theme==='dark',conversation:page==='task'}">
-  <view class="topbar" :inert="menu||!!previewArtifact||!!workPanel"><view v-if="page==='task'&&conversation" class="task-topbar" :class="{'has-turn-nav':(conversation?.timeline.length??0)>=2}"><button role="button" tabindex="0" @keydown="activateButton" class="task-back" :aria-label="t('back')" @click="go('tasks')"><Icon name="back" :size="18"/></button><view class="task-heading-copy"><text class="task-detail-title" role="heading" aria-level="1">{{conversation?.info?.title}}</text><text v-if="currentTask&&['queued','running','failed','cancelled'].includes(currentTask?.status??'')" class="status" :class="currentTask?.status">{{t(currentStatusLabel)}}</text></view><ConversationParticipants :data="data" :scope="id" :task="currentTask" @mention="name=>editPrompt('@'+name+' '+draft)"/><button role="button" tabindex="0" @keydown="activateButton" class="context-entry" :aria-label="t('workDetails')" @click="openWorkPanel('details',$event.currentTarget)">{{t('contextEntry')}}</button></view><view v-else class="brand"><text class="brand-text">{{t(navigationTitle(page))}}</text></view><button v-if="page!=='task'" role="button" tabindex="0" @keydown="activateButton" class="pending-button" :aria-label="t('inbox')+(pendingCount(data)?' '+pendingCount(data):'')" @click="go('inbox')"><Icon name="inbox" :size="19"/><text v-if="pendingCount(data)">{{pendingCount(data)}}</text></button><button role="button" tabindex="0" @keydown="activateButton" class="menu-button" :aria-label="t('navigation')" :aria-expanded="menu" :aria-controls="menuId" @click="openMenu($event.currentTarget)"><Icon name="panel" :size="20"/></button></view>
+  <view class="topbar" :inert="menu||!!previewArtifact||!!workPanel"><view v-if="page==='task'&&conversation" class="task-topbar" :class="{'has-turn-nav':(conversation?.timeline.length??0)>=2}"><button role="button" tabindex="0" @keydown="activateButton" class="task-back" :aria-label="t('back')" @click="go('tasks')"><Icon name="back" :size="18"/></button><view class="task-heading-copy"><text class="task-detail-title" role="heading" aria-level="1">{{conversation?.info?.title}}</text><text v-if="currentTask&&['queued','running','failed','cancelled'].includes(currentTask?.status??'')" class="status" :class="currentTask?.status">{{t(currentStatusLabel)}}</text></view><ConversationParticipants :data="data" :scope="id" :task="currentTask" @mention="name=>editPrompt('@'+name+' '+draft)"/><Select icon="artifacts" icon-only :label="t('relatedContent')" :value="workPanel?'context:'+workPanel:previewId?'artifact:'+previewId:''" :options="resourceOptions" @change="chooseResource"/></view><view v-else class="brand"><text class="brand-text">{{t(navigationTitle(page))}}</text></view><button v-if="page!=='task'" role="button" tabindex="0" @keydown="activateButton" class="pending-button" :aria-label="t('inbox')+(pendingCount(data)?' '+pendingCount(data):'')" @click="go('inbox')"><Icon name="inbox" :size="19"/><text v-if="pendingCount(data)">{{pendingCount(data)}}</text></button><button role="button" tabindex="0" @keydown="activateButton" class="menu-button" :aria-label="t('navigation')" :aria-expanded="menu" :aria-controls="menuId" @click="openMenu($event.currentTarget)"><Icon name="panel" :size="20"/></button></view>
   <list-view v-if="page==='tasks'" class="body" :inert="menu||!!previewArtifact||!!workPanel" :show-scrollbar="false">
    <list-item class="list-heading"><input id="mobile-conversation-search" class="search" :focus="props.initialSearch||webQuery?.search===true" :placeholder="t('searchConversations')" v-model="query" :aria-label="t('searchConversations')"/></list-item>
-   <list-item v-for="item in filteredConversations" :key="item.id" class="list-row"><button role="button" tabindex="0" @keydown="activateButton" class="task-card" :data-conversation-id="item.id" @click="go('task',item.latestId)"><text class="card-title" flatten>{{item.title}}</text><text class="sub conversation-summary" flatten>{{item.summary}}</text><view class="conversation-meta"><text class="sub" flatten>{{item.members.map(member=>member.name).slice(0,3).join(' · ')}}</text><text v-if="item.task&&['queued','running','failed','cancelled'].includes(item.task.status)" class="status" :class="item.task?.status" flatten>{{item.task?t(taskStatusLabel(item.task)):''}}</text></view></button></list-item>
-   <list-item v-if="!filteredConversations.length" class="list-heading"><view class="empty"><text>{{t('empty')}}</text></view></list-item>
+   <list-item class="conversation-filter-row"><view class="conversation-filters">
+    <Select :label="t('taskCategory')" :options="categoryOptions" :value="category" @change="value=>category=value"/>
+    <Select :label="t('demonstratedCapability')" :options="capabilityOptions" :value="capability" @change="value=>capability=value"/>
+    <text class="conversation-filter-count" role="status">{{filteredConversations.length}} {{t('conversationResults')}}</text>
+   </view><button v-if="hasConversationFilters" role="button" tabindex="0" @keydown="activateButton" class="conversation-clear" @click="clearConversationFilters">{{t('clearConversationFilters')}}</button></list-item>
+   <list-item v-for="item in filteredConversations" :key="item.id" class="list-row"><button role="button" tabindex="0" @keydown="activateButton" class="task-card" :data-conversation-id="item.id" @click="go('task',item.latestId)"><view class="conversation-title"><text class="card-title" flatten>{{item.title}}</text><text v-if="item.example" class="conversation-example">{{t('exampleRecord')}}</text></view><text class="sub conversation-summary" flatten>{{item.summary}}</text><view class="conversation-meta"><text class="sub" flatten>{{[item.category?t(taskCategories.find(c=>c.id===item.category)?.label??'uncategorized'):'',...item.members.map(member=>member.name).slice(0,3)].filter(Boolean).join(' · ')}}</text><text v-if="item.task&&['queued','running','failed','cancelled'].includes(item.task.status)" class="status" :class="item.task?.status" flatten>{{item.task?t(taskStatusLabel(item.task)):''}}</text></view></button></list-item>
+   <list-item v-if="!filteredConversations.length" class="list-heading"><view class="empty"><text>{{t('noMatchingConversations')}}</text></view></list-item>
   </list-view>
   <scroll-view v-else class="body" :inert="menu||!!previewArtifact||!!workPanel" scroll-y>
    <view v-if="isCustomizePage(page)" class="customize-categories"><button role="button" tabindex="0" @keydown="activateButton" v-for="section in customizeSections" :key="section.id" :aria-current="activeSection===section.id?'page':undefined" @click="go('customize','','',section.id)"><Icon :name="section.icon" :size="16"/><text>{{t(section.label)}}</text></button></view>
@@ -13,7 +18,7 @@
    <view class="page new-conversation" v-if="page==='overview'">
 <text class="new-conversation-title">{{t('startConversation')}}</text><view class="conversation-suggestions"><button role="button" tabindex="0" @keydown="activateButton" @click="prepare('buildPrompt','developer')"><Icon name="build" :size="17"/><text>{{t('build')}}</text></button><button role="button" tabindex="0" @keydown="activateButton" @click="prepare('designPrompt','designer')"><Icon name="palette" :size="17"/><text>{{t('create')}}</text></button></view>
    </view>
-   <ConversationPage v-else-if="page==='task'" @intent="conversationIntent" :conversation="conversation" :current-task="currentTask" :dark="data.theme==='dark'" @edit="editPrompt" @notice="value=>notice=value" @plan="trigger=>openWorkPanel('plan',trigger)" @plugin="(taskId,trigger)=>openWorkPanel('plugin',trigger,taskId)" @retry="key=>run(()=>model.retry(key))" @preview-live="previewId='live:'+currentTask?.id" @machine="key=>go('machines',key)" @home="go('overview')"/>
+   <ConversationPage v-else-if="page==='task'" @intent="conversationIntent" :conversation="conversation" :current-task="currentTask" :dark="data.theme==='dark'" @edit="source=>{reuseHistory(source);nextTick(()=>currentScreen()?.querySelector('textarea')?.focus())}" @notice="value=>notice=value" @plan="trigger=>openWorkPanel('plan',trigger)" @plugin="(taskId,trigger)=>openWorkPanel('plugin',trigger,taskId)" @retry="key=>run(()=>model.retry(key))" @preview-live="previewId='live:'+currentTask?.id" @machine="key=>go('machines',key)" @home="go('overview')"/>
    <view class="page" v-else-if="page==='inbox'"><Experience kind="inbox" object-id="" :data="data" :perform="experienceAction"/></view>
    <view class="page" v-else-if="contentPage==='team'&&id"><Experience :key="id" kind="bot" :object-id="id" :data="data" :perform="experienceAction"/></view>
    <view class="page" v-else-if="contentPage==='machines'&&id"><Experience :key="id" kind="machine" :object-id="id" :data="data" :perform="experienceAction"/></view>
@@ -27,7 +32,7 @@
    </view>
    <view class="page" v-else-if="page==='artifacts'">
     <text class="heading">{{t('artifacts')}}</text><text class="sub">{{t('artifactsDesc')}}</text><input class="search" :aria-label="t('searchArtifacts')" :placeholder="t('searchArtifacts')" v-model="artifactQuery"/><view v-if="!data.artifacts.length" class="empty"><text>{{t('empty')}}</text></view>
-    <view v-for="artifact in data.artifacts.filter(a=>(!id||a.id===id)&&a.title.toLocaleLowerCase().includes(artifactQuery.trim().toLocaleLowerCase()))" :key="artifact.id" class="card artifact"><view class="artifact-thumbnail" inert><view><ResultCard :artifact="artifact"/></view></view><text class="card-title artifact-title">{{artifact.title}}</text><view class="tags"><text class="tag">v{{artifact.version}}</text><text class="tag">{{t(artifactStatusLabel(artifact))}}</text></view><view class="actions"><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="previewId=artifact.id">{{t('open')}}</button><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="go('task',artifact.taskId)">{{t('sourceConversation')}}</button></view></view>
+    <view v-for="artifact in artifactItems" :key="artifact.id" class="card artifact"><view class="artifact-thumbnail" inert><view><ResultCard :artifact="artifact"/></view></view><text class="card-title artifact-title">{{artifact.title}}</text><view class="tags"><text class="tag">v{{artifact.version}}</text><text class="tag">{{t(artifactStatusLabel(artifact))}}</text></view><view class="actions"><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="previewId=artifact.id">{{t('open')}}</button><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="go('task',artifact.taskId)">{{t('sourceConversation')}}</button></view></view>
     <view v-if="id&&!data.artifacts.some(a=>a.id===id)" class="empty"><text>{{t('missing')}}</text><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="go('artifacts')">{{t('back')}}</button></view>
    </view>
    <view class="page" v-else-if="page==='settings'">
@@ -47,30 +52,37 @@
    <button role="button" tabindex="0" @keydown="activateButton" class="menu-item new-conversation-button" @click="go('overview')"><Icon name="plus" :size="19"/><text>{{t('newTask')}}</text></button>
    <button role="button" tabindex="0" @keydown="activateButton" class="menu-item" @click="go('tasks','','','',true)"><Icon name="search" :size="19"/><text>{{t('searchConversations')}}</text></button>
    <button role="button" tabindex="0" @keydown="activateButton" v-for="item in primaryNavigation" :key="item.page" class="menu-item" :aria-current="page===item.page?'page':undefined" @click="go(item.page)"><Icon :name="item.icon" :size="19"/><text>{{t(item.label)}}</text></button>
-   <view class="drawer-history"><text v-if="conversations.length" class="sub">{{t('recent')}}</text><button role="button" tabindex="0" @keydown="activateButton" v-for="item in conversations" :key="item.id" class="menu-item history-conversation" :aria-current="currentConversation===item.id?'page':undefined" @click="go('task',item.latestId)"><text>{{item.title}}</text></button><button v-if="conversations.length" role="button" tabindex="0" @keydown="activateButton" class="menu-item" @click="go('tasks')">{{t('allConversations')}}</button></view>
+   <view class="drawer-history"><text v-if="recentItems.length" class="sub">{{t('recent')}}</text><button role="button" tabindex="0" @keydown="activateButton" v-for="item in recentItems" :key="item.id" class="menu-item history-conversation" :data-recent-conversation-id="item.id" :aria-current="currentConversation===item.id?'page':undefined" @click="go('task',item.latestId)"><text>{{item.title}}</text></button><button v-if="recentItems.length" role="button" tabindex="0" @keydown="activateButton" class="menu-item" @click="go('tasks')">{{t('allConversations')}}</button></view>
    <button role="button" tabindex="0" @keydown="activateButton" class="menu-item" :aria-current="isCustomizePage(page)?'page':undefined" @click="go('customize')"><Icon name="sliders" :size="19"/><text>{{t('customize')}}</text></button>
    <button role="button" tabindex="0" @keydown="activateButton" class="menu-item account-menu" @click="go('settings')"><Icon name="settings" :size="19"/><text>{{t('account')}} · {{t('settings')}}</text></button>
   </view></view>
-  <ConversationContext v-if="workPanel" :work-panel="workPanel" :work-tabs="workTabs" :work-dialog-id="workDialogId" :current-work="currentWork" :current-task="currentTask" :current-files="currentFiles" :plugin-panels="pluginPanels" :path="data.machines.find(m=>m.id===currentTask?.machineId)?.path" @close="closeWorkPanel" @change="value=>workPanel=value" @goal="toggleGoalStatus" @insert="insertPluginContext"/>
-  <ArtifactWorkspace v-if="previewArtifact" :document-source="documentSource" :view-state="developmentView" @view-state="updateDevelopmentView" :artifact="previewArtifact" :task="currentTask" :data="data" :pinned="previewPinned" :dialog-id="previewDialogId" :perform-development="developmentAction" :perform-experience="experienceAction" @reference="quoteReference" @close="closePreview" @version="key=>previewId=key" @share="share" @download="download" @approve="(taskId,artifactId)=>run(()=>model.approve(taskId,artifactId))"/>
+  <ConversationContext :resources="resourceOptions" @resource="chooseResource" :has-preview="!!previewArtifact" @preview="workPanel=''" v-if="workPanel" :work-panel="workPanel" :work-dialog-id="workDialogId" :current-work="currentWork" :current-task="currentTask" :current-files="currentFiles" @file-origin="revealFileOrigin" @use-file="useFile" :plugin-panels="pluginPanels" :path="[data.machines.find(m=>m.id===currentTask?.machineId)?.host,data.machines.find(m=>m.id===currentTask?.machineId)?.path].filter(Boolean).join(' · ')" @close="closeWorkPanel" @goal="toggleGoalStatus" @insert="insertPluginContext"/>
+  <ArtifactWorkspace :can-go-back="previewTrail.length>0" @previous="previousResource" @source="reference=>openReferencedArtifact(reference,true)" :inert="!!workPanel" :aria-hidden="!!workPanel" :resources="resourceOptions" @resource="chooseResource" v-if="previewArtifact" :document-source="documentSource" :view-state="developmentView" @view-state="updateDevelopmentView" :artifact="previewArtifact" :task="currentTask" :data="data" :pinned="previewPinned" :dialog-id="previewDialogId" :perform-development="developmentAction" :perform-experience="experienceAction" :reference="quoteReference" @origin="revealArtifactOrigin" @close="closePreview" @version="key=>previewId=key" @share="share" @download="download" @approve="(taskId,artifactId)=>run(()=>model.approve(taskId,artifactId))"/>
   <view class="confirm-mask" :class="{'is-open':!!confirmation}" :aria-hidden="!confirmation" :inert="!confirmation" @click="confirmation=null"><view :id="confirmId" class="confirmation" role="dialog" aria-modal="true" :aria-label="t('reset')" @click.stop><view class="progress-title"><text class="confirm-title">{{t('reset')}}</text><button role="button" tabindex="0" @keydown="activateButton" class="text-button" :aria-label="t('close')" @click="confirmation=null"><Icon name="close" :size="18"/></button></view><text class="sub">{{t('resetConfirm')}}</text><view class="actions"><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="confirmation=null">{{t('cancel')}}</button><button role="button" tabindex="0" @keydown="activateButton" class="primary" @click="confirmReset">{{t('confirm')}}</button></view></view></view>
  </view>
 </template>
 <script setup>
+import {addStoredAttachment} from '../../../packages/demo/browser/composers'
+import type {ChatAttachment} from '../../../packages/demo/attachments'
 import {activateWebButton as activateButton} from '../../../packages/demo/web-ui'
+import Select from './Select.uvue'
 import ConversationParticipants from './conversation/ConversationParticipants.uvue'
 import ConversationPage from './conversation/ConversationPage.uvue'
 import ConversationContext from './conversation/ConversationContext.uvue'
 import ArtifactWorkspace from './artifacts/ArtifactWorkspace.uvue'
+import {revealChatTurn} from '../../../packages/demo/web-ui'
 import {useConversationController} from '../composables/useConversationController'
 import {useConversationContext} from '../composables/useConversationContext'
 import {useArtifactPreview} from '../composables/useArtifactPreview'
+import {visibleArtifacts} from '../../../packages/demo/showcase-visibility'
+import {retainedComposerScopes} from '../../../packages/demo/browser/showcase-drafts'
 import {WORKSPACE_CONVERSATION} from '../../../packages/demo/collaboration'
 import {artifactStatusLabel} from '../../../packages/demo/artifacts/presentation'
 import {taskStatusLabel} from '../../../packages/demo/conversation/presentation'
 import ConnectorDirectory from './ConnectorDirectory.uvue'
 import {isCustomConnector,type ConnectorInput} from '../../../packages/demo/connectors'
-import {routePages,primaryNavigation,conversationList,customizeSections,customizeSection,isCustomizePage,navigationTitle} from '../../../packages/demo/workspace-navigation'
+import {taskCategories,showcaseCapabilities,filterConversations} from '../../../packages/demo/showcase-catalog'
+import {routePages,primaryNavigation,conversationList,recentConversations,customizeSections,customizeSection,isCustomizePage,navigationTitle} from '../../../packages/demo/workspace-navigation'
 import {observeKeyboard,observeWebRoute,clearChatReadingPositions} from '../../../packages/demo/web-ui'
 import Experience from './Experience.uvue'
 import Connections from './Connections.uvue'
@@ -78,13 +90,16 @@ import {pendingCount,type ExperienceAction} from '../../../packages/demo/experie
 import ReferenceList from './conversation/ReferenceList.uvue'
 import ResultCard from './artifacts/ResultCard.uvue'
 import Icon from './Icon.uvue'
+import {rememberResourceScroll} from '../../../packages/demo/browser/resource-scroll'
+import {conversationFileOrigin,relatedContent} from '../../../packages/demo/conversation/queries'
 import {addComposerReference} from '../../../packages/demo/browser/composers'
 import {type ContextReference,type ConversationIntent} from '../../../packages/demo/conversation/context'
 import Composer from './conversation/Composer.uvue'
 import Settings from './Settings.uvue'
 import {getMobileModel,clearMobileComposers,mobileComposer,saveMobileComposer} from '../model'
 import {shallowRef,ref,computed,onMounted,onUnmounted,watch,nextTick,provide} from 'vue'
-import {DemoModel,seed,downloadArtifact,readPortableArtifact,executionBlock,preferredMachine,type Page,type Artifact} from '../../../packages/demo/model'
+import {DemoModel,seed,readPortableArtifact,executionBlock,preferredMachine,type Page,type Artifact} from '../../../packages/demo/model'
+import {downloadArtifact} from '../../../packages/demo/browser/download'
 import {conversationKey} from '../../../packages/demo/conversation/queries'
 import {text,type Word} from '../../../packages/demo/i18n'
 const t=(key:Word)=>text(key)
@@ -101,8 +116,23 @@ const data=shallowRef(seed())
 const activeSection=computed(()=>customizeSection(page.value,webQuery.value?.section??props.initialSection))
 const showResources=computed(()=>page.value==='infrastructure'||(webQuery.value?.section??props.initialSection)==='resources')
 const contentPage=computed(()=>showResources.value?'infrastructure':isCustomizePage(page.value)?activeSection.value==='connectors'?'connectors':customizeSections.find(item=>item.id===activeSection.value)?.page:page.value)
-const conversations=computed(()=>conversationList(data.value))
-const filteredConversations=computed(()=>conversations.value.filter(item=>item.search.includes(query.value.trim().toLocaleLowerCase())))
+const conversations=computed(()=>{
+ // Re-evaluate when the drawer opens or a local draft changes, including cached uni-app pages.
+ menu.value;draft.value;attachments.value;references.value;failed.value
+ return conversationList(data.value,retainedComposerScopes(localStorage))
+})
+const recentItems=computed(()=>recentConversations(conversations.value))
+const artifactItems=computed(()=>{
+ menu.value;draft.value;attachments.value;references.value;failed.value
+ const items=id.value?data.value.artifacts:visibleArtifacts(data.value,retainedComposerScopes(localStorage))
+ return items.filter(artifact=>(!id.value||artifact.id===id.value)&&artifact.title.toLocaleLowerCase().includes(artifactQuery.value.trim().toLocaleLowerCase()))
+})
+const category=ref(''),capability=ref('')
+const categoryOptions=computed(()=>[{id:'',label:t('allCategories')},...taskCategories.map(c=>({id:c.id,label:t(c.label)})),{id:'uncategorized',label:t('uncategorized')}])
+const capabilityOptions=computed(()=>[{id:'',label:t('allCapabilities')},...showcaseCapabilities.map(c=>({id:c.id,label:t(c.label)}))])
+const filteredConversations=computed(()=>filterConversations(conversations.value,{query:query.value,category:category.value,capability:capability.value}))
+const hasConversationFilters=computed(()=>!!(query.value||category.value||capability.value))
+function clearConversationFilters(){query.value='';category.value='';capability.value=''}
 const currentConversation=computed(()=>page.value==='task'?conversationKey(data.value,id.value):'')
 provide('team-theme',computed(()=>data.value.theme))
 const keyboard=ref(false)
@@ -114,16 +144,19 @@ const selectedMachine=computed(()=>data.value.machines[machineIndex.value]?.id??
 const conversationScope=computed(()=>page.value==='task'?id.value:undefined)
 const workDialogId=computed(()=>'team-work-'+page.value)
 const previewDialogId=computed(()=>'team-preview-'+page.value)
-const {draft,attachments,connectorIds,references,failed,addReference,recover,sending,panels,conversation,currentTask,work:currentWork,files:currentFiles,routing:composerRouting,botId:composerBotId,machineId:composerMachineId,recipientHint,blocked:composerBlockMessage,activeConnectorIds,statusLabel:currentStatusLabel,submit,stop:stopCurrent}=useConversationController({data,scope:conversationScope,selectedBot,selectedMachine,model:()=>model,run,navigate:key=>go('task',key),active:()=>activePage})
+const {draft,attachments,connectorIds,references,failed,addReference,reuseHistory,recover,sending,panels,conversation,currentTask,work:currentWork,files:currentFiles,routing:composerRouting,botId:composerBotId,machineId:composerMachineId,recipientHint,blocked:composerBlockMessage,activeConnectorIds,statusLabel:currentStatusLabel,submit,stop:stopCurrent}=useConversationController({data,scope:conversationScope,selectedBot,selectedMachine,model:()=>model,run,navigate:key=>go('task',key),active:()=>activePage})
 const {panel:workPanel,tabs:workTabs,pluginPanels,open:openWorkPanel,close:closeWorkPanel,insert:insertPluginContext,toggleGoal:toggleGoalStatus}=useConversationContext({data,task:currentTask,work:currentWork,files:currentFiles,panels,scope:id,dialogId:workDialogId,onReference:action=>quoteReference(action.intent.reference,action.intent.prompt),screen:currentScreen,model:()=>model,run})
-const {selectedId:previewId,artifact:previewArtifact,pinned:previewPinned,close:closePreview,develop:developmentAction,viewState:developmentView,updateView:updateDevelopmentView,openReference:openReferencedArtifact,documentSource}=useArtifactPreview({data,scope:conversationScope,task:currentTask,dialogId:previewDialogId,model:()=>model,run,navigate:key=>go('task',key)})
+const {trail:previewTrail,previousResource,selectedId:previewId,artifact:previewArtifact,pinned:previewPinned,close:closePreview,develop:developmentAction,viewState:developmentView,updateView:updateDevelopmentView,openReference:openReferencedArtifact,documentSource}=useArtifactPreview({data,scope:conversationScope,task:currentTask,dialogId:previewDialogId,model:()=>model,run,navigate:key=>go('task',key),covered:computed(()=>!!workPanel.value)})
 watch(()=>props.initialId,value=>{if(page.value==='artifacts'&&value)previewId.value=value})
+const resourceOptions=computed(()=>page.value==='task'?relatedContent(data.value,id.value,workTabs.value):[])
+function chooseResource(key:string){const item=resourceOptions.value.find(option=>option.id===key);if(item?.artifactId){workPanel.value='';previewTrail.value=[];previewId.value=item.artifactId}else if(item?.panel)openWorkPanel(item.panel,null)}
 const currentShare=computed(()=>{const local=data.value.shares.find(share=>share.id===id.value);const portable=readPortableArtifact(webQuery.value?.snapshot??props.initialSnapshot);return local??(portable?{id:id.value,artifact:portable,revoked:false}:undefined)})
 const shareUrl=computed(()=>typeof location==='undefined'?'':location.href)
+let resourceRelease:(()=>void)|undefined
 let viewportRelease:(()=>void)|undefined,routeRelease:(()=>void)|undefined
 let activePage=true
-onMounted(()=>{routeRelease=observeWebRoute(props.initialPage as Page,query=>{activePage=true;webQuery.value=query;botIndex.value=Math.max(0,data.value.bots.findIndex(b=>b.id===query.bot));machineIndex.value=Math.max(0,data.value.machines.findIndex(m=>m.id===query.machine));},()=>{activePage=false;previewId.value='';menu.value=false;confirmation.value=null});const host=currentScreen();if(host){viewportRelease=observeKeyboard(host,open=>keyboard.value=open)}model=getMobileModel();data.value=model.getSnapshot();botIndex.value=Math.max(0,data.value.bots.findIndex(bot=>bot.id===props.initialBot));machineIndex.value=Math.max(0,data.value.machines.findIndex(machine=>machine.id===props.initialMachine));unsubscribe=model.subscribe(()=>{data.value=model.getSnapshot()})})
-onUnmounted(()=>{unsubscribe?.();routeRelease?.();viewportRelease?.();window.removeEventListener('keydown',menuKey)})
+onMounted(()=>{routeRelease=observeWebRoute(props.initialPage as Page,query=>{activePage=true;webQuery.value=query;botIndex.value=Math.max(0,data.value.bots.findIndex(b=>b.id===query.bot));machineIndex.value=Math.max(0,data.value.machines.findIndex(m=>m.id===query.machine));},()=>{activePage=false;previewId.value='';menu.value=false;confirmation.value=null});const host=currentScreen();if(host){resourceRelease=rememberResourceScroll(host);viewportRelease=observeKeyboard(host,open=>keyboard.value=open)}model=getMobileModel();data.value=model.getSnapshot();botIndex.value=Math.max(0,data.value.bots.findIndex(bot=>bot.id===props.initialBot));machineIndex.value=Math.max(0,data.value.machines.findIndex(machine=>machine.id===props.initialMachine));unsubscribe=model.subscribe(()=>{data.value=model.getSnapshot()})})
+onUnmounted(()=>{unsubscribe?.();routeRelease?.();resourceRelease?.();viewportRelease?.();window.removeEventListener('keydown',menuKey)})
 let returnFocus:HTMLElement|null=null
 function openMenu(trigger:EventTarget|null){returnFocus=trigger instanceof HTMLElement?trigger:null;menu.value=true}
 function menuKey(event:KeyboardEvent){
@@ -146,7 +179,24 @@ function followup(){return submit()}
 async function addAppConnection(input:ConnectorInput){const result=await run(()=>model.addAppConnection(input));if(result)go('customize',isCustomConnector(input.definitionId)?result:input.definitionId,'','connectors')}
 async function removeAppConnection(key:string){const result=await run(async()=>{await model.removeAppConnection(key);return true});if(result)go('customize','','','connectors')}
 function conversationIntent(intent:ConversationIntent){if(intent.kind==='view')openReferencedArtifact(intent.reference);else if(intent.kind==='reference')quoteReference(intent.reference,intent.prompt);else if(currentTask.value)void run(async()=>{const next=await model.submitIntent(currentTask.value!.id,intent);go('task',next)})}
-function quoteReference(reference:ContextReference,prompt?:string){try{const key=conversationKey(data.value,reference.taskId);if(conversationScope.value&&key===conversationKey(data.value,conversationScope.value))addReference(reference,prompt);else{saveMobileComposer(key,addComposerReference(mobileComposer(key),reference,prompt));go('task',reference.taskId)}closePreview(()=>currentScreen()?.querySelector('textarea')?.focus())}catch(error){notice.value=error instanceof Error?error.message:String(error)}}
+function quoteReference(reference:ContextReference,prompt?:string){try{const key=conversationKey(data.value,reference.taskId);if(conversationScope.value&&key===conversationKey(data.value,conversationScope.value))addReference(reference,prompt);else{saveMobileComposer(key,addComposerReference(mobileComposer(key),reference,prompt));go('task',reference.taskId)}closePreview(()=>currentScreen()?.querySelector('textarea')?.focus());return true}catch(error){notice.value=error instanceof Error?error.message:String(error);return false}}
+function revealFileOrigin(file:ChatAttachment){
+ const source=conversationFileOrigin(data.value,id.value,file.id)
+ if(!source)return
+ workPanel.value=''
+ if(previewArtifact.value)closePreview(()=>revealChatTurn(source))
+ else nextTick(()=>requestAnimationFrame(()=>revealChatTurn(source)))
+}
+function useFile(file:ChatAttachment){
+ try{
+  attachments.value=addStoredAttachment({draft:draft.value,attachments:attachments.value,references:references.value},file).attachments
+  workPanel.value='';notice.value=t('attachmentAdded')
+  const focus=()=>currentScreen()?.querySelector('textarea')?.focus()
+  if(previewArtifact.value)closePreview(focus)
+  else nextTick(()=>requestAnimationFrame(focus))
+ }catch(error){notice.value=error instanceof Error?error.message:String(error)}
+}
+function revealArtifactOrigin(taskId:string){closePreview(()=>{if(!revealChatTurn(taskId))go('task',taskId)})}
 function editPrompt(value:string){draft.value=value;nextTick(()=>{currentScreen()?.querySelector('textarea')?.focus()})}
 async function share(artifactId:string){const result=await run(()=>model.share(artifactId));if(result){const share=data.value.shares.find(g=>g.id===result);go('share',result,share?JSON.stringify(share.artifact):'')}}
 function download(artifact:Artifact){downloadArtifact(artifact)}
@@ -215,7 +265,7 @@ function desktop(){location.href='../desktop/'}
 .confirmation{width:calc(100% - 40px);max-width:380px;border-radius:16px;background:var(--bg);padding:24px;gap:16px;transform:translateY(16px);transition:transform var(--th-duration) var(--th-ease);box-shadow:0 12px 60px #0003}
 .confirm-mask.is-open .confirmation{transform:translateY(0)}
 .confirm-title{font-size:18px;font-weight:600}
-.confirmation .actions{justify-content:flex-end;margin-top:8px}.inbox-entry>text{font-size:13px}.input-dock{flex-shrink:0;padding:8px 12px 10px;background:var(--bg);width:100%}.input-dock .sub{font-size:13px}.team-entry>.sub{flex:1;text-align:right;font-size:13px}.artifact-thumbnail{height:150px;overflow:hidden;border-radius:8px;background:#eef0fb;pointer-events:none}.artifact-thumbnail>view{width:450px;transform:scale(.65);transform-origin:top left}
+.confirmation .actions{justify-content:flex-end;margin-top:8px}.inbox-entry>text{font-size:13px}.input-dock{flex-shrink:0;padding:8px 12px 10px;background:var(--bg);width:100%}.input-dock .sub{font-size:13px}.team-entry>.sub{flex:1;text-align:right;font-size:13px}.artifact-thumbnail{height:150px;overflow:hidden;border-radius:8px;background:var(--surface2);pointer-events:none}.artifact-thumbnail>view{width:450px;transform:scale(.65);transform-origin:top left}
 @media(max-height:600px){.input-dock .input-area{height:44px;min-height:44px}.page{padding-top:12px}}
 
 .task-page{padding-top:10px}.task-topbar{display:flex;flex-direction:row;align-items:center;gap:4px;flex:1;min-width:0}.task-back{flex-shrink:0;width:44px;height:44px;margin:0 0 0 -8px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--text)}.task-heading-copy{flex:1;min-width:0;padding-right:8px}.task-detail-title{display:block;font-size:14px;line-height:21px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.task-heading-copy>.status{display:block;font-size:11px;line-height:16px}.menu-button{flex-shrink:0}.task-context{border-top:1px solid var(--border);margin-top:20px;padding-top:12px}.context-toggle{display:flex;flex-direction:row;gap:8px;align-items:center;min-height:44px;padding:0;margin:0;background:transparent;color:var(--muted);font-size:13px;line-height:22px}.context-toggle>text{font-size:13px;line-height:22px}
@@ -235,4 +285,8 @@ function desktop(){location.href='../desktop/'}
 
 <style scoped>
 .customize-categories{gap:4px;padding:8px 12px;border-bottom:1px solid var(--border)}.customize-categories>button{display:flex;flex-direction:row;align-items:center;gap:7px;padding:9px 12px;border:0;border-radius:8px;min-height:44px;font-size:13px;color:var(--secondary)}.customize-categories>button[aria-current=page]{background:var(--surface2);font-weight:600}.page[data-configuration=bots]>.heading{font-size:24px;line-height:32px}.page[data-configuration=bots]>.sub{font-size:13px;line-height:22px;margin-bottom:24px}.page[data-configuration=bots]>.card{border-radius:14px;padding:20px}.page[data-configuration=bots] .avatar{border-radius:12px}.bot-description{display:block;font-size:13px;line-height:22px;color:var(--secondary);margin:18px 0}
+</style>
+
+<style scoped>
+.conversation-filters{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px}.conversation-filter-count{font-size:12px;color:var(--muted)}.conversation-clear{min-height:44px;margin:0;padding:0 4px;background:transparent;font-size:12px;color:var(--muted);text-align:left}.conversation-filter-row{padding:0 20px 10px}.conversation-title{display:flex;flex-direction:row;align-items:center;gap:8px}.conversation-title>.card-title{flex:1;min-width:0}.conversation-example{font-size:11px;color:var(--muted);flex-shrink:0;border:1px solid var(--border);border-radius:5px;padding:2px 5px}
 </style>

@@ -1,0 +1,19 @@
+<template>
+ <details v-if="sources.length" class="sources" data-testid="artifact-sources">
+  <summary tabindex="0">{{t('resourceSources')}}<span>{{sources.length}}</span></summary>
+  <nav :aria-label="t('resourceSources')"><button v-for="source in sources" :key="source.id" :data-artifact-source="source.artifactId" role="button" tabindex="0" @keydown="activateWebButton" @click="emit('open',source)">{{referenceLabel(source)}}<Icon name="chevron" :size="13"/></button></nav>
+ </details>
+</template>
+<script setup lang="ts">
+import {referenceLabel,type ContextReference} from '../../../../packages/demo/conversation/context'
+import {text as t} from '../../../../packages/demo/i18n'
+import {activateWebButton} from '../../../../packages/demo/web-ui'
+import Icon from '../Icon.uvue'
+defineProps<{sources:ContextReference[]}>()
+const emit=defineEmits<{open:[reference:ContextReference]}>()
+</script>
+<style scoped>
+.sources{margin:0 8px 8px;border-bottom:1px solid var(--border);color:var(--secondary);font-size:12px}
+.sources summary{padding:12px 0;min-height:44px;line-height:20px;cursor:pointer}.sources summary span{margin-left:8px;color:var(--muted)}
+.sources nav{padding:0 0 12px}.sources button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:8px 0;margin:0;overflow-wrap:anywhere}
+</style>

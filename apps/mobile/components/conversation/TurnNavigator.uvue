@@ -1,12 +1,12 @@
 <template>
  <view v-if="items.length>=2" class="turn-navigation">
   <button role="button" tabindex="0" class="turn-trigger" :aria-label="t('turnNavigation')" :aria-expanded="open" @keydown="activateWebButton" @click="show">{{t('turnNavigation')}}</button>
-  <view v-if="open" class="turn-mask" @click="open=false"><view :id="dialogId" class="turn-sheet" role="dialog" aria-modal="true" :aria-label="t('turnNavigation')" @click.stop><view class="turn-head"><text>{{t('turnNavigation')}}</text><button role="button" tabindex="0" :aria-label="t('close')" @keydown="activateWebButton" @click="open=false">×</button></view><view class="turn-list"><button v-for="item in items" :key="item.id" role="button" tabindex="0" :aria-current="item.id===activeId?'true':undefined" @keydown="activateWebButton" @click="choose(item.id)"><text class="turn-number">{{item.number}}</text><view><text class="turn-prompt">{{item.prompt}}</text><text class="turn-response">{{item.response}}</text></view></button></view><button role="button" tabindex="0" class="turn-latest" @keydown="activateWebButton" @click="open=false;emit('latest')">{{t('chatLatest')}}</button></view></view>
+  <view v-if="open" class="turn-mask" @click="open=false"><view :id="dialogId" class="turn-sheet" role="dialog" aria-modal="true" :aria-label="t('turnNavigation')" @click.stop><view class="turn-head"><text>{{t('turnNavigation')}}</text><button role="button" tabindex="0" :aria-label="t('close')" @keydown="activateWebButton" @click="open=false">×</button></view><view class="turn-list"><button v-for="item in items" :key="item.id" role="button" tabindex="0" :aria-current="item.id===activeId?'true':undefined" @keydown="activateWebButton" @click="choose(item.id)"><text class="turn-number">{{turnNavigationLabel(item)}}</text><view><text class="turn-prompt">{{item.prompt}}</text><text class="turn-response">{{item.response}}</text></view></button></view><button role="button" tabindex="0" class="turn-latest" @keydown="activateWebButton" @click="open=false;emit('latest')">{{t('chatLatest')}}</button></view></view>
  </view>
 </template>
 <script setup>
 import {ref,watch,nextTick,onUnmounted,getCurrentInstance} from 'vue'
-import type {TurnSummary} from '../../../../packages/demo/turn-navigation'
+import {turnNavigationLabel,type TurnSummary} from '../../../../packages/demo/turn-navigation'
 import {activateWebButton,trapDialog} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
 defineProps<{items:TurnSummary[];activeId:string}>()

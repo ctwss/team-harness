@@ -1,24 +1,18 @@
-<template><div ref="root" class="document-preview" data-testid="document-preview"><section v-for="block in blocks" :key="block.range.start" :data-document-start="block.range.start" :data-document-end="block.range.end" :data-selected="!!source&&block.range.start<=source.range.start&&block.range.end>source.range.start"><MarkdownBody :source="block.text"/><button role="button" tabindex="0" @keydown="activateWebButton" @click="emit('reference',{start:block.range.start,end:Math.min(block.range.end,block.range.start+600)})">{{t('quoteParagraph')}}</button></section></div></template>
+<template><div ref="root" class="document-preview" data-testid="document-preview" @mouseup="capture" @keyup="capture" @touchend="capture"><div v-if="selection" class="selection-tools" role="toolbar" :aria-label="t('selectionReference')"><button role="button" tabindex="0" @keydown="activateWebButton" @mousedown.prevent @click="emit('reference',selection)">{{t('selectionReference')}}</button><button role="button" tabindex="0" @keydown="activateWebButton" @mousedown.prevent @click="emit('reference',selection,'')">{{t('requestChange')}}</button></div><p v-if="invalid" role="status">{{t('selectionHint')}}</p><section v-for="block in blocks" :key="block.range.start" :tabindex="0" @focus="activeBlock=block.range.start" @click="activeBlock=block.range.start" :data-active="activeBlock===block.range.start" :data-document-start="block.range.start" :data-document-end="block.range.end" :data-selected="!!source&&block.range.start<=source.range.start&&block.range.end>source.range.start"><MarkdownBody :source="block.text"/><button role="button" tabindex="0" @keydown="activateWebButton" @click="emit('reference',{start:block.range.start,end:Math.min(block.range.end,block.range.start+600)})">{{t('quoteParagraph')}}</button><button role="button" tabindex="0" @keydown="activateWebButton" @click="emit('reference',{start:block.range.start,end:Math.min(block.range.end,block.range.start+600)},'')">{{t('requestChange')}}</button></section></div></template>
 <script setup lang="ts">
+import {activateWebButton} from '../../../../packages/demo/web-ui'
 import {computed,ref,watch,nextTick} from 'vue'
 import {documentBlocks,type DocumentRange} from '../../../../packages/demo/artifacts/content'
-import {activateWebButton} from '../../../../packages/demo/web-ui'
+import {selectedDocumentRange} from '../../../../packages/demo/browser/document-selection'
 import {text as t} from '../../../../packages/demo/i18n'
 import MarkdownBody from './MarkdownBody.vue'
-const props=defineProps<{content:string;source?:{range:DocumentRange;request:number}}>(),emit=defineEmits<{reference:[range:DocumentRange]}>()
-const root=ref(),blocks=computed(()=>documentBlocks(props.content))
+const props=defineProps<{content:string;source?:{range:DocumentRange;request:number}}>(),emit=defineEmits<{reference:[range:DocumentRange,request?:string]}>()
+const root=ref(),blocks=computed(()=>documentBlocks(props.content)),activeBlock=ref<number>(),selection=ref<DocumentRange>(),invalid=ref(false)
+function capture(event:Event){if((event.target as HTMLElement).getAttribute('role')==='button')return;const element=root.value as HTMLElement|undefined;if(!element)return;selection.value=selectedDocumentRange(element,props.content);const selected=document.getSelection();invalid.value=!selection.value&&!!selected&&!selected.isCollapsed&&element.contains(selected.anchorNode)}
 watch(()=>props.source,async (source,_,onCleanup)=>{
- let active=true
- onCleanup(()=>{active=false})
- await nextTick()
- if(!active||!source)return
- const element=root.value as HTMLElement|undefined
- const nodes=element?.querySelectorAll('[data-document-start]')
- for(let index=0;index<(nodes?.length??0);index++){
-  const node=nodes![index] as HTMLElement
-  const start=Number(node.getAttribute('data-document-start')),end=Number(node.getAttribute('data-document-end'))
-  if(start<=source.range.start&&end>source.range.start){node.scrollIntoView({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});break}
- }
+ let active=true;onCleanup(()=>{active=false});await nextTick();if(!active||!source)return
+ const element=root.value as HTMLElement|undefined,nodes=element?.querySelectorAll('[data-document-start]')
+ for(let index=0;index<(nodes?.length??0);index++){const node=nodes![index] as HTMLElement;if(Number(node.dataset.documentStart)<=source.range.start&&Number(node.dataset.documentEnd)>source.range.start){node.scrollIntoView({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});break}}
 },{immediate:true})
 </script>
-<style scoped>.document-preview{padding:8px;color:var(--text)}section{padding:4px 0;margin:0 0 12px;scroll-margin-block:24px}section[data-selected=true]{background:var(--surface2);outline:2px solid var(--secondary);outline-offset:4px;border-radius:4px}button{display:inline-flex;align-items:center;width:auto;margin:4px 0;min-height:44px;padding:4px 10px;border:0;border-radius:6px;color:var(--muted);background:transparent;font:12px/20px var(--th-font)}</style>
+<style scoped>.document-preview{user-select:text;-webkit-user-select:text;padding:12px 8px 40px;max-width:800px;margin:0 auto;color:var(--text)}section{padding:4px 0;margin:0 0 16px;scroll-margin-block:24px}section :deep(.conversation-markdown>:first-child){margin-top:0}section :deep(.conversation-markdown>:last-child){margin-bottom:0}section[data-selected=true]{background:var(--surface2);outline:2px solid var(--secondary);outline-offset:4px;border-radius:4px}button{display:inline-flex;align-items:center;width:auto;margin:4px 0;min-height:44px;padding:4px 10px;border:0;border-radius:6px;color:var(--muted);background:transparent;font:12px/20px var(--th-font)}.selection-tools{position:sticky;top:0;z-index:2;display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:8px}p{font:12px/20px var(--th-font);color:var(--muted)}section>button{display:none}section[data-active=true]>button,section:focus-within>button{display:inline-flex}section:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}</style>

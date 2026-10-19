@@ -9,9 +9,9 @@ import {conversationKey} from '../../../packages/demo/conversation/queries'
 import {trapDialog} from '../../../packages/demo/web-ui'
 interface Options {
  data:Ref<Snapshot>;scope:Ref<string|undefined>;task:Ref<Task|undefined>;dialogId:Ref<string>;model:()=>DemoModel
- run:<T>(action:()=>Promise<T>)=>Promise<T|undefined>;navigate:(id:string)=>void
+ covered:Ref<boolean>;run:<T>(action:()=>Promise<T>)=>Promise<T|undefined>;navigate:(id:string)=>void
 }
-export function useArtifactPreview({data,scope,task,dialogId,model,run,navigate}:Options){
+export function useArtifactPreview({data,scope,task,dialogId,model,run,navigate,covered}:Options){
  const documentSource=ref<{artifactId:string;range:DocumentRange;request:number}>(),selectedId=ref(''),views=ref<Record<string,DevelopmentViewState>>({})
  const viewState=computed(()=>{const a=artifact.value;return a?.development?views.value[a.id]??developmentViewState(a.development):undefined})
  function updateView(patch:Partial<DevelopmentViewState>){const a=artifact.value;if(a?.development)views.value[a.id]={...(views.value[a.id]??developmentViewState(a.development)),...patch}}
@@ -19,18 +19,20 @@ export function useArtifactPreview({data,scope,task,dialogId,model,run,navigate}
  watch(()=>conversationKey(data.value,scope.value),()=>close(),{flush:'sync'})
  watch(data,(next,previous)=>{if(next!==previous&&next.revision===0){views.value={};close()}},{flush:'sync'})
  const artifact=computed(()=>selectedId.value.startsWith('live:')&&task.value?developmentArtifact(data.value,task.value):data.value.artifacts.find(item=>item.id===selectedId.value))
+ const trail=ref<{id:string}[]>([])
  const pinned=computed(()=>!selectedId.value.startsWith('live:'))
  let release:(()=>void)|undefined,afterClose:(()=>void)|undefined
- watch(selectedId,async value=>{
+ watch([selectedId,covered],async ([value,hidden])=>{
   const previous=release;release=undefined
   await nextTick();previous?.()
-  if(selectedId.value!==value)return
-  if(value){const dialog=document.getElementById(dialogId.value);if(dialog)release=trapDialog(dialog,()=>{const a=artifact.value,current=a?views.value[a.id]:undefined;if(current&&(current.anchor||current.annotating||current.referencing)){updateView({anchor:undefined,annotating:false,referencing:false});dialog.focus()}else close()})}
-  else{const focus=afterClose;afterClose=undefined;focus?.()}
+  if(selectedId.value!==value||covered.value!==hidden)return
+  if(value&&!hidden){const dialog=document.getElementById(dialogId.value);if(dialog)release=trapDialog(dialog,()=>{const a=artifact.value,current=a?views.value[a.id]:undefined;if(current&&(current.anchor||current.annotating||current.referencing)){updateView({anchor:undefined,annotating:false,referencing:false});dialog.focus()}else close()})}
+  else if(!value){const focus=afterClose;afterClose=undefined;focus?.()}
  })
  onUnmounted(()=>{afterClose=undefined;release?.()})
- function openReference(reference:ContextReference){const a=data.value.artifacts.find(item=>item.id===reference.artifactId&&item.version===reference.version);if(!a){model().notify(text('referenceUnavailable'));return}documentSource.value=reference.range?{artifactId:a.id,range:reference.range,request:(documentSource.value?.request??0)+1}:undefined;if(a.development&&reference.anchor)views.value[a.id]=revealDevelopment(views.value[a.id]??developmentViewState(a.development),reference.anchor);selectedId.value=a.id}
- function close(focus?:()=>void){afterClose=focus;selectedId.value=''}
+ function openReference(reference:ContextReference,remember=false){const a=data.value.artifacts.find(item=>item.id===reference.artifactId&&item.version===reference.version);if(!a){model().notify(text('referenceUnavailable'));return}if(remember&&artifact.value&&artifact.value.id!==a.id)trail.value.push({id:artifact.value.id});else if(!remember)trail.value=[];documentSource.value=(reference.range??reference.codeRange)?{artifactId:a.id,range:(reference.range??reference.codeRange)!,request:(documentSource.value?.request??0)+1}:undefined;if(a.development&&reference.codeRange)views.value[a.id]={...(views.value[a.id]??developmentViewState(a.development)),mode:'code'};if(a.development&&reference.anchor)views.value[a.id]=revealDevelopment(views.value[a.id]??developmentViewState(a.development),reference.anchor);selectedId.value=a.id}
+ function previousResource(){const previous=trail.value.pop();if(previous){documentSource.value=undefined;selectedId.value=previous.id}}
+ function close(focus?:()=>void){trail.value=[];afterClose=focus;selectedId.value=''}
  async function develop(action:DevelopmentAction):Promise<boolean>{
   const result=await run(async()=>{
    if(action.kind==='feedback'){await model().feedback(action.artifactId,'layout',action.content,action.anchor);return true}
@@ -39,5 +41,5 @@ export function useArtifactPreview({data,scope,task,dialogId,model,run,navigate}
    navigate(next);return true
   });return result===true
  }
- return {selectedId,artifact,pinned,close,develop,viewState,updateView,openReference,documentSource}
+ return {trail,previousResource,selectedId,artifact,pinned,close,develop,viewState,updateView,openReference,documentSource}
 }

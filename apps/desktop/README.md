@@ -12,7 +12,7 @@ src/main.ts 使用原始 Modules、bootClient 和 mountClient 启动。scripts/r
 
 src/plugins/mock.ts 管理业务模型及销毁；navigation.ts 管理 hash；ui.tsx 注册 Slots、字典、主题和交互 store。src/ui/Workspace.tsx 组合页面外壳，src/ui/Experience.tsx 提供成员与机器详情、待处理、任务上下文和版本审核组件。它们通过 Renderer 绑定 hooks 和回调获取数据，继续组合独立基础组件。基础组件和 Dock 尺寸能力只解析已知源文件，不引入上游业务插件内部界面。预览宽度使用 DSH clampSizes 约束，首次打开占工作区 55%，两侧至少 320px；分隔条支持拖动、左右键及 Home/End。
 
-入口为 /desktop/#/overview，另有 inbox、tasks、team、team/:id、machines、machines/:id、infrastructure、artifacts、activity、settings、task/:id、share/:id。详情可直接打开和刷新，不存在的对象显示返回入口。Ctrl/Cmd+K 打开任务搜索；Enter 提交，Shift+Enter 换行；Escape 关闭成果面板；预览关闭有过渡，焦点恢复到对应入口。重置使用 DSH Modal 和 Manus 主题，保留焦点约束与恢复。系统字体、SVG 图标与动画参数由共享模块拥有。选择器复用 DSH Menu；设计、实施与审核使用独立页签。页面、任务缺失与分享失效有返回入口。
+入口为 /desktop/#/overview，另有 inbox、tasks、team、team/:id、machines、machines/:id、infrastructure、artifacts、activity（兼容入口）、settings、customize、task/:id、share/:id。详情可直接打开和刷新，不存在的对象显示返回入口。Ctrl/Cmd+K 打开任务搜索；Enter 提交，Shift+Enter 换行；Escape 关闭成果面板；预览关闭有过渡，焦点恢复到对应入口。重置使用 DSH Modal 和 Manus 主题，保留焦点约束与恢复。系统字体、SVG 图标与动画参数由共享模块拥有。选择器复用 DSH Menu；设计、实施与审核使用独立页签。页面、任务缺失与分享失效有返回入口。
 
 ## 构建
 
@@ -30,7 +30,7 @@ node scripts/build.mjs
 
 Connections.tsx 提供运行环境列表、演示连接表单和复用的运行时列表；Bot 选择和任务派发按共享匹配规则确定执行位置，任务详情显示实际运行时与目录。
 
-首页输入区分为运行环境栏和白色编辑器：上层选择机器，下层提供附件、Bot、连接器、会话上下文和发送。空输入时按 / 打开文件菜单，语音入口明确禁用；Bot 与运行环境选择器提供管理跳转。当前范围由工作空间提供，不展示单选项目菜单。成果通过卡片主动打开，功能导航使用侧栏，不再保留右侧启动器。
+首页和对话共用紧凑编辑器，底部提供添加内容、Bot 与发送；本轮执行位置及连接器从添加菜单的本轮设置进入。空输入时按 / 打开添加菜单；Bot 与运行环境选择器提供管理跳转。当前范围由工作空间提供，不展示单选项目菜单。成果通过卡片主动打开，功能导航使用侧栏，不再保留右侧启动器。
 
 Settings.tsx 是仅接收数据与回调的展示组件，使用 Settings.module.css 的分栏窗口、设置搜索、分组行和主题缩略图。侧栏按分组定位，搜索同时匹配设置名称和相关操作；重置继续由外壳的 DSH Modal 确认。设置与工作区没有新增业务服务或持久化模型。
 
@@ -56,11 +56,11 @@ Composer.tsx 与 Composer.module.css 独立拥有桌面输入、执行环境选�
 
 ConnectorDirectory.tsx 与 ConnectorPicker.tsx 分别提供外部能力管理和本轮选择，目录组件按浏览、详情与创建表单组合；搜索、能力与服务标识来自共享 connectors.ts，Picker 复用其模型操作；模拟边界见 [连接器与运行环境](../../docs/demo.md#连接器与运行环境)。
 
-ConversationParticipants.tsx 使用 DSH Modal 展示参与者、协调职责与本轮分工，CollaborationActivity 默认折叠演示分工。Composer 使用共享发送规则；旧 activity 地址归一为工作空间讨论的 task 路由，避免重复声明扩展插槽。协作能力与兼容边界见 [共享模型](../../packages/demo/README.md#统一会话与协作)。
+ConversationParticipants.tsx 使用 DSH Modal 展示参与者、协调职责与本轮分工，TaskActivity 将演示分工与执行记录合并为单一折叠区。Composer 使用共享发送规则；旧 activity 地址归一为工作空间讨论的 task 路由，避免重复声明扩展插槽。协作能力与兼容边界见 [共享模型](../../packages/demo/README.md#统一会话与协作)。
 
 ## 对话前端组合
 
-src/plugins 继续拥有 Cordis 服务与 Slots 注册，framework/ui-face.ts 绑定数据、动作和界面 store；src/ui/Workspace.tsx 只组合页面与布局。features/conversation 收拢消息、参与者、执行过程、轮次导航、上下文及输入组件；features/artifacts 收拢成果卡、成果容器与开发预览。普通子组件使用数据和回调；需要 Renderer hooks 的 ConversationPage、Composer、ArtifactWorkspace 保留在功能入口，Composer 仅声明所需服务能力。AttachmentList 独立于消息列表，输入组件不再导入聊天记录模块。
+src/plugins 继续拥有 Cordis 服务与 Slots 注册，framework/ui-face.ts 绑定数据、动作和界面 store；src/ui/Workspace.tsx 负责页面路由、布局与通用页面组合。features/conversation 收拢消息、参与者、执行过程、轮次导航、上下文及输入组件；features/artifacts 收拢成果卡、成果容器与开发预览。普通子组件使用数据和回调；需要 Renderer hooks 的 ConversationPage、Composer、ArtifactWorkspace 保留在功能入口，Composer 仅声明所需服务能力。AttachmentList 独立于消息列表，输入组件不再导入聊天记录模块。
 
 ResultPreview 仅根据成果数据呈现文档、旧版页面或开发内容，由成果工作区、全局成果列表和分享页复用。审核与开发能力读取共享 artifacts/presentation.ts；业务模型、固定版本关系和原 DSH 生命周期保持不变。Workspace.module.css 继续拥有共用页面布局，功能内 CSS Modules 随组件归属迁移，避免目录整理改变视觉规范。
 
@@ -74,4 +74,8 @@ ArtifactWorkspace 负责固定版本及通用操作，DevelopmentWorkspace 组�
 
 ConversationContext 使用现有预览插槽显示计划、文件、插件和运行详情，context-tabs 只声明可用栏目；该区域不使用 Modal，不阻止继续对话，切回成果沿用此前选定版本。Shell 负责打开后的区域焦点、分层 Escape 与分隔条双击恢复 55%。DSH 弹窗的第二层背景使用不透明 surface 变量。
 
-DocumentPreview 显示实际 Markdown 段落，引用由共享固定来源契约创建，回看时定位原范围。ContentDiff 只比较明确前一版实际文档或软件配置；局部比较/审核显示不持久化，来源定位优先显示正文。ImagePreview 仅在存在本标签页原始 File 时创建可撤销的对象 URL；CSV 的 DataPreview 提供表格、数值图和排序，不修改摘录。DevelopmentHome 对网站案例、笔记阅读与亲子猜猜使用不同内容组合。
+MessageText 折叠长用户输入；常规消息操作在悬停或键盘聚焦时显示。ComposerContext 从添加菜单进入，编辑本轮执行位置及连接器选择；AttachmentPreview 由输入区和历史附件共用，避免将附件阅读和输入设置绑定。
+
+DocumentPreview 显示实际 Markdown 段落，引用由共享固定来源契约创建，回看时定位原范围；可接受的精确选区边界见[共享模块](../../packages/demo/README.md#内容阅读与局部引用)。ReferenceList 同时承载逐处修改要求，在唯一主输入区编辑和发送。RelatedContent 由对话标题栏统一提供入口，在同一关联区域切换成果与上下文，reader 的位置由显式标记恢复；ContentBoundary 隔离内容渲染错误，支持重新挂载或将错误带回输入区，由用户编辑发送。ContentDiff 支持固定版本行引用，只比较明确前一版实际文档或软件配置；局部比较/审核显示不持久化，来源定位优先显示正文。ImagePreview 仅在存在本标签页原始 File 时创建可撤销的对象 URL；CSV 的 DataPreview 提供表格、数值图和排序，不修改摘录。DevelopmentHome 对网站案例、笔记阅读与亲子猜猜使用不同内容组合。
+
+ConversationOutline 拥有目录标记与样式，共享 browser/conversation-outline 只管理目录关闭、当前项列表定位及可用高度，不接管正文滚动。ArtifactSources 拥有关联成果的默认折叠展示，版本来源由共享查询确定。ui/Markdown.module.css 统一 DSH MarkdownText 在消息与文档中的排版令牌；文档段落操作通过真实可聚焦段落进入，不为每段常驻工具栏。

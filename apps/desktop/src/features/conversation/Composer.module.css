@@ -2,16 +2,6 @@
   border-color: var(--input-focus);
   box-shadow: 0 3px 16px #00000005;
 }
-.composerMeta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px;
-  height: 43px;
-  color: var(--secondary);
-  font-size: 14px;
-  line-height: 22px;
-}
 .composer textarea {
   display: block;
   width: 100%;
@@ -176,18 +166,9 @@
   background: var(--surface2);
   border-radius: 8px;
 }
-.contextDialog dl {
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
-  gap: 10px;
-  font-size: 13px;
-  margin: 20px 0;
-}
-.contextDialog dt {
-  color: var(--muted);
-}
-.contextDialog dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
 .references{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0;padding:0;max-height:240px;overflow:auto}.references>li{min-width:0;max-width:100%;background:var(--surface2);border-radius:8px;overflow:hidden}.referenceRow{display:flex;align-items:center;min-width:0;max-width:100%}.reference{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:7px 9px;color:var(--secondary);font:12px/20px var(--th-font);text-align:left;background:none;border:0}.reference>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.referenceRemove,.referenceToggle{flex:none;padding:6px;min-width:28px;background:none;border:0}.referenceSummary{padding:8px 12px;border-top:1px solid var(--line);font:12px/20px var(--th-font);color:var(--secondary)}.referenceSummary p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.referenceSummary button{display:flex;align-items:center;gap:6px;margin-top:6px;padding:2px 0;font-size:12px}.composer>.references{margin:12px 16px 0}.recovery{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:12px/20px var(--th-font);color:var(--muted);margin:8px 16px 0}
+
+.changeRequest{padding:6px 10px 10px}.changeRequest>small{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.changeRequest textarea{box-sizing:border-box;width:100%;min-width:180px;max-width:100%;min-height:52px;resize:vertical;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font:13px/20px var(--th-font)}.changeRequest p{white-space:pre-wrap;margin:4px 0;font-size:12px}
+.pendingHeading{width:100%;font-size:12px;color:var(--muted);padding:4px 0}
+
+.configurationRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.configurationRow>span{color:var(--secondary)}.connectorBadge{display:flex!important;align-items:center;gap:4px!important;padding:2px 6px!important;min-height:28px!important;font-size:11px!important;color:var(--secondary)!important;background:var(--surface2)!important}

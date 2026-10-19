@@ -1,3 +1,6 @@
+import {retainedComposerScopes} from '../../../../packages/demo/browser/showcase-drafts'
+import {visibleArtifacts} from '../../../../packages/demo/showcase-visibility'
+import {rememberResourceScroll} from '../../../../packages/demo/browser/resource-scroll'
 import {conversationInfo,conversationTask} from '../../../../packages/demo/collaboration'
 import {taskStatusLabel} from '../../../../packages/demo/conversation/presentation'
 import {artifactStatusLabel} from '../../../../packages/demo/artifacts/presentation'
@@ -9,6 +12,7 @@ import type { UIProps } from '../framework/ui-face'
 import type { Page,Task,Artifact } from '../../../../packages/demo/model'
 import { readPortableArtifact,runtimeFor,preferredMachine } from '../../../../packages/demo/model'
 import { text,type Word } from '../../../../packages/demo/i18n'
+import {taskCategories,showcaseCapabilities,filterConversations} from '../../../../packages/demo/showcase-catalog'
 import {conversationList,customizeSection,customizeSections,navigationTitle} from '../../../../packages/demo/workspace-navigation'
 export {Sidebar} from './WorkspaceNavigation'
 import css from './Workspace.module.css'
@@ -46,6 +50,8 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
  const previousScope=useRef(previewScope)
  useLayoutEffect(()=>{if(previousScope.current!==previewScope){previousScope.current=previewScope;actions.preview(false);actions.context(false)}},[previewScope,actions])
  const preview=!!artifact&&(route.page==='task'&&!!conversation||route.page==='artifacts')
+ const resourcePositions=useRef(new Map<string,number>())
+ useEffect(()=>{if(workspace.current)return rememberResourceScroll(workspace.current,resourcePositions.current)},[])
  const panelOpen=!!(state.contextOpen&&route.page==='task'||preview&&state.preview)
  const panel=useRef<HTMLElement>(null),returnFocus=useRef<HTMLElement|null>(null),wasOpen=useRef(false)
  const previousContext=useRef(state.contextOpen),previousSource=useRef(state.documentSource?.request)
@@ -90,11 +96,9 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
 }
 function Empty({missing=false,go,t}:Pick<UIProps,'go'|'t'>&{missing?:boolean}){return <div className={css.empty}><Icon name="empty" size={42}/><h2>{t(missing?'missing':'empty')}</h2><Button variant="outline" onClick={()=>go({page:'overview'})}>{t('returnHome')}</Button></div>}
 const conversationDate=new Intl.DateTimeFormat('zh-CN',{month:'numeric',day:'numeric'})
-function ConversationList(props:UIProps){
- const data=props.useData(s=>s),query=props.useStore(s=>s.query).trim().toLocaleLowerCase()
- const items=conversationList(data).filter(item=>item.search.includes(query))
- if(!items.length)return <Empty {...props}/>
- return <div className={css.taskList}>{items.map(item=><button key={item.id} data-conversation-id={item.id} onClick={()=>props.go({page:'task',id:item.latestId})} className={css.taskRow}><div className={css.taskIcon}><Icon name="tasks" size={19}/></div><div className={css.grow}><strong>{item.title}</strong><small>{item.summary}</small></div><span className={css.listMeta}>{item.members.length>1&&<span className={css.participantStack} aria-label={props.t('participants')+' '+item.members.length}>{item.members.slice(0,3).map(member=><i key={member.kind+member.id} title={member.name}>{member.name[0]}</i>)}</span>}{item.updated>0&&<time dateTime={new Date(item.updated).toISOString()}>{conversationDate.format(item.updated)}</time>}{item.task&&['queued','running','failed','cancelled'].includes(item.task.status)&&<StatusTag status={item.task.status} label={taskStatusLabel(item.task)}/>}</span><Icon name="chevron" size={16}/></button>)}</div>
+function ConversationList(props:UIProps&{items:ReturnType<typeof conversationList>}){
+ const {items}=props
+ return <div className={css.taskList}>{items.map(item=><button key={item.id} data-conversation-id={item.id} onClick={()=>props.go({page:'task',id:item.latestId})} className={css.taskRow}><div className={css.taskIcon}><Icon name="tasks" size={19}/></div><div className={css.grow}><strong>{item.title}</strong><small>{item.summary}</small></div><span className={css.listMeta}>{item.example&&<span className={css.exampleTag}>{props.t('exampleRecord')}</span>}{item.category&&<span className={css.categoryLabel}>{props.t(taskCategories.find(c=>c.id===item.category)?.label??'uncategorized')}</span>}{item.members.length>1&&<span className={css.participantStack} aria-label={props.t('participants')+' '+item.members.length}>{item.members.slice(0,3).map(member=><i key={member.kind+member.id} title={member.name}>{member.name[0]}</i>)}</span>}{item.updated>0&&<time dateTime={new Date(item.updated).toISOString()}>{conversationDate.format(item.updated)}</time>}{item.task&&['queued','running','failed','cancelled'].includes(item.task.status)&&<StatusTag status={item.task.status} label={taskStatusLabel(item.task)}/>}</span><Icon name="chevron" size={16}/></button>)}</div>
 }
 function Heading({page,t,subtitle}:{page:Word;subtitle?:Word;t:UIProps['t']}){return <div className={css.heading}><h1>{t(page)}</h1>{subtitle&&<p>{t(subtitle)}</p>}</div>}
 function OverviewPage(props:UIProps){
@@ -106,8 +110,20 @@ function OverviewPage(props:UIProps){
 }
 
 function TasksPage(props:UIProps){
- const view=props.useStore(s=>s)
- return <div className={css.page}><Heading page="tasks" t={props.t}/><div className={css.searchRow}><input id="team-search" placeholder={props.t('searchConversations')} aria-label={props.t('searchConversations')} value={view.query} onChange={e=>props.actions.query(e.target.value)}/></div><ConversationList {...props}/></div>
+ const view=props.useStore(s=>s),data=props.useData(s=>s)
+ const [category,setCategory]=useState(''),[capability,setCapability]=useState('')
+ const items=filterConversations(conversationList(data,retainedComposerScopes(localStorage,view.composers)),{query:view.query,category,capability})
+ const clear=()=>{setCategory('');setCapability('');props.actions.query('')}
+ return <div className={css.page}><Heading page="tasks" t={props.t}/>
+  <div className={css.searchRow}><input id="team-search" placeholder={props.t('searchConversations')} aria-label={props.t('searchConversations')} value={view.query} onChange={e=>props.actions.query(e.target.value)}/></div>
+  <div className={css.conversationFilters}>
+   <Select label={props.t('taskCategory')} value={category} options={[{id:'',label:props.t('allCategories')},...taskCategories.map(c=>({id:c.id,label:props.t(c.label)})),{id:'uncategorized',label:props.t('uncategorized')}]} onChange={setCategory}/>
+   <Select label={props.t('demonstratedCapability')} value={capability} options={[{id:'',label:props.t('allCapabilities')},...showcaseCapabilities.map(c=>({id:c.id,label:props.t(c.label)}))]} onChange={setCapability}/>
+   <span className={css.filterCount} role="status">{items.length} {props.t('conversationResults')}</span>
+   {(category||capability||view.query)&&<button className={css.clearFilters} onClick={clear}>{props.t('clearConversationFilters')}</button>}
+  </div>
+  {items.length?<ConversationList {...props} items={items}/>:<div className={css.empty}><Icon name="search" size={32}/><p>{props.t('noMatchingConversations')}</p>{(category||capability||view.query)&&<Button variant="outline" onClick={clear}>{props.t('clearConversationFilters')}</Button>}</div>}
+ </div>
 }
 export function TaskMain(props:UIProps&PropsRenderSlots<'team.conversation.extension'>){
  const data=props.useData(s=>s),route=props.useRoute(s=>s)
@@ -128,7 +144,7 @@ function ArtifactsPage(props:UIProps){
  const {useData,useRoute,useStore,actions,t,go}=props
  const data=useData(s=>s)
  const [query,setQuery]=useState('')
- const artifacts=data.artifacts.filter(item=>item.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+ const artifacts=visibleArtifacts(data,retainedComposerScopes(localStorage)).filter(item=>item.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
  return <div className={css.page}><Heading page="artifacts" subtitle="artifactsDesc" t={t}/><div className={css.searchRow}><input aria-label={t('searchArtifacts')} placeholder={t('searchArtifacts')} value={query} onChange={event=>setQuery(event.target.value)}/></div>{artifacts.length?<div className={css.grid}>{artifacts.map(artifact=><article className={css.card} key={artifact.id}><div className={css.artThumb} aria-label={artifact.title}><div {...{inert:''}}><ResultPreview artifact={artifact}/></div></div><h2>{artifact.title}</h2><div className={css.row}><span className={css.tag}>v{artifact.version}</span><StatusTag status={artifact.approved?'approved':'succeeded'} label={artifactStatusLabel(artifact)}/></div><div className={css.actions}><Button variant="outline" data-preview-open={artifact.id} onClick={()=>actions.selected(artifact.id)}>{t('open')}</Button><Button onClick={()=>go({page:'task',id:artifact.taskId})}>{t('sourceConversation')}</Button></div></article>)}</div>:<Empty {...props}/>}</div>
 }
 function SettingsPage(props:UIProps){

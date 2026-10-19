@@ -1,0 +1,12 @@
+.outline{position:sticky;top:0;z-index:15;margin:8px 0 24px;background:var(--bg);color:var(--muted);font-size:12px}
+.outline summary{display:list-item;cursor:pointer;padding:8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outline summary small{margin-left:12px;font-weight:400}
+.outline nav{box-sizing:border-box;position:absolute;top:100%;left:0;right:0;z-index:12;max-height:360px;overflow:auto;overscroll-behavior:contain;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--menu-shadow)}
+.outline section{padding:8px 4px;border-bottom:1px solid var(--line)}
+.outline section:last-child{border-bottom:0}
+.outline p{margin:4px 8px;color:var(--muted);line-height:20px}
+.outline button{display:flex;width:100%;gap:8px;align-items:baseline;text-align:left;padding:8px;min-height:36px;font-size:12px;color:var(--secondary);border-radius:6px}
+.outline button:hover,.outline button[aria-current]{background:var(--surface2)}
+.outline strong{font-size:13px;color:var(--text)}
+.outline button small{flex:none;color:var(--muted)}
+.outline button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

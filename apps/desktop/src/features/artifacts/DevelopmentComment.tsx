@@ -7,7 +7,7 @@ import {text as t} from '../../../../../packages/demo/i18n'
 import {Icon} from '../../ui/Icon'
 import css from './Development.module.css'
 
-export function DevelopmentComment({artifact,anchor,state,inputRef,onState,onFeedback,editable}:{editable:boolean;artifact:Artifact;anchor:DevelopmentAnchor;state:DevelopmentViewState;inputRef:RefObject<HTMLTextAreaElement>;onState:(patch:Partial<DevelopmentViewState>)=>void;onFeedback:(anchor:DevelopmentAnchor,content:string)=>Promise<boolean|undefined>}){
+export function DevelopmentComment({artifact,anchor,state,inputRef,onState,onFeedback,editable,onQueue}:{onQueue:(request:string)=>void;editable:boolean;artifact:Artifact;anchor:DevelopmentAnchor;state:DevelopmentViewState;inputRef:RefObject<HTMLTextAreaElement>;onState:(patch:Partial<DevelopmentViewState>)=>void;onFeedback:(anchor:DevelopmentAnchor,content:string)=>Promise<boolean|undefined>}){
  const draft=commentDraft(state)
  const [saving,setSaving]=useState(false),pending=useRef(false),current=useRef(state),alive=useRef(true)
  useLayoutEffect(()=>{current.current=state},[state])
@@ -21,6 +21,7 @@ export function DevelopmentComment({artifact,anchor,state,inputRef,onState,onFee
  return <section className={css.commentEditor} data-testid="development-comment">
   <div><Icon name="activity" size={15}/><strong>{anchorLabel(anchor)}</strong><span>v{artifact.version}</span><button aria-label={t('close')} onClick={()=>onState({anchor:undefined})}><Icon name="close" size={15}/></button></div>
   <textarea readOnly={!editable} ref={inputRef} aria-label={t('devFeedback')} placeholder={t('devFeedbackPlaceholder')} maxLength={2000} value={draft} onChange={e=>onState({commentDrafts:{...state.commentDrafts,[anchor.element]:e.target.value}})}/>
+  {editable&&<Button disabled={saving||!draft.trim()||draft.length>1000} onClick={()=>onQueue(draft)}>{t('queueChange')}</Button>}
   {editable?<Button variant="primary" disabled={saving||!draft.trim()} onClick={()=>void save()}>{t('saveFeedback')}</Button>:<p className={css.statusNote}>{t('devVersionReadonly')}</p>}
  </section>
 }

@@ -1,0 +1,21 @@
+import {useEffect,useRef} from 'react'
+import {bindConversationOutline} from '../../../../../packages/demo/browser/conversation-outline'
+import type {conversationChapters} from '../../../../../packages/demo/conversation/presentation'
+import {text as t} from '../../../../../packages/demo/i18n'
+import css from './ConversationOutline.module.css'
+
+export function ConversationOutline({chapters,activeId,onNavigate}:{chapters:ReturnType<typeof conversationChapters>;activeId?:string;onNavigate:(id:string)=>void}){
+ const menu=useRef<HTMLDetailsElement>(null)
+ useEffect(()=>{if(menu.current)return bindConversationOutline(menu.current)},[])
+ const navigate=(id:string)=>{
+  if(menu.current){menu.current.open=false;menu.current.querySelector('summary')?.focus({preventScroll:true})}
+  onNavigate(id)
+ }
+ return <details ref={menu} className={css.outline} data-testid="project-outline" data-chat-sticky>
+  <summary data-chat-disclosure>{t('projectChapters')}<small>{chapters.find(chapter=>chapter.items.some(item=>item.id===activeId))?.title}</small></summary>
+  <nav aria-label={t('projectChapters')}>{chapters.map(chapter=><section key={chapter.id}>
+   <button onClick={()=>navigate(chapter.id)}><strong>{chapter.title}</strong></button><p>{chapter.summary}</p>
+   {chapter.items.map(item=><button key={item.id} aria-current={item.id===activeId?'location':undefined} onClick={()=>navigate(item.id)}><small>{item.kind}</small><span>{item.title}</span></button>)}
+  </section>)}</nav>
+ </details>
+}

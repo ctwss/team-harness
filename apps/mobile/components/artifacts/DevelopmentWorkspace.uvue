@@ -3,9 +3,9 @@
   <DevelopmentToolbar :stage="display.stage" :state="state??local" :editable="editable" @state="applyState"/>
   <view v-if="busy" class="live-status" role="status"><text>{{t(task?.pausedAt!==undefined?'waitingControl':'devGenerating')}}</text><text>{{t('devPartial')}}</text></view>
   <text v-if="failed" class="disclosure failure">{{t('devFailedHint')}}</text>
-  <scroll-view class="dev-scroll" scroll-y>
+  <scroll-view :data-resource-scroll="artifact.id+':'+mode+':'+overview" :data-resource-focus="source?true:undefined" class="dev-scroll" scroll-y>
    <view class="dev-content"><text class="disclosure">{{t(display.stage==='prototype'?'devPrototypeHint':'devFixtureHint')}}</text>
-    <text v-if="showCode" class="source">{{developmentSource(display)}}</text>
+    <CodePreview v-if="showCode" :content="developmentSource(display)" :source="source"/>
     <view v-else-if="display.stage==='brief'" class="brief"><Icon name="sparkles" :size="28"/><text class="eyebrow">{{t('devScopeTitle')}}</text><text class="title">{{display.name}}</text><text class="description">{{t('devScopeDescription')}}</text><view class="scope"><text>{{t('devScopePages')}}</text><text>{{t('devScopeFlow')}}</text></view><text class="description">{{t('devScopeNote')}}</text><view class="start-options"><button v-for="stage in startStages" :key="stage" role="button" tabindex="0" @keydown="activateWebButton" :disabled="!editable" :class="stage==='design'?'primary':'outline'" @click="advance(stage)">{{t(stage==='design'?'devStartDesign':stage==='prototype'?'devStartPrototype':'devStartBuild')}}</button></view></view>
     <view v-else-if="display.stage==='design'" class="designs"><text class="title">{{t('devCompare')}}</text><text class="description">{{t('devDirectionReady')}}</text><view v-for="d in directions" :key="d.id" class="design-tile" :data-selected="direction===d.id"><view class="design-specimen"><DevelopmentApp :development="{...display,direction:d.id}" :mini="true"/></view><button role="button" tabindex="0" @keydown="activateWebButton" :aria-pressed="direction===d.id" @click="direction=d.id"><text>{{d.number}}</text><view><text class="direction-title">{{t(d.title)}}</text><text class="description">{{t(d.description)}}</text></view><Icon :name="direction===d.id?'check':'plus'" :size="17"/></button></view></view>
     <template v-else>
@@ -14,9 +14,9 @@
      <text v-if="annotating" class="description">{{t('devPickHint')}}</text>
      <template v-if="overview"><view v-for="page in developmentPages" :key="page" class="page-specimen"><text class="page-label">{{t(pageLabel(page,display))}}</text><DevelopmentApp :development="display" :initial-page="page" :mini="true"/></view></template>
      <DevelopmentApp v-else :key="artifact.id+(live?'live':'ready')" :development="display" :state="(state??local).app" @state="app=>applyState({app})" :reveal="(state??local).reveal" :annotating="referencing||annotating&&editable" @pick="pick"/>
-     <view v-if="anchor" class="comment-editor" data-testid="development-comment"><view class="comment-head"><text>{{selectedAnchorLabel}}</text><text>v{{artifact.version}}</text><button role="button" tabindex="0" @keydown="activateWebButton" :aria-label="t('close')" @click="anchor=undefined"><Icon name="close" :size="16"/></button></view><textarea v-if="editable" :focus="!!anchor" :value="draft" @input="draft=$event.detail.value" :aria-label="t('devFeedback')" :placeholder="t('devFeedbackPlaceholder')" :maxlength="2000"/><text v-else class="description">{{draft}}</text><text v-if="!editable" class="description">{{t('devVersionReadonly')}}</text><button v-if="editable" role="button" tabindex="0" @keydown="activateWebButton" class="primary" :disabled="saving||!draft.trim()" @click="save">{{t('saveFeedback')}}</button></view>
+     <view v-if="anchor" class="comment-editor" data-testid="development-comment"><view class="comment-head"><text>{{selectedAnchorLabel}}</text><text>v{{artifact.version}}</text><button role="button" tabindex="0" @keydown="activateWebButton" :aria-label="t('close')" @click="anchor=undefined"><Icon name="close" :size="16"/></button></view><textarea v-if="editable" :focus="!!anchor" :value="draft" @input="draft=$event.detail.value" :aria-label="t('devFeedback')" :placeholder="t('devFeedbackPlaceholder')" :maxlength="2000"/><text v-else class="description">{{draft}}</text><text v-if="!editable" class="description">{{t('devVersionReadonly')}}</text><button role="button" tabindex="0" @keydown="activateWebButton" v-if="editable" class="outline" :disabled="saving||!draft.trim()||draft.length>1000" @click="queueDraft">{{t('queueChange')}}</button><button v-if="editable" role="button" tabindex="0" @keydown="activateWebButton" class="primary" :disabled="saving||!draft.trim()" @click="save">{{t('saveFeedback')}}</button></view>
      <view v-if="changes.length" class="changes"><text class="subheading">{{t('devChanges')}}</text><text v-for="change in changes" :key="change.element">{{change.label}} → {{change.value}}</text></view>
-     <view v-if="comments.length" class="comments"><text class="subheading">{{t('devFeedback')}} · {{comments.length}}</text><view v-for="comment in comments" :key="comment.id"><text class="description">{{comment.anchor?anchorLabel(comment.anchor):t(comment.target)}} · {{t(comment.status==='open'?'openFeedback':comment.status)}}</text><text>{{comment.content}}</text></view><button v-if="editable&&pending.length" role="button" tabindex="0" @keydown="activateWebButton" class="primary" @click="perform({kind:'revise',artifactId:artifact.id})">{{t('devSubmitChanges')}} · {{pending.length}}</button></view>
+     <view v-if="comments.length" class="comments"><text class="subheading">{{t('savedComment')}} · {{comments.length}}</text><view v-for="comment in comments" :key="comment.id"><text class="description">{{comment.anchor?anchorLabel(comment.anchor):t(comment.target)}} · {{t(comment.status==='open'?'openFeedback':comment.status)}}</text><text>{{comment.content}}</text><button role="button" tabindex="0" @keydown="activateWebButton" v-if="editable" class="outline" @click="queue(comment.anchor,comment.content)">{{t('queueChange')}}</button></view><button v-if="editable&&pending.length" role="button" tabindex="0" @keydown="activateWebButton" class="primary" @click="perform({kind:'revise',artifactId:artifact.id})">{{t('devSubmitChanges')}} · {{pending.length}}</button></view>
     </template>
    </view>
   </scroll-view>
@@ -24,6 +24,8 @@
  </view>
 </template>
 <script setup>
+import CodePreview from '../web/CodePreview.vue'
+import type {DocumentRange} from '../../../../packages/demo/artifacts/content'
 import {ref,computed} from 'vue'
 import {developmentViewState,commentDraft,acceptedComment,type DevelopmentViewState} from '../../../../packages/demo/artifacts/view-state'
 import type {Artifact,Task,Snapshot} from '../../../../packages/demo/model'
@@ -34,7 +36,7 @@ import {activateWebButton} from '../../../../packages/demo/web-ui'
 import DevelopmentToolbar from './DevelopmentToolbar.uvue'
 import DevelopmentApp from './DevelopmentApp.uvue'
 import Icon from '../Icon.uvue'
-const props=defineProps<{state?:DevelopmentViewState;artifact:Artifact;task?:Task;data:Snapshot;pinned:boolean;perform:(action:DevelopmentAction)=>Promise<boolean>}>()
+const props=defineProps<{source?:{range:DocumentRange;request:number};queue:(anchor:DevelopmentAnchor|undefined,request:string)=>boolean;state?:DevelopmentViewState;artifact:Artifact;task?:Task;data:Snapshot;pinned:boolean;perform:(action:DevelopmentAction)=>Promise<boolean>}>()
 const emit=defineEmits<{state:[patch:Partial<DevelopmentViewState>];reference:[anchor:DevelopmentAnchor];download:[];share:[]}>()
 const view=computed(()=>developmentWorkspaceView(props.data,props.artifact,props.task,props.pinned))
 const failed=computed(()=>view.value.failed)
@@ -52,6 +54,7 @@ const selectedAnchorLabel=computed(()=>anchor.value?anchorLabel(anchor.value):''
 const changes=computed(()=>developmentChanges(display.value))
 function pick(value:DevelopmentAnchor){if(referencing.value){emit('reference',value);referencing.value=false;return}anchor.value=value}
 function advance(stage:DevelopmentStage){void props.perform({kind:'advance',artifactId:props.artifact.id,taskId:props.task?.id??props.artifact.taskId,command:{stage,direction:direction.value}})}
+function queueDraft(){const selection=anchor.value,content=draft.value;if(selection&&props.queue(selection,content))applyState(acceptedComment(props.state??local.value,selection,content))}
 async function save(){if(!anchor.value||saving.value)return;const selection=anchor.value,content=draft.value;saving.value=true;try{if(await props.perform({kind:'feedback',artifactId:props.artifact.id,anchor:selection,content})){applyState(acceptedComment(props.state??local.value,selection,content))}}finally{saving.value=false}}
 </script>
 <style scoped>

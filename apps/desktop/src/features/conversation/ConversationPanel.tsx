@@ -1,6 +1,7 @@
-import {ImagePreview} from './ImagePreview'
+import {useState} from 'react'
+import {AttachmentPreview} from './AttachmentPreview'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { Artifact, ConversationWork } from '../../../../../packages/demo/model'
+import type { ConversationWork } from '../../../../../packages/demo/model'
 import type {ChatAttachment} from '../../../../../packages/demo/attachments'
 import type { UIProps } from '../../framework/ui-face'
 import type { ConversationDraftAction,ConversationPanelView } from '../../../../../packages/demo/conversation-panels'
@@ -8,7 +9,7 @@ import css from '../../ui/Workspace.module.css'
 
 export type WorkPanelKey = 'details' | 'plan' | 'files' | 'plugin'
 
-export function WorkContent({ panel, work, files, panels, t, onInsert,onGoalStatus }: {
+export function WorkContent({ panel, work, files, panels, t, onInsert,onGoalStatus,onFileOrigin,onUseFile }: {
   panel: WorkPanelKey
   work?: ConversationWork
   files: ChatAttachment[]
@@ -16,8 +17,11 @@ export function WorkContent({ panel, work, files, panels, t, onInsert,onGoalStat
   t: UIProps['t']
   onInsert: (action: ConversationDraftAction) => void
   onGoalStatus:()=>void
+  onFileOrigin:(file:ChatAttachment)=>void
+  onUseFile:(file:ChatAttachment)=>void
 }) {
-  return <div className={css.previewContent} data-testid="conversation-work-panel">
+  const [file,setFile]=useState<ChatAttachment>()
+  return <div className={css.previewContent} data-resource-scroll={'context:'+(work?.rootTaskId??files.map(file=>file.id).join(','))+':'+panel} data-testid="conversation-work-panel">
     {panel === 'plan' && <section className={css.workPanel}>
       {work?.goal&&<><h2>{t('goal')}</h2><p>{work.goal.title}</p><small>{t(work.goal.status==='active'?'goalActive':work.goal.status==='paused'?'goalPaused':'goalComplete')}</small>{work.goal.status!=='complete'&&<Button variant="outline" onClick={onGoalStatus}>{t(work.goal.status==='paused'?'goalResume':'goalPause')}</Button>}</>}
       <h2>{t('plan')}</h2>
@@ -28,13 +32,13 @@ export function WorkContent({ panel, work, files, panels, t, onInsert,onGoalStat
       </> : <p>{t('noPlan')}</p>}
     </section>}
     {panel === 'files' && <section className={css.workPanel}>
-      <h2>{t('files')}</h2>
-      {files.length ? <ul>{files.map(file => <li key={file.id}><strong>{file.name}</strong><small>{file.type} · {Math.ceil(file.size / 1024)} KB</small>{file.type.startsWith('image/')?<ImagePreview file={file}/>:file.excerpt&&<p>{file.excerpt.slice(0,400)}</p>}</li>)}</ul> : <p>{t('noFiles')}</p>}
+      {files.length ? <ul className={css.contextFiles}>{files.map(file => <li key={file.id}><button data-context-file-open={file.id} onClick={()=>setFile(file)}><strong>{file.name}</strong><small>{file.type} · {Math.ceil(file.size / 1024)} KB</small></button><div><Button onClick={()=>onFileOrigin(file)}>{t('attachmentOrigin')}</Button><Button onClick={()=>onUseFile(file)}>{t('useAttachment')}</Button></div></li>)}</ul> : <p>{t('noFiles')}</p>}
     </section>}
     {panel === 'plugin' && <section className={css.workPanel}>
-      <h2>{t('plugin')}</h2>{panels.map(view=><div className={css.pluginCard} key={view.id}><strong>{view.title}</strong><p>{view.description}</p><span>{view.subject} · {view.status}</span>
+      {panels.map(view=><div className={css.pluginCard} key={view.id}><strong>{view.title}</strong><p>{view.description}</p><span>{view.subject} · {view.status}</span>
         {view.actions.map(action=><Button key={action.intent.reference.id} variant="primary" onClick={()=>onInsert(action)}>{action.label}</Button>)}
       </div>)}
     </section>}
+    {file&&<AttachmentPreview file={file} onClose={()=>setFile(undefined)}/>}
   </div>
 }
