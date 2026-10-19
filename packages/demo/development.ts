@@ -6,6 +6,8 @@ export type DirectionId = 'clear'|'warm'|'night'
 export type DevelopmentPage = 'home'|'topics'|'history'
 export interface DevelopmentTurn {
  stage:DevelopmentStage
+ /** Fixed behavior of this delivered family preview; absent on legacy fixtures. */
+ familyRelease?:1|2|3
  name:string
  direction:DirectionId
  changes:Partial<Record<DevelopmentElement,string>>
@@ -32,7 +34,7 @@ export const isDevelopmentAnchor=(value:unknown):value is DevelopmentAnchor=>!!v
 export function isDevelopmentTurn(value:unknown):value is DevelopmentTurn {
  if(!value||typeof value!=='object')return false
  const v=value as Partial<DevelopmentTurn>
- return developmentStages.includes(v.stage as DevelopmentStage)&&typeof v.name==='string'&&v.name.length>0&&v.name.length<=60&&directions.some(d=>d.id===v.direction)&&!!v.changes&&typeof v.changes==='object'&&!Array.isArray(v.changes)&&Object.entries(v.changes).every(([key,text])=>elements.some(a=>a.element===key)&&typeof text==='string'&&text.length<=100)
+ return (v.familyRelease===undefined||[1,2,3].includes(v.familyRelease))&&developmentStages.includes(v.stage as DevelopmentStage)&&typeof v.name==='string'&&v.name.length>0&&v.name.length<=60&&directions.some(d=>d.id===v.direction)&&!!v.changes&&typeof v.changes==='object'&&!Array.isArray(v.changes)&&Object.entries(v.changes).every(([key,text])=>elements.some(a=>a.element===key)&&typeof text==='string'&&text.length<=100)
 }
 
 /** Only software creation requests enter this scenario. Ordinary conversation keeps its existing route. */
@@ -62,18 +64,21 @@ export function developmentTask(data:Snapshot,task:Task):Task|undefined {
  return undefined
 }
 export function developmentArtifact(data:Snapshot,task:Task):Artifact|undefined {
+ let fallback:Artifact|undefined
  let current:Task|undefined=task
  const seen=new Set<string>()
  while(current&&!seen.has(current.id)){
   seen.add(current.id)
   const artifact=data.artifacts.find(a=>a.id===current?.artifactId)
-  if(artifact)return artifact
+  if(artifact?.development)return artifact
+  fallback??=artifact
   current=data.tasks.find(t=>t.id===current?.parentTaskId)
  }
- return undefined
+ return fallback
 }
 export function developmentValue(dev:DevelopmentTurn,element:DevelopmentElement):string {
  if(dev.changes[element])return dev.changes[element]!
+ if(element==='home.action'&&dev.familyRelease)return t('familyConfirm')
  const family=dev.name===t('devFamilyName'),site=dev.name===t('devSiteName')
  return t(element==='home.title'?family?'devFamilyHeading':site?'devSiteHeading':'devNotesHeading':element==='home.action'?family?'devFamilyAction':site?'devSiteAction':'devNotesAction':element==='topics.title'?family?'devTopicHeading':pageLabel('topics',dev):'devHistoryHeading')
 }
@@ -98,7 +103,7 @@ export function developmentTodos(stage:DevelopmentStage,complete:boolean){
  return developmentPlan().map((title,index)=>({title,status:(index<(stage==='brief'?0:stage==='design'?1:2)||index===2&&stage==='build'&&complete?'done':'active') as 'done'|'active'}))
 }
 export function developmentSource(dev:DevelopmentTurn):string {
- return '// '+t('devSourceNote')+'\nexport const app = '+JSON.stringify({name:dev.name,direction:dev.direction,pages:developmentPages.map(id=>({id,title:id==='home'?developmentValue(dev,'home.title'):t(pageLabel(id,dev))})),changes:dev.changes},null,2)
+ return '// '+t('devSourceNote')+'\nexport const app = '+JSON.stringify({name:dev.name,direction:dev.direction,pages:developmentPages.map(id=>({id,title:id==='home'?developmentValue(dev,'home.title'):t(pageLabel(id,dev))})),changes:dev.changes,...(dev.familyRelease?{familyRelease:dev.familyRelease}:{})},null,2)
 }
 
 export interface DemoItem {id:string;title:string;detail:string;symbol:string}

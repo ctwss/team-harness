@@ -1,13 +1,17 @@
-import {validReferences,resolveReferences,type ContextReference,type ConversationIntent} from './conversation/context'
-import {conversationScope,conversationTask,conversationInfo,resolveRecipient,draftDelegations,type Conversation,type Author,type Delegation} from './collaboration'
+import {seed} from './seed'
+export {seed} from './seed'
+import {referencePrompt,validReferences,resolveReferences,type ContextReference,type ConversationIntent} from './conversation/context'
+import {conversationScope,conversationTask,conversationInfo,recoverySuccessor,resolveRecipient,draftDelegations,type Conversation,type Author,type Delegation} from './collaboration'
 import {validateConnectorInput,validAppConnections,validConnectorUses,enabledConnections,connectorDefinitions,type AppConnection,type ConnectorInput,type ConnectorUse} from './connectors'
 import {validateAttachments,type ChatAttachment} from './attachments'
 import {streamedAnswer} from './mock/replies'
 import {conversationTasks} from './conversation/queries'
-import {isCurrentArtifact} from './artifacts/queries'
+import {isCurrentArtifact,developmentDecisionTask} from './artifacts/queries'
 import { text, type Word } from './i18n'
 import {appendShowcaseHistory} from './showcase'
-import {initialDevelopment,isDevelopmentTurn,isDevelopmentAnchor,nextDevelopment,developmentPrompt,developmentArtifact,developmentTask,developmentPlan,developmentTodos,revisedDevelopment,anchorLabel,developmentSource,type DevelopmentTurn,type DevelopmentCommand,type DevelopmentAnchor} from './development'
+import {hiddenDefaultConversations} from './showcase-visibility'
+import {SHOWCASE_CATALOG_VERSION} from './showcase-catalog'
+import {initialDevelopment,isDevelopmentTurn,isDevelopmentAnchor,nextDevelopment,developmentPrompt,developmentArtifact,developmentTask,developmentPlan,developmentTodos,revisedDevelopment,anchorLabel,type DevelopmentTurn,type DevelopmentCommand,type DevelopmentAnchor} from './development'
 export const engines=['DSH','Codex','Claude Code'] as const
 export type Engine=typeof engines[number]
 export interface Runtime {id:string;machineId:string;provider:Engine;version:string;state:'ready'|'login-required'|'not-installed'}
@@ -17,7 +21,8 @@ export type Status = 'queued'|'running'|'succeeded'|'failed'|'cancelled'|'approv
 export interface Bot { id:string; name:string; role:string; provider:string; color:string; enabled:boolean; capabilities:string[]; defaultMachineId:string; collaborators:string[]; responsibility:string; memory:string }
 export interface Machine { id:string; name:string; host:string; link:'local'|'remote'; system:string; location:string; connected:boolean; path:string; cpu:number; memory:string; connectionError:boolean; control:'idle'|'requested'|'human' }
 export type ChatEventStatus=Status|'waitingControl'
-export interface Task { references?:ContextReference[]; conversationId?:string; delegations?:Delegation[]; connectors?:ConnectorUse[]; output?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; title:string; prompt:string; botId:string; machineId:string; runtimeId?:string; status:Status; started:number; step:number; attempt:number; failFirst:boolean; chatOnly?:boolean; events?:{status:ChatEventStatus;at:number}[]; artifactId?:string; parentTaskId?:string; previousArtifactId?:string; feedbackIds?:string[]; pausedAt?:number; answer?:string; attachments?:ChatAttachment[] }
+export interface ProjectMilestone {title:string;summary:string;plan?:NonNullable<ConversationWork['plan']>}
+export interface Task { recoveryOf?:string; initiator?:Author;dependsOn?:string[];milestone?:ProjectMilestone; references?:ContextReference[]; conversationId?:string; delegations?:Delegation[]; connectors?:ConnectorUse[]; output?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; title:string; prompt:string; botId:string; machineId:string; runtimeId?:string; status:Status; started:number; step:number; attempt:number; failFirst:boolean; chatOnly?:boolean; events?:{status:ChatEventStatus;at:number}[]; artifactId?:string; parentTaskId?:string; previousArtifactId?:string; feedbackIds?:string[]; pausedAt?:number; answer?:string; attachments?:ChatAttachment[] }
 export interface ConversationWork {rootTaskId:string;goal?:{title:string;status:'active'|'paused'|'complete'};plan?:{revision:number;summary:string;items:string[]};todos:{title:string;status:'active'|'done'}[]}
 export interface Artifact { references?:ContextReference[]; kind?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; taskId:string; title:string; version:number; approved:boolean; content:string; created:number; previousArtifactId?:string; presentation?:{headline:string;action:string;summary:string} }
 export interface Feedback {anchor?:DevelopmentAnchor; id:string; artifactId:string; target:FeedbackTarget; content:string; status:'open'|'submitted'|'resolved'; created:number; revisionTaskId?:string}
@@ -26,9 +31,14 @@ export const feedbackTargets:FeedbackTarget[]=['hero','action','layout','code']
 export interface Share { id:string; artifact:Artifact; revoked:boolean }
 export interface Message { references?:ContextReference[]; conversationId?:string; authorRef?:Author; recipient?:Author; attachments?:ChatAttachment[]; id:string; author:string; content:string; created:number; taskId?:string }
 export interface Resource { id:string; name:string; kind:string; region:string; status:'ready'|'preparing'; load:number; acceptedAt?:number }
-export interface Snapshot { showcaseInitialized?:boolean; conversations:Conversation[]; appConnections:AppConnection[]; schema:1; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
+export interface Snapshot { showcaseCatalogVersion?:number; showcaseInitialized?:boolean; conversations:Conversation[]; appConnections:AppConnection[]; schema:1; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
 export interface StoragePort { getItem(key:string):string|null; setItem(key:string,value:string):void }
 export const STORAGE_KEY='team-harness.demo.v1'
+function validMilestone(value:unknown):value is ProjectMilestone {
+ if(!value||typeof value!=='object')return false
+ const v=value as Partial<ProjectMilestone>,plan=v.plan
+ return typeof v.title==='string'&&v.title.length>0&&v.title.length<=100&&typeof v.summary==='string'&&v.summary.length<=600&&(plan===undefined||!!plan&&Number.isSafeInteger(plan.revision)&&plan.revision>0&&typeof plan.summary==='string'&&Array.isArray(plan.items)&&plan.items.every(item=>typeof item==='string'))
+}
 function discussionRequest(prompt:string):boolean {return /^(?:测试|test|\d+)[。.!！]*$|[？?]$|^(你好|hi\b|hello\b|谢谢|解释|介绍|说明|为什么|如何|怎么|讨论|聊聊|分析)/i.test(prompt.trim().replace(/^@[^\s，,:：]+[\s，,:：]+/,'').replace(/^请/,''))}
 function draftWork(prompt:string):{summary:string;items:string[];todo:string}|undefined {
  const subject=prompt.slice(0,100)
@@ -60,7 +70,8 @@ export function preferredMachine(data:Snapshot,botId:string):string {
 export {isCurrentArtifact,artifactVersions} from './artifacts/queries'
 export function safelyNeedsReview(data:Snapshot,task:Task):boolean {const artifact=data.artifacts.find(a=>a.id===task.artifactId);return !!artifact?.reviewRequired&&!artifact.approved}
 export function pendingTasks(data:Snapshot):Task[]{
- return data.tasks.filter(task=>task.status==='failed'||safelyNeedsReview(data,task)&&task.status==='succeeded'&&!data.tasks.some(child=>child.previousArtifactId===task.artifactId&&task.artifactId))
+ const hidden=hiddenDefaultConversations(data)
+ return data.tasks.filter(task=>!hidden.has(conversationScope(data,task.id))&&(task.status==='failed'&&!recoverySuccessor(data,task.id)||safelyNeedsReview(data,task)&&task.status==='succeeded'&&!data.tasks.some(child=>child.previousArtifactId===task.artifactId&&task.artifactId)))
 }
 export function readPortableArtifact(payload:string|undefined):Artifact|undefined {
  if(!payload||payload.length>16000)return undefined
@@ -77,39 +88,7 @@ export function readPortableArtifact(payload:string|undefined):Artifact|undefine
  if(presentation!==undefined&&(!presentation||typeof presentation!=='object'||!['headline','action','summary'].every(k=>typeof Reflect.get(presentation,k)==='string')))return undefined
  return {...(references?{references}:{}),kind:kind as Artifact['kind'],reviewRequired:reviewRequired as boolean|undefined,development:development as DevelopmentTurn|undefined,presentation:presentation as Artifact['presentation'],id:value.id,taskId:value.taskId,title:value.title,content:value.content,version:value.version,approved:value.approved,created:value.created}
 }
-export function seed():Snapshot {
- const taskId='task-demo'
- return {conversations:[],schema:1,revision:0,theme:'light',notice:'',appConnections:[],
-  bots:[
-   {id:'designer',name:'Aria',role:'产品与设计',provider:'DSH',color:'#7969d5',enabled:true,defaultMachineId:'workstation',collaborators:['developer','reviewer'],responsibility:'梳理需求、设计信息层级，将确认后的方案交给 Nova。',memory:'记得团队偏好：清晰留白、暖灰配色，先设计再实施。',capabilities:['设计方案','任务交接','成果说明']},
-   {id:'developer',name:'Nova',role:'前端开发',provider:'Codex',color:'#487baa',enabled:true,defaultMachineId:'remote',collaborators:['designer','reviewer'],responsibility:'根据设计实现页面，提交可预览版本并处理审核反馈。',memory:'沿用项目组件和样式规范，每轮修改保留成果版本。',capabilities:['代码实施','成果预览','失败重试']},
-   {id:'reviewer',name:'Atlas',role:'代码与交付审核',provider:'Claude Code',color:'#38846c',enabled:true,defaultMachineId:'workstation',collaborators:['designer','developer'],responsibility:'检查交互、变更和交付说明，将问题批注交回负责人。',memory:'优先检查关键交互、窄屏布局和成果版本一致性。',capabilities:['检查变更','审核建议','交接']},
-  ],
-  machines:[
-   {id:'workstation',name:'开发工作站',host:'shanghai-dev.local',link:'local',system:'Ubuntu 24.04',location:'本地 · 上海',connected:true,path:'/workspace/starlight',cpu:28,memory:'4.2 / 16 GB',connectionError:false,control:'idle'},
-   {id:'remote',name:'远程构建机',host:'hk-dev.example',link:'remote',system:'Linux · ARM64',location:'远程 · 香港',connected:true,path:'/workspaces/starlight',cpu:16,memory:'2.1 / 8 GB',connectionError:false,control:'idle'},
-   {id:'sandbox',name:'隔离预览环境',host:'preview.example',link:'remote',system:'Linux · x64',location:'测试环境',connected:false,path:'/preview/starlight',cpu:0,memory:'0 / 4 GB',connectionError:false,control:'idle'},
-  ],
-  runtimes:[
-   {id:'runtime-local-dsh',machineId:'workstation',provider:'DSH',version:'演示环境',state:'ready'},
-   {id:'runtime-local-codex',machineId:'workstation',provider:'Codex',version:'演示环境',state:'ready'},
-   {id:'runtime-local-claude',machineId:'workstation',provider:'Claude Code',version:'演示环境',state:'ready'},
-   {id:'runtime-remote-codex',machineId:'remote',provider:'Codex',version:'演示环境',state:'ready'},
-   {id:'runtime-remote-claude',machineId:'remote',provider:'Claude Code',version:'演示环境',state:'login-required'},
-   {id:'runtime-sandbox-dsh',machineId:'sandbox',provider:'DSH',version:'未检测到',state:'not-installed'},
-   {id:'runtime-sandbox-codex',machineId:'sandbox',provider:'Codex',version:'演示环境',state:'ready'},
-  ],
-  tasks:[{reviewRequired:true,output:'website',id:taskId,title:'设计并实现星河产品官网',prompt:'设计一页清晰的产品官网，包含价值说明、团队协作和开始使用入口。',botId:'developer',machineId:'workstation',runtimeId:'runtime-local-codex',status:'succeeded',started:0,step:4,attempt:1,failFirst:false,events:[{status:'succeeded',at:0}],artifactId:'artifact-demo'}],
-  conversationWork:[{rootTaskId:taskId,goal:{title:'设计并实现星河产品官网',status:'complete'},plan:{revision:1,summary:'围绕产品官网形成可预览成果',items:['整理页面内容与信息层级','实现页面并检查关键交互']},todos:[{title:'交付官网预览',status:'done'}]}],
-  artifacts:[{kind:'website',reviewRequired:true,id:'artifact-demo',taskId,title:'星河产品官网',version:1,approved:false,content:'设计与实施说明：导航、价值说明、团队协作与开始使用入口。成果为本地静态演示，不包含真实发布。',created:0,presentation:{headline:'星河产品官网',action:text('previewAction'),summary:text('previewSub')}}],
-  resources:[
-   {id:'app',name:'starlight-preview',kind:'预览应用',region:'开发环境',status:'ready',load:22},
-   {id:'storage',name:'team-artifacts',kind:'对象存储',region:'演示资源',status:'ready',load:14},
-   {id:'queue',name:'team-execution',kind:'执行队列',region:'演示资源',status:'ready',load:8},
-  ],
-  messages:[{id:'message-seed',author:'Aria',content:'官网的设计与实施版本已准备好。@Atlas 请检查交互与交付说明。',created:0},{id:'message-seed-human',author:'李明',authorRef:{id:'member-liming',name:'李明',kind:'human'},content:'先确认整体方向，再细化页面。',created:0}],
-  shares:[],feedback:[]}
-}
+
 function isSnapshot(value:unknown):value is Snapshot {
  if(!value || typeof value!=='object')return false
  return 'schema' in value && value.schema===1 && 'revision' in value && typeof value.revision==='number' &&
@@ -138,9 +117,10 @@ export class DemoModel {
  /** A persisted marker preserves an intentional empty reset and edited sample history. */
  private load():Snapshot {
   const next=this.read()??seed()
-  if(this.historyExamples&&!next.showcaseInitialized){
+  if(this.historyExamples&&(!next.showcaseInitialized||(next.showcaseCatalogVersion??0)<SHOWCASE_CATALOG_VERSION&&next.conversations.some(c=>c.id.startsWith('showcase-')||c.id.startsWith('example-')))){
+   // Add the new catalog without rewriting legacy fixture bodies or user continuations.
    appendShowcaseHistory(next,this.now())
-   next.showcaseInitialized=true;next.revision++
+   next.showcaseInitialized=true;next.showcaseCatalogVersion=SHOWCASE_CATALOG_VERSION;next.revision++
    this.storage.setItem(STORAGE_KEY,JSON.stringify(next))
   }
   return next
@@ -154,6 +134,7 @@ export class DemoModel {
   const restored=parsed
   // Extend schema 1 additively so existing demo data is preserved.
   if(restored.showcaseInitialized!==undefined&&typeof restored.showcaseInitialized!=='boolean')throw new Error(text('schemaError'))
+  if(restored.showcaseCatalogVersion!==undefined&&(!Number.isInteger(restored.showcaseCatalogVersion)||restored.showcaseCatalogVersion<1||restored.showcaseCatalogVersion>SHOWCASE_CATALOG_VERSION))throw new Error(text('schemaError'))
   const defaults=seed()
   restored.conversations??=[]
   if(!Array.isArray(restored.conversations)||restored.conversations.some(c=>!c||typeof c.id!=='string'||!c.id||typeof c.title!=='string'||typeof c.coordinatorId!=='string')||new Set(restored.conversations.map(c=>c.id)).size!==restored.conversations.length)throw new Error(text('schemaError'))
@@ -173,6 +154,9 @@ export class DemoModel {
   for(const task of restored.tasks)task.runtimeId??=runtimeFor(restored,task.botId,task.machineId)?.id
   for(const task of restored.tasks){
    if(task.conversationId!==undefined&&typeof task.conversationId!=='string'||task.delegations!==undefined&&(!Array.isArray(task.delegations)||task.delegations.some(d=>!d||typeof d.botId!=='string'||typeof d.assignment!=='string')))throw new Error(text('schemaError'))
+   if(task.initiator!==undefined&&!validAuthor(task.initiator)||task.dependsOn!==undefined&&(!Array.isArray(task.dependsOn)||new Set(task.dependsOn).size!==task.dependsOn.length||task.dependsOn.some(id=>typeof id!=='string'||id===task.id||!restored.tasks.some(source=>source.id===id&&conversationScope(restored,source.id)===conversationScope(restored,task.id)))))throw new Error(text('schemaError'))
+   if(task.recoveryOf!==undefined&&(typeof task.recoveryOf!=='string'||!conversationTasks(restored,task.id).some(source=>source.id===task.recoveryOf&&source.id!==task.id)))throw new Error(text('schemaError'))
+   if(task.milestone!==undefined&&!validMilestone(task.milestone))throw new Error(text('schemaError'))
    if(task.development!==undefined&&!isDevelopmentTurn(task.development))throw new Error(text('schemaError'))
    if(task.answer!==undefined&&typeof task.answer!=='string')throw new Error(text('schemaError'))
    if(task.output!==undefined&&!['document','website'].includes(task.output)||task.reviewRequired!==undefined&&typeof task.reviewRequired!=='boolean')throw new Error(text('schemaError'))
@@ -182,6 +166,9 @@ export class DemoModel {
    if(task.attachments!==undefined)validateAttachments(task.attachments)
    if(task.connectors!==undefined&&!validConnectorUses(task.connectors))throw new Error(text('schemaError'))
   }
+  const complete=new Set<string>(),visiting=new Set<string>(),taskMap=new Map(restored.tasks.map(task=>[task.id,task]))
+  const visitDependency=(id:string):boolean=>{if(complete.has(id))return true;if(visiting.has(id))return false;visiting.add(id);if(!(taskMap.get(id)?.dependsOn??[]).every(visitDependency))return false;visiting.delete(id);complete.add(id);return true}
+  if(!restored.tasks.every(task=>visitDependency(task.id)))throw new Error(text('schemaError'))
   for(const artifact of restored.artifacts)if(artifact.kind!==undefined&&!['document','website'].includes(artifact.kind)||artifact.reviewRequired!==undefined&&typeof artifact.reviewRequired!=='boolean')throw new Error(text('schemaError'))
   restored.feedback??=[]
   if(restored.conversationWork===undefined){const demo=restored.tasks.find(task=>task.id==='task-demo');restored.conversationWork=demo?[{...defaults.conversationWork[0],goal:{title:demo.title,status:['succeeded','approved'].includes(demo.status)?'complete' as const:'active' as const}}]:[]}
@@ -244,6 +231,7 @@ export class DemoModel {
   const info=scope?conversationInfo(this.state,scope):undefined
   if(scope&&!info)throw new Error(text('missing'))
   resolveReferences(this.state,scope,references)
+  prompt=referencePrompt(prompt,references)
   const recipient=resolveRecipient(this.state,prompt,info?.coordinatorId??botId)
   if(recipient.kind==='unknown')throw new Error(text('recipientUnknown'))
   if(recipient.kind==='human'){
@@ -280,7 +268,7 @@ export class DemoModel {
   if(!task)throw new Error(text('missing'))
   if(['queued','running'].includes(task.status))throw new Error(text('taskBusy'))
   const targets=resolveReferences(this.state,id,references)
-  const modifying=!!references.length&&!discussionRequest(prompt)&&/(修改|改为|改成|改叫|替换|缩短|调整|优化|完善|继续开发|重新|增[加添]|删除|去掉|保留|换成)/.test(prompt)
+  const modifying=references.some(ref=>!!ref.request?.trim())||!!references.length&&!discussionRequest(prompt)&&/(修改|改为|改成|改叫|替换|缩短|调整|优化|完善|继续开发|重新|增[加添]|删除|去掉|保留|换成)/.test(prompt)
   if(modifying&&new Set(targets.map(a=>a.id)).size!==1)throw new Error(text('referenceInvalid'))
   const artifact=modifying?targets[0]:developmentArtifact(this.state,task)
   const source=developmentTask(this.state,task)
@@ -290,7 +278,7 @@ export class DemoModel {
    const stage=/原型/.test(prompt)?'prototype':/开始开发|继续开发|直接开发/.test(prompt)?'build':/设计方向|设计方案/.test(prompt)?'design':development.stage
    development=nextDevelopment(development,{stage})
    if(!modifying&&(artifact?!isCurrentArtifact(this.state,artifact):!source||!['failed','cancelled'].includes(source.status)))throw new Error(text('devDecisionExpired'))
-   if(modifying)development=revisedDevelopment(development,references.filter(ref=>ref.anchor).map(ref=>({id:ref.id,artifactId:ref.artifactId,target:'layout',anchor:ref.anchor,content:prompt,status:'open',created:this.now()})))
+   if(modifying)development=revisedDevelopment(development,references.filter(ref=>ref.anchor).map(ref=>({id:ref.id,artifactId:ref.artifactId,target:'layout',anchor:ref.anchor,content:ref.request?.trim()||prompt,status:'open',created:this.now()})))
   }else development=undefined
   const responder=botId??task.botId,machine=responder===task.botId?task.machineId:preferredMachine(this.state,responder)
   return this.create(prompt,responder,machine,false,{...(references.length?{references}:{}),conversationId:task.conversationId,parentTaskId:id,previousArtifactId:discussion?undefined:modifying?artifact?.id:development?artifact?.id:[...conversationTasks(this.state,id)].reverse().find(t=>t.artifactId)?.artifactId,...(development?{development,feedbackIds:this.continuationFeedback(source)}:{}),...(discussion?{chatOnly:true}:{})},attachments,connectorIds)
@@ -314,7 +302,7 @@ export class DemoModel {
   const prompt=developmentPrompt(current,command)
   const prior=this.state.tasks.find(t=>t.parentTaskId===id&&t.development&&t.prompt===prompt)
   if(prior)return prior.id
-  if(artifact?!isCurrentArtifact(this.state,artifact):!source||!['failed','cancelled'].includes(source.status))throw new Error(text('devDecisionExpired'))
+  if(artifact?(!isCurrentArtifact(this.state,artifact)||!!developmentDecisionTask(this.state,artifact)):!source||!['failed','cancelled'].includes(source.status))throw new Error(text('devDecisionExpired'))
   return this.create(prompt,task.botId,task.machineId,false,{conversationId:task.conversationId,parentTaskId:id,previousArtifactId:artifact?.id,development,feedbackIds:this.continuationFeedback(source)})
  }
  private continuationFeedback(task:Task|undefined):string[]|undefined {
@@ -397,7 +385,7 @@ export class DemoModel {
  }
  async revoke(id:string){this.update(s=>{const share=s.shares.find(g=>g.id===id);if(share)share.revoked=true},text('toastRevoked'))}
  async theme(theme:'light'|'dark'){this.update(s=>{s.theme=theme},text('toastSaved'))}
- async reset(empty=false){const next=seed();if(empty){next.conversations=[];next.tasks=[];next.conversationWork=[];next.artifacts=[];next.messages=[];next.shares=[];next.feedback=[]}else if(this.historyExamples)appendShowcaseHistory(next,this.now());next.showcaseInitialized=true;this.storage.setItem(STORAGE_KEY,JSON.stringify(next));this.state=next;this.emit()}
+ async reset(empty=false){const next=seed();if(empty){next.conversations=[];next.tasks=[];next.conversationWork=[];next.artifacts=[];next.messages=[];next.shares=[];next.feedback=[]}else if(this.historyExamples)appendShowcaseHistory(next,this.now());next.showcaseInitialized=true;next.showcaseCatalogVersion=SHOWCASE_CATALOG_VERSION;this.storage.setItem(STORAGE_KEY,JSON.stringify(next));this.state=next;this.emit()}
  advance(){
   if(this.disposed)return
   const latest=this.read()??this.state
@@ -432,10 +420,5 @@ export class DemoModel {
   })
  }
  dispose(){this.disposed=true;if(this.interval)clearInterval(this.interval);if(this.onStorage&&typeof window!=='undefined')window.removeEventListener('storage',this.onStorage);this.listeners.clear()}
-}
-export function downloadArtifact(artifact:Artifact):void {
- const url=URL.createObjectURL(new Blob(['# '+artifact.title+'\n\n'+artifact.content+(artifact.development?'\n\n```js\n'+developmentSource(artifact.development)+'\n```':'')],{type:'text/markdown;charset=utf-8'}))
- const link=document.createElement('a');link.href=url;link.download='team-harness-'+artifact.id+'.md';link.click()
- setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 

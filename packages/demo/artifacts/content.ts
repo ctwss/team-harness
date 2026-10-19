@@ -1,6 +1,13 @@
 import type {Artifact,Snapshot} from '../model'
 import {developmentSource} from '../development'
 export interface DocumentRange {start:number;end:number}
+export function artifactText(artifact:Artifact):string{return artifact.development?developmentSource(artifact.development):artifact.content}
+export function lineRange(content:string,line:number):DocumentRange|undefined{
+ if(!Number.isSafeInteger(line)||line<1)return undefined
+ const rows=content.split('\n');if(line>rows.length||!rows[line-1].trim())return undefined
+ const start=rows.slice(0,line-1).reduce((offset,row)=>offset+row.length+1,0)
+ return {start,end:start+Math.min(rows[line-1].length,600)}
+}
 export function documentBlocks(content:string):{text:string;range:DocumentRange}[]{
  const blocks:{text:string;range:DocumentRange}[]=[]
  // Keep fenced blocks together, including blank lines in code examples.
@@ -23,6 +30,17 @@ export function contentDiff(before:string,after:string):{lines:DiffLine[];trunca
 export function artifactComparison(data:Snapshot,artifact:Artifact){
  const previous=data.artifacts.find(a=>a.id===artifact.previousArtifactId)
  if(!previous)return undefined
- const value=(a:Artifact)=>a.development?developmentSource(a.development):a.content
- return {previous,...contentDiff(value(previous),value(artifact))}
+ return {previous,current:artifact,...contentDiff(artifactText(previous),artifactText(artifact))}
+}
+
+export type DiffRow={kind:'line';line:DiffLine;index:number}|{kind:'gap';count:number;index:number}
+/** Keep change-adjacent context and original line identities for fixed-version references. */
+export function diffRows(lines:readonly DiffLine[],all=false):DiffRow[]{
+ const changed=lines.flatMap((line,index)=>line.kind==='same'?[]:[index])
+ if(all||!changed.length)return lines.map((line,index)=>({kind:'line',line,index}))
+ const keep=new Set<number>()
+ for(const index of changed)for(let i=Math.max(0,index-2);i<=Math.min(lines.length-1,index+2);i++)keep.add(i)
+ const rows:DiffRow[]=[]
+ for(let i=0;i<lines.length;){if(keep.has(i)){rows.push({kind:'line',line:lines[i],index:i});i++}else{const start=i;while(i<lines.length&&!keep.has(i))i++;rows.push({kind:'gap',count:i-start,index:start})}}
+ return rows
 }

@@ -1,5 +1,5 @@
 import type {Artifact,Snapshot,Task} from '../model'
-import {isCurrentArtifact} from './queries'
+import {isCurrentArtifact,developmentDecisionTask} from './queries'
 import {stageLabel} from '../development'
 import type {Word} from '../i18n'
 
@@ -25,7 +25,7 @@ export function developmentWorkspaceView(data:Snapshot,artifact:Artifact,task:Ta
  const feedback=data.feedback.filter(comment=>comment.artifactId===artifact.id)
  const pending=feedback.filter(comment=>comment.status==='open')
  const submitted=feedback.some(comment=>!!comment.revisionTaskId)
- const canAdvance=isCurrentArtifact(data,artifact)&&!artifact.approved&&!busy
+ const canAdvance=isCurrentArtifact(data,artifact)&&!developmentDecisionTask(data,artifact)&&!artifact.approved&&!busy
  return {busy,generating,live,display,feedback,pending,canAdvance,canAnnotate:canAdvance&&!submitted,
   failed:!pinned&&!!task&&['failed','cancelled'].includes(task.status)}
 }

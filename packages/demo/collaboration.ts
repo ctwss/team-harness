@@ -84,3 +84,8 @@ export function draftDelegations(data:Pick<Snapshot,'bots'>,prompt:string,coordi
  return data.bots.filter(bot=>bot.enabled&&bot.id!==coordinatorId&&coordinator?.collaborators.includes(bot.id)).map(bot=>({botId:bot.id,assignment:bot.responsibility}))
 }
 export function delegationStatus(task:Task):'waitingControl'|'collaborationDone'|'chatInterrupted'|'chatFailed'|'collaborationRunning'{return task.pausedAt!==undefined?'waitingControl':['succeeded','approved'].includes(task.status)?'collaborationDone':task.status==='cancelled'?'chatInterrupted':task.status==='failed'?'chatFailed':'collaborationRunning'}
+
+/** Only an explicitly linked continuation takes over an earlier failure. */
+export function recoverySuccessor(data:Snapshot,id:string):Task|undefined {
+ return data.tasks.filter(task=>task.recoveryOf===id&&conversationScope(data,task.id)===conversationScope(data,id)).sort((a,b)=>b.started-a.started)[0]
+}

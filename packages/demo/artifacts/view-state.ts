@@ -1,5 +1,5 @@
 import type {DevelopmentAnchor,DevelopmentElement,DevelopmentPage,DevelopmentTurn,DirectionId} from '../development'
-export interface DevelopmentAppState {page:DevelopmentPage;index:number;history:string[]}
+export interface DevelopmentAppState {page:DevelopmentPage;index:number;history:string[];rounds?:{itemId:string;outcome:'guessed'|'skipped'}[]}
 export interface DevelopmentReveal {anchor:DevelopmentAnchor;request:number}
 /** Lightweight UI state only; fixed artifact content and execution remain in DemoModel. */
 export interface DevelopmentViewState {
