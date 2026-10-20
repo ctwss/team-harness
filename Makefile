@@ -1,10 +1,11 @@
-.PHONY: docs-check test-demo typecheck check-fast build-demo build-demo-after-fast serve-demo verify-smoke verify-demo verify-targeted verify-changed verify-changed-full
+.PHONY: docs-check test-demo typecheck check-fast build-demo build-demo-after-fast serve-demo verify-smoke verify-demo verify-demo-serial verify-targeted verify-changed verify-changed-full
 
 SUITES ?= chat
 VISUAL_SCOPE ?=
 BASE ?= HEAD
 FULL_BASE ?= origin/main
 JOBS ?= 2
+FULL_JOBS ?= 3
 
 docs-check:
 	python3 scripts/check_docs.py
@@ -35,10 +36,13 @@ verify-smoke: build-demo-after-fast
 	TEAM_VERIFY_PROFILE=smoke python3 scripts/verify_demo.py
 
 verify-demo: build-demo-after-fast
+	python3 scripts/verify_full_sharded.py --jobs $(FULL_JOBS)
+
+verify-demo-serial: build-demo-after-fast
 	python3 scripts/verify_demo.py
 
 verify-changed:
-	python3 scripts/verify_changed.py --base $(BASE) --jobs $(JOBS)
+	python3 scripts/verify_changed.py --base $(BASE) --jobs $(JOBS) --full-jobs $(FULL_JOBS)
 
 verify-changed-full:
-	python3 scripts/verify_changed.py --base $(FULL_BASE) --full --jobs $(JOBS)
+	python3 scripts/verify_changed.py --base $(FULL_BASE) --full --jobs $(JOBS) --full-jobs $(FULL_JOBS)

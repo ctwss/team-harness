@@ -11,7 +11,7 @@ COMMANDS = [
     ("docs", ["python3", "scripts/check_docs.py"], ROOT),
     ("model", ["node", "scripts/test_model.mjs"], ROOT),
     ("ui-contracts", ["node", "scripts/test_ui_contracts.mjs"], ROOT),
-    ("verification-syntax", ["python3", "-m", "py_compile", "scripts/build_demo.py", "scripts/check_fast.py", "scripts/test_verify_plan.py", "scripts/verify_changed.py", "scripts/verify_demo.py", "scripts/verify_targeted.py", "scripts/verify_visual.py", "scripts/verify_visual_baselines.py"], ROOT),
+    ("verification-syntax", ["python3", "-m", "py_compile", "scripts/build_demo.py", "scripts/check_fast.py", "scripts/test_verify_plan.py", "scripts/verification_manifest.py", "scripts/verify_changed.py", "scripts/verify_demo.py", "scripts/verify_full_sharded.py", "scripts/verify_targeted.py", "scripts/verify_visual.py", "scripts/verify_visual_baselines.py"], ROOT),
     ("verification-plan", ["python3", "scripts/test_verify_plan.py"], ROOT),
     ("typecheck", ["node", "scripts/typecheck.mjs"], ROOT / "apps/desktop"),
 ]

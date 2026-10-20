@@ -17,6 +17,7 @@ import threading
 import time
 from serve_demo import Handler
 from verify_helpers import role_clicker, reset_both
+from verification_manifest import SUITE_NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -41,7 +42,6 @@ SESSION = "team-harness-targeted-" + str(os.getpid())
 session = SESSION
 sessions = {SESSION}
 report = {"profile": "targeted", "suites": [], "checks": [], "screenshots": [], "result": "RUNNING"}
-SUITE_NAMES = ("chat", "polish", "connectors", "collaboration", "workspace-navigation", "ui-detail", "motion", "navigation", "development", "context", "content", "long-details", "reading", "refinement", "showcase", "complete-project", "visual", "content-recovery")
 ISOLATED_SUITES = {"content-recovery"}
 
 
@@ -197,6 +197,7 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     BASE = "http://127.0.0.1:" + str(server.server_port)
     visual_scope = args.visual_scope or "full"
+    (REPORTS / args.report).unlink(missing_ok=True)
     report["suites_requested"] = suites
     if "visual" in suites:
         report["visual_scope"] = visual_scope

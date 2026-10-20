@@ -1,12 +1,12 @@
 """Visual and interaction contract checks, called by the existing browser verifier."""
 from verify_helpers import reset_desktop, reset_mobile, role_clicker
+from verification_manifest import VISUAL_SCOPE_CONTRACTS as SCOPE_CONTRACTS
 import json
 from pathlib import Path
 
 THEMES = [( "light", "浅色" ), ( "dark", "深色" )]
 DESKTOP_WIDTHS = [1024, 1280, 1440, 1920]
 MOBILE_SIZES = [(320, 640), (390, 844), (430, 932), (390, 568)]
-SCOPE_CONTRACTS = {"full": (96, 24), "conversation": (16, 4)}
 
 def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, scope="full"):
     click = role_clicker(command)

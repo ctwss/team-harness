@@ -5,9 +5,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from verify_changed import SUITE_BY_FILE, parallel_batches, plan_for
-from verify_targeted import SUITE_NAMES
-from verify_visual import SCOPE_CONTRACTS
+from verify_changed import parallel_batches
+from verification_manifest import SUITE_BY_FILE, SUITE_NAMES, VISUAL_SCOPE_CONTRACTS as SCOPE_CONTRACTS, plan_for
+from verify_targeted import load_suite
 from verify_visual_baselines import run as compare_baselines
 import json
 
@@ -53,11 +53,14 @@ assert plan("scripts/verify_targeted.py")["suites"] == ["motion"]
 assert plan("scripts/verify_demo.py")["smoke"] is True
 assert plan("scripts/verify_demo.py")["suites"] == ["content-recovery"]
 assert plan("scripts/verify_demo.py")["visual_scope"] == "full"
+assert plan("scripts/verify_full_sharded.py")["full"] is True
 assert plan("scripts/verify_helpers.py")["suites"] == ["motion"]
 assert plan("scripts/verify_changed.py")["suites"] == []
 assert plan("scripts/verify_changed.py")["smoke"] is False
 assert plan("scripts/verify_changed.py")["build"] is False
 assert set(SUITE_BY_FILE.values()) <= set(SUITE_NAMES), "targeted runner must implement every mapped suite"
+for name in SUITE_NAMES:
+    assert callable(load_suite(name)), "missing targeted suite loader: " + name
 assert parallel_batches([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]
 assert all(len(batch) <= 2 for batch in parallel_batches([1, 2, 3, 4, 5], 2))
 assert SCOPE_CONTRACTS == {"full": (96, 24), "conversation": (16, 4)}

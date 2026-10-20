@@ -548,7 +548,8 @@ finally:
     server.server_close()
     if report["result"] != "PASS":
         report["result"] = "FAIL"
-    report_path = REPORTS / ("browser.json" if PROFILE == "full" else "browser-smoke.json")
+    report_path = REPORTS / os.environ.get("TEAM_VERIFY_REPORT", "browser.json" if PROFILE == "full" else "browser-smoke.json")
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
 print("PASS browser verification report: " + str(report_path.relative_to(ROOT)), flush=True)
 

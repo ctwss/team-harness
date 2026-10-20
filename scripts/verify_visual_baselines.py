@@ -11,6 +11,7 @@ def run(files=None,output=None,actual_dir=None):
     names=[item['file'] for item in manifest['screenshots']]
     assert len(names)==len(set(names)),'Duplicate visual baseline names'
     if files is None: assert len(names)==24,'Full visual baseline manifest must contain exactly 24 screenshots'
+    if files is not None: assert len(files)==len(set(files)),'Duplicate visual baseline selection'
     requested=set(names) if files is None else set(files)
     missing=requested-set(names)
     assert not missing,'Requested visual baselines missing from manifest: '+', '.join(sorted(missing))
