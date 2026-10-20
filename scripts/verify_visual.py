@@ -3,23 +3,37 @@ from verify_helpers import reset_desktop, reset_mobile, role_clicker
 import json
 from pathlib import Path
 
-def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+THEMES = [( "light", "浅色" ), ( "dark", "深色" )]
+DESKTOP_WIDTHS = [1024, 1280, 1440, 1920]
+MOBILE_SIZES = [(320, 640), (390, 844), (430, 932), (390, 568)]
+SCOPE_CONTRACTS = {"full": (96, 24), "conversation": (16, 4)}
+
+def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, scope="full"):
     click = role_clicker(command)
     root = Path(__file__).resolve().parents[1]
     matrix = []
+    if scope not in SCOPE_CONTRACTS:
+        raise AssertionError('visual scope must be full or conversation')
+    desktop_widths = DESKTOP_WIDTHS
+    desktop_pages = ['overview', 'task/task-demo', 'team', 'machines', 'artifacts', 'settings'] if scope == 'full' else ['task/task-demo']
+    mobile_sizes = MOBILE_SIZES
+    mobile_pages = ['index', 'task', 'team', 'machines', 'artifacts', 'settings'] if scope == 'full' else ['task']
+    baseline_files = []
+    report_dir = root / 'reports/manus-ui' if scope == 'full' else root / 'reports/manus-ui' / scope
+    screenshot_prefix = 'manus-ui' if scope == 'full' else 'manus-ui/' + scope
     def clear_notice():
         evaluate("document.querySelector('[class*=toast] [aria-label=关闭]')?.click()")
         command('mouse','move','0','0')
     reset_mobile(mobile, click, wait)
     reset_desktop(desktop, click, wait)
     # Fixtures are restored through the same product operation as a presenter.
-    for theme,label in [('light','浅色'),('dark','深色')]:
+    for theme,label in THEMES:
         desktop('settings')
         command('find','role','button','click','--name',label,'--exact')
         wait("document.documentElement.dataset.theme === '"+theme+"'")
-        for width in [1024,1280,1440,1920]:
+        for width in desktop_widths:
             command('set','viewport',str(width),'900')
-            for page in ['overview','task/task-demo','team','machines','artifacts','settings']:
+            for page in desktop_pages:
                 desktop(page)
                 wait("document.querySelector('main [data-page]')?.dataset.page === '"+page.split('/')[0]+"'")
                 no_overflow()
@@ -35,12 +49,14 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                     command('wait','250')
                 if width==1440:
                     clear_notice()
-                    screenshot('manus-ui/desktop-'+page.split('/')[0]+'-'+theme+'.png')
+                    name=screenshot_prefix+'/desktop-'+page.split('/')[0]+'-'+theme+'.png'
+                    screenshot(name)
+                    baseline_files.append('desktop-'+page.split('/')[0]+'-'+theme+'.png')
                 matrix.append({'client':'desktop','theme':theme,'width':width,'page':page})
         command('set','viewport','390','844')
-        for width,height in [(320,640),(390,844),(430,932),(390,568)]:
+        for width,height in mobile_sizes:
             command('set','viewport',str(width),str(height))
-            for page in ['index','task','team','machines','artifacts','settings']:
+            for page in mobile_pages:
                 mobile(page,'?id=task-demo' if page=='task' else '')
                 no_overflow()
                 assert evaluate("Math.abs(document.querySelector('.topbar').getBoundingClientRect().height-56)<=1")
@@ -51,13 +67,22 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                     assert evaluate("!document.querySelector('.bottom-nav')")
                 if width==390 and height==844:
                     clear_notice()
-                    screenshot('manus-ui/mobile-'+page+'-'+theme+'.png')
+                    name=screenshot_prefix+'/mobile-'+page+'-'+theme+'.png'
+                    screenshot(name)
+                    baseline_files.append('mobile-'+page+'-'+theme+'.png')
                 matrix.append({'client':'mobile','theme':theme,'width':width,'height':height,'page':page})
-    (root/'reports/manus-ui/matrix.json').write_text(json.dumps(matrix,ensure_ascii=False,indent=2)+'\n')
-    check('Manus visual contracts: 96 page/theme/viewport combinations, system typography and 24 full screenshots')
+    expected_combinations = len(THEMES) * (len(desktop_widths) * len(desktop_pages) + len(mobile_sizes) * len(mobile_pages))
+    expected_screenshots = {f'desktop-{page.split("/")[0]}-{theme}.png' for theme,_ in THEMES for page in desktop_pages} | {f'mobile-{page}-{theme}.png' for theme,_ in THEMES for page in mobile_pages}
+    expected_count, expected_shots = SCOPE_CONTRACTS[scope]
+    assert expected_combinations == expected_count, 'visual '+scope+' contract changed: '+str(expected_combinations)
+    assert len(matrix) == expected_count, 'visual '+scope+' matrix count changed: '+str(len(matrix))
+    assert len(baseline_files) == expected_shots and set(baseline_files) == expected_screenshots, 'visual '+scope+' screenshot set changed'
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir/'matrix.json').write_text(json.dumps(matrix,ensure_ascii=False,indent=2)+'\n')
+    check('Manus visual contracts: '+str(len(matrix))+' page/theme/viewport combinations, system typography and '+str(len(baseline_files))+' full screenshots')
     from verify_visual_baselines import run as compare_baselines
-    compare_baselines()
-    check('24 full product screenshots match the reviewed immutable baseline without masks')
+    compare_baselines(baseline_files,report_dir/'baseline-comparison.json',report_dir)
+    check(str(len(baseline_files))+' product screenshots match the reviewed immutable baseline without masks')
     command('set','viewport','1440','900')
     desktop('task/task-demo')
     command('find','role','button','click','--name','打开预览','--exact')

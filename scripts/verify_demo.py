@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import threading
 from urllib.parse import urlsplit,quote
 from serve_demo import Handler
@@ -23,6 +24,11 @@ REPORTS.mkdir(exist_ok=True)
 class QuietHandler(Handler):
     def log_message(self, *_):
         pass
+
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT / "dist")))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:" + str(server.server_port)
@@ -30,6 +36,7 @@ SESSION = "team-harness-regression-" + str(os.getpid())
 session = SESSION
 sessions = {SESSION}
 report = {"profile": PROFILE, "checks": [], "base": BASE, "screenshots": [], "result": "RUNNING"}
+if PROFILE == "full": report["visual_scope"] = "full"
 def command(*args):
     result = subprocess.run(["agent-browser", "--session", session, *args, "--json"], capture_output=True, text=True, timeout=45)
     try:
@@ -493,7 +500,7 @@ try:
         verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
         from verify_complete_project import verify_complete_project
         verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-        verify_visual(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        verify_visual(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,scope="full")
     else:
         check('smoke profile completed base product flows; specialized suites and visual matrix skipped')
     report["local_request_count"] = clean_network()

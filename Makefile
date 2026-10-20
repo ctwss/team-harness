@@ -1,19 +1,44 @@
-.PHONY: docs-check test-demo build-demo serve-demo verify-smoke verify-demo
+.PHONY: docs-check test-demo typecheck check-fast build-demo build-demo-after-fast serve-demo verify-smoke verify-demo verify-targeted verify-changed verify-changed-full
+
+SUITES ?= chat
+VISUAL_SCOPE ?=
+BASE ?= HEAD
+FULL_BASE ?= origin/main
+JOBS ?= 2
 
 docs-check:
 	python3 scripts/check_docs.py
 
 test-demo:
 	node scripts/test_model.mjs
+	node scripts/test_ui_contracts.mjs
+
+typecheck:
+	cd apps/desktop && node scripts/typecheck.mjs
+
+check-fast:
+	python3 scripts/check_fast.py
 
 build-demo:
 	python3 scripts/build_demo.py
 
+build-demo-after-fast: check-fast
+	TEAM_BUILD_SKIP_TYPECHECK=1 python3 scripts/build_demo.py
+
 serve-demo:
 	python3 scripts/serve_demo.py
 
-verify-smoke: build-demo docs-check test-demo
+verify-targeted: build-demo-after-fast
+	python3 scripts/verify_targeted.py $(addprefix --suite ,$(SUITES)) $(if $(VISUAL_SCOPE),--visual-scope $(VISUAL_SCOPE))
+
+verify-smoke: build-demo-after-fast
 	TEAM_VERIFY_PROFILE=smoke python3 scripts/verify_demo.py
 
-verify-demo: build-demo docs-check test-demo
+verify-demo: build-demo-after-fast
 	python3 scripts/verify_demo.py
+
+verify-changed:
+	python3 scripts/verify_changed.py --base $(BASE) --jobs $(JOBS)
+
+verify-changed-full:
+	python3 scripts/verify_changed.py --base $(FULL_BASE) --full --jobs $(JOBS)
