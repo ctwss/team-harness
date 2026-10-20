@@ -28,7 +28,7 @@ status: design
 
 ## 测试分层
 
-当前开发门禁按反馈成本分为五级：约 11 秒的 check-fast（文档、模型、UI 契约、语法/映射自测和严格类型检查）；按改动选择的 verify-changed（通常一至两个专项，必要时快速档或视觉子矩阵）；约两至三分钟的 verify-smoke；合并前的完整 verify-demo；以及只在夜间或发布前执行的完整视觉与故障矩阵。低层测试拥有业务不变量，浏览器测试只保留跨客户端和真实交互风险。
+当前开发门禁按反馈成本分为五级：约 10–20 秒的 check-fast（文档、模型、UI 契约、语法/映射自测和严格类型检查）；按改动选择的 verify-changed（通常一至两个专项，必要时快速档或视觉子矩阵）；约两至三分钟的 verify-smoke；合并前的完整 verify-demo；以及只在夜间或发布前执行的完整视觉与故障矩阵。低层测试拥有业务不变量，浏览器测试只保留跨客户端和真实交互风险。
 
 纯领域测试验证状态、版本、幂等和授权判定；adapter 契约测试验证 schema、能力协商、错误、取消和恢复；框架测试验证真实 Cordis、Modules、Renderer 与生命周期；端到端测试验证人类操作和跨客户端状态。
 
@@ -64,7 +64,7 @@ scripts/verify_manus_reference.py 的 PNG 读取函数仍供截图比较器使�
 
 ## 当前可执行检查
 
-当前检查入口见 [development.md](development.md)，分别验证文档、mock、实际框架与 Web 操作。保存和本地提交使用 `make check-fast` 与 `make verify-changed`；提交或 PR 前使用 `make verify-smoke` 验证双端基础产品流和技术门禁；合并前和发布/夜间使用 `make verify-demo` 增加专项矩阵、故障恢复和冻结截图比较。测试只声明其覆盖范围，后续增加真实接入检查时再验证生产契约。
+当前检查入口见 [development.md](development.md)，分别验证文档、mock、实际框架与 Web 操作。保存和本地提交使用 `make check-fast` 与 `make verify-changed`；提交或 PR 前使用 `make verify-smoke` 验证双端基础产品流和技术门禁；合并前和发布/夜间使用 `make verify-demo` 增加分片专项矩阵、故障恢复和冻结截图比较；`make verify-demo-serial` 保留单体串行流程用于定位。测试只声明其覆盖范围，后续增加真实接入检查时再验证生产契约。
 
 浏览器专项共享 `scripts/verify_helpers.py` 的按角色点击、客户端重置和 localStorage 读取表达式，业务断言仍留在各自专项；`scripts/verify_targeted.py` 在同一进程内复用隔离浏览器上下文并输出逐套件耗时，`content-recovery` 使用独立会话隔离预期故障；`verify_changed.py --jobs N` 按并发上限分批启动独立静态服务和浏览器进程，每个套件写独立 browser-targeted-<suite>.json，避免并行报告互相覆盖。`scripts/test_ui_contracts.mjs` 以静态契约守住双端 follow-up 事件转发、草稿追加、稳定输入选择器和共享可见态字段，避免纯 UI 事件链回归再次耗尽完整 E2E。`scripts/test_verify_plan.py` 固定文档、模型、对话、阅读器和视觉基线改动到验证套件的映射，避免增量入口静默退化。输入法语义、移动底部面板生命周期、固定来源链和页面/主题/视口矩阵分别只有一个主要断言 owner；双端同场景验证保留，因为 React 与 uni-app 的焦点、路由缓存和弹层生命周期是两套真实实现。
 

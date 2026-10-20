@@ -61,7 +61,7 @@ make verify-smoke
 make verify-demo
 ```
 
-`make check-fast` 约十秒，并行执行文档检查、确定性模型测试、UI 事件/选择器契约测试、增量验证映射/语法自测和桌面严格类型检查，是保存或提交前的内循环。
+`make check-fast` 通常约十秒（受机器负载与类型检查影响），并行执行文档检查、确定性模型测试、UI 事件/选择器契约测试、增量验证映射/语法自测和桌面严格类型检查，是保存或提交前的内循环。
 
 `make verify-changed` 根据当前工作树相对 `HEAD` 的改动选择验证范围，默认并发上限为两个独立浏览器进程执行不同专项（`JOBS=3 make verify-changed` 可提高并行度，`JOBS=1` 可串行排查）。提交前检查整个分支可运行 `make verify-changed BASE=origin/main`。`--dry-run` 只输出计划，`--paths` 可模拟一组改动。不要在每个小修复后直接运行完整回归。
 
@@ -79,7 +79,7 @@ test-demo 用可控时钟验证业务状态、重复处理、停止、失败重�
 
 `build-demo` 对影响构建的源码、根依赖文件、固定参考检出、Node/HBuilderX 关键版本和手工公共资源计算摘要，并校验 dist 输出清单后复用，约 0.3 秒（实测 0.29–0.39 秒）；构建先生成暂存目录，成功后原子替换 dist，失败不会暴露半成品。`TEAM_BUILD_FORCE=1 make build-demo` 可强制完整重建。
 
-verify-smoke 与 verify-demo 都先执行 check-fast，再以已通过类型检查的状态构建；冷构建不会重复执行严格类型检查。verify-smoke 运行双端基础产品流、网络/控制台门禁、框架卸载与启动失败检查，跳过专项矩阵、故障恢复和冻结截图比较，报告写入 reports/browser-smoke.json；verify-demo 再对刚生成的 dist 运行完整专项、96 组页面/主题/视口与 24 张基线，报告写入 reports/browser.json。两者都通过独立 agent-browser 会话验证双端真实入口、操作、主题、尺寸、分享、下载、资源与销毁。等待具体状态，失败非零退出；截图写入 reports，脚本结束释放自己的浏览器和临时服务，不停止预览服务。它不验证真实 Agent、原生设备或生产授权。
+verify-smoke 与 verify-demo 都先执行 check-fast，再以已通过类型检查的状态构建；冷构建不会重复执行严格类型检查。verify-smoke 运行双端基础产品流、网络/控制台门禁、框架卸载与启动失败检查，跳过专项矩阵、故障恢复和冻结截图比较，报告写入 reports/browser-smoke.json；verify-demo 默认由 verify_full_sharded.py 并行运行 foundation、独立专项、故障恢复和完整 96 组视觉矩阵，聚合报告写入 reports/browser.json；需要复现单体串行流程时使用 verify-demo-serial。两者都通过独立 agent-browser 会话验证双端真实入口、操作、主题、尺寸、分享、下载、资源与销毁。等待具体状态，失败非零退出；截图写入 reports，脚本结束释放自己的浏览器和临时服务，不停止预览服务。它不验证真实 Agent、原生设备或生产授权。
 
 完整档 verify-demo 还包含 96 个视觉组合与 24 张完整产品截图基线，详细报告写入 reports/manus-ui。旧首页卡片和动画样本不再属于当前验收；基线检查只读，不提供失败后自动覆盖操作，调整视觉规格需要先审阅差异，再明确更新对应基线及清单。
 
