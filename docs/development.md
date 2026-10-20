@@ -52,17 +52,34 @@ sudo ufw delete allow from 10.0.0.0/24 to 10.0.0.100 port 3004 proto tcp
 ## 验证
 
 ```sh
-make docs-check
-make test-demo
+make check-fast
+make typecheck
+make verify-changed
+make verify-changed-full
+make verify-targeted SUITES="chat polish" VISUAL_SCOPE=conversation
 make verify-smoke
 make verify-demo
 ```
 
+`make check-fast` 约十秒，并行执行文档检查、确定性模型测试、UI 事件/选择器契约测试、增量验证映射/语法自测和桌面严格类型检查，是保存或提交前的内循环。
+
+`make verify-changed` 根据当前工作树相对 `HEAD` 的改动选择验证范围，默认并发上限为两个独立浏览器进程执行不同专项（`JOBS=3 make verify-changed` 可提高并行度，`JOBS=1` 可串行排查）。提交前检查整个分支可运行 `make verify-changed BASE=origin/main`。`--dry-run` 只输出计划，`--paths` 可模拟一组改动。不要在每个小修复后直接运行完整回归。
+
+目标专项可显式执行，例如：
+
+```sh
+make verify-targeted SUITES="chat polish" VISUAL_SCOPE=conversation
+```
+
+`verify-targeted` 在独立浏览器会话中运行所列专项并写 reports/browser-targeted.json；指定 `VISUAL_SCOPE=conversation` 会自动加入视觉专项，并行时每个套件写独立的 browser-targeted-<suite>.json；作用域视觉只覆盖对话相关页面、主题和关键视口，完整视觉矩阵仍由 `verify-demo` 显式拥有。
+
 docs-check 检查 Markdown 元数据、标题、围栏、JSON 示例、本地链接与锚点、索引可达性、参考快照及需求映射。支持 docs-only、design 和 implemented 状态；该元数据不代替行为证据。
 
-test-demo 用可控时钟验证业务状态、重复处理、停止、失败重试、分享快照、能力限制、刷新恢复、重置和插件图错误。
+test-demo 用可控时钟验证业务状态、重复处理、停止、失败重试、分享快照、能力限制、刷新恢复、重置和插件图错误，并运行双端 UI 事件转发、稳定选择器、共享完成态和后续建议草稿契约的快速静态检查。
 
-verify-smoke 与 verify-demo 都先执行 build-demo、docs-check 与 test-demo。verify-smoke 运行双端基础产品流、网络/控制台门禁、框架卸载与启动失败检查，跳过专项矩阵、故障恢复和冻结截图比较，报告写入 reports/browser-smoke.json；verify-demo 再对刚生成的 dist 运行完整专项、96 组页面/主题/视口与 24 张基线，报告写入 reports/browser.json。两者都通过独立 agent-browser 会话验证双端真实入口、操作、主题、尺寸、分享、下载、资源与销毁。等待具体状态，失败非零退出；截图写入 reports，脚本结束释放自己的浏览器和临时服务，不停止预览服务。它不验证真实 Agent、原生设备或生产授权。
+`build-demo` 对影响构建的源码、根依赖文件、固定参考检出、Node/HBuilderX 关键版本和手工公共资源计算摘要，并校验 dist 输出清单后复用，约 0.3 秒（实测 0.29–0.39 秒）；构建先生成暂存目录，成功后原子替换 dist，失败不会暴露半成品。`TEAM_BUILD_FORCE=1 make build-demo` 可强制完整重建。
+
+verify-smoke 与 verify-demo 都先执行 check-fast，再以已通过类型检查的状态构建；冷构建不会重复执行严格类型检查。verify-smoke 运行双端基础产品流、网络/控制台门禁、框架卸载与启动失败检查，跳过专项矩阵、故障恢复和冻结截图比较，报告写入 reports/browser-smoke.json；verify-demo 再对刚生成的 dist 运行完整专项、96 组页面/主题/视口与 24 张基线，报告写入 reports/browser.json。两者都通过独立 agent-browser 会话验证双端真实入口、操作、主题、尺寸、分享、下载、资源与销毁。等待具体状态，失败非零退出；截图写入 reports，脚本结束释放自己的浏览器和临时服务，不停止预览服务。它不验证真实 Agent、原生设备或生产授权。
 
 完整档 verify-demo 还包含 96 个视觉组合与 24 张完整产品截图基线，详细报告写入 reports/manus-ui。旧首页卡片和动画样本不再属于当前验收；基线检查只读，不提供失败后自动覆盖操作，调整视觉规格需要先审阅差异，再明确更新对应基线及清单。
 

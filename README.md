@@ -23,19 +23,19 @@ status: implemented
 在本目录运行：
 
 ```sh
-make docs-check
-make test-demo
+make check-fast
+make verify-changed
 make build-demo
+make serve-demo
 make verify-smoke
 make verify-demo
-make serve-demo
 ```
 
 构建依赖固定只读的本地 DSH 检出、Node 24、后台依赖和现有 HBuilderX。当前后台复用既有依赖缓存，未修改参考仓库。完整前置条件和独立安装说明见 [开发指南](docs/development.md)。
 
 生成目录为 dist/desktop 和 dist/mobile；两者均包含本地资源和第三方许可，可复制整个 dist 到普通静态服务器运行，无需 Node 应用服务器、API Key 或后端。当前预览使用 Python 标准库静态服务。源码构建仍需参考检出；最终运行不需要。
 
-浏览器验证使用独立临时端口与独立浏览器会话，不修改用户预览数据。检查结果和截图位于 reports，范围见 [验证记录](docs/verification.md)。
+浏览器验证使用独立临时端口与独立浏览器会话，不修改用户预览数据。日常先运行 `make check-fast`（文档、模型、UI 契约和严格类型检查）；`make verify-changed` 根据改动选择专项；完整回归只在合并、夜间或发布前运行。检查结果和截图位于 reports，范围见 [验证记录](docs/verification.md)。
 
 ## 源码与文档
 

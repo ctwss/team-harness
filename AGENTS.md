@@ -46,7 +46,7 @@
 
 ## 验证与交付
 
-- 当前可执行检查为 `make docs-check`、`make test-demo`、`make build-demo` 和 `make verify-demo`，步骤见 [开发指南](docs/development.md)。按 [验证策略](docs/testing.md)维护所属模块的检查，不引用尚不存在的启动或构建命令。
+- 当前可执行检查为 `make check-fast`、`make typecheck`、`make verify-changed`、`make verify-changed-full`、`make verify-targeted`、`make verify-smoke`、`make verify-demo`、`make docs-check`、`make test-demo` 和 `make build-demo`，步骤见 [开发指南](docs/development.md)。日常先按改动运行增量检查；完整 `verify-demo` 留给合并、夜间或发布门禁。按 [验证策略](docs/testing.md)维护所属模块的检查，不引用尚不存在的启动或构建命令。
 - 验证用户实际入口与结果；静态阶段 mock 全部业务副作用，框架与客户端使用真实实现，正式接入后 mock 仅替代必要边界。插件注册覆盖卸载，构建产物验证实际入口，具体见 [测试分层](docs/testing.md#测试分层)。
 - 按变更风险执行相关检查；通过后停止，无新证据不重复或扩成全量套件。不削弱断言、不用固定延时判断成功，不把未运行、自跳过或 mock 验证写成真实通过。
 - 权限、所有权、幂等、并发、迁移和基础设施写操作需要相应风险审查；审查范围、基准、已有改动和验证结果须准确，不默认另派子智能体。
