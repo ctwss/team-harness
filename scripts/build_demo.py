@@ -1,20 +1,170 @@
 #!/usr/bin/env python3
-"""Compile local clients and assemble their independent static delivery."""
+"""Compile local clients and atomically assemble their independent static delivery."""
 from pathlib import Path
+import hashlib
+import json
+import os
 import shutil
 import subprocess
-ROOT = Path(__file__).resolve().parents[1]
-subprocess.run(["node", "scripts/build_visual_assets.mjs"], cwd=ROOT, check=True)
-subprocess.run(["python3", "scripts/collect_licenses.py"], cwd=ROOT, check=True)
-subprocess.run(["node", "scripts/typecheck.mjs"], cwd=ROOT / "apps/desktop", check=True)
-subprocess.run(["node", "scripts/build.mjs"], cwd=ROOT / "apps/desktop", check=True)
-subprocess.run(["bash", "build.sh"], cwd=ROOT / "apps/mobile", check=True)
-for source, name in ((ROOT / "apps/desktop/dist", "desktop"), (ROOT / "apps/mobile/unpackage/dist/build/web", "mobile")):
-    target = ROOT / "dist" / name
-    # This directory is generated exclusively by this script.
-    if target.exists():
-        shutil.rmtree(target)
-    shutil.copytree(source, target)
-    shutil.copyfile(ROOT / "THIRD_PARTY_NOTICES.txt", target / "THIRD_PARTY_NOTICES.txt")
-print("PASS static delivery assembled: dist/desktop and dist/mobile")
+import time
 
+ROOT = Path(__file__).resolve().parents[1]
+CACHE_VERSION = "2"
+STAMP_NAME = ".build-stamp.json"
+STAMP = ROOT / "dist" / STAMP_NAME
+SKIP_DIRS = {".git", "__pycache__", "dist", "node_modules", "reports", "unpackage"}
+IGNORE_FILES = {"apps/desktop/public/boot-graph.json", "apps/desktop/public/reference.json"}
+IGNORE_PREFIXES = ("apps/desktop/public/plugins/", "apps/desktop/public/visual/")
+OPTIONAL_INPUTS = {"apps/desktop/public"}
+INPUTS = [
+    "THIRD_PARTY_NOTICES.txt",
+    "package.json",
+    "package-lock.json",
+    "apps/desktop/index.html",
+    "apps/desktop/package.json",
+    "apps/desktop/public",
+    "apps/desktop/pnpm-lock.yaml",
+    "apps/desktop/pnpm-workspace.yaml",
+    "apps/desktop/scripts",
+    "apps/desktop/src",
+    "apps/desktop/vite.config.ts",
+    "apps/mobile/App.uvue",
+    "apps/mobile/build.sh",
+    "apps/mobile/components",
+    "apps/mobile/composables",
+    "apps/mobile/index.html",
+    "apps/mobile/main.ts",
+    "apps/mobile/manifest.json",
+    "apps/mobile/model.ts",
+    "apps/mobile/pages",
+    "apps/mobile/pages.json",
+    "packages/demo",
+    "scripts/build_demo.py",
+    "scripts/build_visual_assets.mjs",
+    "scripts/collect_licenses.py",
+]
+
+
+def hash_file(digest, path):
+    digest.update(str(path.relative_to(ROOT)).encode())
+    digest.update(path.read_bytes())
+
+
+def source_digest():
+    digest = hashlib.sha256(CACHE_VERSION.encode())
+    hbuilder = Path(os.environ.get("HBUILDER_DIR", "/opt/HBuilderX"))
+    digest.update(str(hbuilder).encode())
+    node = subprocess.run(["node", "--version"], capture_output=True, text=True, check=True)
+    digest.update(node.stdout.strip().encode())
+    for name in ("vue", "@vue/runtime-core", "@vue/runtime-dom", "@vue/reactivity", "@vue/shared", "@dcloudio/uni-h5", "@dcloudio/uni-shared", "@dcloudio/uni-components", "@dcloudio/vite-plugin-uni"):
+        relative = "plugins/uniapp-cli-vite/node_modules/" + name + "/package.json"
+        manifest = hbuilder / relative
+        if manifest.is_file():
+            digest.update(str(manifest).encode())
+            digest.update(manifest.read_bytes())
+    for relative in ("apps/desktop/node_modules/.modules.yaml", "apps/desktop/node_modules/react/package.json", "apps/desktop/node_modules/react-dom/package.json"):
+        manifest = ROOT / relative
+        if manifest.is_file():
+            hash_file(digest, manifest)
+    for entry in INPUTS:
+        path = ROOT / entry
+        if not path.exists():
+            if entry in OPTIONAL_INPUTS:
+                continue
+            raise SystemExit("Missing build input: " + entry)
+        if path.is_file():
+            hash_file(digest, path)
+        else:
+            for file in sorted(path.rglob("*")):
+                relative = file.relative_to(path)
+                full = str(file.relative_to(ROOT))
+                if not file.is_file() or any(part in SKIP_DIRS for part in relative.parts) or full in IGNORE_FILES or full.startswith(IGNORE_PREFIXES):
+                    continue
+                hash_file(digest, file)
+    return digest.hexdigest()
+
+
+def output_digest(directory):
+    digest = hashlib.sha256()
+    for file in sorted(directory.rglob("*")):
+        if not file.is_file() or file.name == STAMP_NAME:
+            continue
+        digest.update(str(file.relative_to(directory)).encode())
+        digest.update(file.read_bytes())
+    return digest.hexdigest()
+
+
+def cache_matches(digest):
+    if os.environ.get("TEAM_BUILD_FORCE") == "1":
+        return False
+    if not STAMP.is_file() or not (ROOT / "dist/desktop/index.html").is_file() or not (ROOT / "dist/mobile/index.html").is_file():
+        return False
+    try:
+        cache = json.loads(STAMP.read_text())
+    except (ValueError, OSError):
+        return False
+    return (
+        cache.get("version") == CACHE_VERSION
+        and cache.get("digest") == digest
+        and cache.get("outputs") == output_digest(ROOT / "dist")
+    )
+
+
+def check_reference():
+    subprocess.run(
+        ["node", "--input-type=module", "-e", "import {checkReference} from './apps/desktop/scripts/reference.mjs';checkReference()"],
+        cwd=ROOT,
+        check=True,
+    )
+
+
+def assemble(staging):
+    for source, name in ((ROOT / "apps/desktop/dist", "desktop"), (ROOT / "apps/mobile/unpackage/dist/build/web", "mobile")):
+        target = staging / name
+        shutil.copytree(source, target)
+        shutil.copyfile(ROOT / "THIRD_PARTY_NOTICES.txt", target / "THIRD_PARTY_NOTICES.txt")
+
+
+def install_staging(staging):
+    previous = ROOT / (".dist-previous-" + str(os.getpid()))
+    if previous.exists():
+        shutil.rmtree(previous)
+    if (ROOT / "dist").exists():
+        (ROOT / "dist").rename(previous)
+    try:
+        staging.rename(ROOT / "dist")
+    except Exception:
+        if previous.exists() and not (ROOT / "dist").exists():
+            previous.rename(ROOT / "dist")
+        raise
+    if previous.exists():
+        shutil.rmtree(previous)
+
+
+digest = source_digest()
+if cache_matches(digest):
+    check_reference()
+    print("PASS static delivery reused: dist/desktop and dist/mobile (source unchanged)")
+    raise SystemExit(0)
+
+check_reference()
+staging = ROOT / (".dist-staging-" + str(os.getpid()))
+if staging.exists():
+    shutil.rmtree(staging)
+staging.mkdir()
+try:
+    subprocess.run(["node", "scripts/build_visual_assets.mjs"], cwd=ROOT, check=True)
+    subprocess.run(["python3", "scripts/collect_licenses.py"], cwd=ROOT, check=True)
+    if os.environ.get("TEAM_BUILD_SKIP_TYPECHECK") != "1":
+        subprocess.run(["node", "scripts/typecheck.mjs"], cwd=ROOT / "apps/desktop", check=True)
+    subprocess.run(["node", "scripts/build.mjs"], cwd=ROOT / "apps/desktop", check=True)
+    subprocess.run(["bash", "build.sh"], cwd=ROOT / "apps/mobile", check=True)
+    assemble(staging)
+    final_digest = source_digest()
+    outputs = output_digest(staging)
+    (staging / STAMP_NAME).write_text(json.dumps({"version": CACHE_VERSION, "digest": final_digest, "outputs": outputs, "created": int(time.time())}, indent=2) + "\n")
+    install_staging(staging)
+finally:
+    if staging.exists():
+        shutil.rmtree(staging, ignore_errors=True)
+print("PASS static delivery assembled: dist/desktop and dist/mobile")
