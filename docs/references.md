@@ -104,6 +104,12 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 
 本地只读 DSH 的 `ui-chat/src/client/chat/TurnProcessNodeView.tsx`、`contract/turn-process.ts` 与 `ui-deliverables/src/client/PresentedFileCard.tsx` 提供更具体的结构依据：完成过程可折叠、未完成与失败过程保持诊断可见，成果信息与操作分离。Team Harness 在每轮消息内呈现步骤摘要，完成默认收起，运行、暂停、失败和停止默认展开；用户选择留在该轮 UI。状态仍由共享 mock 模型决定。Manus 4173 的 compact 几何和本地视觉资源继续作为原有外观基准。
 
+## Manus Studio 4173 实机与提取源码
+
+2026-10-20 以用户启动的 `http://10.0.0.100:4173/app?demo=0` 为最终视觉与交互参照，并只读核对本地提取源码 `/data/code/personal/forma/deliveries/manus-web-demo`。`serve.py` 将 Next.js 静态导出映射到 `/app`，`frontend/_next/static/chunks/2wd3hdzu035a6.css` 提供主题变量，`18psq1rb-2v38.css` 与 `3jt9vb80plx42.js` 提供外壳、首页和卡片实现；具体文件 SHA-256 记录在 [参考快照](reference-snapshot.json)的 `manus-web-demo` 条目。运行实机优先于此前派生的 `manus-desktop-harness` 重建，源码阅读用于确认不能只靠截图猜测的字体、层叠、尺寸和状态。
+
+实测确认正文使用系统字体栈；应用有 40px 全宽窗口栏、48px 内容标题栏、240px 导航栏，首页舞台 768px、主视觉 2×2 卡片、Composer 22px 圆角并由浮层上下文条和编辑卡重叠组成。构建/设计/文件夹插画、Manus 标志和推广卡素材来自该私有演示提取，来源、SHA-256 和私有边界记录在 `packages/demo/visual/asset-sources.json`；不声称拥有公开再分发许可。Team Harness 保留自己的产品名称、业务导航、品牌词标和 mock 能力，没有把参考站的服务、账号或真实 Agent 运行时带入交付。
+
 ## open-claude-ui 的输入与交互经验
 
 2026-10-17 重新核实该仓库的最新固定版本，并按用户要求完整克隆到 `/data/code/personal/forma/open-claude-ui`。本轮 revision、许可、所读入口、[本地深入阅读](conversation-ui-after-reference.md#本地检出与进一步阅读)和限制统一记录于[阅读后分析](conversation-ui-after-reference.md)，选定文件摘要见[参考快照](reference-snapshot.json)；修订后的建议见[会话内容与交互设计](conversation-ui-design.md)。下文保留 2026-10-15 调查的版本与当时已采用经验，不把其固定链接当作最新版本。
@@ -122,3 +128,13 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 
 
 2026-10-16 只读查看同一 DSH 固定 revision 的 `TurnNavigator.tsx`、`TurnNavigator.module.css`、`turn-rail-items.ts`、`use-chat-navigation.ts` 及轮次导航测试，参考固定间距、窗口化、独立滚动、摘要和阅读所有权。Team Harness 自行实现共享 Web 滚动适配和双端导航组件，不导入上游内部组件。较新的本地 Claude 移动演示 `claude-web-static` 未发现轮次定位功能；手机定位列表参考 [Material 底部面板](https://github.com/material-components/material-components-android/blob/master/docs/components/BottomSheet.md) 与 [列表](https://m3.material.io/components/lists/overview)，不将其宣称为 Claude 原版功能。
+
+Plugins 页的可见元素实测补充在 `reports/manus-compare-home/raw-plugins-detail.json` 与同目录 `raw-4173-plugins.png`、`raw-4173-manage-connectors.png`：内容舞台 768px 居中，推荐卡 280×114、间距 16px，搜索高 36px，分类按钮高 32px；Manage Connectors 打开带左侧栏的设置弹窗。该页没有可连接条目时显示 32px 空状态图标和 14px 文字，不伪造连接器卡片。
+
+任务页在正常参考会话达到并发上限时无法新建。仅为了读取页面骨架，本轮在 `/tmp` 之外的独立只读服务中临时提高了副本 mock 的并发字段并清空会话列表，没有修改 4173 原服务或提取源码；截图与 DOM 几何保存在 `reports/manus-compare-home/raw-4173-task-clean2.png`、`raw-task-detail2.json`。实测任务顶栏 40px，对话画布 768px、内宽 736px；用户气泡右对齐、高 34px、圆角 12px/右下 4px、内边距 6px 10px；任务输入 768×115px。完成态和活动行使用派生任务截图作次要佐证，原始空任务骨架优先。
+
+任务输入区的补充实测来自 `reports/manus-compare-home/raw-4173-task-clean2.png` 和 `raw-task-detail2.json`：桌面任务输入为 768×115px，左下有 28px 的加号与连接器圆形按钮，行内显示 Cloud；连接器按钮打开约 250×200px 的浮层，包含已连接应用和 Add connectors。产品使用真实的本地连接器集合、所选连接器 chips、当前执行位置与执行 Bot 取代参考中的静态 Phone/Email 演示，但在同一位置保留“加号、连接器、环境、发送”的信息密度。文件选择、类型/大小信息与拖入覆盖反馈为本产品扩展。
+
+任务下拉菜单的源码核对包含 Rename、Pin、Favorite、Mark read/unread/done、Copy task link 和移动到项目等会话级操作；Team Harness 只落地不改变任务与成果的标题、收藏、置顶和演示链接复制，未伪造项目移动或已读状态。
+
+核心对话交互的源码核对还覆盖三类能力：Manus 输入队列在运行中保留待发送项，提供 Send now／Edit／Delete 与 `mod+enter` 入队语义；助手消息通过 `Continue in new task` 和 `SessionService.forkSession` 从指定轮次生成独立任务，原任务保持不变；顶栏模型与输入加号菜单区分 Chat mode、Agent/工具模式及 Library、Creations、Recent tasks、Other sources、Skills 等来源。助手消息核对包含反馈、复制与从 Chat 进入 Agent 的消息级入口；Team Harness 的“开始 Agent 执行”只准备可编辑草稿，不伪造后台直接启动。输入加号菜单的来源核对只采用最近任务与最近成果两项可验证本地投影，不伪造 Library、Creations、Skills 等尚无数据所有者的入口。Team Harness 采用本地可验证的“自动／Agent／Chat”三档模式、持久化队列和“在新任务中继续”草稿分支，不伪造真实模型切换、云端 fork 或远程来源；对应页面与队列细节记录在 reports/manus-ui 和 reports/chat-ui。

@@ -14,7 +14,9 @@ for (const asset of manifest.assets) {
   }
 }
 for (const directory of ['apps/desktop/public/visual', 'apps/mobile/static/visual']) {
-  await fs.cp(source, path.join(root, directory), { recursive: true })
+  const target = path.join(root, directory)
+  await fs.rm(target, { recursive: true, force: true })
+  await fs.cp(source, target, { recursive: true })
 }
 const design = JSON.parse(await fs.readFile(path.join(source, 'design.json'), 'utf8'))
 let css = '/* Generated from design.json by build_visual_assets.mjs. */\n'
@@ -22,7 +24,7 @@ for (const [theme, values] of Object.entries(design.themes)) {
  const selector = theme === 'light' ? ':root,.screen' : ':root[data-theme=dark],.screen.dark'
  css += selector + '{color-scheme:' + theme + ';' + Object.entries(values).map(([key,value])=>'--'+key+':'+value+';').join('') + '}\n'
 }
-css += ':root{--th-font:'+design.font+';--th-duration-fast:'+design.motion.control+';--th-duration:'+design.motion.panel+';--th-ease:'+design.motion.easing+'}\n'
+css += ':root{--th-font:'+design.font+';--th-brand-font:'+(design.brandFont??design.font)+';--th-duration-fast:'+design.motion.control+';--th-duration:'+design.motion.panel+';--th-ease:'+design.motion.easing+'}\n'
 const existing = await fs.readFile(path.join(source,'visual.css'),'utf8')
 css += existing.slice(existing.indexOf('.th-typing'))
 await fs.writeFile(path.join(source,'visual.css'),css)

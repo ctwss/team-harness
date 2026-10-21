@@ -12,5 +12,6 @@
     1440,
     1000
   ],
-  "nativeBarExcluded": 40
+  "nativeBarExcluded": 0,
+  "comparisonIncludesApplicationWindowBar": true
 }

@@ -50,10 +50,11 @@ DSH and its vendored framework are read-only source references.
 Independent UI primitives and dock sizing are built from that pinned checkout.
 React/Vue/uni-app x runtime code is compiled into local static resources.
 Lucide SVG paths (ISC) and lottie-web (MIT) are local resources.
-Home illustration layers and two typing animations are extracted assets for this
-private demonstration. No redistribution rights to those animations are asserted.
+Home illustration layers, the reference-derived Manus mark, the Manus Studio
+promo artwork and two typing animations are extracted assets for this private
+demonstration. No redistribution rights to those assets are asserted.
 Source paths and SHA-256 values: visual/asset-sources.json (desktop),
-static/visual/asset-sources.json (mobile). No Manus brand artwork is copied.
+static/visual/asset-sources.json (mobile). Reference-derived assets remain private demonstration resources.
 Product layouts, mock data and the ST★RLIGHT example are reconstructed locally.
 License entries include the referenced framework's vendor declarations, even
 where tree shaking excludes code. They do not imply real Agent integration.

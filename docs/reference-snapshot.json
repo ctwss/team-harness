@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-10-15T09:16:10+08:00",
+  "capturedAt": "2026-10-20T18:00:00+08:00",
   "purpose": "Read-only reference investigation; selected hashes do not freeze whole repositories. No runtime compatibility verified.",
   "repositories": [
     {
@@ -361,6 +361,37 @@
         {
           "path": "assets/main-Bsb-Zb4V.js",
           "sha256": "0db75e70bd09caacc648a6f5e7024e1eb24e4d9a9bfc14d4dd73d577cf61271c"
+        }
+      ]
+    },
+    {
+      "id": "manus-web-demo",
+      "path": "/data/code/personal/forma/deliveries/manus-web-demo",
+      "basis": "Extracted Manus Studio 2.0.6 static export with local mock bridge; private demonstration reference, not a code or redistribution dependency.",
+      "selectedFiles": [
+        {
+          "path": "README.md",
+          "sha256": "9173b71bcf4ff34faa04c299892636956d33f790965982e2a86f6e70733e5a89"
+        },
+        {
+          "path": "serve.py",
+          "sha256": "be4d045932e8db22cc6a1f4331d0db60c954b918a1e5f3ebfb2b0571ecdf0844"
+        },
+        {
+          "path": "frontend/app.html",
+          "sha256": "7888d34846be45c1858dc1d6390b146370c19f7fe8b845ba3ad7f401db088a65"
+        },
+        {
+          "path": "frontend/_next/static/chunks/2wd3hdzu035a6.css",
+          "sha256": "1a97d364b0f75a3932bd28fe4586b8027bbe688419fb680e2b98f4534202a14a"
+        },
+        {
+          "path": "frontend/_next/static/chunks/18psq1rb-2v38.css",
+          "sha256": "452e078784ec5f5ec26c23f36f645253254500a9cb3a77124e08a1e25f36351a"
+        },
+        {
+          "path": "frontend/_next/static/chunks/3jt9vb80plx42.js",
+          "sha256": "4a1b722499a02f045cb648e975aa4381697700cb6fd0714a6b71c05920a9ddb4"
         }
       ]
     }

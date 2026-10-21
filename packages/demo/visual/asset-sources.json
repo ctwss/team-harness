@@ -1,5 +1,5 @@
 {
-  "reference": "Local Manus demos; no branding copied",
+  "reference": "Local Manus demos; private demonstration assets, redistribution not implied",
   "icons": {
     "inbox": {
       "format": "Lucide SVG path",
@@ -368,6 +368,30 @@
       "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildVerticalDark.3pfp73fl1_80o.svg",
       "file": "art/buildVerticalDark.svg",
       "sha256": "3ac379d095f85126030385a9c583f6495088cae0fe6b4739caa20e245f9ca440",
+      "license": "Extracted reference; private demonstration only"
+    },
+    {
+      "source": "/data/code/personal/forma/deliveries/manus-desktop-harness/public/assets/manus-logo.svg",
+      "file": "assets/manus-logo.svg",
+      "sha256": "3cdc7244c03556edd6e3aead366353d260d58137d41f6c9d785ea37a2532c0af",
+      "license": "Extracted reference; private demonstration only"
+    },
+    {
+      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-edge.23x7yx6znjxkv.webp",
+      "file": "assets/promo-edge.webp",
+      "sha256": "884e1ee8eee7a3f70223f650a1515cacc228b21b20099b08dc6b93f460f8bf20",
+      "license": "Extracted reference; private demonstration only"
+    },
+    {
+      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-dots.04p85h7q7ybta.svg",
+      "file": "assets/promo-dots.svg",
+      "sha256": "02112c3bd8a85e3a9c5ed50246b66e7a8a055677130987c6f22d59042fef04b2",
+      "license": "Extracted reference; private demonstration only"
+    },
+    {
+      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-preview.42frgxq-wrag9.webp",
+      "file": "assets/promo-preview.webp",
+      "sha256": "ef0ad74caf1b21afd1206724991c68e5314efb89e0f9cff2c44878b77ad6258c",
       "license": "Extracted reference; private demonstration only"
     }
   ]
