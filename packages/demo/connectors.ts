@@ -8,7 +8,7 @@ export const connectorDefinitions=[
  {id:'api',mark:'API',name:'API',description:'connectorApi',capabilities:['connectorTools']},
 ] as const
 export type ConnectorKind=typeof connectorDefinitions[number]['id']
-export interface AppConnection {id:string;definitionId:ConnectorKind;name:string;endpoint?:string}
+export interface AppConnection {id:string;definitionId:ConnectorKind;name:string;endpoint?:string;status?:'connected'|'error';lastError?:string}
 export interface ConnectorInput {definitionId:ConnectorKind;name?:string;endpoint?:string}
 export interface ConnectorUse {id:string;name:string}
 export const isCustomConnector=(kind:string)=>kind==='mcp'||kind==='api'
@@ -28,6 +28,8 @@ export function validAppConnections(value:unknown):value is AppConnection[]{
   if(!item||typeof item.id!=='string'||!item.id||ids.has(item.id)||typeof item.name!=='string'||!item.name.trim()||item.name.length>60)return false
   try{validateConnectorInput(item)}catch{return false}
   if(!isCustomConnector(item.definitionId)){if(item.endpoint!==undefined)return false;if(builtins.has(item.definitionId))return false;builtins.add(item.definitionId)}
+  if(item.status!==undefined&&!['connected','error'].includes(item.status))return false
+  if(item.lastError!==undefined&&(typeof item.lastError!=='string'||item.lastError.length>500))return false
   ids.add(item.id);return true
  })
 }

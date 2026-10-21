@@ -59,8 +59,8 @@ export function showcaseMetadata(id:string):{category:TaskCategory;capabilities:
  const legacyKey=id.startsWith('showcase-')?id.slice(9):''
  return catalogById.get(id)??(Object.hasOwn(legacyCategories,legacyKey)?{category:legacyCategories[legacyKey],capabilities:[]}:undefined)
 }
-export interface ConversationFilters {query?:string;category?:string;capability?:string}
-export function filterConversations<T extends {search:string;category?:TaskCategory;capabilities:readonly ShowcaseCapability[]}>(items:T[],filters:ConversationFilters):T[]{
+export interface ConversationFilters {query?:string;category?:string;capability?:string;archived?:boolean}
+export function filterConversations<T extends {search:string;category?:TaskCategory;capabilities:readonly ShowcaseCapability[];archived?:boolean}>(items:T[],filters:ConversationFilters):T[]{
  const query=filters.query?.trim().toLocaleLowerCase()??''
- return items.filter(item=>item.search.includes(query)&&(!filters.category||(filters.category==='uncategorized'?!item.category:item.category===filters.category))&&(!filters.capability||item.capabilities.some(capability=>capability===filters.capability)))
+ return items.filter(item=>item.search.includes(query)&&(!filters.category||(filters.category==='uncategorized'?!item.category:item.category===filters.category))&&(!filters.capability||item.capabilities.some(capability=>capability===filters.capability))&&(!!filters.archived)===!!item.archived)
 }

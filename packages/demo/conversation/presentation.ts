@@ -80,6 +80,7 @@ export function presentConversation(data:Snapshot,id:string,panels?:ReturnType<t
    if(latest&&(task.status==='failed'||task.status==='cancelled'))objects.push({kind:'retry',taskId:task.id,failed:task.status==='failed'})
    const inlineData=conversationData(task.attachments??[])
    if(inlineData&&['succeeded','approved'].includes(task.status))objects.push({kind:'data',data:inlineData})
+   if(latest&&work?.plan)objects.push({kind:'plan',plan:work.plan})
    if(artifact){
     const next=developmentDecisionTask(data,artifact)?.development
     const choice=artifact.development?.stage==='design'?directions.find(direction=>direction.id===next?.direction)?.title:next?stageLabel(next.stage):undefined

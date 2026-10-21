@@ -21,3 +21,16 @@ export function artifactVersions(data:Snapshot,artifact:Artifact):Artifact[] {
  }
  return data.artifacts.filter(version=>ids.has(version.id)).sort((a,b)=>b.version-a.version)
 }
+
+export interface ArtifactFamily {artifact:Artifact;versions:Artifact[]}
+/** Search results represent one latest artifact per visible version family. */
+export function latestArtifactFamilies(artifacts:Artifact[]):ArtifactFamily[] {
+ const ids=new Set(artifacts.map(item=>item.id)),parents=new Set(artifacts.map(item=>item.previousArtifactId).filter((id):id is string=>!!id&&ids.has(id)))
+ return artifacts.filter(item=>!parents.has(item.id)).map(artifact=>{
+  const family=new Set([artifact.id])
+  let changed=true
+  while(changed){changed=false;for(const version of artifacts){if(family.has(version.id)&&version.previousArtifactId&&!family.has(version.previousArtifactId)){family.add(version.previousArtifactId);changed=true}if(version.previousArtifactId&&family.has(version.previousArtifactId)&&!family.has(version.id)){family.add(version.id);changed=true}}}
+  const versions=artifacts.filter(item=>family.has(item.id)).sort((a,b)=>b.version-a.version)
+  return {artifact:versions[0]??artifact,versions}
+ }).sort((a,b)=>b.artifact.created-a.artifact.created||a.artifact.id.localeCompare(b.artifact.id))
+}

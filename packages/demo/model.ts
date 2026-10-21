@@ -1,7 +1,7 @@
 import {seed} from './seed'
 export {seed} from './seed'
 import {referencePrompt,validReferences,resolveReferences,type ContextReference,type ConversationIntent} from './conversation/context'
-import {conversationScope,conversationTask,conversationInfo,recoverySuccessor,resolveRecipient,draftDelegations,type Conversation,type Author,type Delegation} from './collaboration'
+import {conversationScope,conversationTask,conversationInfo,recoverySuccessor,resolveRecipient,draftDelegations,latestTask,type Conversation,type Author,type Delegation} from './collaboration'
 import {validateConnectorInput,validAppConnections,validConnectorUses,enabledConnections,connectorDefinitions,type AppConnection,type ConnectorInput,type ConnectorUse} from './connectors'
 import {validateAttachments,type ChatAttachment} from './attachments'
 import {mockAnswer,streamedAnswer} from './mock/replies'
@@ -21,17 +21,19 @@ export type Status = 'queued'|'running'|'succeeded'|'failed'|'cancelled'|'approv
 export interface Bot { id:string; name:string; role:string; provider:string; color:string; enabled:boolean; capabilities:string[]; defaultMachineId:string; collaborators:string[]; responsibility:string; memory:string }
 export interface Machine { id:string; name:string; host:string; link:'local'|'remote'; system:string; location:string; connected:boolean; path:string; cpu:number; memory:string; connectionError:boolean; control:'idle'|'requested'|'human' }
 export type ChatEventStatus=Status|'waitingControl'
+export type ConversationMode='auto'|'agent'|'chat'
+export interface QueuedTurn {id:string;scope:string;parentTaskId:string;prompt:string;botId:string;machineId:string;attachments:ChatAttachment[];connectorIds?:string[];references?:ContextReference[];mode?:ConversationMode;created:number}
 export interface ProjectMilestone {title:string;summary:string;plan?:NonNullable<ConversationWork['plan']>}
-export interface Task { recoveryOf?:string; initiator?:Author;dependsOn?:string[];milestone?:ProjectMilestone; references?:ContextReference[]; conversationId?:string; delegations?:Delegation[]; connectors?:ConnectorUse[]; output?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; title:string; prompt:string; botId:string; machineId:string; runtimeId?:string; status:Status; started:number; step:number; attempt:number; failFirst:boolean; chatOnly?:boolean; events?:{status:ChatEventStatus;at:number}[]; artifactId?:string; parentTaskId?:string; previousArtifactId?:string; feedbackIds?:string[]; pausedAt?:number; answer?:string; attachments?:ChatAttachment[] }
+export interface Task { recoveryOf?:string; initiator?:Author;dependsOn?:string[];milestone?:ProjectMilestone; references?:ContextReference[]; conversationId?:string; delegations?:Delegation[]; connectors?:ConnectorUse[]; output?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; title:string; prompt:string; botId:string; machineId:string; runtimeId?:string; status:Status; started:number; step:number; attempt:number; failFirst:boolean; chatOnly?:boolean; events?:{status:ChatEventStatus;at:number}[]; artifactId?:string; parentTaskId?:string; previousArtifactId?:string; feedbackIds?:string[]; pausedAt?:number; answer?:string; attachments?:ChatAttachment[];reaction?:'up'|'down' }
 export interface ConversationWork {rootTaskId:string;goal?:{title:string;status:'active'|'paused'|'complete'};plan?:{revision:number;summary:string;items:string[]};todos:{title:string;status:'active'|'done'}[]}
 export interface Artifact { references?:ContextReference[]; kind?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; taskId:string; title:string; version:number; approved:boolean; content:string; created:number; previousArtifactId?:string; presentation?:{headline:string;action:string;summary:string} }
 export interface Feedback {anchor?:DevelopmentAnchor; id:string; artifactId:string; target:FeedbackTarget; content:string; status:'open'|'submitted'|'resolved'; created:number; revisionTaskId?:string}
 export type FeedbackTarget = 'hero'|'action'|'layout'|'code'
 export const feedbackTargets:FeedbackTarget[]=['hero','action','layout','code']
-export interface Share { id:string; artifact:Artifact; revoked:boolean }
+export interface Share { id:string; artifact:Artifact; revoked:boolean;created?:number;views?:number;lastOpenedAt?:number }
 export interface Message { references?:ContextReference[]; conversationId?:string; authorRef?:Author; recipient?:Author; attachments?:ChatAttachment[]; id:string; author:string; content:string; created:number; taskId?:string }
 export interface Resource { id:string; name:string; kind:string; region:string; status:'ready'|'preparing'; load:number; acceptedAt?:number }
-export interface Snapshot { showcaseCatalogVersion?:number; showcaseInitialized?:boolean; conversations:Conversation[]; appConnections:AppConnection[]; schema:1; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
+export interface Snapshot { showcaseCatalogVersion?:number; showcaseInitialized?:boolean; queuedTurns?:QueuedTurn[]; conversations:Conversation[]; appConnections:AppConnection[]; schema:1; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
 export interface StoragePort { getItem(key:string):string|null; setItem(key:string,value:string):void }
 export const STORAGE_KEY='team-harness.demo.v1'
 function validMilestone(value:unknown):value is ProjectMilestone {
@@ -137,7 +139,7 @@ export class DemoModel {
   if(restored.showcaseCatalogVersion!==undefined&&(!Number.isInteger(restored.showcaseCatalogVersion)||restored.showcaseCatalogVersion<1||restored.showcaseCatalogVersion>SHOWCASE_CATALOG_VERSION))throw new Error(text('schemaError'))
   const defaults=seed()
   restored.conversations??=[]
-  if(!Array.isArray(restored.conversations)||restored.conversations.some(c=>!c||typeof c.id!=='string'||!c.id||typeof c.title!=='string'||typeof c.coordinatorId!=='string')||new Set(restored.conversations.map(c=>c.id)).size!==restored.conversations.length)throw new Error(text('schemaError'))
+  if(!Array.isArray(restored.conversations)||restored.conversations.some(c=>!c||typeof c.id!=='string'||!c.id||typeof c.title!=='string'||typeof c.coordinatorId!=='string'||c.pinned!==undefined&&typeof c.pinned!=='boolean'||c.favorite!==undefined&&typeof c.favorite!=='boolean'||c.archived!==undefined&&typeof c.archived!=='boolean'||c.done!==undefined&&typeof c.done!=='boolean'||c.unread!==undefined&&typeof c.unread!=='boolean')||new Set(restored.conversations.map(c=>c.id)).size!==restored.conversations.length)throw new Error(text('schemaError'))
   const validAuthor=(a:unknown):boolean=>!!a&&typeof a==='object'&&['human','bot'].includes(Reflect.get(a,'kind'))&&typeof Reflect.get(a,'id')==='string'&&typeof Reflect.get(a,'name')==='string'
   for(const message of restored.messages){
    if(!message||typeof message.id!=='string'||typeof message.author!=='string'||typeof message.content!=='string'||!Number.isFinite(message.created)||message.taskId!==undefined&&typeof message.taskId!=='string'||message.conversationId!==undefined&&typeof message.conversationId!=='string'||message.authorRef!==undefined&&!validAuthor(message.authorRef)||message.recipient!==undefined&&!validAuthor(message.recipient))throw new Error(text('schemaError'))
@@ -146,6 +148,7 @@ export class DemoModel {
   }
   restored.appConnections??=[]
   if(!validAppConnections(restored.appConnections))throw new Error(text('schemaError'))
+  if(restored.queuedTurns!==undefined){if(!Array.isArray(restored.queuedTurns)||new Set(restored.queuedTurns.map((item:QueuedTurn)=>item?.id)).size!==restored.queuedTurns.length||restored.queuedTurns.some((item:QueuedTurn)=>!item||typeof item.id!=='string'||!item.id||typeof item.scope!=='string'||!item.scope||typeof item.parentTaskId!=='string'||!item.parentTaskId||typeof item.prompt!=='string'||!item.prompt.trim()||item.prompt.length>2000||typeof item.botId!=='string'||typeof item.machineId!=='string'||!Number.isFinite(item.created)||item.mode!==undefined&&!['auto','agent','chat'].includes(item.mode)||item.connectorIds!==undefined&&(!Array.isArray(item.connectorIds)||item.connectorIds.some((id:unknown)=>typeof id!=='string'))))throw new Error(text('schemaError'));for(const item of restored.queuedTurns){validateAttachments(item.attachments);if(item.references!==undefined&&!validReferences(item.references))throw new Error(text('schemaError'));if(!restored.tasks.some((task:Task)=>task.id===item.parentTaskId))throw new Error(text('schemaError'))}}
   restored.bots=restored.bots.map(bot=>({...defaults.bots.find(b=>b.id===bot.id),...bot}))
   restored.machines=restored.machines.map(machine=>({...machine,host:machine.host??defaults.machines.find(m=>m.id===machine.id)?.host??machine.id,link:machine.link??defaults.machines.find(m=>m.id===machine.id)?.link??'remote',connectionError:machine.connectionError??false,control:machine.control??'idle'}))
   restored.runtimes??=defaults.runtimes.filter(runtime=>restored.machines.some(machine=>machine.id===runtime.machineId))
@@ -160,7 +163,7 @@ export class DemoModel {
    if(task.development!==undefined&&!isDevelopmentTurn(task.development))throw new Error(text('schemaError'))
    if(task.answer!==undefined&&typeof task.answer!=='string')throw new Error(text('schemaError'))
    if(task.output!==undefined&&!['document','website'].includes(task.output)||task.reviewRequired!==undefined&&typeof task.reviewRequired!=='boolean')throw new Error(text('schemaError'))
-   if(task.chatOnly!==undefined&&typeof task.chatOnly!=='boolean')throw new Error(text('schemaError'))
+   if(task.chatOnly!==undefined&&typeof task.chatOnly!=='boolean'||task.reaction!==undefined&&task.reaction!=='up'&&task.reaction!=='down')throw new Error(text('schemaError'))
    if(task.events!==undefined&&(!Array.isArray(task.events)||task.events.some(event=>!event||!['queued','running','succeeded','failed','cancelled','approved','waitingControl'].includes(event.status)||typeof event.at!=='number')))throw new Error(text('schemaError'))
    if(task.references!==undefined&&!validReferences(task.references))throw new Error(text('schemaError'))
    if(task.attachments!==undefined)validateAttachments(task.attachments)
@@ -175,6 +178,7 @@ export class DemoModel {
   if(restored.conversationWork===undefined){const demo=restored.tasks.find(task=>task.id==='task-demo');restored.conversationWork=demo?[{...defaults.conversationWork[0],goal:{title:demo.title,status:['succeeded','approved'].includes(demo.status)?'complete' as const:'active' as const}}]:[]}
   if(!Array.isArray(restored.conversationWork)||restored.conversationWork.some(work=>!work||typeof work.rootTaskId!=='string'||!Array.isArray(work.todos)||work.todos.some(todo=>typeof todo.title!=='string'||!['active','done'].includes(todo.status))||work.goal&& (typeof work.goal.title!=='string'||!['active','paused','complete'].includes(work.goal.status))||work.plan&&(typeof work.plan.revision!=='number'||typeof work.plan.summary!=='string'||!Array.isArray(work.plan.items)||work.plan.items.some(item=>typeof item!=='string'))))throw new Error(text('schemaError'))
   if(!Array.isArray(restored.feedback)||restored.feedback.some(f=>!f||typeof f.id!=='string'||typeof f.artifactId!=='string'||!feedbackTargets.includes(f.target)||typeof f.content!=='string'||!['open','submitted','resolved'].includes(f.status)))throw new Error(text('schemaError'))
+  for(const share of restored.shares)if(!share||typeof share.id!=='string'||!share.id||typeof share.revoked!=='boolean'||share.created!==undefined&&!Number.isFinite(share.created)||share.views!==undefined&&(!Number.isSafeInteger(share.views)||share.views<0)||share.lastOpenedAt!==undefined&&!Number.isFinite(share.lastOpenedAt))throw new Error(text('schemaError'))
   for(const artifact of [...restored.artifacts,...restored.shares.map(share=>share.artifact)]){if(artifact.development!==undefined&&!isDevelopmentTurn(artifact.development)||artifact.references!==undefined&&!validReferences(artifact.references))throw new Error(text('schemaError'))}
   if(restored.feedback.some(f=>f.anchor!==undefined&&!isDevelopmentAnchor(f.anchor)))throw new Error(text('schemaError'))
   return restored
@@ -188,7 +192,7 @@ export class DemoModel {
  }
  private id(prefix:string){return prefix+'-'+this.now().toString(36)+'-'+this.state.revision}
  notify(message:string){this.update(()=>{},message)}
- async create(prompt:string,botId='developer',machineId='workstation',failFirst=false,context?:{references?:ContextReference[];coordinatorId?:string;conversationId?:string;parentTaskId?:string;previousArtifactId?:string;development?:DevelopmentTurn;chatOnly?:boolean;feedbackIds?:string[]},attachments:ChatAttachment[]=[],connectorIds?:string[]):Promise<string>{
+ async create(prompt:string,botId='developer',machineId='workstation',failFirst=false,context?:{references?:ContextReference[];coordinatorId?:string;conversationId?:string;parentTaskId?:string;previousArtifactId?:string;development?:DevelopmentTurn;chatOnly?:boolean;mode?:ConversationMode;feedbackIds?:string[]},attachments:ChatAttachment[]=[],connectorIds?:string[]):Promise<string>{
   validateAttachments(attachments)
   const cleaned=prompt.trim()||(attachments.length?text('attachmentOnlyPrompt'):'')
   if(!cleaned||cleaned.length>2000)throw new Error(text('invalid'))
@@ -200,12 +204,13 @@ export class DemoModel {
    if(context?.coordinatorId&&!s.bots.some(bot=>bot.id===context.coordinatorId&&bot.enabled))throw new Error(text('botDisabled'))
    const selectedIds=connectorIds??enabledConnections(s.appConnections,s.tasks.find(t=>t.id===context?.parentTaskId)?.connectors?.map(c=>c.id)??[]).map(c=>c.id)
    if(!Array.isArray(selectedIds)||selectedIds.some(id=>typeof id!=='string'||!s.appConnections.some(c=>c.id===id)))throw new Error(text('connectorUnavailable'))
+   if(s.appConnections.some(c=>selectedIds.includes(c.id)&&c.status==='error'))throw new Error(text('connectorUnavailable'))
    const connectors=enabledConnections(s.appConnections,selectedIds).map(({id,name})=>({id,name}))
    const prior=s.tasks.find(t=>t.prompt===cleaned&&t.botId===botId&&t.machineId===machineId&&t.parentTaskId===context?.parentTaskId&&t.conversationId===context?.conversationId&&(context?.parentTaskId||context?.conversationId||conversationInfo(s,t.id)?.coordinatorId===(context?.coordinatorId??botId))&&JSON.stringify(t.attachments??[])===JSON.stringify(attachments)&&JSON.stringify(t.connectors??[])===JSON.stringify(connectors)&&JSON.stringify(t.references??[])===JSON.stringify(references)&&['queued','running'].includes(t.status))
    if(prior){id=prior.id;return}
    if(references.length&&!context?.chatOnly){const target=s.artifacts.find(a=>a.id===context?.previousArtifactId);if(!target||references.some(ref=>ref.artifactId!==target.id)||target.approved||!isCurrentArtifact(s,target))throw new Error(text('referenceExpired'))}
    id=this.id('task')
-   const discussion=context?.chatOnly||discussionRequest(cleaned)
+   const discussion=context?.mode==='chat'?true:context?.mode==='agent'?false:context?.chatOnly||discussionRequest(cleaned)
    const development=context?.development??(!context?.parentTaskId&&!discussion?initialDevelopment(cleaned):undefined)
    const previous=context?.previousArtifactId?s.artifacts.find(a=>a.id===context.previousArtifactId):undefined
    const output=development?'website':!discussion&&(/(?:生成|创建|输出|交付|制作|编写|写一|写个|导出).*(?:文档|文件|报告|方案|文章)|(?:文档|报告|文件).*(?:生成|交付|输出)/i.test(cleaned)||previous)?previous?.kind??(previous?.presentation?'website':'document'):undefined
@@ -228,7 +233,7 @@ export class DemoModel {
   return id
  }
  /** The only composer submission path: humans produce messages, Bots produce execution turns. */
- async converse(scope:string|undefined,prompt:string,botId='developer',machineId='workstation',attachments:ChatAttachment[]=[],connectorIds?:string[],references:ContextReference[]=[]):Promise<string>{
+ async converse(scope:string|undefined,prompt:string,botId='developer',machineId='workstation',attachments:ChatAttachment[]=[],connectorIds?:string[],references:ContextReference[]=[],mode:ConversationMode='auto'):Promise<string>{
   const info=scope?conversationInfo(this.state,scope):undefined
   if(scope&&!info)throw new Error(text('missing'))
   resolveReferences(this.state,scope,references)
@@ -246,15 +251,31 @@ export class DemoModel {
    return scope??conversationId
   }
   const parent=scope?conversationTask(this.state,scope):undefined
-  if(parent)return this.followup(parent.id,prompt,attachments,connectorIds,recipient.id,references)
-  return this.create(prompt,recipient.id,recipient.id===botId?machineId:preferredMachine(this.state,recipient.id),false,info?{conversationId:info.id}:recipient.id!==botId?{coordinatorId:botId}:undefined,attachments,connectorIds)
+  if(parent)return this.followup(parent.id,prompt,attachments,connectorIds,recipient.id,references,mode)
+  return this.create(prompt,recipient.id,recipient.id===botId?machineId:preferredMachine(this.state,recipient.id),false,{...(info?{conversationId:info.id}:recipient.id!==botId?{coordinatorId:botId}:{}),mode},attachments,connectorIds)
  }
+ async renameConversation(id:string,title:string){
+  const cleaned=title.trim()
+  if(!cleaned||cleaned.length>60)throw new Error(text('taskTitleInvalid'))
+  this.update(s=>{const scope=conversationScope(s,id),info=conversationInfo(s,scope);if(!info)throw new Error(text('missing'));const saved=s.conversations.find(item=>item.id===scope);if(saved)saved.title=cleaned;else s.conversations.push({...info,title:cleaned})},text('toastSaved'))
+ }
+ async pinConversation(id:string){this.update(s=>{const scope=conversationScope(s,id),info=conversationInfo(s,scope);if(!info)throw new Error(text('missing'));const saved=s.conversations.find(item=>item.id===scope);if(saved)saved.pinned=!saved.pinned;else s.conversations.push({...info,pinned:true})},text('toastSaved'))}
+ async setConversationDone(id:string,done:boolean){this.update(s=>{const scope=conversationScope(s,id),info=conversationInfo(s,scope);if(!info)throw new Error(text('missing'));const saved=s.conversations.find(item=>item.id===scope);if(saved)saved.done=done;else s.conversations.push({...info,done});const work=s.conversationWork.find(item=>item.rootTaskId===scope);if(work){if(done){if(work.goal)work.goal.status='complete';for(const todo of work.todos)todo.status='done'}else if(work.goal?.status==='complete')work.goal.status='active'}},text('toastSaved'))}
+ async setConversationUnread(id:string,unread:boolean,silent=false){this.update(s=>{const scope=conversationScope(s,id),info=conversationInfo(s,scope);if(!info)throw new Error(text('missing'));const saved=s.conversations.find(item=>item.id===scope);if(saved)saved.unread=unread;else s.conversations.push({...info,unread})},silent?undefined:text('toastSaved'))}
+ async archiveConversation(id:string,archived=true){this.update(s=>{const scope=conversationScope(s,id),info=conversationInfo(s,scope);if(!info)throw new Error(text('missing'));const saved=s.conversations.find(item=>item.id===scope);if(saved)saved.archived=archived;else s.conversations.push({...info,archived})},text(archived?'archivedTask':'restoredTask'))}
+ async favoriteConversation(id:string){this.update(s=>{const scope=conversationScope(s,id),info=conversationInfo(s,scope);if(!info)throw new Error(text('missing'));const saved=s.conversations.find(item=>item.id===scope);if(saved)saved.favorite=!saved.favorite;else s.conversations.push({...info,favorite:true})},text('toastSaved'))}
  async coordinator(scope:string,botId:string){
   this.update(s=>{const info=conversationInfo(s,scope);if(!info)throw new Error(text('missing'));if(!s.bots.some(bot=>bot.id===botId&&bot.enabled))throw new Error(text('botDisabled'));const saved=s.conversations.find(c=>c.id===info.id);if(saved)saved.coordinatorId=botId;else s.conversations.push({...info,coordinatorId:botId})})
  }
  async stop(id:string){this.update(s=>{const task=s.tasks.find(t=>t.id===id);if(task&&['queued','running'].includes(task.status)){task.status='cancelled';task.events?.push({status:'cancelled',at:this.now()})}},text('toastStopped'))}
  async goalStatus(rootTaskId:string,status:'active'|'paused'){
   this.update(s=>{const work=s.conversationWork.find(item=>item.rootTaskId===rootTaskId);if(!work?.goal||work.goal.status==='complete')throw new Error(text('missing'));work.goal.status=status},text('toastSaved'))
+ }
+ async toggleTodo(id:string,index:number){
+  this.update(s=>{const root=conversationScope(s,id),work=s.conversationWork.find(item=>item.rootTaskId===root),todo=work?.todos[index];if(!todo||!Number.isSafeInteger(index)||index<0)throw new Error(text('missing'));todo.status=todo.status==='done'?'active':'done'},text('todoUpdated'))
+ }
+ async reactTask(id:string,reaction:'up'|'down'){
+  this.update(s=>{const task=s.tasks.find(item=>item.id===id);if(!task)throw new Error(text('missing'));if(task.reaction===reaction)delete task.reaction;else task.reaction=reaction},text('taskFeedbackSaved'))
  }
  async retry(id:string){
   this.update(s=>{const task=s.tasks.find(t=>t.id===id);if(!task)throw new Error(text('missing'));if(['queued','running'].includes(task.status))return
@@ -264,7 +285,7 @@ export class DemoModel {
   },text('toastCreated'))
  }
  async approve(id:string,artifactId?:string){this.update(s=>{const task=s.tasks.find(t=>t.id===id);const artifact=s.artifacts.find(a=>a.id===task?.artifactId);if(!task||!artifact||artifactId&&artifact.id!==artifactId)throw new Error(text('noArtifact'));if(!isCurrentArtifact(s,artifact))throw new Error(text('reviewReadonly'));if(s.feedback.some(f=>f.artifactId===artifact.id&&f.status!=='resolved'))throw new Error(text('reviewPending'));if(!artifact.approved){task.status='approved';task.events??=[];task.events.push({status:'approved',at:this.now()});artifact.approved=true}},text('toastApproved'))}
- async followup(id:string,prompt:string,attachments:ChatAttachment[]=[],connectorIds?:string[],botId?:string,references:ContextReference[]=[]):Promise<string>{
+ async followup(id:string,prompt:string,attachments:ChatAttachment[]=[],connectorIds?:string[],botId?:string,references:ContextReference[]=[],mode:ConversationMode='auto'):Promise<string>{
   const task=this.state.tasks.find(t=>t.id===id)
   if(!task)throw new Error(text('missing'))
   if(['queued','running'].includes(task.status))throw new Error(text('taskBusy'))
@@ -274,7 +295,7 @@ export class DemoModel {
   const artifact=modifying?targets[0]:developmentArtifact(this.state,task)
   const source=developmentTask(this.state,task)
   let development=modifying?artifact?.development:source?.development
-  const discussion=references.length?!modifying:discussionRequest(prompt)
+  const discussion=mode==='chat'?true:mode==='agent'?false:references.length?!modifying:discussionRequest(prompt)
   if(development&&!discussion){
    const stage=/原型/.test(prompt)?'prototype':/开始开发|继续开发|直接开发/.test(prompt)?'build':/设计方向|设计方案/.test(prompt)?'design':development.stage
    development=nextDevelopment(development,{stage})
@@ -282,7 +303,53 @@ export class DemoModel {
    if(modifying)development=revisedDevelopment(development,references.filter(ref=>ref.anchor).map(ref=>({id:ref.id,artifactId:ref.artifactId,target:'layout',anchor:ref.anchor,content:ref.request?.trim()||prompt,status:'open',created:this.now()})))
   }else development=undefined
   const responder=botId??task.botId,machine=responder===task.botId?task.machineId:preferredMachine(this.state,responder)
-  return this.create(prompt,responder,machine,false,{...(references.length?{references}:{}),conversationId:task.conversationId,parentTaskId:id,previousArtifactId:discussion?undefined:modifying?artifact?.id:development?artifact?.id:[...conversationTasks(this.state,id)].reverse().find(t=>t.artifactId)?.artifactId,...(development?{development,feedbackIds:this.continuationFeedback(source)}:{}),...(discussion?{chatOnly:true}:{})},attachments,connectorIds)
+  return this.create(prompt,responder,machine,false,{...(references.length?{references}:{}),conversationId:task.conversationId,parentTaskId:id,previousArtifactId:discussion?undefined:modifying?artifact?.id:development?artifact?.id:[...conversationTasks(this.state,id)].reverse().find(t=>t.artifactId)?.artifactId,...(development?{development,feedbackIds:this.continuationFeedback(source)}:{}),...(discussion?{chatOnly:true}:{}),mode},attachments,connectorIds)
+ }
+
+ /** Persist a follow-up while the current conversation is running; advance() flushes it later. */
+ async queue(scope:string|undefined,prompt:string,botId='developer',machineId='workstation',attachments:ChatAttachment[]=[],connectorIds?:string[],references:ContextReference[]=[],mode:ConversationMode='auto'):Promise<string>{
+  const parent=scope?conversationTask(this.state,scope):undefined
+  if(!parent)throw new Error(text('missing'))
+  if(!['queued','running'].includes(parent.status))return this.followup(parent.id,prompt,attachments,connectorIds,botId,references,mode)
+  const cleaned=prompt.trim()||(attachments.length?text('attachmentOnlyPrompt'):'')
+  if(!cleaned||cleaned.length>2000)throw new Error(text('invalid'))
+  validateAttachments(attachments)
+  resolveReferences(this.state,parent.id,references)
+  const recipient=resolveRecipient(this.state,cleaned,parent.botId)
+  if(recipient.kind!=='bot')throw new Error(text('recipientUnknown'))
+  const queuedMachine=recipient.id===parent.botId?machineId:preferredMachine(this.state,recipient.id)
+  const blocked=executionBlock(this.state,recipient.id,queuedMachine)
+  if(blocked)throw new Error(text(blocked))
+  const selectedIds=connectorIds??enabledConnections(this.state.appConnections,parent.connectors?.map(c=>c.id)??[]).map(c=>c.id)
+  if(!Array.isArray(selectedIds)||selectedIds.some(id=>typeof id!=='string'||!this.state.appConnections.some(c=>c.id===id)))throw new Error(text('connectorUnavailable'))
+  if(this.state.appConnections.some(c=>selectedIds.includes(c.id)&&c.status==='error'))throw new Error(text('connectorUnavailable'))
+  let id=''
+  this.update(s=>{
+   const live=conversationTask(s,parent.id)
+   if(!live||!['queued','running'].includes(live.status))throw new Error(text('taskBusy'))
+   id=this.id('queued')
+   s.queuedTurns??=[]
+   s.queuedTurns.push({id,scope:conversationScope(s,live.id),parentTaskId:live.id,prompt:cleaned,botId:recipient.id,machineId:queuedMachine,attachments:attachments.map(item=>({...item})),...(connectorIds!==undefined?{connectorIds:selectedIds.slice()}:{}),...(references.length?{references:references.map(item=>({...item,...(item.anchor?{anchor:{...item.anchor}}:{}),...(item.range?{range:{...item.range}}:{}),...(item.codeRange?{codeRange:{...item.codeRange}}:{})}))}:{}),mode,created:this.now()})
+  },text('queuedToast'))
+  return id
+ }
+ async removeQueued(id:string){this.update(s=>{s.queuedTurns=(s.queuedTurns??[]).filter(item=>item.id!==id)})}
+ async sendQueuedNow(id:string){
+  const queued=(this.state.queuedTurns??[]).find(item=>item.id===id)
+  if(!queued)return
+  const latest=latestTask(this.state.tasks.filter(task=>conversationScope(this.state,task.id)===queued.scope))
+  if(latest&&['queued','running'].includes(latest.status))await this.stop(latest.id)
+  this.update(s=>{const list=s.queuedTurns??[],item=list.find(entry=>entry.id===id);if(item)s.queuedTurns=[item,...list.filter(entry=>entry.id!==id)]},text('queueSentToast'))
+  this.flushQueued()
+ }
+ private flushQueued(){
+  const queued=this.state.queuedTurns??[]
+  for(const item of queued){
+   const latest=latestTask(this.state.tasks.filter(task=>conversationScope(this.state,task.id)===item.scope))
+   if(!latest||['queued','running'].includes(latest.status))continue
+   void this.followup(latest.id,item.prompt,item.attachments,item.connectorIds,item.botId,item.references??[],item.mode??'auto').then(()=>this.removeQueued(item.id)).catch(error=>{this.removeQueued(item.id);this.notify(error instanceof Error?error.message:String(error))})
+   return
+  }
  }
 
  async submitIntent(scope:string,intent:Extract<ConversationIntent,{kind:'submit'}>):Promise<string>{
@@ -316,9 +383,11 @@ export class DemoModel {
    const definition=connectorDefinitions.find(d=>d.id===validated.definitionId)!
    const prior=s.appConnections.find(c=>c.definitionId===validated.definitionId&&c.endpoint===validated.endpoint)
    id=prior?.id??this.id('connector')
-   if(!prior)s.appConnections.push({id,definitionId:validated.definitionId,name:validated.name??definition.name,...(validated.endpoint?{endpoint:validated.endpoint}:{})})
+   if(prior){prior.status='connected';delete prior.lastError}else s.appConnections.push({id,definitionId:validated.definitionId,name:validated.name??definition.name,status:'connected',...(validated.endpoint?{endpoint:validated.endpoint}:{})})
   },text('connectorConnected'));return id
  }
+ async connectorFailure(id:string){this.update(s=>{const connection=s.appConnections.find(item=>item.id===id);if(!connection)throw new Error(text('missing'));connection.status='error';connection.lastError=text('connectorFailureDemo')},text('connectorFailureDemo'))}
+ async reconnectAppConnection(id:string){this.update(s=>{const connection=s.appConnections.find(item=>item.id===id);if(!connection)throw new Error(text('missing'));connection.status='connected';delete connection.lastError},text('connectorRecovered'))}
  async removeAppConnection(id:string){this.update(s=>{s.appConnections=s.appConnections.filter(c=>c.id!==id)},text('toastSaved'))}
  async bot(id:string){this.update(s=>{const item=s.bots.find(b=>b.id===id);if(item)item.enabled=!item.enabled},text('toastSaved'))}
  async machine(id:string){this.update(s=>{const item=s.machines.find(m=>m.id===id);if(item){item.connected=!item.connected;item.connectionError=false}},text('toastConnected'))}
@@ -353,7 +422,7 @@ export class DemoModel {
    if(s.feedback.some(f=>f.artifactId===artifactId&&f.revisionTaskId))throw new Error(text('taskBusy'))
    if(s.feedback.some(f=>f.artifactId===artifactId&&f.target===target&&f.anchor?.element===anchor?.element&&f.content===cleaned&&f.status==='open'))return
    s.feedback.push({id:this.id('feedback'),artifactId,target,...(anchor?{anchor}:{}),content:cleaned,status:'open',created:this.now()})
-  },text('feedbackSaved'))
+  },text('taskFeedbackSaved'))
  }
  async revise(artifactId:string,botId:string,contextTaskId?:string):Promise<string>{
   let id=''
@@ -381,9 +450,10 @@ export class DemoModel {
  async share(id:string):Promise<string>{
   let shareId=''
   this.update(s=>{const artifact=s.artifacts.find(a=>a.id===id);if(!artifact)throw new Error(text('noArtifact'));const prior=s.shares.find(g=>g.artifact.id===id&&!g.revoked);if(prior){shareId=prior.id;return}
-   shareId=this.id('share');s.shares.push({id:shareId,artifact:{...artifact},revoked:false})
+   shareId=this.id('share');s.shares.push({id:shareId,artifact:{...artifact},revoked:false,created:this.now(),views:0})
   },text('toastShare'));return shareId
  }
+ async openShare(id:string){this.update(s=>{const share=s.shares.find(item=>item.id===id);if(!share||share.revoked)return;share.views=(share.views??0)+1;share.lastOpenedAt=this.now()})}
  async revoke(id:string){this.update(s=>{const share=s.shares.find(g=>g.id===id);if(share)share.revoked=true},text('toastRevoked'))}
  async theme(theme:'light'|'dark'){this.update(s=>{s.theme=theme},text('toastSaved'))}
  async reset(empty=false){const next=seed();if(empty){next.conversations=[];next.tasks=[];next.conversationWork=[];next.artifacts=[];next.messages=[];next.shares=[];next.feedback=[]}else if(this.historyExamples)appendShowcaseHistory(next,this.now());next.showcaseInitialized=true;next.showcaseCatalogVersion=SHOWCASE_CATALOG_VERSION;this.storage.setItem(STORAGE_KEY,JSON.stringify(next));this.state=next;this.emit()}
@@ -392,7 +462,7 @@ export class DemoModel {
   const latest=this.read()??this.state
   const taskChanges=latest.tasks.some(t=>['queued','running'].includes(t.status)&&t.pausedAt===undefined&&(Math.min(4,Math.floor((this.now()-t.started)/2000))!==t.step||t.answer!==streamedAnswer(latest,t,this.now())))
   const resources=latest.resources.some(r=>r.status==='preparing'&&this.now()-(r.acceptedAt??0)>=4000)
-  if(!taskChanges&&!resources)return
+  if(!taskChanges&&!resources){this.flushQueued();return}
   this.update(s=>{
    for(const task of s.tasks){
     if(!['queued','running'].includes(task.status)||task.pausedAt!==undefined)continue
@@ -420,6 +490,7 @@ export class DemoModel {
    }
    for(const resource of s.resources)if(resource.status==='preparing'&&this.now()-(resource.acceptedAt??0)>=4000)resource.status='ready'
   })
+  this.flushQueued()
  }
  dispose(){this.disposed=true;if(this.interval)clearInterval(this.interval);if(this.onStorage&&typeof window!=='undefined')window.removeEventListener('storage',this.onStorage);this.listeners.clear()}
 }

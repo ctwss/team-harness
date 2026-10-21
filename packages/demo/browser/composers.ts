@@ -49,6 +49,15 @@ export function readComposers(storage:StoragePort,key:string):Record<string,Comp
  return value as Record<string,ComposerDraft>
 }
 
+export interface ForkTurn {task:Task;response:string}
+export function forkComposer(turns:ForkTurn[]):ComposerDraft {
+ const latest=turns.at(-1)?.task
+ if(!latest)return emptyComposer()
+ const history=turns.slice(-4).map(turn=>text('historyRequest')+'\n'+turn.task.prompt+(turn.response.trim()?'\n'+text('assistantReply')+': '+turn.response.trim().slice(0,320):'')).join('\n\n')
+ const draft=(text('forkRequest')+'\n\n'+history+'\n\n'+text('forkInstruction')).slice(0,2000)
+ return {draft,attachments:(latest.attachments??[]).map(file=>({...file})),references:(latest.references??[]).map(ref=>({...ref,...(ref.anchor?{anchor:{...ref.anchor}}:{}),...(ref.range?{range:{...ref.range}}:{}),...(ref.codeRange?{codeRange:{...ref.codeRange}}:{})})),connectorIds:latest.connectors?.map(item=>item.id)??[]}
+}
+
 export function continueFromHistory(current:ComposerDraft,task:Task):ComposerDraft {
  const prompt=text('historyRequest')+'\n'+task.prompt
  const draft=current.draft.trim()?current.draft.trimEnd()+'\n\n'+prompt:prompt
@@ -65,4 +74,18 @@ export function addStoredAttachment(current:ComposerDraft,file:ChatAttachment):C
  const attachments=current.attachments.some(item=>item.id===file.id)?current.attachments:[...current.attachments,{...file}]
  validateAttachments(attachments)
  return {...current,attachments}
+}
+
+export type MarkdownFormat='bold'|'italic'|'inlineCode'|'link'|'bulletList'
+export interface MarkdownEdit {value:string;start:number;end:number}
+/** Apply one deterministic Markdown edit while retaining a meaningful text selection. */
+export function formatMarkdown(value:string,start:number,end:number,format:MarkdownFormat):MarkdownEdit{
+ const from=Math.max(0,Math.min(value.length,start)),to=Math.max(from,Math.min(value.length,end)),selected=value.slice(from,to)
+ const wrap=(prefix:string,suffix:string,placeholder:string):MarkdownEdit=>{const body=selected||placeholder,next={value:value.slice(0,from)+prefix+body+suffix+value.slice(to),start:from+prefix.length,end:from+prefix.length+body.length};return next.value.length>2000?{value,start:from,end:to}:next}
+ if(format==='bold')return wrap('**','**',text('formatTextPlaceholder'))
+ if(format==='italic')return wrap('*','*',text('formatTextPlaceholder'))
+ if(format==='inlineCode')return wrap('`','`',text('inlineCode'))
+ if(format==='link'){const body=selected||text('link'),next={value:value.slice(0,from)+'['+body+'](https://)'+value.slice(to),start:from+1,end:from+1+body.length};return next.value.length>2000?{value,start:from,end:to}:next}
+ const lineStart=value.lastIndexOf('\n',from-1)+1,block=value.slice(lineStart,to),prefixed=block.split('\n').map(line=>'- '+line).join('\n'),next={value:value.slice(0,lineStart)+prefixed+value.slice(to),start:lineStart,end:lineStart+prefixed.length}
+ return next.value.length>2000?{value,start:from,end:to}:next
 }

@@ -16,12 +16,12 @@ export function customizeSection(page:Page,section?:string):CustomizeSection {
 }
 export function isCustomizePage(page:Page){return ['customize','team','machines','infrastructure'].includes(page)}
 export function navigationTitle(page:Page){return page==='overview'?'newTask':page==='task'||page==='activity'?'tasks':page==='share'?'shareTitle':isCustomizePage(page)?'customize':page}
-export interface ConversationSummary {id:string;latestId:string;title:string;summary:string;task?:Task;updated:number;search:string;members:Author[];category?:TaskCategory;capabilities:readonly ShowcaseCapability[];example:boolean}
+export interface ConversationSummary {id:string;latestId:string;title:string;summary:string;task?:Task;updated:number;search:string;members:Author[];category?:TaskCategory;capabilities:readonly ShowcaseCapability[];example:boolean;pinned?:boolean;favorite?:boolean;archived?:boolean;done?:boolean;unread?:boolean}
 const currentShowcases=new Set(showcaseCatalog.map(entry=>showcaseRoot(entry.key)))
 const retiredShowcases=new Set(retiredDefaultRoots)
 /** Retired demos remain searchable, but edits or drafts never restore them to the sidebar. */
-export function recentConversations(items:readonly ConversationSummary[]):ConversationSummary[]{
- return items.filter(item=>!retiredShowcases.has(item.id)&&(!item.example||currentShowcases.has(item.id)))
+export function recentConversations(items:readonly ConversationSummary[],includeArchived=false):ConversationSummary[]{
+ return items.filter(item=>!retiredShowcases.has(item.id)&&(includeArchived||!item.archived)&&(!item.example||currentShowcases.has(item.id)))
 }
 /** One list for execution conversations and discussions, with legacy ancestry retained. */
 export function conversationList(data:ConversationData&Partial<Snapshot>,preserve:readonly string[]=[]):ConversationSummary[]{
@@ -39,6 +39,6 @@ export function conversationList(data:ConversationData&Partial<Snapshot>,preserv
   const summary=lastMessage&&(!latest||lastMessage.created>taskActivityAt(latest))?lastMessage.content:latest?.answer||latest?.prompt||lastMessage?.content||''
   const metadata=showcaseMetadata(id)
   const classification=metadata?[text(taskCategories.find(c=>c.id===metadata.category)!.label),...metadata.capabilities.map(id=>text(showcaseCapabilities.find(c=>c.id===id)!.label))]:[]
-  return {category:metadata?.category,capabilities:metadata?.capabilities??[],example:!!metadata,id,latestId:latest?.id??id,title,summary:plainSummary(summary),task:latest,updated:Math.max(0,...turns.map(taskActivityAt),...messages.map(m=>m.created)),search:[title,...classification,...turns.map(turn=>turn.prompt),...messages.map(m=>m.content)].join(' ').toLocaleLowerCase(),members:conversationMembers(data,id)}
- }).sort((a,b)=>b.updated-a.updated||a.id.localeCompare(b.id))
+  return {category:metadata?.category,capabilities:metadata?.capabilities??[],example:!!metadata,id,latestId:latest?.id??id,title,summary:plainSummary(summary),task:latest,updated:Math.max(0,...turns.map(taskActivityAt),...messages.map(m=>m.created)),search:[title,...classification,...turns.map(turn=>turn.prompt),...messages.map(m=>m.content)].join(' ').toLocaleLowerCase(),members:conversationMembers(data,id),pinned:record?.pinned===true,favorite:record?.favorite===true,archived:record?.archived===true,done:record?.done===true,unread:record?.unread===true}
+ }).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.updated-a.updated||a.id.localeCompare(b.id))
 }

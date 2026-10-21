@@ -2,7 +2,7 @@
 import type {Message,Snapshot,Task} from './model'
 import {text} from './i18n'
 export const WORKSPACE_CONVERSATION='workspace-discussion'
-export interface Conversation {id:string;title:string;coordinatorId:string}
+export interface Conversation {id:string;title:string;coordinatorId:string;pinned?:boolean;favorite?:boolean;archived?:boolean;done?:boolean;unread?:boolean}
 export interface Author {id:string;kind:'human'|'bot';name:string}
 export interface Delegation {botId:string;assignment:string}
 export type ConversationData=Pick<Snapshot,'tasks'>&Partial<Pick<Snapshot,'conversations'|'messages'|'bots'>>
