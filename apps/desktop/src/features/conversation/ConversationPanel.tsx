@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {AttachmentPreview} from './AttachmentPreview'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import {Icon} from '../../ui/Icon'
 import type { ConversationWork } from '../../../../../packages/demo/model'
 import type {ChatAttachment} from '../../../../../packages/demo/attachments'
 import type { UIProps } from '../../framework/ui-face'
@@ -9,7 +10,7 @@ import css from '../../ui/Workspace.module.css'
 
 export type WorkPanelKey = 'details' | 'plan' | 'files' | 'plugin'
 
-export function WorkContent({ panel, work, files, panels, t, onInsert,onGoalStatus,onFileOrigin,onUseFile }: {
+export function WorkContent({ panel, work, files, panels, t, onInsert,onGoalStatus,onToggleTodo,onUseTodo,onFileOrigin,onUseFile }: {
   panel: WorkPanelKey
   work?: ConversationWork
   files: ChatAttachment[]
@@ -17,6 +18,8 @@ export function WorkContent({ panel, work, files, panels, t, onInsert,onGoalStat
   t: UIProps['t']
   onInsert: (action: ConversationDraftAction) => void
   onGoalStatus:()=>void
+  onToggleTodo:(index:number)=>void
+  onUseTodo:(index:number)=>void
   onFileOrigin:(file:ChatAttachment)=>void
   onUseFile:(file:ChatAttachment)=>void
 }) {
@@ -28,7 +31,9 @@ export function WorkContent({ panel, work, files, panels, t, onInsert,onGoalStat
       {work?.plan ? <>
         <small>{t('planRevision')} {work.plan.revision}</small><p>{work.plan.summary}</p>
         <ul>{work.plan.items.map(item => <li key={item}>{item}</li>)}</ul>
-        <h3>{t('todo')}</h3><ul>{work.todos.map(todo => <li key={todo.title} data-state={todo.status}>{todo.status === 'done' ? '✓' : '○'} {todo.title}</li>)}</ul>
+        <h3 className={css.todoHeading}><span>{t('todo')}</span><small>{work.todos.filter(todo=>todo.status==='done').length}/{work.todos.length}</small></h3>
+        <div className={css.todoProgress} role="progressbar" aria-label={t('planProgress')} aria-valuemin={0} aria-valuemax={work.todos.length} aria-valuenow={work.todos.filter(todo=>todo.status==='done').length}><span style={{width:(work.todos.length?work.todos.filter(todo=>todo.status==='done').length/work.todos.length*100:0)+'%'}}/></div>
+        <ul className={css.todoList}>{work.todos.map((todo,index) => <li key={todo.title} data-state={todo.status}><Button className={css.todoToggle} aria-label={(todo.status==='done'?t('todoActive'):t('todoDone'))+' · '+todo.title} aria-pressed={todo.status==='done'} onClick={()=>onToggleTodo(index)}><span aria-hidden="true">{todo.status==='done'?'✓':'○'}</span></Button><span>{todo.title}</span><Button className={css.todoAction} aria-label={t('useTodo')+' · '+todo.title} title={t('useTodo')} onClick={()=>onUseTodo(index)}><Icon name="forward" size={13}/></Button></li>)}</ul>
       </> : <p>{t('noPlan')}</p>}
     </section>}
     {panel === 'files' && <section className={css.workPanel}>

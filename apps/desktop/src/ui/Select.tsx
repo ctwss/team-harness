@@ -19,6 +19,7 @@ export function Select({
   quiet = false,
   placeholder,
   triggerRef,
+  className,
 }: {
   label: string
   value: string
@@ -30,6 +31,7 @@ export function Select({
   quiet?: boolean
   placeholder?: string
   triggerRef?: Ref<HTMLButtonElement>
+  className?: string
 }) {
   const [open, setOpen] = useState(false)
   return (
@@ -54,6 +56,7 @@ export function Select({
             css.selectTrigger,
             quiet ? css.quietSelect : '',
             iconOnly ? css.roundSelect : '',
+            className ?? '',
           ].join(' ')}
           disabled={disabled}
           aria-label={label}

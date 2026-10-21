@@ -56,3 +56,5 @@
 }
 
 .result{display:flex;align-items:center;gap:12px;padding:12px}.info{flex:1;min-width:0;align-items:center}.info p{display:none}.icon{width:32px;height:36px}.actions{margin:0;flex:none}.info h2{font-size:14px;margin:2px 0}
+
+.actionStatus{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

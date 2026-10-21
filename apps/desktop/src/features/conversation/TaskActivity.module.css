@@ -9,3 +9,17 @@
 .process[data-state=settled]{background:transparent;border-color:transparent;border-radius:0}.process[data-state=settled] .summary>button{padding-left:0;color:var(--muted)}.process[data-state=settled] .details{border-top:0;border-left:1px solid var(--line);margin-left:6px;padding-left:13px}
 
 .dependencies{display:flex;flex-direction:column;gap:4px;padding-top:8px}.dependencies strong{font-size:12px;color:var(--secondary)}.dependencies button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:44px;padding:8px 0;color:var(--secondary);font-size:12px;line-height:20px}.dependencies small{color:var(--muted);font-size:11px}.dependencies span{overflow-wrap:anywhere}
+
+/* Keep the settled process visible as one compact Manus-style summary card. */
+.process{margin:12px 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.process[data-state=settled]{background:var(--surface);border-color:var(--line);border-radius:10px}
+.process[data-state=settled] .summary>button{padding:8px 10px;color:var(--secondary)}
+.process[data-state=settled] .details{border-top:1px solid var(--line);border-left:0;margin-left:0;padding-left:12px}
+.summary>button small{margin-left:auto;color:var(--muted);font-size:12px;line-height:18px;white-space:nowrap}
+.details ol{margin:0;padding:0}
+.details li{display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px;line-height:20px;color:var(--secondary)}
+.details li::before{display:none;content:none}
+.details li>svg{flex:none;color:var(--muted)}
+.details li[data-status=succeeded]>svg,.details li[data-status=approved]>svg{color:var(--success)}
+.details li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.details li>small{color:var(--muted);font-size:12px;white-space:nowrap}

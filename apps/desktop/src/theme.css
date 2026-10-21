@@ -109,7 +109,7 @@ body,
   overflow: hidden;
 }
 body {
-  font: 14px/22px var(--dsw-font-family);
+  font: 14px/1.5 var(--dsw-font-family);
   -webkit-font-smoothing: antialiased;
   color: var(--text);
   background: var(--bg);
@@ -166,7 +166,7 @@ p {
   margin-top: 0;
 }
 h1 {
-  font-size: 24px;
+  font-size: 28px;
   letter-spacing: -0.7px;
   font-weight: 600;
 }

@@ -1,21 +1,17 @@
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
-import { useSyncExternalStore } from 'react'
+import { useEffect,useRef,useSyncExternalStore } from 'react'
 import type {ContextReference} from '../../../../../packages/demo/conversation/context'
-import { conversationInfo } from '../../../../../packages/demo/collaboration'
+import { conversationInfo,conversationScope,latestTask } from '../../../../../packages/demo/collaboration'
 import { presentConversation,taskStatusLabel } from '../../../../../packages/demo/conversation/presentation'
 import type { Snapshot,Task } from '../../../../../packages/demo/model'
 import type { UIProps } from '../../framework/ui-face'
 import { composerFor } from '../../framework/ui-face'
 import { appendComposerPrompt } from '../../../../../packages/demo/browser/composers'
-import { Icon } from '../../ui/Icon'
-import {RelatedContent} from './RelatedContent'
-import { StatusTag } from '../../ui/StatusTag'
 import css from '../../ui/Workspace.module.css'
 import { ChatTranscript } from './Chat'
 import { Composer } from './Composer'
 import { ConversationExtension,ConversationExtensionBoundary } from './ConversationExtension'
-import { ConversationParticipants } from './ConversationParticipants'
 import { ConversationContentView } from './ConversationContent'
 
 export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlots<'team.conversation.extension'>&{id:string;task?:Task;data:Snapshot}){
@@ -25,15 +21,29 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
  const conversation=presentConversation(data,id,props.panels)
  const addReference=(reference:ContextReference,prompt?:string)=>{try{actions.reference(reference,conversation.key,prompt);actions.context(false);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('textarea')?.focus())}catch(error){props.notify(error instanceof Error?error.message:String(error))}}
  const view=props.useStore(s=>s)
- return <div className={css.taskPage}>
-  <div className={css.taskHeader}>
-   <Button className={css.headerIcon} aria-label={t('back')} title={t('back')} onClick={()=>go({page:'tasks'})}><Icon name="back" size={18}/></Button>
-   <div className={css.grow}><h1 title={info?.title}>{info?.title}</h1><p>{bot?.name} · {t('coordinates')}</p></div>
-   <ConversationParticipants data={data} scope={id} task={task} onMention={name=>{actions.draft('@'+name+' '+composerFor(view.composers,conversation.key).draft,conversation.key);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('textarea')?.focus())}}/>
-   <span id={'turn-navigation-entry-'+conversation.key}/>
-   <RelatedContent {...props}/>
-   {task&&(['queued','running','failed','cancelled'].includes(task.status)||task?.pausedAt!==undefined)&&<StatusTag status={task.status} label={taskStatusLabel(task)}/>}
-  </div>
+ const queueWatch=useRef(false)
+ const queuedCount=(data.queuedTurns??[]).filter(item=>item.scope===conversation.key).length
+ useEffect(()=>{
+  if(queuedCount>0){queueWatch.current=true;return}
+  if(!queueWatch.current)return
+  const latest=latestTask(data.tasks.filter(task=>conversationScope(data,task.id)===conversation.key))
+  queueWatch.current=false
+  if(latest&&latest.id!==id)go({page:'task',id:latest.id})
+ },[queuedCount,data.revision,id,conversation.key,go])
+ const startAgentFrom=(taskId:string,response:string)=>{
+  try{const prompt=t('startAgentPrompt')+'\n\n'+t('assistantReply')+': '+response.slice(0,600);actions.draft(appendComposerPrompt(composerFor(view.composers,conversation.key).draft,prompt),conversation.key);actions.mode('agent');props.notify(t('agentModeReady'))}catch(error){props.notify(error instanceof Error?error.message:String(error));return}
+  requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[data-testid=task-composer-editor] textarea')?.focus())
+ }
+ const forkFrom=(taskId:string,response:string)=>{
+  const index=conversation.turns.findIndex(turn=>turn.task.id===taskId)
+  const turns=conversation.turns.slice(0,index<0?conversation.turns.length:index+1).map(turn=>({task:turn.task,response:turn.task.id===taskId?response:turn.response}))
+  actions.forkHistory(turns)
+  props.notify(t('forkReady'))
+  go({page:'overview'})
+  requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('textarea')?.focus())
+ }
+ return <div className={css.taskPage} aria-label={info?.title}>
+  <span id={'turn-navigation-entry-'+conversation.key}/>
   <div className={css.taskScroll} data-chat-scroll><div className={css.conversationPage}>
    {task?.pausedAt!==undefined&&<div className={css.error}>{t('waitingControl')} <Button onClick={()=>go({page:'machines',id:task?.machineId})}>{t('machineWorkspace')}</Button></div>}
    <ChatTranscript
@@ -45,6 +55,9 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
     notify={props.notify}
     onReference={reference=>props.openReference(reference,task?.id)}
     onFollowup={prompt=>{try{actions.draft(appendComposerPrompt(composerFor(view.composers,conversation.key).draft,prompt),conversation.key)}catch(error){props.notify(error instanceof Error?error.message:String(error));return}requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[data-testid=task-composer-editor] textarea')?.focus())}}
+    onFork={forkFrom}
+    onReact={(taskId,reaction)=>void props.reactTask(taskId,reaction)}
+    onStartAgent={startAgentFrom}
     onEdit={source=>{
      try{actions.reuseHistory(source,conversation.key)}catch(error){props.notify(error instanceof Error?error.message:String(error));return}
      props.notify(t('historyAdded'))

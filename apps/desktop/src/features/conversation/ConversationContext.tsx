@@ -6,7 +6,7 @@ import {presentConversation} from '../../../../../packages/demo/conversation/pre
 import {conversationFileOrigin,conversationArtifact,conversationKey} from '../../../../../packages/demo/conversation/queries'
 import {conversationTask} from '../../../../../packages/demo/collaboration'
 import type {UIProps} from '../../framework/ui-face'
-import {addStoredAttachment} from '../../../../../packages/demo/browser/composers'
+import {addStoredAttachment,appendComposerPrompt} from '../../../../../packages/demo/browser/composers'
 import {revealChatTurn} from '../../../../../packages/demo/web-ui'
 import {composerFor} from '../../framework/ui-face'
 import type {ChatAttachment} from '../../../../../packages/demo/attachments'
@@ -39,6 +39,6 @@ export function ConversationContext(props:UIProps){
  }
  return <><header className={css.workspaceTabbar}><strong className={css.grow}>{options.find(option=>option.id===active)?.label}</strong>{view.preview&&<Button onClick={()=>props.actions.context(false)}>{props.t('backToPreview')}</Button>}<Button aria-label={props.t('close')} onClick={()=>props.actions.context(false)}><Icon name="close" size={16}/></Button></header>
 
- {active==='details'?<section className={css.previewContent} data-resource-scroll={conversation.key+':details'}><div className={css.workPanel}><p>{props.t('chatMockDisclosure')}</p><p>{task?.id}</p><p>{bot?.name} · {machine?.name} · {machine?.host} · {machine?.path}</p></div></section>:<WorkContent panel={active as 'plan'|'files'|'plugin'} work={conversation.work} files={conversation.files} panels={panels} t={props.t} onGoalStatus={()=>{const work=conversation.work;if(work?.goal)void props.goalStatus(work.rootTaskId,work.goal.status==='paused'?'active':'paused')}} onFileOrigin={locateFile} onUseFile={handleUseFile} onInsert={insert}/>}
+ {active==='details'?<section className={css.previewContent} data-resource-scroll={conversation.key+':details'}><div className={css.workPanel}><p>{props.t('chatMockDisclosure')}</p><p>{task?.id}</p><p>{bot?.name} · {machine?.name} · {machine?.host} · {machine?.path}</p></div></section>:<WorkContent panel={active as 'plan'|'files'|'plugin'} work={conversation.work} files={conversation.files} panels={panels} t={props.t} onGoalStatus={()=>{const work=conversation.work;if(work?.goal)void props.goalStatus(work.rootTaskId,work.goal.status==='paused'?'active':'paused')}} onToggleTodo={index=>{const work=conversation.work;if(work)void props.toggleTodo(work.rootTaskId,index)}} onUseTodo={index=>{const todo=conversation.work?.todos[index];if(!todo)return;try{props.actions.draft(appendComposerPrompt(composerFor(view.composers,conversation.key).draft,props.t('todoPrompt')+' '+todo.title),conversation.key);props.actions.context(false);props.notify(props.t('todoDrafted'));requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('textarea')?.focus())}catch(error){props.notify(error instanceof Error?error.message:String(error))}}} onFileOrigin={locateFile} onUseFile={handleUseFile} onInsert={insert}/>}
  </>
 }

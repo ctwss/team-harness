@@ -42,7 +42,7 @@
 }
 .composer {
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 18px;
   background: var(--surface);
   overflow: hidden;
   margin-top: 0;
@@ -50,7 +50,7 @@
 }
 .composerShell {
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 18px;
   background: var(--bg);
   box-shadow: none;
 }
@@ -65,12 +65,12 @@
 }
 .composerShell.followupShell {
   border: 0;
-  border-radius: 20px;
+  border-radius: 18px;
   background: transparent;
 }
 .followupShell > .composer {
   margin: 0;
-  border-radius: 20px;
+  border-radius: 18px;
   transition:
     border-color var(--th-duration-fast) var(--th-ease),
     box-shadow var(--th-duration-fast) var(--th-ease);
@@ -172,3 +172,136 @@
 .pendingHeading{width:100%;font-size:12px;color:var(--muted);padding:4px 0}
 
 .configurationRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.configurationRow>span{color:var(--secondary)}.connectorBadge{display:flex!important;align-items:center;gap:4px!important;padding:2px 6px!important;min-height:28px!important;font-size:11px!important;color:var(--secondary)!important;background:var(--surface2)!important}
+
+/* Manus home composer: floating context shelf above a 22px editor card. */
+.composerShell{border-radius:22px}
+.composer{display:flex;flex-direction:column;gap:8px;padding:10px 0 8px;border-radius:22px;border-color:var(--composer-border)}
+.composer:focus-within{border-color:var(--composer-active);box-shadow:0 12px 32px #00000005}
+.composer textarea{padding:1px 16px 6px;height:44px;min-height:44px;font-size:15px;line-height:24px}
+.homeShell{display:flex;flex-direction:column;height:166px;padding-bottom:10px;border:0!important;background:transparent!important;box-shadow:none!important}
+.composerContext{position:relative;z-index:0;display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:2px;height:64px;padding:8px 10px 28px;margin:0;border-radius:22px 22px 0 0;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
+.contextChip{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:8px;color:var(--secondary);font-size:14px;line-height:20px;white-space:nowrap;min-width:0}
+.contextChip:hover{background:var(--surface3)}
+.contextChip>span{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.homeShell>.composer{position:relative;z-index:1;flex:none;height:112px;margin:-20px 0 0;border-radius:22px;background:var(--surface);box-shadow:var(--composer-shadow)}
+.homeShell .composerFooter{padding:0 10px;min-height:32px;gap:8px}
+.homeShell .composerTools{gap:6px}
+.botTrigger{height:32px!important;padding:0 10px!important;border:1px solid var(--line)!important;border-radius:100px!important;font-size:13px!important;color:var(--text)!important;background:transparent!important;max-width:180px}
+.botTrigger:hover{background:var(--surface2)!important}
+.roundTrigger{width:28px!important;min-width:28px!important;height:28px!important;border-color:var(--line)!important;background:transparent!important}
+.botPicker{display:flex;min-width:0;max-width:180px}
+.botPicker>span{display:flex;flex:1;min-width:0}.botPicker button{max-width:180px;min-width:0}
+.botPicker>button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.homeShell .connectorBadge{width:28px;min-width:28px!important;height:28px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important}
+.homeShell .sendButton{width:28px!important;height:28px!important}
+.homeShell .references{margin:4px 16px 0}
+.homeShell .recovery{margin:4px 16px 0}
+.followupShell{border-radius:22px}
+.followupShell>.composer{margin:0;border-radius:22px}
+.followupShell .composerFooter{padding:4px 10px 10px}
+.homeShell:has([data-chat-attachments]){height:auto;min-height:166px}
+.homeShell>.composer:has([data-chat-attachments]){height:auto;min-height:112px}
+.homeShell>.composer:has([data-chat-attachments]) .composerFooter{padding-top:2px}
+
+/* Task follow-up keeps the same compact 115px Manus editor without the home context shelf. */
+.followupShell{width:100%;border:0!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important}
+.followupShell>.composer{display:flex;flex-direction:column;justify-content:space-between;min-height:115px;height:auto;margin:0;padding:10px 0 8px;border-radius:22px;background:var(--surface);border:1px solid var(--composer-border);box-shadow:var(--composer-shadow)}
+.followupShell>.composer:focus-within{border-color:var(--composer-active)}
+.followupShell textarea{padding:1px 16px 6px;font-size:15px;line-height:24px;min-height:44px}
+.followupShell .composerFooter{padding:0 10px;min-height:32px;gap:8px}
+
+/* Manus-style composer tools: direct files/connectors/settings, compact context and visible selections. */
+.composerShell{position:relative}
+.composerTools{display:flex;align-items:center;gap:6px;min-width:0}
+.composerFooter>.composerTools:first-child{flex:1;overflow-x:auto;scrollbar-width:none}
+.composerFooter>.composerTools:first-child::-webkit-scrollbar{display:none}
+.menuAnchor{display:flex;flex:none}
+.footerRoundButton{position:relative;display:grid!important;place-items:center!important;width:28px!important;min-width:28px!important;height:28px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;background:transparent!important;color:var(--secondary)!important}
+.footerRoundButton:hover{background:var(--surface2)!important;color:var(--text)!important}
+.toolBadge{position:absolute;top:-4px;right:-4px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--text);color:var(--main);font:600 9px/15px var(--th-font)}
+.environmentChip{display:flex!important;align-items:center;gap:5px!important;height:28px!important;min-height:28px!important;max-width:150px;padding:0 9px!important;border:1px solid var(--line)!important;border-radius:100px!important;background:transparent!important;color:var(--secondary)!important;font-size:12px!important;white-space:nowrap}
+.environmentChip:hover{background:var(--surface2)!important;color:var(--text)!important}
+.environmentChip>span{overflow:hidden;text-overflow:ellipsis}
+.composerAddMenu,.connectorMenu{width:300px;max-width:calc(100vw - 24px);padding:6px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:var(--menu-shadow)!important;color:var(--text)!important;font-size:13px!important}
+.connectorMenu{width:286px}
+.menuIntro{display:flex;flex-direction:column;gap:2px;padding:8px 9px 7px}
+.menuIntro strong{font-size:13px;line-height:18px;font-weight:600;color:var(--text)}
+.menuIntro span{font-size:11px;line-height:16px;color:var(--muted)}
+.menuRow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left}
+.menuRow:hover,.menuRow:focus-visible{background:var(--surface3)}
+.menuRowIcon{display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--secondary)}
+.menuRowCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.menuRowCopy strong{font-size:13px;line-height:18px;font-weight:500;color:var(--text)}
+.menuRowCopy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:16px;color:var(--muted)}
+.menuFoot{padding:8px 9px 4px;border-top:1px solid var(--line);margin-top:4px;font-size:11px;line-height:16px;color:var(--muted)}
+.connectorMenuHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 9px 7px;border-bottom:1px solid var(--line)}
+.connectorMenuHead strong{font-size:13px;line-height:18px;font-weight:600;color:var(--text)}
+.connectorMenuHead span{font-size:11px;line-height:16px;color:var(--muted)}
+.connectorMenuList{display:flex;flex-direction:column;gap:1px;max-height:230px;overflow:auto;padding:4px 0}
+.connectorMenuRow{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:5px 7px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left}
+.connectorMenuRow:hover,.connectorMenuRow:focus-visible{background:var(--surface3)}
+.connectorMenuMark{display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid var(--line);border-radius:7px;background:var(--surface2);font:600 11px/1 var(--th-font);color:var(--secondary)}
+.connectorMenuCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.connectorMenuCopy strong{font-size:13px;line-height:18px;font-weight:500}
+.connectorMenuCopy small{font-size:11px;line-height:16px;color:var(--muted)}
+.connectorMenuCheck{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:6px;color:var(--muted);background:var(--surface2)}
+.connectorMenuCheck[data-selected=true]{background:transparent;color:var(--success)}
+.connectorMenuEmpty{display:flex;flex-direction:column;align-items:center;gap:5px;padding:18px 12px;text-align:center;color:var(--muted)}
+.connectorMenuEmpty>span{font-size:12px;line-height:18px;color:var(--text)}
+.connectorMenuEmpty>small{max-width:220px;font-size:11px;line-height:16px}
+.connectorMenuDivider{height:1px;margin:4px 2px;background:var(--line)}
+.connectorMenuManage{display:flex;align-items:center;gap:7px;width:100%;min-height:38px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--secondary);text-align:left;font-size:12px;line-height:18px}
+.connectorMenuManage:hover{background:var(--surface3);color:var(--text)}
+.selectedConnectors{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 16px 0;overflow-x:auto;scrollbar-width:none}
+.selectedConnectors::-webkit-scrollbar{display:none}
+.selectedConnectorsLabel{flex:none;font-size:11px;line-height:18px;color:var(--muted)}
+.selectedConnectorChip{display:inline-flex;align-items:center;gap:5px;flex:none;height:26px;padding:0 4px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--secondary);font-size:12px;line-height:18px;white-space:nowrap}
+.connectorMark{display:grid;place-items:center;width:16px;height:16px;flex:none;border:1px solid var(--line);border-radius:5px;background:var(--surface);font:600 9px/1 var(--th-font);color:var(--secondary)}
+.connectorRemove{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--muted)}
+.connectorRemove:hover{background:var(--surface3);color:var(--text)}
+.dropOverlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--text);border-radius:22px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(3px);pointer-events:none}
+.dropOverlayIcon{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--secondary);margin-bottom:4px}
+.dropOverlay strong{font-size:14px;line-height:20px;font-weight:500;color:var(--text)}
+.dropOverlay small{font-size:12px;line-height:18px;color:var(--muted)}
+.homeShell:has([data-testid=selected-connectors]){height:auto;min-height:166px}
+.homeShell>.composer:has([data-testid=selected-connectors]){height:auto;min-height:112px}
+.followupShell>.composer:has([data-testid=selected-connectors]){min-height:142px}
+.selectedConnectorChip[data-connected=false]{border-style:dashed;color:var(--muted)}
+.selectedConnectorChip[data-connected=false]>small{font-size:9px;line-height:16px;color:var(--muted);padding-left:1px}
+
+/* Running conversations keep queued check-ins visible without replacing the draft. */
+.queuedMessages{display:flex;flex-direction:column;margin:0 10px;padding:4px 0 7px;border-bottom:1px solid var(--line);max-height:210px;overflow:auto}
+.queuedHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 5px;color:var(--secondary);font-size:11px;line-height:16px}
+.queuedHeading strong{font-weight:500;color:var(--text)}.queuedHeading span{color:var(--muted)}
+.queuedRow{display:flex;align-items:flex-start;gap:8px;padding:5px 2px;min-width:0}
+.queuedCopy{flex:1;min-width:0}.queuedCopy p{display:-webkit-box;overflow:hidden;margin:0;color:var(--text);font-size:12px;line-height:18px;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.queuedCopy small{display:block;margin-top:1px;color:var(--muted);font-size:10px;line-height:14px}
+.queuedActions{display:flex;align-items:center;gap:2px;flex:none}.queuedActions button{height:26px!important;min-height:26px!important;padding:0 6px!important;border-radius:6px!important;font-size:11px!important;color:var(--secondary)!important}.queuedActions button:hover{background:var(--surface3)!important;color:var(--text)!important}
+.queuedActions .queuedIcon{display:grid!important;place-items:center!important;width:26px!important;min-width:26px!important;padding:0!important}
+.submitGroup{display:flex;align-items:center;gap:6px;flex:none}
+.stopButton{display:grid!important;place-items:center!important;width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;background:var(--surface3)!important;color:var(--text)!important}
+.stopButton:hover{background:var(--surface2)!important}
+.homeShell.homeLong{height:auto;min-height:166px}
+.homeShell.homeLong>.composer{height:auto;min-height:112px}
+
+/* Existing task/artifact sources reuse the composer context dialog language. */
+.sourceDialog{width:min(540px,calc(100vw - 40px))!important;max-height:min(720px,calc(100dvh - 40px));overflow:hidden;background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:16px!important;padding:20px!important}
+.sourceDialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}.sourceDialog h2{margin:0;font-size:17px;line-height:24px;font-weight:600}.sourceDialog>p{margin:8px 0 14px;color:var(--muted);font-size:12px;line-height:18px}
+.sourceSearch{display:flex;align-items:center;gap:6px;height:36px;padding:0 9px;border:1px solid var(--line-strong);border-radius:8px;color:var(--muted)}
+.sourceSearch input{flex:1;min-width:0;height:34px;padding:0 3px;border:0;outline:0;background:transparent;color:var(--text);font:13px/20px var(--th-font)}
+.sourceList{display:flex;flex-direction:column;gap:2px;max-height:430px;overflow:auto;margin-top:10px}
+.sourceRow{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;padding:7px 8px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left}.sourceRow:hover{background:var(--surface3)}.sourceRow:disabled{opacity:.45;cursor:not-allowed}
+.sourceIcon{display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--secondary)}
+.sourceCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.sourceCopy strong{font-size:13px;line-height:18px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sourceCopy small{font-size:11px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sourceEmpty{padding:32px 12px;text-align:center;color:var(--muted);font-size:13px}
+
+.fileIssues{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--secondary);font-size:12px;line-height:17px}
+.fileIssuesHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:500;color:var(--text)}.fileIssuesHead>span{display:flex;align-items:center;gap:6px}.fileIssuesHead button{width:24px;height:24px;min-height:24px;padding:0}
+.fileIssues ul{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}.fileIssues li{display:flex;gap:6px;min-width:0}.fileIssues li strong{max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.fileIssues li span{color:var(--muted);overflow-wrap:anywhere}
+.fileRetry{align-self:flex-start;height:26px;min-height:26px;padding:0 8px;font-size:11px}
+
+.connectorMenuSearch{display:flex;align-items:center;gap:6px;height:32px;margin:2px 0 4px;padding:0 8px;border:1px solid var(--line);border-radius:7px;color:var(--muted)}
+.connectorMenuSearch input{flex:1;min-width:0;height:30px;border:0;outline:0;background:transparent;color:var(--text);font:12px/18px var(--th-font)}
+
+.charCount{font:11px/18px var(--th-font);color:var(--muted);white-space:nowrap;margin-right:2px}
+
+.formatMenuList{display:flex;flex-direction:column;gap:1px;min-width:180px}.formatMenuRow{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:32px;padding:5px 8px;border:0;border-radius:7px;background:transparent;color:var(--text);font:13px/20px var(--th-font);text-align:left}.formatMenuRow:hover{background:var(--surface3)}.formatMenuRow kbd{font:11px/18px var(--th-font);color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:0 5px}

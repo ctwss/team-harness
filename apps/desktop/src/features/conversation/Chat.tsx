@@ -72,6 +72,9 @@ export function ChatTranscript({
   renderContent,
   onReference,
   onFollowup,
+  onFork,
+  onReact,
+  onStartAgent,
 }: {
   turns: ReturnType<typeof presentConversation>['turns']
   timeline:ConversationTimeline
@@ -81,6 +84,9 @@ export function ChatTranscript({
   notify: (value: string) => void
   onReference:(reference:ContextReference)=>void
   onFollowup:(prompt:string)=>void
+  onFork:(taskId:string,response:string)=>void
+  onReact:(taskId:string,reaction:'up'|'down')=>void
+  onStartAgent:(taskId:string,response:string)=>void
   renderContent: (content:ConversationContent,taskId:string)=>ReactNode
 }) {
   const root = useRef<HTMLDivElement>(null),
@@ -98,10 +104,19 @@ export function ChatTranscript({
   const turnIds=timeline.map(item=>item.id).join('|')
   useEffect(()=>controller.current?.refresh(),[turnIds])
   const renderItem=(item:ConversationTimeline[number])=>{
-        if(item.kind==='message')return <section key={item.id} data-turn-id={item.id} className={css.turn}><article className={item.author.kind==='human'&&item.author.id==='member'?css.user:css.assistant} data-message-id={item.id}><header>{item.author.id!=='member'&&<span className={css.avatar}>{item.author.name[0]}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header><MessageText text={item.message.content}/><ReferenceList references={item.message.references??[]} onOpen={onReference}/><AttachmentList files={item.message.attachments??[]} onPreview={setAttachment}/><div className={css.messageActions}><CopyButton value={item.message.content} label={t('copyPrompt')} notify={notify}/></div></article></section>
+        if(item.kind==='message'){
+          const human=item.author.kind==='human'&&item.author.id==='member'
+          return <section key={item.id} data-turn-id={item.id} className={css.turn}><article className={human?css.user:css.assistant} data-message-id={item.id}>
+            <header className={human?css.visuallyHidden:undefined}>{item.author.id!=='member'&&<span className={css.avatar}>{item.author.name[0]}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header>
+            {human?<div className={css.userBubble}><MessageText text={item.message.content}/><ReferenceList references={item.message.references??[]} onOpen={onReference}/><AttachmentList files={item.message.attachments??[]} onPreview={setAttachment}/></div>:<><MessageText text={item.message.content}/><ReferenceList references={item.message.references??[]} onOpen={onReference}/><AttachmentList files={item.message.attachments??[]} onPreview={setAttachment}/></>}
+            <div className={css.messageActions}>{human&&<time className={css.messageTime} dateTime={new Date(item.message.created).toISOString()}>{completionTimeFormat.format(item.message.created)}</time>}<CopyButton value={item.message.content} label={t('copyPrompt')} notify={notify}/></div>
+          </article></section>
+        }
         const {task,bot,response,busy,generating,statusLabel,contents,activity,machine,provider,sources,followups}=item.turn
         const complete=task.status==='succeeded'||task.status==='approved'
         const completedAt=activity.completedAt?completionTimeFormat.format(activity.completedAt):''
+        const handoff=task.initiator?.kind==='bot'
+        const promptTime=task.started?completionTimeFormat.format(task.started):''
         return (
           <section
             className={css.turn}
@@ -110,14 +125,14 @@ export function ChatTranscript({
             data-state={task.pausedAt !== undefined && busy ? 'paused' : busy ? 'streaming' : task.status}
           >
             {task.milestone&&<header className={css.milestone} data-testid="project-milestone"><h3>{task.milestone.title}</h3><p>{task.milestone.summary}</p>{task.milestone.plan&&<details><summary data-chat-disclosure>{t('projectStagePlan')} · v{task.milestone.plan.revision}</summary><ol>{task.milestone.plan.items.map(value=><li key={value}>{value}</li>)}</ol></details>}</header>}
-            <article className={task.initiator?.kind==='bot'?css.handoff:css.user} data-initiator={task.initiator?.kind}>
-              <header>
+            <article className={handoff?css.handoff:css.user} data-initiator={task.initiator?.kind}>
+              <header className={handoff?undefined:css.visuallyHidden}>
                 <strong>{task.initiator?.name??t('member')}</strong>{task.initiator&&<small> → {bot?.name}</small>}
                 {task.attempt > 1 && <span>{t('attempt')} {task.attempt}</span>}
               </header>
-              <MessageText text={task.prompt}/><ReferenceList references={task.references??[]} onOpen={onReference}/>
-              <AttachmentList files={task.attachments ?? []} onPreview={setAttachment} />
+              {handoff ? <><MessageText text={task.prompt}/><ReferenceList references={task.references??[]} onOpen={onReference}/><AttachmentList files={task.attachments ?? []} onPreview={setAttachment}/></> : <div className={css.userBubble}><MessageText text={task.prompt}/><ReferenceList references={task.references??[]} onOpen={onReference}/><AttachmentList files={task.attachments ?? []} onPreview={setAttachment}/></div>}
               <div className={css.messageActions}>
+                {!handoff&&promptTime&&<time className={css.messageTime} dateTime={new Date(task.started!).toISOString()}>{promptTime}</time>}
                 <CopyButton value={task.prompt} label={t('copyPrompt')} notify={notify} />
                 {!task.initiator&&<Button
                   className={css.iconButton}
@@ -135,16 +150,20 @@ export function ChatTranscript({
                   <Icon name="sparkles" size={18} />
                 </span>
                 <strong>{bot?.name ?? 'Agent'}</strong>
-
+                {complete&&<span className={css.statusBadge} role={item.turn.isLatest?'status':undefined} data-testid="turn-completion">{t('chatCompletedShort')}{activity.durationSeconds!==undefined?` · ${activity.durationSeconds}s`:''}</span>}
+                {task.attempt > 1 && <span className={css.attempt}>{t('attempt')} {task.attempt}</span>}
               </header>
+              <p className={css.turnGoal}><span>{t('taskGoal')}</span> · {task.title}</p>
               {contents.map(content=><div key={content.id} data-content-id={content.id}>
                {content.kind==='activity'?<TaskActivity contributions={item.turn.contributions} dependencies={item.turn.dependencies} onNavigate={id=>controller.current?.navigateToTurn(id)} activity={activity} machine={machine} provider={provider} dark={dark} collaboration={item.turn.collaboration} collaborationStatus={item.turn.collaborationStatus}/>:content.kind==='text'?<div className={css.answer} aria-busy={generating} data-testid="ai-answer">{response?<MarkdownText text={response} streaming={generating} labels={markdownLabels}/>:<p className={css.thinking}>{t(generating?'chatThinking':statusLabel)}</p>}</div>:renderContent(content,task.id)}
               </div>)}
               {item.turn.recovery&&<button className={css.recoveryLink} onClick={()=>controller.current?.navigateToTurn(item.turn.recovery!.id)}>{t('recoveryContinued')} →</button>}
               <div className={css.messageActions}>
-                {complete&&<span className={css.completion} role={item.turn.isLatest?'status':undefined} data-testid="turn-completion"><Icon name="check" size={14}/><span>{t('chatCompletedShort')}{activity.durationSeconds!==undefined?` · ${activity.durationSeconds}s`:''}{completedAt?` · ${completedAt}`:''}</span></span>}
                 {response && <CopyButton value={response} label={t('copyAnswer')} notify={notify} />}
-                {(task.status==='failed'||task.status==='cancelled'||task.pausedAt!==undefined)&&<span role="status">{t(statusLabel)}</span>}
+                {complete&&response&&<><Button className={css.iconButton} aria-label={t('helpful')} title={t('helpful')} aria-pressed={task.reaction==='up'} data-active={task.reaction==='up'||undefined} onClick={()=>onReact(task.id,'up')}><Icon name="thumbUp" size={15}/></Button><Button className={css.iconButton} aria-label={t('notHelpful')} title={t('notHelpful')} aria-pressed={task.reaction==='down'} data-active={task.reaction==='down'||undefined} onClick={()=>onReact(task.id,'down')}><Icon name="thumbDown" size={15}/></Button></>}
+                {complete&&response&&<Button className={css.iconButton} aria-label={t('continueInNewTask')} title={t('continueInNewTask')} onClick={()=>onFork(task.id,response)}><Icon name="squarePlus" size={15}/></Button>}
+                {task.chatOnly&&item.turn.isLatest&&complete&&response&&<Button className={css.startAgent} aria-label={t('startAgentAction')} title={t('startAgentAction')} onClick={()=>onStartAgent(task.id,response)}><Icon name="sparkles" size={15}/><span>{t('startAgentAction')}</span></Button>}
+                {(task.status==='failed'||task.status==='cancelled'||task.pausedAt!==undefined)&&<span className={css.attention} role="status">{t(statusLabel)}{completedAt?` · ${completedAt}`:''}</span>}
               </div>
               {item.turn.showSources&&<details className={css.turnSources} data-testid="turn-sources"><summary><Icon name="chevron" size={13}/><span>{t('chatSourcesCount')} · {sources.length}</span></summary><ul>{sources.map(reference=><li key={reference.id}><button onClick={()=>onReference(reference)} title={reference.summary}><span>{referenceLabel(reference)}</span><Icon name="chevron" size={13}/></button></li>)}</ul></details>}
               {item.turn.showFollowups&&<section className={css.followups} data-testid="turn-followups" role="group" aria-label={t('chatFollowupTitle')}><p>{t('chatFollowupTitle')}</p>{followups.map(item=><button key={item.id} data-followup-prompt={item.prompt} onClick={()=>onFollowup(item.prompt)}><span>{t(item.label)}</span><Icon name="forward" size={14}/></button>)}</section>}

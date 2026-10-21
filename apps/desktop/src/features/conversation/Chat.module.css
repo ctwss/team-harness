@@ -8,8 +8,8 @@
 }
 .user {
   margin-left: auto;
-  max-width: 84%;
-  border-radius: 18px;
+  max-width: 90%;
+  border-radius: 16px;
   background: var(--surface2);
   padding: 12px 16px;
 }
@@ -166,7 +166,7 @@
 
 .milestone{padding:24px 0 18px;margin-bottom:16px;border-top:1px solid var(--line)}.milestone h3{font-size:15px;margin:0 0 8px}.milestone p,.milestone details{font-size:12px;line-height:22px;color:var(--muted);margin:0}.milestone summary{cursor:pointer}.milestone ol{padding-left:20px}.handoff{margin:0 0 12px;padding:10px 14px;border-left:2px solid var(--line);color:var(--secondary);font-size:13px}.handoff header{display:flex;gap:8px;align-items:center}.handoff small{color:var(--muted)}
 
-.recoveryLink{margin:8px 0 0 32px;color:var(--secondary);font-size:12px;padding:6px 0;text-align:left}.messageActions .iconButton{opacity:0}.user:hover .messageActions .iconButton,.assistant:hover>.messageActions .iconButton,.messageActions:focus-within .iconButton{opacity:1}@media(hover:none){.messageActions .iconButton{opacity:1}}
+.recoveryLink{margin:8px 0 0 32px;color:var(--secondary);font-size:12px;padding:6px 0;text-align:left}.messageActions .iconButton,.messageActions .startAgent{opacity:0}.user:hover .messageActions .iconButton,.assistant:hover>.messageActions .iconButton,.assistant:hover>.messageActions .startAgent,.messageActions:focus-within .iconButton,.messageActions:focus-within .startAgent{opacity:1}
 
 .contributionGroup{margin:8px 0 28px;border-left:2px solid var(--line);padding-left:16px}.contributionLinks{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;color:var(--secondary)}.contributionLinks strong{font-weight:500}.contributionLinks button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:32px;border:0;background:none;color:var(--secondary);text-align:left;font:inherit;padding:4px 0}.contributionGroup>details>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:8px 0}.contributionGroup>details>.turn:last-child{padding-bottom:0}
 
@@ -177,3 +177,49 @@
 .turnSources ul{list-style:none;margin:4px 0 0;padding:0;border-left:1px solid var(--line)}
 .turnSources li{min-width:0}.turnSources li>button{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:6px 0 6px 12px;border:0;background:none;color:var(--secondary);text-align:left;font:12px/20px var(--th-font);overflow-wrap:anywhere}.turnSources li>button>span{flex:1;min-width:0}.turnSources li>button:hover{color:var(--text)}
 .followups{margin:12px 0 0 32px;max-width:620px;border-top:1px solid var(--line);padding-top:8px}.followups>p{margin:0 0 2px;font-size:12px;line-height:20px;color:var(--muted)}.followups>button{display:flex;align-items:center;gap:12px;width:100%;min-height:38px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--secondary);text-align:left;font:13px/20px var(--th-font)}.followups>button>span{flex:1;min-width:0}.followups>button:hover{color:var(--text)}.followups>button svg{color:var(--muted)}
+
+/* Manus task conversation: right-aligned prompt bubble, flat assistant body and inline completion. */
+.visuallyHidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.turn{padding:0 0 24px}
+.user{display:flex;flex-direction:column;align-items:flex-end;margin:24px 0 0 auto;max-width:100%;padding:0;border-radius:0;background:transparent}
+.userBubble{max-width:90%;padding:6px 10px;border-radius:12px 12px 4px;background:var(--surface);outline:.5px solid var(--line);color:var(--text);overflow-wrap:anywhere}
+.userBubble .prompt p,.userBubble p{margin:0;font-size:14px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.userBubble .prompt>button{margin-top:4px}
+.userBubble .references{margin:8px 0 0}
+.userBubble .attachments{padding:8px 0 0;flex-wrap:wrap}
+.user>.messageActions,.user .messageActions{width:auto;min-height:24px;margin:2px 0 0;justify-content:flex-end}
+.messageTime{margin-right:4px;color:var(--muted);font-size:12px;line-height:16px;opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}
+.user:hover .messageTime,.user:focus-within .messageTime{opacity:1}
+.assistant{padding:24px 0 0}
+.assistant>header{height:26px;gap:8px}
+.assistant>header>strong{font-size:14px;font-weight:500}
+.statusBadge{display:inline-flex;align-items:center;height:20px;padding:2px 6px;border:1px solid var(--line-strong);border-radius:6px;color:var(--muted);font-size:12px;line-height:16px;font-weight:400;white-space:nowrap}
+.attempt{color:var(--muted);font-size:12px}
+.turnGoal{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turnGoal>span{color:var(--secondary)}
+.answer{margin:12px 0 0;min-height:32px}
+.assistant>.messageText{margin-left:0}
+.tail,.turnSources,.followups,.recoveryLink{margin-left:0;max-width:none}
+.assistant>.messageActions{min-height:20px;margin-top:2px}
+.attention{color:var(--muted);font-size:12px;line-height:18px}
+.turnSources{margin-top:8px}
+.followups{margin-top:12px}
+
+.transcript{padding-right:0}
+
+/* File chips carry format and size at a glance instead of a single paperclip label. */
+.attachments{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 0;min-width:0}
+.attachment{display:flex;align-items:center;gap:4px;min-width:0;max-width:230px;min-height:46px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.attachment:hover{background:var(--surface3)}
+.attachment>button:first-child{display:flex;flex:1;min-width:0;align-items:center;gap:8px;padding:0;text-align:left;background:none;color:var(--text)}
+.attachmentMark{display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--secondary);font:600 9px/1 var(--th-font);letter-spacing:.1px}
+.attachmentMark[data-kind=image]{background:#e7f1ec;color:#285c45;border-color:#d6e6dc}
+.attachmentMark[data-kind=pdf]{background:#f8eaea;color:#8a3b3b;border-color:#efdada}
+.attachmentCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.attachment strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:18px;font-weight:500}
+.attachment small{display:block;font-size:10px;line-height:14px;color:var(--muted)}
+.attachment .iconButton{width:24px!important;height:24px!important;min-width:24px!important;margin-left:2px}
+.userBubble .attachment{max-width:100%}
+.userBubble .attachments{padding-top:8px}
+
+.messageActions .iconButton[data-active=true]{color:var(--text)!important;background:var(--surface3)!important}.startAgent{display:inline-flex!important;align-items:center;gap:5px;height:28px!important;min-height:28px!important;padding:0 7px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--muted)!important;font:12px/18px var(--th-font)!important;white-space:nowrap}.startAgent:hover{background:var(--surface3)!important;color:var(--text)!important}
