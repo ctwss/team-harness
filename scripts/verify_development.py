@@ -11,7 +11,7 @@ def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_
     latest = store + '.tasks[0]'
 
     def preview_settled():
-        wait("!document.querySelector('aside[data-open=true]')?.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity)")
+        wait("!!document.querySelector('aside[data-open=true]') && !document.querySelector('aside[data-open=true]').getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity)")
 
     def completed(stage):
         wait(f"{latest}.status==='succeeded' && {latest}.development?.stage==='{stage}'")
@@ -44,7 +44,8 @@ def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_
     screenshot('eazo/mobile-design.png')
     command('set', 'viewport', '1600', '1000')
     desktop('task/' + design_task)
-    command('click','[data-preview-open="'+design_artifact+'"]');preview_settled()
+    wait(f"document.querySelector('[data-page=task]')?.dataset.objectId==={json.dumps(design_task)} && !!document.querySelector('[data-preview-open={json.dumps(design_artifact)}]')")
+    command('focus','[data-preview-open="'+design_artifact+'"]');command('press','Enter');preview_settled()
     click('02 温暖纸感 柔和色调，轻松亲近的阅读体验')
     wait("document.querySelectorAll('[data-testid=development-workspace] [data-selected]')[1]?.getAttribute('data-selected')==='true'")
     click('采用此方案')
@@ -64,7 +65,8 @@ def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_
     screenshot('eazo/mobile-prototype.png')
     command('set', 'viewport', '1600', '1000')
     desktop('task/' + prototype_task)
-    command('click','[data-preview-open="'+prototype_artifact+'"]');preview_settled()
+    wait(f"document.querySelector('[data-page=task]')?.dataset.objectId==={json.dumps(prototype_task)} && !!document.querySelector('[data-preview-open={json.dumps(prototype_artifact)}]')")
+    command('focus','[data-preview-open="'+prototype_artifact+'"]');command('press','Enter');preview_settled()
     click('体验页面')
     wait("!!document.querySelector('[data-testid=development-app] [data-element=\"home.action\"]')")
     command('click', '[data-testid=development-app] [data-element="home.action"]')

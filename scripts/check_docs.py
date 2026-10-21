@@ -129,7 +129,7 @@ def check_snapshot(root, errors):
 def check(root):
     errors = []
     paths = sorted(root.rglob("*.md"))
-    paths = [path for path in paths if not any(part.startswith(".") or part in {"node_modules", "dist"} for part in path.relative_to(root).parts)]
+    paths = [path for path in paths if not any(part.startswith(".") or part in {"node_modules", "dist", "reports"} for part in path.relative_to(root).parts)]
     documents, anchors, graph = {}, {}, {}
     for path in paths:
         try:

@@ -26,7 +26,7 @@ def verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overf
         click('02 · 局部修订')
         wait("!document.querySelector('[data-testid=project-outline]').hasAttribute('open')")
         command('fill','textarea','我的未发送草稿')
-        selector='[data-turn-id=example-release-project-6] :is(button,[role=button])[aria-label=用于继续对话]'
+        selector='[data-turn-id=example-release-project-6] :is(button,[role=button])[aria-label=复用提示词]'
         command('focus',selector);command('press','Enter')
         wait("document.querySelector('textarea').value.includes('我的未发送草稿')&&document.querySelector('textarea').value.includes('按这两处意见修订')")
         assert evaluate("document.querySelector(':is([data-testid=task-composer],.task-composer) [data-testid=context-references]').textContent.includes('v1')")

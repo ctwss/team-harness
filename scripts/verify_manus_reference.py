@@ -71,8 +71,32 @@ def compare_motion(reference,actual):
             left,right=numbers(before[property]),numbers(after[property])
             assert len(left)==len(right) and all(abs(a-b)<=.0001 for a,b in zip(left,right)),(before,after)
 
+
+def connector_shell(session,reference,product_url,theme):
+    if reference:
+        browser(session,'eval',"(()=>{const s=[...document.querySelectorAll('span[title=Plugins]')].find(e=>e.getBoundingClientRect().width>1);let p=s;while(p&&!(typeof p.className==='string'&&p.className.includes('group/nav-tab')))p=p.parentElement;p?.click();return true})()")
+        browser(session,'wait','--fn',"location.pathname==='/app/plugins' && !!document.querySelector('input[placeholder=Search]')")
+        browser(session,'eval',"document.documentElement.classList.toggle('dark','"+theme+"'==='dark')")
+    else:
+        browser(session,'eval',"location.hash='#/customize?section=connectors'")
+        browser(session,'wait','--fn',"!!document.querySelector('input[aria-label=搜索连接器]')")
+    browser(session,'wait','--fn',"document.fonts.status==='loaded'")
+    browser(session,'mouse','move','0','0')
+    expression=r"""(()=>{const rect=e=>e?e.getBoundingClientRect().toJSON():null;const all=[...document.querySelectorAll('*')];if(REFERENCE){const input=document.querySelector('input[placeholder=Search]');let chip=[...document.querySelectorAll('span')].find(e=>e.textContent.trim()==='All'&&e.getBoundingClientRect().height>1);while(chip&&Math.round(chip.getBoundingClientRect().height)!==32)chip=chip.parentElement;const suggestion=all.find(e=>e.tagName==='DIV'&&e.textContent.includes('Bring email, docs, and calendar together.')&&Math.round(e.getBoundingClientRect().width)===280);return {font:getComputedStyle(document.body).fontFamily,stage:rect(input?.closest('div[class*="max-w-"]')),suggestion:rect(suggestion),search:rect(input?.parentElement),chip:rect(chip)}}const input=document.querySelector('input[aria-label=搜索连接器]');return {font:getComputedStyle(document.body).fontFamily,stage:rect(input?.closest('[class*=directory]')),suggestion:rect(document.querySelector('[class*=suggestionCard]')),search:rect(input?.closest('label')),chip:rect(document.querySelector('button[aria-label=全部]'))}})()""".replace('REFERENCE','true' if reference else 'false')
+    metrics=browser(session,'eval',expression)['result'];prefix='reference-connectors-' if reference else 'product-connectors-';browser(session,'screenshot',str(OUT/(prefix+theme+'.png')));return metrics
+
+def compare_connector_shell(reference,actual):
+    assert reference['font']==actual['font'],'Connector reference system font changed'
+    regions=[]
+    for name in ['stage','suggestion','search','chip']:
+        r,a=reference[name],actual[name];assert r and a,name
+        keys=['x','width'] if name=='stage' else ['x','y','width','height']
+        error=max(abs(r[k]-a[k]) for k in keys)
+        regions.append({'name':name,'reference':r,'actual':a,'geometry_error_px':error,'pass':error<=1})
+    return regions
+
 def run(product_url="http://10.0.0.100:3004/desktop/"):
-    sessions=['th-manus-compare-reference','th-manus-compare-product'];result={'threshold':16,'maximum_ratio':.01,'native_bar_exclusion':40,'reference_url':'http://10.0.0.100:4173/app?demo=0','regions':[]}
+    sessions=['th-manus-compare-reference','th-manus-compare-product'];result={'threshold':16,'maximum_ratio':.01,'native_bar_exclusion':0,'reference_url':'http://10.0.0.100:4173/app?demo=0','regions':[]}
     frozen=json.loads((ROOT/'packages/demo/visual/reference.json').read_text())
     directory=Path(frozen['directory'])
     for name,digest in frozen['files'].items():assert hashlib.sha256((directory/name).read_bytes()).hexdigest()==digest,'Manus reference source changed: '+name
@@ -89,9 +113,14 @@ def run(product_url="http://10.0.0.100:3004/desktop/"):
                 (OUT/'reference-comparison.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
                 raise
             assert ref['font']==actual['font'],'Reference system font changed'
+            connector_ref=connector_shell(sessions[0],True,'http://10.0.0.100:4173/app?demo=0',theme)
+            connector_actual=connector_shell(sessions[1],False,product_url,theme)
+            connector_regions=compare_connector_shell(connector_ref,connector_actual)
+            result.setdefault('connector_shells',[]).append({'theme':theme,'regions':connector_regions,'pass':all(item['pass'] for item in connector_regions)})
+            all_pass&=result['connector_shells'][-1]['pass']
             for i,name in enumerate(['build','create','folder']):
                 r,a=ref['cards'][i],actual['cards'][i];rr,ar=r['rect'],a['rect']
-                geometry=max(abs(rr[k]-ar[k]-(40 if k=='y' else 0)) for k in ['x','y','width','height'])
+                geometry=max(abs(rr[k]-ar[k]) for k in ['x','y','width','height'])
                 masks=[dict(x=m['x']-rect['x']-1,y=m['y']-rect['y']-1,width=m['width']+2,height=m['height']+2,text=m['text']) for item,rect in [(r,rr),(a,ar)] for m in item['masks']]
                 width,height=round(rr['width']),round(rr['height']);count=diff=0;rows=[]
                 for y in range(height):
@@ -109,6 +138,7 @@ def run(product_url="http://10.0.0.100:3004/desktop/"):
         result['pass']=all_pass
         (OUT/'reference-comparison.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
         print(json.dumps({r['theme']+'/'+r['name']:{'geometry':r['geometry_error_px'],'difference':r['ratio'],'pass':r['pass']} for r in result['regions']},ensure_ascii=False))
+        print(json.dumps({'connectors':[{'theme':item['theme'],'regions':{region['name']:region['geometry_error_px'] for region in item['regions']}} for item in result.get('connector_shells',[])]},ensure_ascii=False))
         assert all_pass,'Reference visual comparison exceeds the approved tolerance; see reports/manus-ui/reference-comparison.json'
     finally:
         for session in sessions:browser(session,'close')

@@ -11,8 +11,12 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
     click = role_clicker(command)
     def menu(name):
         click('更多操作')
-        role='button' if evaluate("!!document.querySelector('.ms-sheet')") else 'menuitem'
-        command('find','role',role,'click','--name',name,'--exact')
+        wait("!!document.querySelector('[role=menu],.ms-sheet[role=dialog]')")
+        if evaluate("!!document.querySelector('.ms-sheet')"):
+            command('eval',"Array.from(document.querySelectorAll('.ms-sheet [role=button]')).find(e=>e.textContent.trim()==="+json.dumps(name)+')?.click();true')
+        else:
+            command('find','role','menuitem','click','--name',name,'--exact')
+        wait("!document.querySelector('.ms-mask')")
     def source():command('click',composer+' [data-testid=context-references] :is(button[title],.reference-source)')
     def preview(artifact):
         command('focus','[data-preview-open="'+artifact+'"]');command('press','Enter')
@@ -27,7 +31,7 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
     task=evaluate(latest+'.id');artifact=evaluate(latest+'.artifactId')
     preview(artifact)
     assert evaluate("document.activeElement===document.querySelector('aside[data-open=true]')"),'keyboard opening must focus the content region'
-    command('click','main [aria-label=关联内容]');command('find','role','menuitem','click','--name','运行详情','--exact')
+    command('click','[aria-label=关联内容]');command('find','role','menuitem','click','--name','运行详情','--exact')
     wait("document.querySelector('aside[data-open=true]')?.textContent.includes('未调用真实模型')")
     assert evaluate("!document.querySelector('[role=dialog]')&&!document.querySelector('main').inert")
     screenshot('conversation-upgrade/desktop-context.png')
@@ -54,17 +58,29 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         click('版本');command('find','role','menuitem','click','--name',version,'--exact')
         wait("document.querySelector('[data-testid=document-preview]')?.textContent.includes("+json.dumps(expected,ensure_ascii=False)+")")
         assert evaluate("document.activeElement.getAttribute('aria-label')==='版本'"),'version changes must retain focus on the toolbar control'
-    menu('比较上一版')
-    wait("!!document.querySelector('[data-testid=content-diff]')")
+    click('上一版本');wait("document.querySelector('[data-testid=document-preview]')?.textContent.includes('编写一份产品说明文档')")
+    screenshot('conversation-upgrade/desktop-version-history.png')
+    click('下一版');wait("document.querySelector('[data-testid=document-preview]')?.textContent.includes('修改文档并补充说明')")
+    click('上一版本');wait("document.querySelector('[data-testid=document-preview]')?.textContent.includes('编写一份产品说明文档')")
+    click('最新版本 v2');wait("document.querySelector('[data-testid=document-preview]')?.textContent.includes('修改文档并补充说明')")
+    menu('复制成果内容');wait("document.querySelector('[class*=toast]')?.textContent.includes('成果内容已复制')")
+    click('更多操作');assert evaluate("document.querySelector('[role=menu],.ms-sheet[role=dialog]')?.textContent.includes('下载成果')")
+    command('press','Escape')
+    click('比较上一版')
+    wait("!!document.querySelector('[data-testid=content-diff]') && document.querySelector('[aria-label=比较上一版]')?.getAttribute('aria-pressed')==='true'")
     assert evaluate("!!document.querySelector('[data-testid=content-diff] [data-kind=add]')&&!!document.querySelector('[data-testid=content-diff] [data-kind=remove]')")
     screenshot('conversation-upgrade/desktop-diff.png')
-    menu('审核反馈');wait("!!document.querySelector('[data-testid=artifact-review]')&&!document.querySelector('[data-testid=content-diff]')")
+    click('打开审核反馈');wait("!!document.querySelector('[data-testid=artifact-review]')&&!document.querySelector('[data-testid=content-diff]') && document.querySelector('[aria-label=打开审核反馈]')?.getAttribute('aria-pressed')==='true'")
+
     menu('比较上一版');wait("!!document.querySelector('[data-testid=content-diff]')&&!document.querySelector('[data-testid=artifact-review]')")
     click('返回成果');command('click','aside[data-open=true] header [aria-label=关闭]')
     assert evaluate("document.activeElement.hasAttribute('data-preview-open')")
-    check('desktop content: opaque modal, keyboard focus, nonmodal context, draft-safe fixed paragraph source and actual version diff')
+    check('desktop content: copy-content feedback, version history, quick compare and review navigation, opaque modal, keyboard focus, nonmodal context, draft-safe fixed paragraph source and actual version diff')
     command('set','viewport','390','844');mobile('task','?id='+revised_task)
     preview(revised)
+    click('上一版本');wait("document.querySelector('[data-testid=document-preview]')?.textContent.includes('编写一份产品说明文档')")
+    screenshot('conversation-upgrade/mobile-version-history.png')
+    click('下一版');wait("document.querySelector('[data-testid=document-preview]')?.textContent.includes('修改文档并补充说明')")
     command('click','[data-testid=document-preview] section:first-of-type')
     command('click','[data-testid=document-preview] section:first-of-type :is(button,[role=button]):first-of-type')
     wait("!document.querySelector('.mobile-preview')&&!!document.querySelector('"+composer+" [data-testid=context-references]')")
@@ -73,9 +89,10 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
     no_overflow();screenshot('conversation-upgrade/mobile-document.png')
     command('press','Escape');wait("!document.querySelector('.mobile-preview')")
     assert evaluate("document.querySelector('textarea').value==='手机草稿保留'")
-    preview(revised);menu('比较上一版');wait("!!document.querySelector('[data-testid=content-diff]')")
+    preview(revised);menu('复制成果内容');wait("document.querySelector('[class*=toast]')?.textContent.includes('成果内容已复制')");click('比较上一版');wait("!!document.querySelector('[data-testid=content-diff]') && document.querySelector('[aria-label=比较上一版]')?.getAttribute('aria-pressed')==='true'")
     no_overflow();screenshot('conversation-upgrade/mobile-diff.png')
-    menu('审核反馈');wait("!!document.querySelector('.ex-review')&&!document.querySelector('[data-testid=content-diff]')")
+    click('打开审核反馈');wait("!!document.querySelector('.ex-review')&&!document.querySelector('[data-testid=content-diff]') && document.querySelector('[aria-label=打开审核反馈]')?.getAttribute('aria-pressed')==='true'")
+
     menu('比较上一版');wait("!!document.querySelector('[data-testid=content-diff]')&&!document.querySelector('.ex-review')")
     command('press','Escape');wait("!document.querySelector('.mobile-preview')")
     mobile('settings');click('深色')
@@ -84,7 +101,7 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
     wait("!!document.querySelector('[data-testid=content-diff]')")
     no_overflow();screenshot('conversation-upgrade/mobile-diff-dark-short.png')
     command('press','Escape');mobile('settings');click('浅色');command('set','media','light')
-    check('mobile document: fixed paragraph source, full-screen diff, Escape, focus restoration and preserved draft')
+    check('mobile document: copy-content feedback, version history, quick compare and review navigation, fixed paragraph source, full-screen diff, Escape, focus restoration and preserved draft')
     # Browser File APIs supply real local fixtures through the existing file input.
     for client in ['desktop','mobile']:
         command('set','viewport',*(['1440','900'] if client=='desktop' else ['390','844']))
@@ -104,7 +121,9 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         command('fill','textarea','分析附件数据');command('press','Enter')
         wait(f"{latest}.status==='succeeded'&&{latest}.attachments?.length===2")
         wait("!!document.querySelector('[data-testid=conversation-data]')")
-        command('find','role','button','click','--name','sample.png') if client=='mobile' else command('click','button[title="sample.png"]')
+        latest_id=evaluate(latest+'.id')
+        selector='[data-turn-id="'+latest_id+'"] :is(button,[role=button])[title="sample.png"]'
+        command('focus',selector);command('press','Enter')
         wait("document.querySelector('[data-testid=image-preview] img')?.naturalWidth===480")
         command('press','Escape')
         click('按数值排序')

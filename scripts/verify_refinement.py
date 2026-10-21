@@ -9,7 +9,13 @@ def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
     latest=store+'.tasks[0]'
     click = role_clicker(command)
     def menu(name,phone):
-        click('更多操作');command('find','role','button' if phone else 'menuitem','click','--name',name,'--exact')
+        click('更多操作')
+        if phone:
+            wait("!!document.querySelector('.ms-sheet')")
+            command('eval',"Array.from(document.querySelectorAll('.ms-sheet [role=button]')).find(e=>e.textContent.trim()==="+json.dumps(name)+')?.click();true')
+            wait("!document.querySelector('.ms-mask')")
+        else:
+            command('find','role','menuitem','click','--name',name,'--exact')
     for phone in [False,True]:
         client='mobile' if phone else 'desktop'
         command('set','viewport',*(['390','844'] if phone else ['1440','900']))

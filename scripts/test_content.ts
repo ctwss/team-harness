@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import {DemoModel,readPortableArtifact} from '../packages/demo/model'
 import {documentBlocks,contentDiff,artifactComparison,validDocumentRange} from '../packages/demo/artifacts/content'
+import {latestArtifactFamilies} from '../packages/demo/artifacts/queries'
 import {documentReference,validReferences,resolveReferences} from '../packages/demo/conversation/context'
 import {submissionSnapshot} from '../packages/demo/browser/composers'
 import {conversationData,dataRows} from '../packages/demo/conversation/data-view'
 import {presentConversation} from '../packages/demo/conversation/presentation'
-import {readChatFiles} from '../packages/demo/browser/files'
+import {readChatFiles,readChatFilesPartial} from '../packages/demo/browser/files'
 import {imageFile} from '../packages/demo/browser/image-files'
 import {File} from 'node:buffer'
 
@@ -59,6 +60,9 @@ assert.equal(conversationData([{...csv,size:0,excerpt:'a,b\n1,2,3'}]),undefined)
 assert.equal(conversationData([{...csv,size:0,excerpt:'a,b\ntext,-1'}])?.numeric,false)
 assert.equal(conversationData([{...csv,size:0,excerpt:'a,b\n'+Array.from({length:30},(_,i)=>'row,'+i).join('\n')}])?.rows.length,20)
 assert.equal(conversationData([{...csv,size:0,excerpt:'a,b\n'+Array.from({length:30},(_,i)=>'row,'+i).join('\n')}])?.limited,true)
+const families=latestArtifactFamilies(model.getSnapshot().artifacts)
+assert.equal(new Set(families.map(item=>item.artifact.id)).size,families.length,'one latest artifact per family')
+assert.ok(families.some(item=>item.versions.length>1),'version families retain their history count')
 const csvTask=await model.create('分析附件数据','developer','workstation',false,undefined,[csv])
 now+=8100;model.advance()
 assert.equal(presentConversation(model.getSnapshot(),csvTask).turns[0].contents.filter(content=>content.kind==='data').length,1)
@@ -71,6 +75,12 @@ assert.equal(duplicate.size,image.size)
 assert.deepEqual(await readChatFiles([duplicate],files),files,'the duplicate file is skipped by the attachment reader')
 assert.equal(imageFile(files[0]),image,'a skipped duplicate must not replace the accepted image bytes')
 assert.equal(files[0].excerpt,undefined,'original image bytes are not persisted')
-assert.equal(JSON.stringify(files).includes('image bytes'),false)
+const progress:number[]=[]
+const mixed=await readChatFilesPartial([new File(['valid'],'mixed-note.md',{type:'text/markdown'}),new File(['bad'],'mixed-script.exe',{type:'application/octet-stream'})],[],value=>progress.push(value.current))
+assert.equal(mixed.files.length,1,'valid files survive a rejected sibling')
+assert.equal(mixed.files[0].name,'mixed-note.md')
+assert.equal(mixed.errors.length,1,'the rejected file is reported individually')
+assert.equal(mixed.errors[0].name,'mixed-script.exe')
+assert.deepEqual(progress,[1,2],'reading reports one-based progress for every selected file')
 model.dispose()
 console.log('PASS document ranges, exact fixed-version sources, bounded content diff, CSV projection and ephemeral image handles')

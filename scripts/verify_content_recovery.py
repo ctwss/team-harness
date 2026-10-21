@@ -28,10 +28,13 @@ def verify_content_recovery(command,evaluate,wait,desktop,mobile,screenshot,chec
             assert evaluate("!!document.querySelector('textarea[aria-label=任务目标]')"),'a reader error must not remove the conversation'
             evaluate("Element.prototype.scrollIntoView=window.__readerScroll;delete window.__readerScroll")
             if operation=='retry':
-                click('重新加载内容');wait("!!document.querySelector('[data-document-start]')&&!document.querySelector('[role=alert]')")
+                wait("!!document.querySelector('[role=alert] :is(button,[role=button])')")
+                command('eval',"document.querySelector('[role=alert] :is(button,[role=button])').click();true")
+                wait("!!document.querySelector('[data-document-start]')&&!document.querySelector('[role=alert]')")
                 if phone:command('press','Escape')
             else:
-                click('将问题带回对话')
+                wait("!!document.querySelector('[role=alert] :is(button,[role=button])')")
+                command('eval',"Array.from(document.querySelectorAll('[role=alert] :is(button,[role=button])'))[1]?.click();true")
                 if phone:wait("!document.querySelector('.mobile-preview')")
                 wait("!!document.querySelector('"+composer+" textarea[aria-label^=修改要求]')")
                 wait("Array.from(document.querySelectorAll('"+composer+" textarea[aria-label^=修改要求]')).some(input=>input.value.includes('Reader recovery fixture'))")

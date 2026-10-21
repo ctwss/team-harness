@@ -10,7 +10,7 @@ def verify_motion(command,evaluate,wait,desktop,mobile,check):
     evaluate("document.querySelector('header button').focus()")
     wait("getComputedStyle(document.querySelector('[data-testid=task-composer-editor]')).borderColor==='rgba(0, 0, 0, 0.08)'")
     command('set','media','light','reduced-motion')
-    assert evaluate("!document.querySelector('[data-home-art]') && document.querySelectorAll('[class*=suggestions] button').length===2")
+    assert evaluate("document.querySelectorAll('[data-home-art]').length===3 && Array.from(document.querySelectorAll('[data-home-art]')).every(e=>e.dataset.motion==='settled')")
     command('set','media','light')
     check('composer focus contrast and simplified start-page reduced-motion behavior')
 

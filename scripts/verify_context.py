@@ -123,10 +123,21 @@ def verify_context(command, evaluate, wait, desktop, mobile, screenshot, no_over
     wait("!!document.querySelector('.mobile-preview')")
     click('创建分享')
     wait("location.hash.includes('/pages/share/index')")
+    wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).shares.at(-1).views>=1")
+    assert evaluate("document.querySelector('[data-testid=share-access]')?.textContent.includes('访问次数')")
+    click('复制分享链接');wait("document.querySelector('[class*=toast]')?.textContent.includes('分享链接已复制')")
     assert evaluate("!!document.querySelector('[data-testid=context-references]') && !document.querySelector('[data-testid=context-references] :is(button,[role=button])')")
     assert evaluate(f"{store}.shares.at(-1).artifact.references[0].artifactId==='{revised}'")
     no_overflow();screenshot('conversation-content/mobile-share.png')
-    check('shared result retains bounded source context as read-only data and exposes no execution controls')
+    command('set','viewport','320','568')
+    assert evaluate("(()=>{const actions=document.querySelector('.share-actions'),r=actions.getBoundingClientRect();return r.top>=56&&r.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()")
+    screenshot('conversation-content/mobile-share-320.png')
+    click('撤销分享');wait("!!document.querySelector('.confirm-mask.is-open [role=dialog][aria-label=撤销分享]')")
+    click('取消');wait("!document.querySelector('.confirm-mask.is-open [role=dialog][aria-label=撤销分享]')")
+    assert evaluate(f"!{store}.shares.at(-1).revoked")
+    click('撤销分享');wait("!!document.querySelector('.confirm-mask.is-open [role=dialog][aria-label=撤销分享]')")
+    click('确认撤销');wait(store+".shares.at(-1).revoked===true && document.body.innerText.includes('分享不存在')")
+    check('shared result keeps copy/revoke actions above the full preview at 320px, confirms mobile revocation and exposes no execution controls')
 
 
 def verify_artifact_details(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
@@ -172,7 +183,7 @@ def verify_artifact_details(command, evaluate, wait, desktop, mobile, screenshot
     click('页面描述')
     command('click', 'aside[data-open=true] header button[aria-label=关闭]')
     # Closing changes composer width; click the summary only once its target is stationary.
-    wait("!document.querySelector('aside[data-open=true]')&&document.querySelector('aside[data-open=false]')?.getAnimations().every(a=>a.playState==='finished')")
+    wait("!document.querySelector('aside[data-open=true]')&&(!document.querySelector('aside[data-open=false]')||document.querySelector('aside[data-open=false]').getAnimations().every(a=>a.playState==='finished'))")
     command('click', composer + ' [aria-label^="查看引用摘要"]')
     wait("!!document.querySelector('" + composer + " [data-testid=reference-summary]')")
     assert evaluate("document.querySelector('" + composer + " [data-testid=reference-summary] p').textContent.trim().length>0")
@@ -229,6 +240,9 @@ def verify_artifact_details(command, evaluate, wait, desktop, mobile, screenshot
     screenshot('conversation-details/mobile-source.png')
     for width in (320,390,430):
         command('set', 'viewport', str(width), '640')
+        if width==320:
+            assert evaluate("(()=>{const head=document.querySelector('.mobile-preview .preview-head'),title=document.querySelector('.mobile-preview .preview-title');return head.getBoundingClientRect().height>=80&&title.getBoundingClientRect().width>=120&&document.documentElement.scrollWidth<=innerWidth})()")
+            screenshot('conversation-details/mobile-artifact-header-320.png')
         toolbar_fits(True)
     click('显示选项');click('全部页面')
     wait("document.querySelectorAll('" + app + "').length===0")
@@ -241,4 +255,4 @@ def verify_artifact_details(command, evaluate, wait, desktop, mobile, screenshot
     wait("!!document.querySelector('" + app + " [data-element=\"topics.title\"][data-reference-highlight=true]')")
     command('click', '.mobile-preview .preview-head [role=button][aria-label=关闭]')
     assert evaluate("document.querySelector('textarea').value==='手机主输入草稿'")
-    check('mobile artifact details: independent annotation drafts, touch-readable summary, repeated source reveal, 44px controls and 320–430px toolbar fit')
+    check('mobile artifact details: independent annotation drafts, touch-readable summary, repeated source reveal, 320px two-row preview header, 44px controls and 320–430px toolbar fit')

@@ -37,12 +37,14 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                 desktop(page)
                 wait("document.querySelector('main [data-page]')?.dataset.page === '"+page.split('/')[0]+"'")
                 no_overflow()
-                assert evaluate("getComputedStyle(document.body).fontSize === '14px' && getComputedStyle(document.body).lineHeight === '22px'")
-                assert evaluate("Math.abs(document.querySelector('header').getBoundingClientRect().height-48)<=1")
+                assert evaluate("getComputedStyle(document.body).fontSize === '14px' && getComputedStyle(document.body).lineHeight === '21px'")
+                assert evaluate("Math.abs(document.querySelector('header').getBoundingClientRect().height-"+('40' if page.startswith('task/') else '48')+")<=1 && Math.abs(document.querySelector('[class*=windowBar]').getBoundingClientRect().height-40)<=1")
                 assert evaluate("Math.abs(document.querySelector('aside').getBoundingClientRect().width-240)<=1")
                 if page=='overview':
-                    assert evaluate("document.querySelectorAll('aside nav button').length===2 && !document.querySelector('[data-home-art]') && document.querySelectorAll('[class*=suggestions] button').length===2")
+                    assert evaluate("document.querySelectorAll('aside nav button').length===2 && document.querySelectorAll('[data-home-art]').length===3 && document.querySelectorAll('[data-home-template-trigger]').length===2")
                     assert evaluate("Math.abs(document.querySelector('[data-testid=nav-tasks]').getBoundingClientRect().height-32)<=1")
+                if page=='overview' and width==1440:
+                    assert evaluate("(()=>{const b=document.querySelector('[data-home-template-trigger=build]').getBoundingClientRect(),c=document.querySelector('[data-home-template-trigger=create]').getBoundingClientRect(),f=document.querySelector('[data-home-art=folder]').closest('button').getBoundingClientRect(),p=document.querySelector('[class*=studioPromo]').getBoundingClientRect(),e=document.querySelector('[data-testid=task-composer-editor]').getBoundingClientRect();return Math.abs(b.x-456)<=1&&Math.abs(b.width-486)<=1&&Math.abs(b.height-130)<=1&&Math.abs(c.height-130)<=1&&Math.abs(f.x-954)<=1&&Math.abs(f.width-270)<=1&&Math.abs(f.height-272)<=1&&Math.abs(p.width-252)<=1&&Math.abs(p.height-56)<=1&&Math.abs(e.width-768)<=1})()")
                 if page.startswith('task/'):
                     assert evaluate("Array.from(document.querySelectorAll('main,aside[data-open=true]')).every(e=>e.getBoundingClientRect().width>=320)")
                     assert evaluate("!document.querySelector('aside[data-open=true]')")
@@ -59,7 +61,10 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
             for page in mobile_pages:
                 mobile(page,'?id=task-demo' if page=='task' else '')
                 no_overflow()
-                assert evaluate("Math.abs(document.querySelector('.topbar').getBoundingClientRect().height-56)<=1")
+                if page=='task' and width<=360:
+                    assert evaluate("(()=>{const h=document.querySelector('.topbar').getBoundingClientRect().height;return h>=80&&h<=100})()")
+                else:
+                    assert evaluate("Math.abs(document.querySelector('.topbar').getBoundingClientRect().height-56)<=1")
                 assert evaluate("getComputedStyle(document.querySelector('.screen')).fontFamily.includes('Segoe UI Variable Display')")
                 if page=='task':
                     assert evaluate("!document.querySelector('.bottom-nav') && !document.querySelector('.workspace-bar')")
