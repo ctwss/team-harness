@@ -52,15 +52,15 @@ UI 等待具体状态或元素，不用固定延时判断成功。浏览器回�
 
 ### Manus 视觉回归
 
-共享规格由 packages/demo/visual/design.json 与 icons.ts 拥有。scripts/verify_visual.py 在现有浏览器回归中覆盖六类页面、深浅主题和各四种视口，共 96 个组合；同时验证预览最小宽度与键盘调整、手机全屏预览返回、缓存页查询参数和 Shift+Enter/Enter 提交。
+共享规格由 packages/demo/visual/design.json 与 icons.ts 拥有。scripts/verify_visual.py 在现有浏览器回归中覆盖六类页面、深浅主题和各四种视口，共 96 个组合，并在 1440px 桌面宽度断言 2×2 首页卡片、252×56 推广卡和 768px Composer；同时验证预览最小宽度与键盘调整、手机全屏预览返回、缓存页查询参数和 Shift+Enter/Enter 提交。
 
-scripts/verify_ui_detail.py 在同一入口检查输入框的 / 添加面板和起始建议、设置搜索、输入工具栏 44px 触控尺寸，以及手机短视口输入区位置。日常功能修改使用 `VISUAL_SCOPE=conversation` 的 16 个页面/主题/视口组合和 4 张任务页基线；作用域截图和比较报告写入 `reports/manus-ui/conversation`，不会覆盖完整报告证据；完整 96 组合与 24 张截图只在完整档或视觉规格明确变化时运行。视觉规格有意改变时，先保留旧基线与源码摘要、检查候选截图，再明确冻结新基线；验证脚本始终只读基线，不因失败自动覆盖。
+verify_demo.py/verify_context.py 覆盖本地分享访问计数与复制分享链接反馈；verify_demo.py/verify_context.py 覆盖双端撤销分享确认与取消保持有效；verify_context.py 覆盖 320px 分享操作在首屏可见；verify_ui_detail.py 覆盖桌面 Ctrl+K 与手机抽屉全局搜索任务/成果跳转；verify_ui_detail.py 覆盖桌面搜索上下键和 Enter 打开成果预览；verify_chat.py 覆盖双端全局搜索归档开关和归档任务跳转；verify_chat.py 覆盖双端打开未读会话自动标记已读；verify_chat.py 覆盖双端打开未读会话自动标记已读；verify_ui_detail.py 断言成果搜索标题唯一且显示版本家族数量；verify_ui_detail.py 断言成果搜索标题唯一且显示版本家族数量；verify_ui_detail.py 覆盖 320×568 搜索面层边界、列表滚动空间和 reduced-motion；verify_ui_detail.py 覆盖 320px 任务顶栏两行布局和标题宽度；verify_ui_detail.py 模拟 visualViewport 高度变化验证软键盘紧凑输入区；verify_context.py 覆盖 320px 成果预览头两行布局和标题宽度；verify_workspace_navigation.py 覆盖双端成果库版本家族唯一标题/卡片与版本数；verify_workspace_navigation.py 覆盖 320px 成果卡缩略图边界和高度；文档检查忽略 reports/ 下浏览器测试生成的临时 Markdown；verify_ui_detail.py 覆盖 Ctrl+K 全局搜索任务与成果结果跳转；scripts/verify_content.py 覆盖成果版本上一版/下一版和最新版快捷切换；verify_content.py 覆盖快捷版本比较按钮与 aria-pressed 状态；verify_demo/verify_content.py 覆盖快捷审核/通过和焦点回工具栏；verify_demo.py 覆盖双端 toast 4 秒自动消失；verify_demo.py 断言 toast 含延迟淡出动画；verify_demo.py 断言 toast 含延迟淡出动画；焦点回填带 isConnected/activeElement 守卫；smoke 专项覆盖快速通过后连续两次 Escape 关闭预览；verify_demo.py 覆盖待处理反馈徽标计数；verify_content.py 覆盖成果复制内容与下载入口反馈；scripts/verify_ui_detail.py 在同一入口检查输入框的 / 添加面板和起始构建/设计卡片、设置搜索、输入工具栏 44px 触控尺寸，以及手机短视口输入区位置。scripts/verify_chat.py 覆盖粗体菜单/快捷键和格式后选区恢复；verify_chat.py 覆盖双端成果摘要卡复制/下载状态；verify_chat.py 覆盖接近上限的字数计数；verify_connectors.py 覆盖直接连接器菜单过滤和移动端本轮连接器过滤；verify_connectors.py 覆盖连接器模拟失败与重新连接；verify_connectors.py 覆盖双端异常连接器阻止发送、Enter 不提交、重连后恢复和草稿保留；verify_connectors.py 额外断言 768px 连接器舞台、280×114 推荐卡、36px 搜索、32px 分类按钮、桌面三列卡片、添加菜单的三项入口、直接连接器菜单和附件格式信息；verify_chat.py 覆盖双端部分附件失败时有效文件保留、错误面板与关闭，以及运行中队列的加入、展示与编辑回草稿，并验证桌面与手机从完成轮次生成独立新任务草稿、任务重命名/收藏/置顶/完成状态/已读状态/归档/恢复/已归档筛选/复制链接，以及添加菜单对最近任务和固定成果来源的引用、助手反馈切换、纯对话轮次转 Agent 草稿，以及双端计划面板的待办进度、完成状态切换和待办继续草稿以及会话完成时目标与全部待办联动；verify_ui_detail.py 验证桌面顶栏自动/Agent/Chat 模式菜单；scripts/verify_chat.py 断言任务顶栏 40px、768px 对话/输入宽度、12px/4px 用户气泡和顶栏内任务操作，并核对添加菜单在双端的“文件/连接器/设置”入口；verify_workspace_navigation.py 断言 68px 折叠轨中图标可见、标签隐藏、入口统一为 44×40px 且无横向溢出。日常功能修改使用 `VISUAL_SCOPE=conversation` 的 16 个页面/主题/视口组合和 4 张任务页基线；作用域截图和比较报告写入 `reports/manus-ui/conversation`，不会覆盖完整报告证据；完整 96 组合与 24 张截图只在完整档或视觉规格明确变化时运行。视觉规格有意改变时，先保留旧基线与源码摘要、检查候选截图，再明确冻结新基线；验证脚本始终只读基线，不因失败自动覆盖。
 
-scripts/verify_motion.py 检查编辑器焦点对比度、简洁首页与减少动态效果切换；手机面板检查退出动画、inert、即时焦点返回及路由清理。
+scripts/verify_motion.py 检查编辑器焦点边框、首页三张 Manus 分层插画在减少动效下保持静态、以及手机面板检查退出动画、inert、即时焦点返回及路由清理。
 
-完整产品截图使用固定 Chromium 153、Linux 系统字体、DPR 1 和重置后的演示数据。桌面 1440×900、手机 390×844 各六类页面、两种主题，共 24 张，基线位于 tests/visual/baseline。检查先校验基线 SHA-256，再比较全部像素，不遮罩产品文字。任一 RGB 通道差值超过 16 记为差异，比例不得超过 1%；失败不得自动更新基线。截图等待字体、布局和有限动画完成；无限循环加载动效不阻塞截图。
+完整产品截图使用固定 Chromium 153、共享系统字体栈与系统 CJK 回退、DPR 1 和重置后的演示数据。桌面 1440×900、手机 390×844 各六类页面、两种主题，共 24 张，基线位于 tests/visual/baseline。检查先校验基线 SHA-256，再比较全部像素，不遮罩产品文字。任一 RGB 通道差值超过 16 记为差异，比例不得超过 1%；失败不得自动更新基线。截图等待字体、布局和有限动画完成；无限循环加载动效不阻塞截图。
 
-scripts/verify_manus_reference.py 的 PNG 读取函数仍供截图比较器使用；首页卡片和 156 个插画轨道样本属于旧版布局记录，不再作为当前简洁首页的验收。参考素材许可与哈希继续由构建校验。
+scripts/verify_manus_reference.py 同时提供 PNG 读取、raw 4173 首页卡片与连接器舞台对照：两主题三张首页卡片的几何误差为 0px，每张卡片的像素差异远低于 1%，13 条插画轨道在六个时间点的 156 个样本一致；Plugins 初始化后的 768px 舞台、280×114 推荐卡、36px 搜索与 32px 分类按钮在两主题下几何误差也均为 0px。当前 2×2 首页结构由 `HomeArt`/`home-art.ts` 及完整视觉矩阵验证，连接器外壳由该实机对照和 verify_connectors 的桌面几何断言共同校验；参考数据没有连接器条目，因此不伪造候选卡片的像素对照。参考素材许可与哈希继续由构建校验。
 
 ## 当前可执行检查
 

@@ -6,7 +6,7 @@ status: implemented
 
 面向团队协作的 Agent 工作台：组织不同 Agent 作为 Bot，在指定机器上完成任务，审阅设计与实施成果，并展示或分享。
 
-当前交付为两端静态 Web 演示。视觉统一到 4173 Manus 工作区的 compact 规格：系统字体栈、灰阶主题、Lucide SVG、12px 卡片及 22px 输入圆角；首页保留简洁的构建与设计建议，配置集中在自定义。后台运行真实 DSH 的 React、Cordis、动态 Modules、Renderer、Slots 和 store；手机由启用 Vapor 的 uni-app x 工程编译，当前 Web 输出为 VDOM。全部业务由共享浏览器 mock 模型提供，没有业务后端、模型、SSH 或基础设施接入。
+当前交付为两端静态 Web 演示。视觉以本地 4173 Manus Studio 实机与源码为最终参考，并复用其本地 logo、首页插画和推广卡素材：系统 UI 字体、40px 窗口栏 + 48px 内容标题栏、240px 侧栏（折叠 68px）、768px 首页舞台、2×2 主卡片和 22px Composer；保留 Team Harness 品牌与业务能力，配置集中在自定义。后台运行真实 DSH 的 React、Cordis、动态 Modules、Renderer、Slots 和 store；手机由启用 Vapor 的 uni-app x 工程编译，当前 Web 输出为 VDOM。全部业务由共享浏览器 mock 模型提供，没有业务后端、模型、SSH 或基础设施接入。
 
 ## 打开演示
 
