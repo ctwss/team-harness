@@ -1,9 +1,9 @@
 import {consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,continueFromHistory,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
 import {type ContextReference} from '../../../packages/demo/conversation/context'
 import {computed,onMounted,onUnmounted,ref,shallowRef,triggerRef,watch,type Ref} from 'vue'
-import type {Snapshot,Task,DemoModel} from '../../../packages/demo/model'
+import type {Snapshot,Task,DemoModel,QueuedTurn,ConversationMode} from '../../../packages/demo/model'
 import type {ChatAttachment} from '../../../packages/demo/attachments'
-import {conversationInfo,conversationTask} from '../../../packages/demo/collaboration'
+import {conversationInfo,conversationTask,conversationScope,latestTask} from '../../../packages/demo/collaboration'
 import {conversationKey} from '../../../packages/demo/conversation/queries'
 import {presentConversation,taskStatusLabel} from '../../../packages/demo/conversation/presentation'
 import {conversationComposer} from '../../../packages/demo/composer'
@@ -13,12 +13,12 @@ import {text} from '../../../packages/demo/i18n'
 
 type Run=<T>(operation:()=>Promise<T>)=>Promise<T|undefined>
 interface ConversationControllerOptions {
- data:Ref<Snapshot>;scope:Ref<string|undefined>;selectedBot:Ref<string>;selectedMachine:Ref<string>
+ data:Ref<Snapshot>;scope:Ref<string|undefined>;selectedBot:Ref<string>;selectedMachine:Ref<string>;mode:Ref<ConversationMode>
  model:()=>DemoModel;run:Run;navigate:(id:string)=>void;active?:()=>boolean
 }
 
 /** The cached page owns this controller; the App continues to own the only business model. */
-export function useConversationController({data,scope,selectedBot,selectedMachine,model,run,navigate,active=()=>true}:ConversationControllerOptions){
+export function useConversationController({data,scope,selectedBot,selectedMachine,mode,model,run,navigate,active=()=>true}:ConversationControllerOptions){
  const draft=ref(''),attachments=ref<ChatAttachment[]>([]),connectorIds=ref<string[]|undefined>(),references=ref<ContextReference[]>([]),failed=ref<SubmittedDraft>(),sending=ref(false)
  const panels=shallowRef(mobileConversationPanels)
  let unsubscribePanels:(()=>void)|undefined
@@ -32,6 +32,7 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  function addReference(reference:ContextReference,prompt?:string){const next=addComposerReference(mobileComposer(composerScope.value),reference,prompt);saveMobileComposer(composerScope.value,next);restore(next)}
  function reuseHistory(task:Task){void run(async()=>{const next=continueFromHistory(mobileComposer(composerScope.value),task);saveMobileComposer(composerScope.value,next);restore(next);model().notify(text('historyAdded'))})}
  function recover(){void run(async()=>{const next=restoreSubmission(mobileComposer(composerScope.value));saveMobileComposer(composerScope.value,next);restore(next)})}
+ const queued=computed<QueuedTurn[]>(()=>(data.value.queuedTurns??[]).filter(item=>item.scope===composerScope.value))
  const currentTask=computed(()=>scope.value?conversationTask(data.value,scope.value):undefined)
  const currentInfo=computed(()=>scope.value?conversationInfo(data.value,scope.value):undefined)
  const conversation=computed(()=>scope.value&&currentInfo.value?presentConversation(data.value,scope.value,panels.value):undefined)
@@ -43,17 +44,19 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  const statusLabel=computed(()=>currentTask.value?taskStatusLabel(currentTask.value):'queued')
  const work=computed(()=>conversation.value?.work),goal=computed(()=>work.value?.goal),files=computed(()=>conversation.value?.files??[])
  async function submit(fail=false){
-  if(sending.value||scope.value&&(!conversation.value||routing.value.busy))return
+  if(sending.value||scope.value&&!conversation.value)return
   sending.value=true
   const submittedScope=composerScope.value,submittedId=scope.value
   const submitted=submissionSnapshot({...mobileComposer(submittedScope),connectorIds:activeConnectorIds.value}),bot=botId.value,machine=machineId.value
+  const queueing=!!scope.value&&routing.value.busy&&routing.value.recipient.kind==='bot'
   try{
-   const result=await run(()=>fail?model().create('演示：设计并实现团队首页',bot,machine,true):model().converse(submittedId,submitted.draft,bot,machine,submitted.attachments,submitted.connectorIds,submitted.references))
+   const result=await run(()=>fail?model().create('演示：设计并实现团队首页',bot,machine,true):queueing?model().queue(submittedId!,submitted.draft,bot,machine,submitted.attachments,submitted.connectorIds,submitted.references,mode.value):model().converse(submittedId,submitted.draft,bot,machine,submitted.attachments,submitted.connectorIds,submitted.references,mode.value))
    if(result){
     const remaining=consumeSubmission(mobileComposer(submittedScope),submitted)
     saveMobileComposer(submittedScope,remaining)
     if(active()&&composerScope.value===submittedScope){
      if(!submittedId){saveMobileComposer(result,{...remaining,connectorIds:submitted.connectorIds});saveMobileComposer(submittedScope,{draft:'',attachments:[]})}
+     if(queueing){restore(remaining);return}
      restore(remaining);navigate(result)
     }
    }else{
@@ -63,5 +66,10 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
   }finally{sending.value=false}
  }
  function stop(){const task=currentTask.value;if(task)void run(()=>model().stop(task.id))}
- return {draft,attachments,connectorIds,references,failed,addReference,reuseHistory,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
+ function removeQueued(id:string){void run(()=>model().removeQueued(id))}
+ function sendQueuedNow(id:string){void run(()=>model().sendQueuedNow(id))}
+ function editQueued(item:QueuedTurn){const next={draft:item.prompt,attachments:item.attachments,connectorIds:item.connectorIds,references:item.references??[]};saveMobileComposer(composerScope.value,next);restore(next);void run(()=>model().removeQueued(item.id))}
+ let queueWatch=false
+ watch([()=>data.value.revision,()=>queued.value.length],()=>{if(!scope.value)return;if(queued.value.length){queueWatch=true;return}if(!queueWatch)return;const latest=latestTask(data.value.tasks.filter(task=>conversationScope(data.value,task.id)===composerScope.value));queueWatch=false;if(latest&&latest.id!==scope.value)navigate(latest.id)})
+ return {queued,removeQueued,sendQueuedNow,editQueued,draft,attachments,connectorIds,references,failed,addReference,reuseHistory,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
 }

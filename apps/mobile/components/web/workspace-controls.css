@@ -21,3 +21,13 @@ button:focus-visible{outline:2px solid #8b8678;outline-offset:2px}
 @media(hover:hover){.text-button:hover{background:var(--surface)}}
 .primary>text:not(.th-icon),.outline>text:not(.th-icon),.text-button>text:not(.th-icon){font-size:inherit;line-height:inherit}
 button{font-family:var(--th-font)}
+
+.todo-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+.work-progress{height:4px;margin:0 0 8px;border-radius:999px;background:var(--surface3);overflow:hidden}
+.work-progress>view{display:block;height:100%;border-radius:inherit;background:var(--text);transition:width var(--th-duration) var(--th-ease)}
+.todo-row{display:flex;flex-direction:row;align-items:flex-start;gap:9px;padding:6px 0;min-width:0}
+.todo-row>button{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:0;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--muted);font-size:12px}
+.todo-row>button[aria-pressed=true]{background:var(--text);color:var(--surface);border-color:var(--text)}
+.todo-row>.work-line{flex:1;min-width:0;padding-top:10px;white-space:normal;overflow-wrap:anywhere}
+.todo-row[data-state=done]>.work-line{color:var(--muted);text-decoration:line-through}
+.todo-row>.todo-continue{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;margin-left:auto;border:0;background:transparent;color:var(--muted)}

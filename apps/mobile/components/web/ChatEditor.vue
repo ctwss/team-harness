@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { composerShortcut } from '../../../../packages/demo/web-ui'
+import { formatMarkdown,type MarkdownFormat } from '../../../../packages/demo/browser/composers'
 
 const props = defineProps<{
   draft: string
@@ -44,7 +45,19 @@ function resize() {
   node.style.height = minimum + 'px'
   node.style.height = Math.min(160, Math.max(minimum, node.scrollHeight)) + 'px'
 }
+function applyFormat(kind:MarkdownFormat){
+  const node=input.value
+  if(!node)return
+  const result=formatMarkdown(props.draft,node.selectionStart,node.selectionEnd,kind)
+  emit('draft',result.value)
+  nextTick(()=>{node.focus();node.setSelectionRange(result.start,result.end)})
+}
 function shortcut(event: KeyboardEvent) {
+  if((event.ctrlKey||event.metaKey)&&!event.shiftKey&&['b','i','k'].includes(event.key.toLocaleLowerCase())){
+    event.preventDefault();event.stopPropagation()
+    applyFormat(event.key.toLocaleLowerCase()==='b'?'bold':event.key.toLocaleLowerCase()==='i'?'italic':'link')
+    return
+  }
   if(props.multiline)return
   const action = composerShortcut(event, props.draft, composing)
   if (!action) return
@@ -58,7 +71,7 @@ watch(
   () => nextTick(resize),
 )
 onMounted(resize)
-defineExpose({ focus: () => input.value?.focus() })
+defineExpose({ focus: () => input.value?.focus(), format:applyFormat })
 </script>
 
 <style scoped>

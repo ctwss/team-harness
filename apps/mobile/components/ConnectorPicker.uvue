@@ -4,7 +4,7 @@
  <view class="cp-heading"><text>{{t('connectorSelection')}}</text><button role="button" tabindex="0" @keydown="activate" :aria-label="t('close')" @click="open=false"><Icon name="close" :size="20"/></button></view><text class="cp-hint">{{t('connectorSelectionHint')}}</text>
  <TextInput v-model="query" :label="t('connectorSearchLabel')" :placeholder="t('connectorSearchLabel')"/>
  <view class="cp-list"><button v-for="item in connections.filter(c=>c.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))" :key="item.id" class="cp-option" role="button" tabindex="0" @keydown="activate" :aria-pressed="active.includes(item.id)" @click="emit('change',active.includes(item.id)?active.filter(id=>id!==item.id):[...active,item.id])"><view><text>{{item.name}}</text><text class="cp-status">{{t('connectorConnected')}}</text></view><Icon v-if="active.includes(item.id)" name="check" :size="18"/></button></view>
- <text v-if="!connections.length" class="cp-hint">{{t('connectorEmpty')}}</text><button class="cp-manage" role="button" tabindex="0" @keydown="activate" @click="open=false;emit('manage')"><Icon name="plus" :size="16"/><text>{{t('connectorManage')}}</text></button>
+ <text v-if="!connections.length" class="cp-hint">{{t('connectorEmpty')}}</text><text v-else-if="!connections.some(c=>c.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))" class="cp-hint">{{t('connectorSearchEmpty')}}</text><button class="cp-manage" role="button" tabindex="0" @keydown="activate" @click="open=false;emit('manage')"><Icon name="plus" :size="16"/><text>{{t('connectorManage')}}</text></button>
  </view></view></SheetTransition></view>
 </template>
 <script setup>

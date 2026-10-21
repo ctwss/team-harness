@@ -27,6 +27,7 @@ export function useConversationContext({data,task,work,files,panels,scope,dialog
  async function close(){const target=returnFocus;returnFocus=null;panel.value='';await nextTick();requestAnimationFrame(()=>{if(target?.isConnected)target.focus()})}
  function insert(action:ConversationDraftAction){onReference(action);returnFocus=null;focusComposer=true;panel.value=''}
  function toggleGoal(){const current=work.value;if(current?.goal)void run(()=>model().goalStatus(current.rootTaskId,current.goal!.status==='paused'?'active':'paused'))}
+ function toggleTodo(index:number){const current=work.value;if(current)void run(()=>model().toggleTodo(current.rootTaskId,index))}
  watch(panel,async value=>{
   if(!value){release?.();release=undefined;if(focusComposer){focusComposer=false;await nextTick();requestAnimationFrame(()=>screen()?.querySelector('textarea')?.focus())}return}
   if(release)return
@@ -34,5 +35,5 @@ export function useConversationContext({data,task,work,files,panels,scope,dialog
   if(panel.value===value){const dialog=document.getElementById(dialogId.value);if(dialog)release=trapDialog(dialog,close)}
  })
  onUnmounted(()=>{release?.();release=undefined})
- return {panel,tabs,pluginPanels,open,close,insert,toggleGoal}
+ return {panel,tabs,pluginPanels,open,close,insert,toggleGoal,toggleTodo}
 }

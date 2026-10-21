@@ -1,5 +1,5 @@
 <template>
-  <view class="task-composer" data-testid="task-composer-editor" :class="{ 'followup-composer': locked }">
+  <view class="task-composer" :data-mode="mode" data-testid="task-composer-editor" :class="{ 'followup-composer': locked, 'keyboard-open': keyboardOpen }" :data-keyboard-open="keyboardOpen">
     <view
       class="editor"
       @dragover.prevent
@@ -11,10 +11,24 @@
         :label="t('attachFile')"
         @files="addFiles"
       />
-      <view v-if="attachments.length" class="attachments">
-        <view v-for="file in attachments" :key="file.id" class="attachment">
-          <Icon name="paperclip" :size="15" />
-          <button role="button" tabindex="0" @keydown="activate" class="file-preview-button" @click="selectedFile=file">{{file.name}}</button>
+      <view v-if="queued.length" class="queued-messages" data-testid="queued-messages" :aria-label="t('queuedMessages')">
+        <view class="queued-heading"><text>{{t('queuedMessages')}}</text><text>{{queued.length}}</text></view>
+        <view v-for="item in queued" :key="item.id" class="queued-row">
+          <text class="queued-prompt">{{item.prompt}}</text>
+          <view class="queued-actions">
+            <button role="button" tabindex="0" @keydown="activate" :aria-label="t('sendNow')" @click="emit('sendQueued',item.id)"><text>{{t('sendNow')}}</text></button>
+            <button role="button" tabindex="0" @keydown="activate" :aria-label="t('editQueued')" @click="emit('editQueued',item)"><Icon name="edit" :size="16"/></button>
+            <button role="button" tabindex="0" @keydown="activate" :aria-label="t('deleteQueued')" @click="emit('removeQueued',item.id)"><Icon name="close" :size="16"/></button>
+          </view>
+        </view>
+      </view>
+      <view v-if="attachments.length" class="attachments" data-chat-attachments>
+        <view v-for="file in attachments" :key="file.id" class="attachment" :data-kind="fileMark(file).kind">
+          <text class="attachment-mark" :data-kind="fileMark(file).kind">{{fileMark(file).label}}</text>
+          <view class="attachment-copy">
+            <button role="button" tabindex="0" @keydown="activate" class="file-preview-button" :title="file.name" @click="selectedFile=file">{{file.name}}</button>
+            <text class="attachment-meta">{{fileMark(file).meta}} · {{fileSize(file.size)}}</text>
+          </view>
           <button
             role="button"
             tabindex="0"
@@ -31,9 +45,23 @@
           </button>
         </view>
       </view>
+      <view v-if="fileIssues.length" class="file-issues" data-testid="attachment-errors" role="status">
+        <view class="file-issues-head"><view class="file-issues-title"><Icon name="info" :size="15"/><text>{{t('attachmentSkipped')}}</text></view><button role="button" tabindex="0" :aria-label="t('dismiss')" @click="dismissFileIssues" @keydown="activate"><Icon name="close" :size="14"/></button></view>
+        <view v-for="issue in fileIssues" :key="issue.name+'|'+issue.message" class="file-issue"><text class="file-issue-name">{{issue.name}}</text><text class="file-issue-message">{{issue.message}}</text></view>
+        <button v-if="failedFiles.length" role="button" tabindex="0" class="file-retry" :disabled="reading" @click="retryFiles" @keydown="activate"><Icon name="retry" :size="14"/><text>{{t('retryFailedFiles')}}</text></button>
+      </view>
+      <view v-if="selectedConnections.length" class="selected-connectors" data-testid="selected-connectors" :aria-label="t('connectorSelection')">
+        <text class="selected-connectors-label">{{t('connectorSelection')}}</text>
+        <view v-for="connection in selectedConnections" :key="connection.id" class="selected-connector" :data-connected="connection.status!=='error'" :data-error="connection.status==='error'||undefined">
+          <text class="selected-connector-mark">{{connection.name.slice(0,1).toUpperCase()}}</text>
+          <text>{{connection.name}}</text><text v-if="connection.status==='error'" class="connector-error">{{t('connectorError')}}</text>
+          <button role="button" tabindex="0" :aria-label="t('connectorRemove')+' '+connection.name" @click="emit('connectors',props.connectorIds.filter(id=>id!==connection.id))" @keydown="activate"><Icon name="close" :size="13"/></button>
+        </view>
+      </view>
       <view v-if="references?.length" class="composer-references"><ReferenceList :references="references" interactive removable @change="refs=>emit('references',refs)" @open="reference=>emit('openReference',reference)" @remove="id=>emit('references',(references??[]).filter(item=>item.id!==id))"/></view>
       <view v-if="failed" class="chat-hint" role="status"><text>{{t('sendFailedDraft')}}</text><button role="button" tabindex="0" @keydown="activate" @click="emit('recover')">{{t('restoreSubmitted')}}</button></view>
       <ChatEditor
+        ref="editor"
         :draft="draft"
         :compact="locked"
         :label="t('title')"
@@ -45,6 +73,15 @@
       <view class="editor-toolbar">
         <view class="tools">
           <Select
+            v-if="draft.trim().length"
+            icon-only
+            icon="type"
+            :label="t('format')"
+            value=""
+            :options="[{ id: 'bold', label: t('bold') },{ id: 'italic', label: t('italic') },{ id: 'inlineCode', label: t('inlineCode') },{ id: 'link', label: t('link') },{ id: 'bulletList', label: t('bulletList') }]"
+            @change="formatDraft"
+          />
+          <Select
             ref="addMenu"
             icon-only
             icon="plus"
@@ -52,9 +89,12 @@
             value=""
             :options="[
               { id: 'file', label: t('attachFile') },
+              { id: 'connectors', label: t('connectorChoose') },
+              { id: 'recent-task', label: t('recentTasks') },
+              { id: 'recent-artifact', label: t('recentArtifacts') },
               { id: 'settings', label: t('inputSettings') },
             ]"
-            @change="key=>key==='file'?addFile():context=true"
+            @change="key=>key==='file'?addFile():key==='recent-task'?openSources('tasks'):key==='recent-artifact'?openSources('artifacts'):context=true"
           />
           <Select
             quiet
@@ -65,31 +105,32 @@
             :options="[...bots,{id:'manage-bots',label:t('manageBots')}]"
             @change="key=>key==='manage-bots'?emit('manage','bots'):emit('bot',key)"
           />
-          <button v-if="activeConnectorCount" role="button" tabindex="0" @keydown="activate" class="connector-badge" :aria-label="t('inputSettings')" @click="context=true"><Icon name="cable" :size="14"/>{{activeConnectorCount}}</button>
+          <button role="button" tabindex="0" @keydown="activate" class="connector-tool" :aria-label="t('connectorChoose')" @click="context=true"><Icon name="cable" :size="16"/><text v-if="activeConnectorCount" class="connector-tool-count">{{activeConnectorCount}}</text></button>
         </view>
         <view class="tools">
+          <text v-if="draft.length>=1600" class="char-count" data-testid="composer-count" role="status">{{draft.length}}/2000</text>
           <button
             v-if="busy"
             role="button"
             tabindex="0"
-            class="send-button"
+            class="send-button stop-button"
             :aria-label="t('stop')"
             @click="emit('stop')"
             @keydown="activate"
           >
-            <view class="send-circle">
-              <Icon name="stop" tone="on-accent" :size="15" />
+            <view class="stop-circle">
+              <Icon name="stop" :size="15" />
             </view>
           </button>
           <button
-            v-else
             role="button"
             tabindex="0"
             class="composer-submit send-button"
-            :aria-label="t('send') + ' ↑'"
+            :aria-label="(busy ? t('chatQueueSend') : t('send')) + ' ↑'"
             :disabled="
               !hasComposerContent({draft,attachments,references}) ||
               !!blocked ||
+              connectorError ||
               reading ||
               sending
             "
@@ -112,8 +153,8 @@
       </view>
     </view>
     <text v-if="recipientHint" class="chat-hint" role="status">{{recipientHint}}</text>
-    <text v-if="blocked || reading" class="blocked" role="status"
-      >{{ reading ? t('fileReading') : blocked }}
+    <text v-if="blocked || reading || connectorError" class="blocked" role="status"
+      >{{ reading ? t('fileReading')+(fileProgress?' '+fileProgress.current+'/'+fileProgress.total:'') : connectorError ? t('connectorErrorHint') : blocked }}
     </text>
     <text v-if="locked && busy" class="chat-hint" role="status"
       >{{ busyBotName }} · {{ busyHint }}
@@ -141,21 +182,37 @@
           </button>
         </view>
         <text class="context-info">{{t('chatContextHint')}}</text>
+        <view class="configuration-row"><text>{{t('modelMode')}}</text><Select :label="t('modelMode')" :value="mode" :options="[{id:'auto',label:t('autoMode')+' · '+t('autoModeHint')},{id:'agent',label:t('agentMode')+' · '+t('agentModeHint')},{id:'chat',label:t('chatMode')+' · '+t('chatModeHint')}]" @change="key=>emit('mode',key as ConversationMode)"/></view>
         <view class="configuration-row"><text>{{t('machine')}}</text><Select :label="t('machine')" :value="machineId" :disabled="locked" :options="[...machines,{id:'manage-environments',label:t('manageEnvironments')}]" @change="key=>key==='manage-environments'?manage('environments'):emit('machine',key)"/></view>
         <view class="configuration-row"><text>{{t('connectors')}}</text><ConnectorPicker :connections="connections" :selected="connectorIds" @change="ids=>emit('connectors',ids)" @manage="manage('connectors')"/></view>
+      </view>
+    </view>
+    <view v-if="sourceKind" :id="sourceId" class="context-mask" role="dialog" aria-modal="true" :aria-label="sourceKind==='tasks'?t('recentTasks'):t('recentArtifacts')" @click.self="sourceKind=null">
+      <view class="context-panel source-panel">
+        <view class="context-head"><text>{{sourceKind==='tasks'?t('recentTasks'):t('recentArtifacts')}}</text><button role="button" tabindex="0" :aria-label="t('close')" @click="sourceKind=null" @keydown="activate"><Icon name="close" :size="18"/></button></view>
+        <text class="context-info">{{t('sourceDialogHint')}}</text>
+        <input class="source-search" type="search" :aria-label="t('search')" :placeholder="t('search')" v-model="sourceQuery"/>
+        <view class="source-list">
+          <button v-for="item in visibleSources" :key="item.id" role="button" tabindex="0" @keydown="activate" class="source-row" @click="chooseSource(item)">
+            <view class="source-icon"><Icon :name="sourceKind==='tasks'?'tasks':'artifacts'" :size="16"/></view>
+            <view class="source-copy"><text class="source-title">{{item.title}}</text><text class="source-meta">{{'summary' in item?item.summary:'v'+item.version}}</text></view>
+            <Icon name="chevron" :size="14"/>
+          </button>
+          <text v-if="!visibleSources.length" class="source-empty">{{t(sourceKind==='tasks'?'noRecentTasks':'noRecentArtifacts')}}</text>
+        </view>
       </view>
     </view>
     <AttachmentReader v-if="selectedFile" :file="selectedFile" @close="selectedFile=undefined"/>
   </view>
 </template>
 <script setup>
-import {hasComposerContent} from '../../../../packages/demo/browser/composers'
+import {hasComposerContent,type MarkdownFormat} from '../../../../packages/demo/browser/composers'
 import {computed,ref,watch,nextTick,onUnmounted,getCurrentInstance} from 'vue'
 import AttachmentReader from '../web/AttachmentReader.vue'
 import ChatFileInput from '../web/ChatFileInput.vue'
 import ChatEditor from '../web/ChatEditor.vue'
-import {readChatFiles} from '../../../../packages/demo/browser/files'
-import {type ChatAttachment} from '../../../../packages/demo/attachments'
+import {readChatFilesPartial,type ChatFileIssue,type ChatFileProgress} from '../../../../packages/demo/browser/files'
+import {fileSize,type ChatAttachment} from '../../../../packages/demo/attachments'
 import {trapDialog,activateWebButton as activate} from '../../../../packages/demo/web-ui'
 import ReferenceList from './ReferenceList.uvue'
 import type {ContextReference} from '../../../../packages/demo/conversation/context'
@@ -164,25 +221,35 @@ import Select from '../Select.uvue'
 import ConnectorPicker from '../ConnectorPicker.uvue'
 import {enabledConnections,type AppConnection} from '../../../../packages/demo/connectors'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;busyState?:'queued'|'running'|'paused';busyBotId?:string;sending?:boolean;attachments:ChatAttachment[]}>()
-const emit=defineEmits<{references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string];draft:[value:string];bot:[id:string];machine:[id:string];submit:[];stop:[];attachments:[files:ChatAttachment[]];notice:[value:string]}>()
-const fileInput=ref(),addMenu=ref(),reading=ref(false),selectedFile=ref<ChatAttachment>(),context=ref(false)
+const props=defineProps<{queued:QueuedTurn[];mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;busyState?:'queued'|'running'|'paused';busyBotId?:string;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
+const emit=defineEmits<{references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string];draft:[value:string];bot:[id:string];machine:[id:string];submit:[];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
+const fileInput=ref(),addMenu=ref(),editor=ref<{format:(kind:MarkdownFormat)=>void}>(),reading=ref(false),selectedFile=ref<ChatAttachment>(),context=ref(false),sourceKind=ref<'tasks'|'artifacts'|null>(null),sourceQuery=ref(''),fileIssues=ref<ChatFileIssue[]>([]),failedFiles=ref<File[]>([]),fileProgress=ref<ChatFileProgress>()
 const instanceId=getCurrentInstance()?.uid,dialogId='chat-context-'+instanceId
 let alive=true,release
 watch(context,async(value,previous,onCleanup)=>{let active=true;onCleanup(()=>active=false);release?.();release=undefined;if(value){await nextTick();if(!active||!context.value)return;const node=document.getElementById(dialogId);if(node){const close=()=>context.value=false,untrap=trapDialog(node,close);window.addEventListener('hashchange',close);release=()=>{window.removeEventListener('hashchange',close);untrap()}}}})
 onUnmounted(()=>{alive=false;release?.()})
-const activeConnectorCount=computed(()=>enabledConnections(props.connections,props.connectorIds).length)
+const selectedConnections=computed(()=>props.connectorIds.map(id=>props.connections.find(connection=>connection.id===id)).filter((connection):connection is AppConnection=>!!connection))
+const activeConnections=computed(()=>selectedConnections.value.filter(connection=>connection.status!=='error'))
+const connectorError=computed(()=>selectedConnections.value.some(connection=>connection.status==='error'))
+const visibleSources=computed(()=>{const query=sourceQuery.value.toLocaleLowerCase();return sourceKind.value==='tasks'?props.recentTasks.filter(item=>[item.title,item.summary].join(' ').toLocaleLowerCase().includes(query)):props.recentArtifacts.filter(item=>[item.title,String(item.version)].join(' ').toLocaleLowerCase().includes(query))})
+const activeConnectorCount=computed(()=>selectedConnections.value.length)
+function fileMark(file:ChatAttachment){if(file.type.startsWith('image/'))return {label:'IMG',kind:'image',meta:t('attachmentImage')};if(file.type==='application/pdf'||file.name.toLocaleLowerCase().endsWith('.pdf'))return {label:'PDF',kind:'pdf',meta:'PDF'};const extension=file.name.split('.').pop()?.toLocaleUpperCase().slice(0,4);return {label:extension||'FILE',kind:'text',meta:t('attachmentFile')}}
 const composerBotName=computed(()=>props.bots.find(bot=>bot.id===props.botId)?.label.split(' · ')[0]??'Bot')
 const busyBotName=computed(()=>props.bots.find(bot=>bot.id===props.busyBotId)?.label.split(' · ')[0]??composerBotName.value)
 const busyHint=computed(()=>t(props.busyState==='paused'?'chatPausedHint':props.busyState==='queued'?'chatQueuedHint':'chatRunningHint'))
 const composerPlaceholder=computed(()=>t('chatMessageTo')+' '+composerBotName.value+'…')
 function manage(section:string){context.value=false;emit('manage',section)}
 function addFile(){fileInput.value?.pick()}
-async function addFiles(files:File[]){if(reading.value||!files.length)return;reading.value=true;try{const result=await readChatFiles(files,props.attachments);if(alive)emit('attachments',result)}catch(error){if(alive)emit('notice',error instanceof Error?error.message:String(error))}finally{if(alive)reading.value=false}}
+function formatDraft(kind:MarkdownFormat){editor.value?.format(kind)}
+function openSources(kind:'tasks'|'artifacts'){sourceQuery.value='';sourceKind.value=kind}
+function chooseSource(item:any){const kind=sourceKind.value;sourceKind.value=null;if(kind==='tasks')emit('referenceTask',item.taskId);else if(kind==='artifacts')emit('referenceArtifact',item.id)}
+async function addFiles(files:File[]){if(reading.value||!files.length)return;reading.value=true;fileIssues.value=[];failedFiles.value=[];try{const result=await readChatFilesPartial(files,props.attachments,progress=>{if(alive)fileProgress.value=progress});if(alive){emit('attachments',result.files);fileIssues.value=result.errors;failedFiles.value=result.errors.map(issue=>issue.file)}}catch(error){if(alive)emit('notice',error instanceof Error?error.message:String(error))}finally{if(alive){reading.value=false;fileProgress.value=undefined}}}
+function retryFiles(){if(failedFiles.value.length)void addFiles(failedFiles.value)}
+function dismissFileIssues(){fileIssues.value=[];failedFiles.value=[]}
 function dropFiles(event:DragEvent){void addFiles(Array.from(event.dataTransfer?.files??[]))}
 function pasteFiles(event:ClipboardEvent){if(event.clipboardData?.files.length){event.preventDefault();void addFiles(Array.from(event.clipboardData.files))}}
 function submit(){
- if(!reading.value&&!props.sending&&!props.busy&&!props.blocked&&hasComposerContent(props))emit('submit')
+ if(!reading.value&&!props.sending&&!props.blocked&&!connectorError.value&&hasComposerContent(props))emit('submit')
 }
 </script>
 <style scoped>
@@ -198,7 +265,7 @@ function submit(){
 .task-composer {
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: 18px;
   background: var(--bg);
   box-shadow: none;
   overflow: visible;
@@ -208,7 +275,7 @@ function submit(){
   border: 1px solid var(--composer-border);
   box-shadow: var(--composer-shadow);
   transition: border-color 150ms var(--th-ease);
-  border-radius: 22px;
+  border-radius: 18px;
   background: var(--surface);
   margin: 0 -1px -1px;
   overflow: hidden;
@@ -371,8 +438,63 @@ function submit(){
   color: var(--muted);
   margin-top: 12px;
 }
+.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
 </style>
 
-<style scoped>.file-preview-button{display:flex;align-items:center;min-width:44px;width:auto;text-align:left;justify-content:flex-start;font:12px/20px var(--th-font);min-height:44px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0 4px;margin:0;color:var(--text)}.context-panel{max-height:80dvh;overflow:auto}</style>
+<style scoped>.file-preview-button{display:flex;align-items:center;min-width:44px;width:auto;text-align:left;justify-content:flex-start;font:12px/20px var(--th-font);min-height:44px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0 4px;margin:0;color:var(--text)}.context-panel{max-height:80dvh;overflow:auto}.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+</style>
 
-<style scoped>.configuration-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--secondary)}.connector-badge{display:flex;align-items:center;gap:4px;min-height:44px;margin:0;padding:4px;background:transparent;color:var(--secondary);font-size:11px}</style>
+<style scoped>.configuration-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--secondary)}.connector-badge{display:flex;align-items:center;gap:4px;min-height:44px;margin:0;padding:4px;background:transparent;color:var(--secondary);font-size:11px}.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+</style>
+
+<style scoped>
+.attachment{min-height:52px;padding:2px 0 2px 6px;background:var(--surface2)}
+.attachment-mark{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-size:9px;line-height:1;font-weight:600;color:var(--secondary);letter-spacing:.1px}
+.attachment-mark[data-kind=image]{background:#e7f1ec;color:#285c45}
+.attachment-mark[data-kind=pdf]{background:#f8eaea;color:#8a3b3b}
+.attachment-copy{display:flex;flex-direction:column;min-width:0;flex:1}
+.attachment-copy .file-preview-button{max-width:170px;min-height:22px;padding:0}
+.attachment-meta{display:block;font-size:10px;line-height:14px;color:var(--muted);padding:0 4px}
+.selected-connectors{display:flex;flex-direction:row;align-items:center;gap:6px;padding:8px 10px 0;overflow-x:auto;overscroll-behavior-x:contain}
+.selected-connectors-label{flex:none;font-size:11px;line-height:18px;color:var(--muted)}
+.selected-connector{display:flex;flex-direction:row;align-items:center;gap:4px;flex:none;height:44px;padding-left:7px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);font-size:12px;line-height:18px;color:var(--secondary);white-space:nowrap}
+.selected-connector-mark{display:flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--border);border-radius:5px;background:var(--surface);font-size:9px;font-weight:600}
+.selected-connector .connector-error{color:var(--error);font-size:11px}.selected-connector button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;margin:0;border:0;background:transparent;color:var(--muted)}
+.connector-tool{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:var(--secondary)}
+.connector-tool-count{position:absolute;top:3px;right:2px;display:flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--text);color:var(--main);font-size:9px;line-height:15px;font-weight:600}
+.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+</style>
+
+<style scoped>
+.queued-messages{display:flex;flex-direction:column;padding:8px 10px 4px;border-bottom:1px solid var(--border);max-height:210px;overflow:auto}
+.queued-heading{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:0 2px 4px;font-size:11px;line-height:16px;color:var(--muted)}
+.queued-row{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--border)}
+.queued-prompt{font-size:12px;line-height:18px;color:var(--text);overflow-wrap:anywhere}
+.queued-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:2px}
+.queued-actions button{display:flex;align-items:center;justify-content:center;min-height:44px;height:44px;padding:0 8px;margin:0;border:0;border-radius:8px;background:transparent;color:var(--secondary);font-size:12px}
+.queued-actions button:last-child,.queued-actions button:nth-last-child(2){width:44px;min-width:44px;padding:0}
+.stop-button .stop-circle{width:28px;height:28px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface3);color:var(--text)}
+.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+</style>
+
+<style scoped>
+.source-panel{max-height:min(70dvh,560px);display:flex;flex-direction:column}
+.source-search{display:block;height:44px;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;padding:0 12px;background:var(--surface);color:var(--text);font-size:14px;margin:10px 0}
+.source-list{display:flex;flex-direction:column;min-height:0;overflow:auto}
+.source-row{display:flex;flex-direction:row;align-items:center;gap:9px;width:100%;min-height:52px;padding:7px 6px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left}
+.source-icon{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--secondary)}
+.source-copy{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}.source-title{font-size:13px;line-height:18px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source-meta{font-size:11px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source-empty{display:block;padding:28px 12px;text-align:center;font-size:13px;color:var(--muted)}
+.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+</style>
+
+<style scoped>
+.file-issues{display:flex;flex-direction:column;gap:5px;margin:6px 0 2px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);font-size:12px;line-height:17px}
+.file-issues-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;color:var(--text);font-weight:500}.file-issues-title{display:flex;flex-direction:row;align-items:center;gap:6px}.file-issues-head button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;margin:-8px -8px -8px 0;padding:0;border:0;background:transparent;color:var(--secondary)}
+.file-issue{display:flex;flex-direction:column;gap:1px;min-width:0}.file-issue-name{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-issue-message{color:var(--muted);overflow-wrap:anywhere}.file-retry{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;align-self:flex-start;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--secondary);font-size:12px}
+.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+</style>
+
+<style scoped>
+.char-count{font-size:11px;line-height:18px;color:var(--muted);white-space:nowrap;margin-right:2px}
+.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+</style>

@@ -1,0 +1,62 @@
+<template>
+ <view class="gs-mask" @click.self="emit('close')">
+  <view ref="panel" class="gs-panel" role="dialog" aria-modal="true" :aria-label="t('globalSearch')">
+   <view class="gs-head"><text>{{t('globalSearch')}}</text><button role="button" tabindex="0" :aria-label="t('close')" @click="emit('close')" @keydown="activate"><Icon name="close" :size="20"/></button></view>
+   <text class="gs-hint">{{t('globalSearchHint')}}</text>
+   <view class="gs-search"><Icon name="search" :size="17"/><input ref="input" v-model="query" type="search" :aria-label="t('globalSearch')" :placeholder="t('globalSearchPlaceholder')" @keydown="keydown"/></view>
+   <view class="gs-filter"><button role="button" tabindex="0" :aria-pressed="includeArchived" @click="includeArchived=!includeArchived" @keydown="activate"><Icon name="archive" :size="14"/><text>{{t('archivedTasks')}}</text></button></view>
+   <scroll-view class="gs-list" scroll-y role="listbox" :aria-label="t('globalSearchResults')">
+    <button v-for="item in results" :key="item.key" role="option" :aria-selected="false" :data-global-result="item.kind" :data-global-kind="item.kind" @click="choose(item)" @keydown="activate">
+     <view class="gs-icon"><Icon :name="item.icon" :size="17"/></view>
+     <view class="gs-copy"><text class="gs-title">{{item.title}}</text><text class="gs-summary">{{item.summary}}</text></view>
+     <text class="gs-kind">{{t(item.kindLabel)}}{{item.archived?' · '+t('archivedTasks'):''}}</text>
+     <Icon name="chevron" :size="14"/>
+    </button>
+    <view v-if="!results.length" class="gs-empty"><text>{{t('globalSearchEmpty')}}</text></view>
+   </scroll-view>
+  </view>
+ </view>
+</template>
+<script setup lang="ts">
+import {computed,getCurrentInstance,nextTick,onMounted,onUnmounted,ref} from 'vue'
+import {activateWebButton as activate,trapDialog} from '../../../packages/demo/web-ui'
+import {text as t,type Word} from '../../../packages/demo/i18n'
+import Icon from './Icon.uvue'
+interface TaskSource {id:string;latestId:string;title:string;summary:string;archived?:boolean}
+interface ArtifactSource {id:string;taskId:string;title:string;version:number;versions:number;kind?:'document'|'website'}
+interface BotSource {id:string;name:string;role:string;provider:string}
+interface MachineSource {id:string;name:string;host:string;path:string}
+const props=defineProps<{tasks:TaskSource[];archivedTasks:TaskSource[];artifacts:ArtifactSource[];bots:BotSource[];machines:MachineSource[]}>()
+const emit=defineEmits<{close:[];select:[kind:'task'|'artifact'|'bot'|'machine',id:string]}>()
+const query=ref(''),includeArchived=ref(false),panel=ref<HTMLElement>(),input=ref<HTMLInputElement>(),instanceId=getCurrentInstance()?.uid
+interface Result {key:string;kind:'task'|'artifact'|'bot'|'machine';id:string;title:string;summary:string;icon:'tasks'|'artifacts'|'team'|'machines';kindLabel:Word;archived?:boolean}
+const results=computed<Result[]>(()=>{
+ const q=query.value.trim().toLocaleLowerCase()
+ const match=(values:(string|undefined)[])=>values.join(' ').toLocaleLowerCase().includes(q)
+ const taskPool=includeArchived.value?[...props.tasks,...props.archivedTasks]:props.tasks
+ const tasks=q?taskPool.filter(item=>match([item.title,item.summary])).slice(0,6):taskPool.slice(0,3)
+ const artifacts=q?props.artifacts.filter(item=>match([item.title,String(item.version),item.kind])).slice(0,6):props.artifacts.slice(0,2)
+ const bots=q?props.bots.filter(item=>match([item.name,item.role,item.provider])).slice(0,4):[]
+ const machines=q?props.machines.filter(item=>match([item.name,item.host,item.path])).slice(0,4):[]
+ return [
+  ...tasks.map(item=>({key:'task:'+item.id,kind:'task' as const,id:item.latestId,title:item.title,summary:item.summary,icon:'tasks' as const,kindLabel:'tasks' as const,archived:item.archived})),
+  ...artifacts.map(item=>({key:'artifact:'+item.id,kind:'artifact' as const,id:item.id,title:item.title,summary:'v'+item.version+' · '+item.versions+' '+t('versions')+' · '+t(item.kind==='website'?'website':'document'),icon:'artifacts' as const,kindLabel:'artifacts' as const})),
+  ...bots.map(item=>({key:'bot:'+item.id,kind:'bot' as const,id:item.id,title:item.name,summary:item.role+' · '+item.provider,icon:'team' as const,kindLabel:'botsLabel' as const})),
+  ...machines.map(item=>({key:'machine:'+item.id,kind:'machine' as const,id:item.id,title:item.name,summary:item.host+' · '+item.path,icon:'machines' as const,kindLabel:'machines' as const})),
+ ]
+})
+function choose(item:Result){emit('select',item.kind,item.id)}
+function keydown(event:KeyboardEvent){if(event.key==='Escape'){event.preventDefault();emit('close')}}
+let release:(()=>void)|undefined
+onMounted(async()=>{await nextTick();input.value?.focus();if(panel.value)release=trapDialog(panel.value,()=>emit('close'))})
+onUnmounted(()=>release?.())
+</script>
+<style scoped>
+.gs-mask{position:fixed;inset:0;z-index:80;background:#0006;display:flex;flex-direction:column;padding:56px 12px 12px;animation:gs-fade-in var(--th-duration) var(--th-ease)}
+.gs-panel{display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden;animation:gs-rise-in var(--th-duration) var(--th-ease);border-radius:16px;background:var(--bg);box-shadow:var(--shadow);padding:16px;border:1px solid var(--border)}
+.gs-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.gs-head>text{font-size:18px;line-height:26px;font-weight:600}.gs-head>button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;margin:0;border:0;background:transparent;color:var(--text)}
+.gs-hint{display:block;font-size:12px;line-height:18px;color:var(--muted);margin:4px 0 12px}
+.gs-search{display:flex;flex-direction:row;align-items:center;gap:8px;height:48px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--muted)}.gs-search>input{flex:1;min-width:0;height:46px;border:0;outline:0;background:transparent;color:var(--text);font-size:16px}
+.gs-filter{display:flex;flex-direction:row;align-items:center;margin-top:8px}.gs-filter>button{display:flex;flex-direction:row;align-items:center;gap:5px;min-height:44px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);font-size:12px}.gs-filter>button[aria-pressed=true]{background:var(--surface2);border-color:var(--line-strong);color:var(--text)}.gs-list{display:flex;flex-direction:column;flex:1;min-height:90px;max-height:none;overflow:auto;margin-top:10px}.gs-list>button{display:flex;flex-direction:row;align-items:center;gap:9px;width:100%;min-height:52px;padding:7px 6px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left}.gs-list>button:active{background:var(--surface2)}.gs-icon{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--secondary)}.gs-copy{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}.gs-title{font-size:14px;line-height:20px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs-summary{font-size:11px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs-kind{font-size:11px;color:var(--muted);flex:none}.gs-empty{padding:40px 12px;text-align:center;font-size:13px;color:var(--muted)}
+@keyframes gs-fade-in{from{opacity:0}to{opacity:1}}@keyframes gs-rise-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.gs-mask,.gs-panel{animation:none}}
+</style>
