@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {DemoModel,pendingTasks,STORAGE_KEY,type Snapshot} from '../packages/demo/model'
 import {conversationEntries,presentConversation,timelineSummaries,conversationChapters,taskActivity} from '../packages/demo/conversation/presentation'
-import {addStoredAttachment,continueFromHistory,emptyComposer} from '../packages/demo/browser/composers'
+import {addStoredAttachment,addArtifactSource,continueFromHistory,emptyComposer,forkComposer} from '../packages/demo/browser/composers'
 import {contentDiff,diffRows} from '../packages/demo/artifacts/content'
 import {artifactSources,conversationFileOrigin} from '../packages/demo/conversation/queries'
 import {resolveReferences} from '../packages/demo/conversation/context'
@@ -13,7 +13,7 @@ assert.equal(project.turns.length,32)
 assert.ok(project.turns.filter(turn=>turn.contents.some(item=>item.kind==='activity')).length<32)
 const simple=project.turns[1].task
 assert.equal(taskActivity(simple).visible,false)
-assert.equal(taskActivity({...simple,status:'running'}).visible,true)
+assert.equal(taskActivity({...simple,status:'running'}).visible,false,'simple chat streams without a work disclosure')
 assert.equal(taskActivity({...simple,status:'failed'}).visible,true)
 const navigation=timelineSummaries(release.timeline),tasks=navigation.filter(item=>item.kind==='turn')
 assert.equal(navigation.length,21)
@@ -48,9 +48,26 @@ assert.ok(draft.draft.startsWith('尚未发送的意见'))
 assert.ok(draft.draft.includes(history.prompt))
 assert.deepEqual(draft.attachments,history.attachments)
 const sourced=project.turns.find(turn=>(turn.task.references??[]).length)!.task
-assert.deepEqual(continueFromHistory(emptyComposer(),sourced).references,sourced.references!.map(reference=>({...reference,request:undefined})))
+const sourceScope=sourced.references![0].conversationId
+assert.deepEqual(continueFromHistory(emptyComposer(),sourced,sourceScope).references,sourced.references!.map(reference=>({...reference,request:undefined})))
 const currentReference={...sourced.references![0],request:'保留我尚未发送的逐处修改'}
-assert.deepEqual(continueFromHistory({...emptyComposer(),references:[currentReference]},sourced).references?.find(reference=>reference.id===currentReference.id),currentReference,'history reuse preserves an existing reference request')
+assert.deepEqual(continueFromHistory({...emptyComposer(),references:[currentReference]},sourced,sourceScope).references?.find(reference=>reference.id===currentReference.id),currentReference,'history reuse preserves an existing reference request')
+const imported=data.artifacts.find(artifact=>artifact.id===sourced.references![0].artifactId)!
+const foreignDraft=addArtifactSource({...emptyComposer(),draft:'基于摘要给出建议'},imported,sourceScope,'new')
+assert.equal(foreignDraft.references?.length??0,0)
+assert.ok(foreignDraft.attachments[0].excerpt?.includes(imported.title)&&foreignDraft.attachments[0].name.includes('v'+imported.version))
+assert.equal(addArtifactSource(foreignDraft,imported,sourceScope,'new').attachments.length,1,'repeated imports retain one frozen excerpt')
+assert.equal(addArtifactSource(emptyComposer(),imported,sourceScope,sourceScope).references?.[0].artifactId,imported.id,'same-scope sources keep fixed references')
+assert.equal(continueFromHistory(emptyComposer(),sourced,'new').references?.length??0,0)
+assert.ok(continueFromHistory(emptyComposer(),sourced,'new').draft.includes(sourced.references![0].summary))
+const forked=forkComposer([{task:sourced,response:'接着讨论这个来源'}])
+assert.equal(forked.references?.length,0,'a new conversation never carries executable references from its origin')
+assert.ok(forked.draft.includes(sourced.references![0].title))
+const importValues=new Map<string,string>(),importModel=new DemoModel({getItem:key=>importValues.get(key)??null,setItem:(key,value)=>{importValues.set(key,value)}},()=>100003,false)
+await importModel.converse(undefined,foreignDraft.draft,'developer','workstation',foreignDraft.attachments,undefined,foreignDraft.references)
+await importModel.converse('task-demo',foreignDraft.draft,'developer','workstation',foreignDraft.attachments,undefined,foreignDraft.references)
+await importModel.converse(undefined,forked.draft,'developer','workstation',forked.attachments,forked.connectorIds,forked.references)
+importModel.dispose()
 assert.throws(()=>continueFromHistory({...emptyComposer(),draft:'a'.repeat(1999)},history))
 const before=Array.from({length:100},(_,i)=>'line '+i).join('\n'),after=before.replace('line 50','modified 50'),diff=contentDiff(before,after)
 const rows=diffRows(diff.lines),changes=rows.filter(row=>row.kind==='line'&&row.line.kind!=='same')
@@ -79,7 +96,7 @@ if(owner.kind==='turn'&&member.kind==='turn'){
  assert.ok(conversationEntries([owner,waitingReview,project.timeline.at(-1)!]).some(item=>item.kind==='group'&&item.expanded),'pending reviews remain visible')
  const failed={...member,turn:{...member.turn,busy:false,task:{...member.turn.task,status:'failed' as const}}}
  assert.ok(conversationEntries([owner,failed,project.timeline.at(-1)!]).some(item=>item.kind==='group'&&item.expanded),'failures stay expanded even in historical groups')
- assert.ok(conversationEntries([owner,member]).some(item=>item.kind==='group'&&item.expanded),'the latest contribution stays expanded until a subsequent input')
+ assert.ok(conversationEntries([owner,member]).some(item=>item.kind==='group'&&!item.expanded),'settled contributions remain compact even at the end of a conversation')
 }
 const handoff=data.artifacts.find(item=>item.id==='artifact-example-project-29')!
 const sources=artifactSources(data,handoff)

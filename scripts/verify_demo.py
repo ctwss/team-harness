@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the compiled static product in an isolated agent-browser session."""
+from verify_helpers import composer_tool, replace_chat_editor
 from functools import partial
 from http.server import ThreadingHTTPServer
 import json
@@ -10,6 +11,7 @@ import sys
 import threading
 from urllib.parse import urlsplit,quote
 from serve_demo import Handler
+from verify_helpers import is_local_resource
 
 PROFILE = os.environ.get("TEAM_VERIFY_PROFILE", "full")
 if PROFILE not in {"full", "smoke"}:
@@ -38,6 +40,8 @@ sessions = {SESSION}
 report = {"profile": PROFILE, "checks": [], "base": BASE, "screenshots": [], "result": "RUNNING"}
 if PROFILE == "full": report["visual_scope"] = "full"
 def command(*args):
+    if args[0] == 'fill' and '[data-primary-editor=true]' in args[1]:
+        return replace_chat_editor(command, args[1], args[2])
     result = subprocess.run(["agent-browser", "--session", session, *args, "--json"], capture_output=True, text=True, timeout=45)
     try:
         value = json.loads(result.stdout)
@@ -65,6 +69,9 @@ def screenshot(name):
     command("screenshot", str(REPORTS / name))
     report["screenshots"].append(name)
 def desktop(page="overview"):
+    if evaluate("!!document.querySelector('[role=dialog][aria-label=设置]')"):
+        command("click", '[role=dialog][aria-label=设置] [aria-label=关闭]')
+        wait("!document.querySelector('[role=dialog][aria-label=设置]')")
     command("open", BASE + "/desktop/#/" + page)
     wait("window.__TEAM_APP__?.ready === true")
 def mobile(page="index", query=""):
@@ -87,7 +94,7 @@ def state_contrast():
 def clean_network():
     requests = command("network", "requests").get("requests", [])
     for request in requests:
-        assert request["url"].startswith((BASE + "/", "blob:" + BASE + "/")), "external request: " + request["url"]
+        assert is_local_resource(request["url"], BASE), "external request: " + request["url"]
         assert request.get("status", 0) < 400, "resource failure: " + request["url"]
     assert not command("errors").get("errors"), "uncaught browser errors"
     messages = command("console").get("messages", [])
@@ -113,35 +120,46 @@ try:
     wait("!document.querySelector('[role=dialog] input[aria-label=全局搜索]')")
     desktop()
     check("keyboard search opens the global search dialog")
-    command("fill", 'textarea[aria-label="任务目标"]', "浏览器回归：生成设计说明文档，需要审核")
+    command("fill", '[data-primary-editor=true]', "浏览器回归：生成设计说明文档，需要审核")
     click("发送 ↑")
     wait("location.hash.startsWith('#/task/')")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'running'")
-    wait("!!document.querySelector('.th-typing svg')")
-    assert evaluate("window.lottie.getRegisteredAnimations().length") == 1
+    running_indicator="[data-step-group-id][data-state=running] [data-testid=step-status-indicator]"
+    wait("!!document.querySelector('"+running_indicator+"')")
+    wait("document.querySelector('"+running_indicator+"')?.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getTiming().iterations===Infinity)")
     command("set", "media", "light", "reduced-motion")
-    wait("document.querySelector('.th-typing').dataset.motion === 'reduced'")
-    assert evaluate("window.lottie.getRegisteredAnimations()[0].isPaused")
+    wait("document.querySelector('"+running_indicator+"')?.getAnimations({subtree:true}).every(a=>a.playState!=='running')")
     command("set", "media", "light")
-    wait("document.querySelector('.th-typing').dataset.motion === 'full'")
+    wait("document.querySelector('"+running_indicator+"')?.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getTiming().iterations===Infinity)")
     click("停止")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'cancelled'")
-    wait("window.lottie.getRegisteredAnimations().length === 0")
-    check("actual typing animation, live reduced-motion preference and player disposal on stop")
-    # The stop transition changes transcript and footer geometry. Exercise the
-    # actual keyboard entry rather than clicking a moving pointer coordinate.
-    command("focus", "[data-testid=chat-transcript] [class*=retry] button")
+    wait("!document.querySelector('"+running_indicator+"')")
+    assert evaluate("(window.lottie?.getRegisteredAnimations()??[]).length") == 0
+    check("live progress animation, reduced-motion preference and animation disposal on stop")
+    count=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.length")
+    click("继续")
+    wait("document.activeElement===document.querySelector('[data-primary-editor=true]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource==='继续完成上一条任务'")
+    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.length")==count
+    assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status")=='cancelled'
+    # Stopped requests continue through a draft; a separate persisted failure
+    # fixture exercises the actual retry button and refresh recovery.
+    evaluate("(()=>{const data=JSON.parse(localStorage.getItem('team-harness.demo.v1'));data.tasks[0].status='failed';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+    command("reload");wait("!!document.querySelector('[data-testid=turn-retry]')")
+    command("focus", "[data-testid=turn-retry]")
     command("press", "Enter")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].attempt === 2")
     command("reload")
     wait("window.__TEAM_APP__?.ready === true")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
     assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].attempt") == 2
-    check("create, stop, retry and refresh recovery via product buttons")
+    check("create, stop, draft-only continuation, failed-fixture retry and refresh recovery via product buttons")
     screenshot("desktop-task.png")
     assert evaluate("!document.querySelector('aside[data-open=true]')")
-    click("打开预览")
+    created_artifact=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].artifactId")
+    created_preview='[data-preview-open='+json.dumps(created_artifact)+']'
+    command("click", created_preview)
     wait("!!document.querySelector('aside[data-open=true]')")
+    click("打开审核反馈")
     click("快速通过这一版")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'approved'")
     wait("document.querySelector('[data-testid=toast]')?.textContent.includes('已审核')")
@@ -154,11 +172,11 @@ try:
     command("press", "Escape")
     wait("!document.querySelector('aside[data-open=true]') && (!document.querySelector('aside[data-open=false]') || document.querySelector('aside[data-open=false]').getBoundingClientRect().width === 0)")
     assert evaluate("!document.querySelector('aside[data-open=false]') || document.querySelector('aside[data-open=false]').inert")
-    click("打开预览");wait("!!document.querySelector('aside[data-open=true]')")
+    command("click", created_preview);wait("!!document.querySelector('aside[data-open=true]')")
     command("click", 'aside[data-open=true] header button[aria-label="关闭"]')
     wait("!document.querySelector('aside[data-open=true]') && (!document.querySelector('aside[data-open=false]') || document.querySelector('aside[data-open=false]').getBoundingClientRect().width === 0)")
     assert evaluate("document.activeElement.hasAttribute('data-preview-open')")
-    click("打开预览");wait("document.querySelector('aside[data-open=true]')?.getBoundingClientRect().width>0")
+    command("click", created_preview);wait("document.querySelector('aside[data-open=true]')?.getBoundingClientRect().width>0")
     click("更多操作");wait("!!document.querySelector('[role=menu] [role=menuitem]')")
     evaluate("Array.from(document.querySelectorAll('[role=menuitem]')).find(item=>item.textContent.includes('下载')).setAttribute('data-download-item','')")
     command("download", '[role=menuitem][data-download-item]', str(REPORTS / "download.txt"))
@@ -192,18 +210,20 @@ try:
     for page in ["overview", "tasks", "team", "machines", "infrastructure", "artifacts", "activity", "settings", "customize?section=resources", "task/missing", "share/missing"]:
         desktop(page)
         no_overflow()
+        if evaluate("!!document.querySelector('[role=dialog][aria-label=设置]')"):command('press','Escape')
     invalid_snapshot=quote(json.dumps({"id":"malformed","taskId":"missing","title":"invalid","content":"invalid","version":1,"approved":False,"created":0,"kind":{"toString":None}}),safe='')
     desktop("share/malformed?snapshot="+invalid_snapshot)
     wait("document.body.innerText.includes('内容不存在或已移除')")
     check("all desktop direct routes and missing-object states")
     desktop("infrastructure")
-    command("click", "main article:first-child button")
+    command("click", "[data-capabilities] article:first-child button")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).resources[0].status === 'preparing'")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).resources[0].status === 'ready'")
+    command("press","Escape")
     desktop("activity")
-    command("fill", 'textarea', "@你 保留讨论记录")
+    command("fill", '[data-primary-editor=true]', "@你 保留讨论记录")
     click("发送 ↑")
-    wait("document.querySelector('textarea').value === ''")
+    wait("document.querySelector('[data-primary-editor=true]')?.dataset.editorSource === ''")
     assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).messages.at(-1).content") == "@你 保留讨论记录"
     check("infrastructure operation and discussion feedback")
     desktop("overview")
@@ -213,13 +233,15 @@ try:
     command("set", "viewport", "1440", "900")
     screenshot("desktop-home.png")
     desktop("settings")
+    click("演示数据")
     click("重置演示数据")
-    wait("!!document.querySelector('[role=dialog]')")
-    assert evaluate("document.querySelector('[role=dialog]').contains(document.activeElement)")
+    wait("!!document.querySelector('[role=dialog][aria-label=重置演示数据]')")
+    assert evaluate("document.querySelector('[role=dialog][aria-label=重置演示数据]').contains(document.activeElement)")
     command("press", "Escape")
-    wait("!document.querySelector('[role=dialog]')")
+    wait("!document.querySelector('[role=dialog][aria-label=重置演示数据]') && !!document.querySelector('[role=dialog][aria-label=设置]')")
     assert evaluate("document.activeElement.textContent") == "重置演示数据"
     check("DSH confirmation modal focus, Escape and focus restoration")
+    click("外观")
     click("深色")
     wait("document.documentElement.dataset.theme === 'dark'")
     desktop()
@@ -228,20 +250,22 @@ try:
     check("four desktop widths, persisted light/dark theme")
     command("set", "viewport", "390", "844")
     mobile("settings")
+    click("外观")
     click("浅色")
     wait("document.querySelector('.screen').classList.contains('dark') === false")
     mobile("team")
-    command("click", ".page > .card:first-of-type .primary")
+    command("click", "[data-capabilities] [data-capability-object=designer]")
+    click("执行配置");click("派发任务")
     wait("location.hash.includes('bot=designer')")
-    wait("document.querySelector('.ms-trigger[aria-label=\"执行 Bot\"]').textContent.includes('Aria')")
-    command("fill", "textarea", "移动端 Aria 演示任务")
+    assert evaluate("!!document.querySelector('[aria-label=执行位置]') && !document.querySelector('[aria-label=模型与模式]')")
+    command("fill", "[data-primary-editor=true]", "移动端 Aria 演示任务：设计并实现一个团队协作网页")
     wait("document.querySelector('uni-button[aria-label=\"发送 ↑\"]')?.getAttribute('disabled') !== 'true'")
     click("发送 ↑")
     wait("location.hash.includes('/pages/task/index')")
-    wait("!!document.querySelector('.th-typing svg')")
-    assert evaluate("!!document.querySelector('[data-testid=turn-activity] [aria-label=执行详情]')")
+    wait("!!document.querySelector('"+running_indicator+"')")
+    assert evaluate("!!document.querySelector('[data-testid=turn-activity] [data-testid=execution-details]')")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
-    wait("window.lottie.getRegisteredAnimations().length === 0")
+    wait("!document.querySelector('"+running_indicator+"') && (window.lottie?.getRegisteredAnimations()??[]).length === 0")
     assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].botId") == "designer"
     screenshot("mobile-task.png")
     check("mobile Bot selection, create, navigation and shared task model")
@@ -270,6 +294,7 @@ try:
     assert evaluate("document.activeElement.getAttribute('aria-label')") == "主导航"
     check("mobile animated menu, focus trap, Escape, restoration and inert closed panel")
     mobile("settings")
+    click("演示数据")
     click("重置演示数据")
     wait("document.querySelector('.confirm-mask').classList.contains('is-open')")
     assert evaluate("document.querySelector('.confirmation').contains(document.activeElement)")
@@ -286,6 +311,7 @@ try:
     command("set", "viewport", "390", "844")
     screenshot("mobile-home.png")
     mobile("settings")
+    click("外观")
     click("深色")
     wait("document.querySelector('.screen').classList.contains('dark')")
     mobile()
@@ -295,22 +321,24 @@ try:
     # Detail pages use the actual renderer bindings and domain actions.
     command("set", "viewport", "1440", "900")
     desktop("team/developer")
-    wait("document.body.innerText.includes('独立 CLI Agent')")
-    assert evaluate("document.body.innerText.includes('默认执行位置') && document.body.innerText.includes('远程构建机')")
+    command('click','[data-capabilities] details > summary');wait("document.querySelector('[data-capabilities]').textContent.includes('Codex')")
+    assert evaluate("document.body.innerText.includes('默认运行环境') && document.body.innerText.includes('远程构建机')")
     screenshot("desktop-bot-detail.png")
     desktop("machines/workstation")
-    click("体验连接失败")
+    click("演示数据");click("开发工作站 · 体验连接失败")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).machines[0].connectionError")
+    click("运行环境")
+    command("click", '[data-capabilities] [data-capability-object=workstation]')
     click("模拟连接")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).machines[0].connected")
     command("find", "role", "tab", "click", "--name", "文件", "--exact")
     click("src/theme.css")
-    assert evaluate("document.querySelector('main pre').textContent.includes('--background')")
+    assert evaluate("document.querySelector('[data-capabilities] pre').textContent.includes('--background')")
     command("find", "role", "tab", "click", "--name", "终端日志", "--exact")
     wait("document.body.innerText.includes('只读模拟日志')")
     command("find", "role", "tab", "click", "--name", "屏幕", "--exact")
     click("体验等待接管")
-    desktop("inbox")
+    command("press","Escape");desktop("inbox")
     wait("document.body.innerText.includes('等待人工接管')")
     desktop("machines/workstation")
     command("find", "role", "tab", "click", "--name", "屏幕", "--exact")
@@ -318,10 +346,11 @@ try:
     wait("document.body.innerText.includes('你正在控制屏幕')")
     click("交还 Bot")
     screenshot("desktop-machine-detail.png")
+    command("press","Escape")
     check("Bot profile, machine files/logs/screen, connection failure, inbox and takeover lifecycle")
 
     desktop("task/task-demo")
-    click("打开预览")
+    command("click", '[data-preview-open="artifact-demo"]')
     wait("!document.querySelector('aside[data-open=true]')?.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity)")
     click("标注预览")
     wait("!!document.querySelector('aside [data-annotating=true]')")
@@ -361,10 +390,10 @@ try:
     mobile("inbox")
     wait("document.body.innerText.includes('优先处理需要你决定的事项')")
     mobile("team", "?id=developer")
-    wait("document.body.innerText.includes('长期团队 Bot')")
+    click('执行配置');wait("document.querySelector('[data-capabilities]').textContent.includes('成员角色')")
     screenshot("mobile-bot-detail.png")
     click("Aria 产品与设计")
-    wait("location.hash.includes('id=designer') && document.querySelector('.ex-title')?.textContent === 'Aria'")
+    wait("document.querySelector('[data-capabilities] [role=heading][aria-level=\"2\"]')?.textContent === 'Aria'")
     mobile("machines", "?id=workstation")
     command("find", "role", "tab", "click", "--name", "屏幕", "--exact")
     click("体验等待接管")
@@ -375,7 +404,7 @@ try:
     current_artifact=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).artifacts[0].id")
     mobile("artifacts", "?id=" + current_artifact)
     assert evaluate("!document.querySelector('.mobile-preview')")
-    click("打开预览")
+    command("click", '[data-preview-open='+json.dumps(current_artifact)+']')
     click("标注预览")
     command("click", '.result-title.result-pick')
     command("fill", 'uni-textarea[aria-label="描述需要修改的细节"] textarea', "首屏标题需要突出有序协作")
@@ -390,7 +419,7 @@ try:
     current_artifact=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).artifacts[0].id")
     mobile("artifacts", "?id=" + current_artifact)
     assert evaluate("!document.querySelector('.mobile-preview')")
-    click("打开预览")
+    command("click", '[data-preview-open='+json.dumps(current_artifact)+']')
     wait("document.body.innerText.includes('让团队协作，有序发生')")
     click("更多操作");click("审核反馈")
     command("scrollintoview", ".mobile-preview .ex-review")
@@ -410,7 +439,7 @@ try:
         no_overflow()
         mobile("artifacts", "?id=" + current_artifact)
         assert evaluate("!document.querySelector('.mobile-preview')")
-        click("打开预览")
+        command("click", '[data-preview-open='+json.dumps(current_artifact)+']')
         no_overflow()
     mobile("team", "?id=missing")
     wait("document.body.innerText.includes('内容不存在或已移除')")
@@ -421,43 +450,46 @@ try:
     command("set", "viewport", "1440", "1000")
     desktop("machines/remote")
     wait("document.querySelector('[data-runtime=runtime-remote-claude]').textContent.includes('待登录')")
+    command("scrollintoview", '[data-runtime="runtime-remote-claude"] button')
     command("click", '[data-runtime="runtime-remote-claude"] button')
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).runtimes.find(r=>r.id==='runtime-remote-claude').state === 'ready'")
     desktop("machines")
     assert not evaluate("document.querySelector('main').textContent.includes('CPU')")
-    click("添加电脑")
+    click("添加运行环境")
     command("fill", 'input[aria-label="连接名称"]', "北京开发机")
     command("fill", 'input[aria-label="主机地址"]', "bj-dev.example")
     command("fill", 'input[aria-label="项目工作目录"]', "/workspaces/runtime-demo")
+    command("scrollintoview", '[data-capabilities] form button[type="submit"]')
     command("click", 'form button[type="submit"]')
-    wait("location.hash.startsWith('#/machines/machine-')")
-    wait("document.querySelector('main').textContent.includes('北京开发机')")
+    wait("!!document.querySelector('[data-capabilities] [data-runtime]') && document.querySelector('[data-capabilities]').textContent.includes('北京开发机')")
+    wait("document.querySelector('[data-capabilities]').textContent.includes('北京开发机')")
     added_machine=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).machines.find(m=>m.host==='bj-dev.example').id")
     added_runtime=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).runtimes.find(r=>r.machineId==='"+added_machine+"').id")
     screenshot("desktop-agent-connection.png")
     click("在此运行")
     wait("location.hash === '#/overview'")
-    click('添加内容');command('find','role','menuitem','click','--name','本轮设置','--exact')
-    wait("document.querySelector('[role=dialog][aria-label=本轮设置] button[aria-label=执行位置]')?.textContent.includes('北京开发机')")
-    command('press','Escape')
-    command("fill", 'textarea[aria-label="任务目标"]', "多机 Agent 执行演示")
+    wait("document.querySelector('button[aria-label=执行位置]')?.textContent.includes('北京开发机')")
+    command("fill", '[data-primary-editor=true]', "多机 Agent 执行演示：设计并实现一个团队协作网页")
     click("发送 ↑")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].runtimeId === '"+added_runtime+"'")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
-    wait("!document.querySelector('[data-testid=turn-activity]')")
+    wait("document.querySelector('[data-testid=turn-activity][data-state=completed] [data-testid=progress-toggle]')?.getAttribute('aria-expanded')==='false'")
     click("关联内容")
     command("find","role","menuitem","click","--name","运行详情","--exact")
-    wait("document.querySelector('aside[data-open=true]')?.textContent.includes('bj-dev.example') && document.querySelector('aside[data-open=true]')?.textContent.includes('/workspaces/runtime-demo')")
+    command("focus", "[data-detail-task] [data-testid=execution-records]")
+    command("press", "Enter")
+    wait("document.querySelector('aside[data-open=true]')?.innerText.includes('bj-dev.example') && document.querySelector('aside[data-open=true]')?.innerText.includes('/workspaces/runtime-demo')")
     screenshot("desktop-runtime-session.png")
     check("Agent connection creation, tool preparation, concrete runtime selection and remote task binding")
 
     command("set", "viewport", "390", "844")
     mobile("machines")
-    click("添加电脑")
-    command("fill", 'uni-input[aria-label="连接名称"] input', "移动工作站")
-    command("fill", 'uni-input[aria-label="主机地址"] input', "mobile-worker.example")
-    command("fill", 'uni-input[aria-label="项目工作目录"] input', "/workspaces/mobile-demo")
+    click("添加运行环境")
+    command("fill", 'input[aria-label="连接名称"]', "移动工作站")
+    command("fill", 'input[aria-label="主机地址"]', "mobile-worker.example")
+    command("fill", 'input[aria-label="项目工作目录"]', "/workspaces/mobile-demo")
     wait("document.querySelector('.cn-form uni-button.primary')?.getAttribute('disabled') !== 'true'")
+    command("scrollintoview", '.cn-form uni-button.primary')
     command("click", '.cn-form uni-button.primary')
     wait("document.body.innerText.includes('移动工作站') && document.body.innerText.includes('可用 Agent')")
     assert evaluate("getComputedStyle(document.querySelector('.cn-runtime .outline')).fontSize === getComputedStyle(document.querySelector('.ex-outline')).fontSize"), "runtime child controls lost the shared visual style"
@@ -466,19 +498,18 @@ try:
     screenshot("mobile-agent-connection.png")
     click("在此运行")
     wait("new URLSearchParams(location.hash.split('?')[1]).get('machine') === '"+mobile_machine+"'")
-    click('添加内容');wait("Array.from(document.querySelectorAll('.ms-mask')).every(node=>node.getAnimations({subtree:true}).every(animation=>animation.playState==='finished'))")
-    command('click','.ms-sheet .ms-option:last-child')
-    wait("document.querySelector('[role=dialog][aria-label=本轮设置]')?.textContent.includes('移动工作站')")
-    command('press','Escape')
-    command("fill", 'textarea', "手机选择远程 Agent 执行")
+    wait("document.querySelector('[aria-label=执行位置]')?.textContent.includes('移动工作站')")
+    command("fill", '[data-primary-editor=true]', "手机选择远程 Agent 执行：设计并实现一个团队协作网页")
     wait("document.querySelector('uni-button[aria-label=\"发送 ↑\"]')?.getAttribute('disabled') !== 'true'")
     click("发送 ↑")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].runtimeId === '"+mobile_runtime+"'")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
-    wait("!document.querySelector('[data-testid=turn-activity]')")
+    wait("document.querySelector('[data-testid=turn-activity][data-state=completed] [data-testid=progress-toggle]')?.getAttribute('aria-expanded')==='false'")
     click("关联内容")
     command("find","role","button","click","--name","运行详情","--exact")
-    assert evaluate("document.body.innerText.includes('mobile-worker.example') && document.body.innerText.includes('/workspaces/mobile-demo')")
+    command("focus", "[data-detail-task] [data-testid=execution-records]")
+    command("press", "Enter")
+    wait("document.body.innerText.includes('mobile-worker.example') && document.body.innerText.includes('/workspaces/mobile-demo')")
     for width in [320,390,430]:
         command("set", "viewport", str(width), "844")
         mobile("machines")
@@ -495,10 +526,14 @@ try:
         verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
         from verify_ui_detail import verify_ui_detail
         verify_ui_detail(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_ui_states import verify_ui_states
+        verify_ui_states(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
         from verify_motion import verify_motion
         verify_motion(command,evaluate,wait,desktop,mobile,check)
         from verify_chat import verify_chat
         verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_work_trace import verify_work_trace
+        verify_work_trace(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
         from verify_navigation import verify_navigation
         verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
         from verify_development import verify_development
@@ -506,6 +541,8 @@ try:
         from verify_context import verify_context,verify_artifact_details
         verify_context(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
         verify_artifact_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+        from verify_message_content import verify_message_content
+        verify_message_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
         from verify_content import verify_content
         verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
         from verify_long_details import verify_long_details
@@ -541,7 +578,7 @@ try:
     desktop()
     assert evaluate("(async()=>{await window.__TEAM_APP__.dispose();return !window.__TEAM_APP__.ready})()")
     assert evaluate("document.querySelector('#root').childElementCount") == 0
-    assert evaluate("window.lottie.getRegisteredAnimations().length") == 0
+    assert evaluate("(window.lottie?.getRegisteredAnimations()??[]).length") == 0
     check("Cordis unload, slot unmount and service disposal")
     session = SESSION + "-boot-failure"
     sessions.add(session)

@@ -1,5 +1,5 @@
 """Long-history reading contracts, using actual controls in both compiled clients."""
-from verify_helpers import role_clicker
+from verify_helpers import conversation_tool, role_clicker
 def verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     click = role_clicker(command)
     for client in clients:
@@ -12,7 +12,7 @@ def verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overf
         visit('release-project',19)
         assert evaluate("document.querySelectorAll('[data-turn-id]').length===21")
         assert evaluate("!document.querySelector('[data-turn-id=example-release-project] [data-testid=turn-activity]')")
-        click('轮次') if phone else None
+        conversation_tool(command,evaluate,wait,'轮次') if phone else None
         if phone:
             wait("!!document.querySelector('.turn-sheet')")
             assert evaluate("Array.from(document.querySelectorAll('.turn-list :is(button,[role=button])')).filter(node=>node.textContent.includes('成员留言')).length===2")
@@ -25,18 +25,22 @@ def verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overf
         no_overflow();screenshot('long-detail-fix/'+client+'-directory.png')
         click('02 · 局部修订')
         wait("!document.querySelector('[data-testid=project-outline]').hasAttribute('open')")
-        command('fill','textarea','我的未发送草稿')
+        command('fill','[data-primary-editor=true]','我的未发送草稿')
         selector='[data-turn-id=example-release-project-6] :is(button,[role=button])[aria-label=复用提示词]'
         command('focus',selector);command('press','Enter')
-        wait("document.querySelector('textarea').value.includes('我的未发送草稿')&&document.querySelector('textarea').value.includes('按这两处意见修订')")
+        wait("document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('我的未发送草稿')&&document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('按这两处意见修订')")
         assert evaluate("document.querySelector(':is([data-testid=task-composer],.task-composer) [data-testid=context-references]').textContent.includes('v1')")
         no_overflow();screenshot('long-detail-fix/'+client+'-reuse.png')
         visit('knowledge-project',16)
         command('click','[data-testid=project-outline] summary');click('03 · 分工核验')
         dispatch=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.find(task=>task.id.startsWith('example-knowledge-project')&&task.delegations?.length).id")
-        command('click','[data-turn-id="'+dispatch+'"] [data-testid=turn-activity] [aria-expanded]')
+        command('click','[data-turn-id="'+dispatch+'"] [data-testid=progress-toggle]')
+        wait("document.querySelector('[data-turn-id=\""+dispatch+"\"] [data-testid=progress-toggle]')?.getAttribute('aria-expanded')==='true'")
+        command('click','[data-turn-id="'+dispatch+'"] [data-testid=execution-details]')
         wait("document.querySelectorAll('[data-testid=collaboration-results] :is(button,[role=button])').length===2")
         no_overflow();screenshot('long-detail-fix/'+client+'-collaboration.png')
+        command('press', 'Escape')
+        wait("!document.querySelector('[data-testid=collaboration-results]')")
         # Existing fixed document family and source navigation, without changing the viewed branch.
         visit('business-review',18)
         command('click','[data-testid=project-outline] summary');click('04 · 报告与修订')

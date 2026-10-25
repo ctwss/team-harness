@@ -8,15 +8,17 @@ writes a compact report with per-suite durations.
 from functools import partial
 from http.server import ThreadingHTTPServer
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import threading
 import time
 from serve_demo import Handler
-from verify_helpers import role_clicker, reset_both
+from verify_helpers import role_clicker, reset_both, is_local_resource, replace_chat_editor
 from verification_manifest import SUITE_NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,10 +44,13 @@ SESSION = "team-harness-targeted-" + str(os.getpid())
 session = SESSION
 sessions = {SESSION}
 report = {"profile": "targeted", "suites": [], "checks": [], "screenshots": [], "result": "RUNNING"}
+archive_root = None
 ISOLATED_SUITES = {"content-recovery"}
 
 
 def invoke(target_session, *args):
+    if args[0] == 'fill' and '[data-primary-editor=true]' in args[1]:
+        return replace_chat_editor(lambda *parts: invoke(target_session, *parts), args[1], args[2])
     result = subprocess.run(
         ["agent-browser", "--session", target_session, *args, "--json"],
         capture_output=True,
@@ -75,11 +80,22 @@ def wait(expression):
 
 def screenshot(name):
     wait("document.fonts.status === 'loaded' && !document.querySelector('[data-markdown-loading]')")
+    wait("!document.querySelector('.ms-popover-enter-active,.ms-popover-leave-active')")
     wait("document.getAnimations().every(animation=>animation.effect?.getTiming().iterations===Infinity || animation.playState==='finished' || (animation.playState==='paused' && animation.effect?.target?.closest('[data-home-art][data-motion=settled],.home-art[data-motion=settled],[data-motion=suspended]')))")
     path = REPORTS / name
     path.parent.mkdir(parents=True, exist_ok=True)
     command("screenshot", str(path))
     report["screenshots"].append(name)
+    evidence_path = path
+    if archive_root is not None:
+        evidence_path = archive_root / name
+        evidence_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, evidence_path)
+    report.setdefault("screenshot_evidence", []).append({
+        "file": str(evidence_path.relative_to(REPORTS)),
+        "sha256": hashlib.sha256(evidence_path.read_bytes()).hexdigest(),
+        "context": evaluate("({url:location.hash,width:innerWidth,height:innerHeight,dpr:devicePixelRatio,theme:document.documentElement.dataset.theme||(document.querySelector('.screen')?.classList.contains('dark')?'dark':'light'),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})"),
+    })
 
 
 def desktop(page="overview"):
@@ -107,16 +123,38 @@ def check(name):
 def clean_network():
     requests = command("network", "requests").get("requests", [])
     for request in requests:
-        assert request["url"].startswith((BASE + "/", "blob:" + BASE + "/")), "external request: " + request["url"]
+        assert is_local_resource(request["url"], BASE), "external request: " + request["url"]
         assert request.get("status", 0) < 400, "resource failure: " + request["url"]
     assert not command("errors").get("errors"), "uncaught browser errors"
     messages = command("console").get("messages", [])
     errors = [message for message in messages if message.get("type") == "error"]
+    report["console_errors"] = errors
     assert not errors, "console errors: " + "; ".join(dict.fromkeys(message.get("text", "")[:300] for message in errors))[:1200]
     return len(requests)
 
 
 def load_suite(name, visual_scope="full"):
+    if name == "ui-states":
+        from verify_ui_states import verify_ui_states
+        return lambda: verify_ui_states(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "message-content":
+        from verify_message_content import verify_message_content
+        return lambda: verify_message_content(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "history":
+        from verify_history import verify_history
+        return lambda: verify_history(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "flow-polish":
+        from verify_flow_polish import verify_flow_polish
+        return lambda: verify_flow_polish(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "assistant-ui":
+        from verify_assistant_ui import verify_assistant_ui
+        return lambda: verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "workspace-interactions":
+        from verify_workspace_interactions import verify_workspace_interactions
+        return lambda: verify_workspace_interactions(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "work-trace":
+        from verify_work_trace import verify_work_trace
+        return lambda: verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "chat":
         from verify_chat import verify_chat
         return lambda: verify_chat(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
@@ -126,6 +164,9 @@ def load_suite(name, visual_scope="full"):
     if name == "connectors":
         from verify_connectors import verify_connectors
         return lambda: verify_connectors(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "settings":
+        from verify_settings import verify_settings
+        return lambda: verify_settings(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "collaboration":
         from verify_collaboration import verify_collaboration
         return lambda: verify_collaboration(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
@@ -175,11 +216,12 @@ def load_suite(name, visual_scope="full"):
 
 
 def main():
-    global server, BASE, session
+    global server, BASE, session, archive_root
     parser = argparse.ArgumentParser(description="Run selected Team Harness browser suites")
     parser.add_argument("--suite", action="append", default=[], help="suite name; can be repeated")
     parser.add_argument("--visual-scope", choices=["full", "conversation"], help="visual matrix scope")
     parser.add_argument("--report", default="browser-targeted.json", help="report path relative to reports/")
+    parser.add_argument("--archive-screenshots", action="store_true", help="preserve screenshots beside this report, with hashes and capture context")
     parser.add_argument("--list", action="store_true", help="list available suites")
     args = parser.parse_args()
     suites = list(dict.fromkeys(args.suite))
@@ -193,6 +235,32 @@ def main():
         raise SystemExit("Unknown suite(s): " + ", ".join(unknown))
     if not suites:
         raise SystemExit("At least one --suite is required")
+    report_path = (REPORTS / args.report).resolve()
+    if not report_path.is_relative_to(REPORTS) or report_path.suffix != '.json':
+        raise SystemExit("Report must be a .json path within reports/")
+    if args.archive_screenshots:
+        archive_root = report_path.with_suffix('') / 'screenshots'
+        if report_path.exists() or archive_root.exists():
+            raise SystemExit("Archived evidence already exists; use a new --report path")
+        # Reserve the archive before launching so concurrent runs cannot share it.
+        archive_root.mkdir(parents=True, exist_ok=False)
+    stamp = ROOT / 'dist/.build-stamp.json'
+    digest = hashlib.sha256()
+    for path in sorted((ROOT / 'scripts').glob('*.py')):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    report['provenance'] = {
+        'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        'working_tree_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT)),
+        'build': json.loads(stamp.read_text()) if stamp.exists() else None,
+        'verification_sha256': digest.hexdigest(),
+        'reference_manifest_sha256': hashlib.sha256((ROOT / 'packages/demo/visual/reference.json').read_bytes()).hexdigest(),
+        'command': [sys.executable, *sys.argv],
+    }
+    report['result_scope'] = 'automated_checks_only'
+    report['visual_review'] = 'pending'
+    report['reference_comparison'] = 'not_run'
+    report['baseline_comparison'] = 'not_run'
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT / "dist")))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     BASE = "http://127.0.0.1:" + str(server.server_port)
@@ -217,7 +285,11 @@ def main():
                 report.setdefault("isolated_suites", []).append(name)
             else:
                 reset_both(desktop, mobile, click, wait)
+            if name == 'visual':
+                report['baseline_comparison'] = 'incomplete'
             load_suite(name, visual_scope)()
+            if name == 'visual':
+                report['baseline_comparison'] = 'passed'
             elapsed = round(time.monotonic() - before, 2)
             report["suites"].append({"name": name, "seconds": elapsed})
             failed_suite = None

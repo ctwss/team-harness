@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { DemoModel, STORAGE_KEY, executionBlock, runtimeFor, preferredMachine, type StoragePort } from '../packages/demo/model'
+import { DemoModel, STORAGE_KEY, executionBlock, runtimeFor, preferredMachine, type StoragePort, type Task } from '../packages/demo/model'
+import { answerActionsAllowed } from '../packages/demo/conversation/presentation'
 import { assertGraphDependencies } from '../apps/desktop/src/framework/graph'
 const memory = ():StoragePort => {
  const values=new Map<string,string>()
@@ -59,6 +60,29 @@ assert.throws(()=>new DemoModel(malformed,()=>now,false,false))
 assert.doesNotThrow(()=>assertGraphDependencies([{id:'a',inject:[]},{id:'b',inject:['a']}]))
 assert.throws(()=>assertGraphDependencies([{id:'a',inject:['missing']}]),/Missing plugin dependency/)
 assert.throws(()=>assertGraphDependencies([{id:'a',inject:['b']},{id:'b',inject:['a']}]),/cycle/)
+
+// Answer delivery is optional event data; unknown values must fail at the model boundary.
+const deliveryStorage=memory(),deliveryModel=new DemoModel(deliveryStorage,()=>now,false,false)
+const deliveryBase=JSON.parse(JSON.stringify(deliveryModel.getSnapshot())),deliveryTask=deliveryBase.tasks[0]
+for(const kind of [undefined,'opening','progress','provisional','result']){
+ const data=structuredClone(deliveryBase)
+ if(kind===undefined)delete data.tasks[0].answerDeliveryKind
+ else data.tasks[0].answerDeliveryKind=kind
+ deliveryStorage.setItem(STORAGE_KEY,JSON.stringify(data))
+ const loaded=new DemoModel(deliveryStorage,()=>now,false,false)
+ assert.equal(loaded.getSnapshot().tasks[0].answerDeliveryKind,kind,'delivery kind must round-trip: '+String(kind))
+ loaded.dispose()
+}
+for(const kind of ['other-kind',42,null]){
+ const data=structuredClone(deliveryBase)
+ data.tasks[0].answerDeliveryKind=kind
+ deliveryStorage.setItem(STORAGE_KEY,JSON.stringify(data))
+ assert.throws(()=>new DemoModel(deliveryStorage,()=>now,false,false),{message:'本地数据格式不兼容，请重置演示。'},'malformed delivery kind must be rejected')
+}
+assert.equal(answerActionsAllowed({answerDeliveryKind:undefined} as Task),true,'legacy delivery keeps result actions')
+assert.equal(answerActionsAllowed({answerDeliveryKind:'result'} as Task),true,'result delivery keeps result actions')
+for(const kind of ['opening','progress','provisional'])assert.equal(answerActionsAllowed({answerDeliveryKind:kind} as Task),false,'non-result delivery hides result actions')
+deliveryModel.dispose()
 model.dispose();restored.dispose()
 console.log('PASS mock transitions, duplicate handling, stop/retry, failure, frozen sharing, capability gates, refresh, reset and plugin graph failures')
 
@@ -157,7 +181,11 @@ assert.equal(upgraded.getSnapshot().machines.length,legacy.machines.length)
 connections.dispose();upgraded.dispose()
 console.log('PASS per-machine Agent runtimes, readiness gates, remote binding, duplicate connections, input boundaries and legacy runtime inference')
 
+await import('./test_stream')
+await import('./test_message_content')
 await import('./test_chat')
+await import('./test_work_trace')
+await import('./test_workspace_interactions')
 
 await import('./test_development')
 
@@ -178,3 +206,5 @@ await import('./test_content')
 await import('./test_refinement')
 
 await import('./test_long_details')
+
+await import('./test_history')

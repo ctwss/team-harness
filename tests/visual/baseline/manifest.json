@@ -15,103 +15,103 @@
     "font": "system stack",
     "masks": []
   },
-  "policy": "2026-10-17: reviewed five long histories. Update 12 desktop screenshots for recent history/sidebar and 2 mobile artifact-library screenshots; retain other 10. Before: reports/long-showcases/baseline-before. Review: reports/long-showcases/baseline-review.json and contact-light/contact-dark.png. Read-only comparison remains at 1%, no masks. 2026-10-17 conversation polish: review 8 start/conversation screenshots; before reports/conversation-polish/baseline-before-20261017; contacts review-light.png/review-dark.png. Other 16 unchanged; threshold remains 1%, no masks. 2026-10-17 reading refinement: review desktop artifact library light/dark heading hierarchy after shared Markdown document tokens; update those two baselines only. Threshold remains 1%, no masks. 2026-10-19 agent experience: review task light/dark screenshots after adding work summary, completion, sources and follow-up suggestions; update those four baselines only. Threshold remains 1%, no masks. 2026-10-19 audit: refresh the same four task baselines after neutral streaming/final lead copy and verified follow-up/source behavior; other 20 screenshots and 1% threshold unchanged, no masks. 2026-10-20 Manus visual alignment: reviewed the 22 screenshots affected by Manus Inter font, reference palette, 65px topbar, 240px sidebar, home brand/hero cards and 18px composer. After adding the Manus mark to the mobile topbar, re-reviewed and updated mobile-index light/dark as well; the other 22 images stayed unchanged in that follow-up. Threshold remains 1%, no masks. 2026-10-20 raw 4173 alignment: source review established system typography, 40px window bar, 48px content header, 240px nav rail, 768px home stage, 2x2 cards and 22px composer. Reviewed all 24 light/dark desktop and mobile screenshots against the updated shell and token set; old files and hashes are in reports/manus-ui/baseline-before-20261020-4173 and baseline-review-20261020-4173.json. Threshold remains 1%, no masks. 2026-10-20 connector and conversation detail alignment: reviewed the six affected desktop task, Bot and runtime screenshots after moving task actions into the top bar, flattening the second task-title strip, tightening user bubbles and assistant status rows, and adopting the 768px customize-stage layout. The other 18 baselines are unchanged; old files and hashes are in reports/manus-ui/baseline-before-20261020-details and baseline-review-20261020-details.json. 2026-10-20 composer detail pass: reviewed the eight affected overview/task screenshots after replacing the clipped collapsed rail with a 68px icon rail, adding direct add/connector menus, an execution-location chip, selected-connector chips, richer attachment cards and drag-over feedback. The other 16 baselines are unchanged; old files and hashes are in reports/manus-ui/baseline-before-20261020-composer and baseline-review-20261020-composer.json. 2026-10-20 core conversation modes/queue/fork: reviewed six overview/task screenshots for the model-mode selector and new-task continuation action. Queue panels are exercised in targeted screenshots instead of the default idle full-page matrix. The other 18 baselines are unchanged; old files and hashes are in reports/manus-ui/baseline-before-20261020-modes-queue-fork and baseline-review-20261020-modes-queue-fork.json. 2026-10-20 task action menu: reviewed the two desktop and two mobile task screenshots for the added overflow/action selector; mobile settings dark had only subpixel icon antialias drift within tolerance. Old files and hashes are in reports/manus-ui/baseline-before-20261020-task-actions and baseline-review-20261020-task-actions.json. 2026-10-20 assistant feedback/start-agent: reviewed the two mobile task screenshots for visible thumbs feedback actions; desktop hidden hover actions and all other default screens were pixel-identical. Old files and hashes are in reports/manus-ui/baseline-before-20261020-feedback-agent and baseline-review-20261020-feedback-agent.json. 2026-10-20 plan/todo projection: reviewed the two desktop and two mobile task screenshots for the latest-turn plan card; all other baselines were pixel-identical. Old files and hashes are in reports/manus-ui/baseline-before-20261020-plan-todos and baseline-review-20261020-plan-todos.json. 2026-10-21 artifact family library: reviewed the four artifact list screenshots after grouping each version chain into one latest card with version count; the other 20 baselines are unchanged. Old files and hashes are in reports/manus-ui/baseline-before-20261021-artifact-families and baseline-review-20261021-artifact-families.json.",
+  "policy": "2026-10-17: reviewed five long histories. Update 12 desktop screenshots for recent history/sidebar and 2 mobile artifact-library screenshots; retain other 10. Before: reports/long-showcases/baseline-before. Review: reports/long-showcases/baseline-review.json and contact-light/contact-dark.png. Read-only comparison remains at 1%, no masks. 2026-10-17 conversation polish: review 8 start/conversation screenshots; before reports/conversation-polish/baseline-before-20261017; contacts review-light.png/review-dark.png. Other 16 unchanged; threshold remains 1%, no masks. 2026-10-17 reading refinement: review desktop artifact library light/dark heading hierarchy after shared Markdown document tokens; update those two baselines only. Threshold remains 1%, no masks. 2026-10-19 agent experience: review task light/dark screenshots after adding work summary, completion, sources and follow-up suggestions; update those four baselines only. Threshold remains 1%, no masks. 2026-10-19 audit: refresh the same four task baselines after neutral streaming/final lead copy and verified follow-up/source behavior; other 20 screenshots and 1% threshold unchanged, no masks. 2026-10-20 Manus visual alignment: reviewed the 22 screenshots affected by Manus Inter font, reference palette, 65px topbar, 240px sidebar, home brand/hero cards and 18px composer. After adding the Manus mark to the mobile topbar, re-reviewed and updated mobile-index light/dark as well; the other 22 images stayed unchanged in that follow-up. Threshold remains 1%, no masks. 2026-10-20 raw 4173 alignment: source review established system typography, 40px window bar, 48px content header, 240px nav rail, 768px home stage, 2x2 cards and 22px composer. Reviewed all 24 light/dark desktop and mobile screenshots against the updated shell and token set; old files and hashes are in reports/manus-ui/baseline-before-20261020-4173 and baseline-review-20261020-4173.json. Threshold remains 1%, no masks. 2026-10-20 connector and conversation detail alignment: reviewed the six affected desktop task, Bot and runtime screenshots after moving task actions into the top bar, flattening the second task-title strip, tightening user bubbles and assistant status rows, and adopting the 768px customize-stage layout. The other 18 baselines are unchanged; old files and hashes are in reports/manus-ui/baseline-before-20261020-details and baseline-review-20261020-details.json. 2026-10-20 composer detail pass: reviewed the eight affected overview/task screenshots after replacing the clipped collapsed rail with a 68px icon rail, adding direct add/connector menus, an execution-location chip, selected-connector chips, richer attachment cards and drag-over feedback. The other 16 baselines are unchanged; old files and hashes are in reports/manus-ui/baseline-before-20261020-composer and baseline-review-20261020-composer.json. 2026-10-20 core conversation modes/queue/fork: reviewed six overview/task screenshots for the model-mode selector and new-task continuation action. Queue panels are exercised in targeted screenshots instead of the default idle full-page matrix. The other 18 baselines are unchanged; old files and hashes are in reports/manus-ui/baseline-before-20261020-modes-queue-fork and baseline-review-20261020-modes-queue-fork.json. 2026-10-20 task action menu: reviewed the two desktop and two mobile task screenshots for the added overflow/action selector; mobile settings dark had only subpixel icon antialias drift within tolerance. Old files and hashes are in reports/manus-ui/baseline-before-20261020-task-actions and baseline-review-20261020-task-actions.json. 2026-10-20 assistant feedback/start-agent: reviewed the two mobile task screenshots for visible thumbs feedback actions; desktop hidden hover actions and all other default screens were pixel-identical. Old files and hashes are in reports/manus-ui/baseline-before-20261020-feedback-agent and baseline-review-20261020-feedback-agent.json. 2026-10-20 plan/todo projection: reviewed the two desktop and two mobile task screenshots for the latest-turn plan card; all other baselines were pixel-identical. Old files and hashes are in reports/manus-ui/baseline-before-20261020-plan-todos and baseline-review-20261020-plan-todos.json. 2026-10-21 artifact family library: reviewed the four artifact list screenshots after grouping each version chain into one latest card with version count; the other 20 baselines are unchanged. Old files and hashes are in reports/manus-ui/baseline-before-20261021-artifact-families and baseline-review-20261021-artifact-families.json. 2026-10-24 Manus conversation integration: implementer visually reviewed the four task screenshots in light/dark, including preserved authorized UI simplification and this integration. Freeze compact user bubbles, unframed assistant text, collapsed process, compact artifact card, simplified navigation and Tiptap composer. Other 20 baselines unchanged. Old files/manifest and per-file hashes: reports/manus-chat-integration-20261024/baseline-before and baseline-review.json. Comparator stays read-only at 1%, no masks. 2026-10-25 report implementation: visually reviewed all 24 candidate images and individually inspected representative home/settings/environment/artifact pages. Classified and updated 20 authorized design changes; kept 4 task baselines within tolerance. Per-file reasons and old/new hashes: reports/manus-implementation-20261025/baseline-review.json. Threshold remains 1%, no masks. 2026-10-25 outgoing review: manually compared four mobile home/task screenshots in both themes for the authorized search entry, composer alignment, 16px text, execution controls and neutral idle buttons. Other 20 baselines and the read-only 1% threshold remain unchanged. Before files, hashes and reasons: reports/review-push-20261025/baseline-before and baseline-review.json.",
   "screenshots": [
     {
       "file": "desktop-overview-light.png",
-      "sha256": "cc6dce8f9e99aafef36a04fda3c8c66aca4ae1025c4a0ef6d5887a73166f8c21"
+      "sha256": "69a5c631ad5517a091bbda1c8da524c6dc23b707dfeb455ae22d19cb760339e2"
     },
     {
       "file": "desktop-task-light.png",
-      "sha256": "3e66b8608e1262f2848eaf9ce9379fc49a22f0ca95a6356428c1ce616a051e8f"
+      "sha256": "fd93f1e6faad6cad6a5932acd986b4d1a08a79c13a48dddc82b6365513311ea6"
     },
     {
       "file": "desktop-team-light.png",
-      "sha256": "072e89c110edbaa00bc088b7535615f8291e85aa324f70716dcb615ba7b03e01"
+      "sha256": "eba6c96ae2c2fe78624d3a3b5848028d94fe0ae2fe3ea757190b91bdfbd49ff0"
     },
     {
       "file": "desktop-machines-light.png",
-      "sha256": "38763322652e517274c1cdb9dcbf6af588ce500617ccd1651401c0b52c8b2acd"
+      "sha256": "0c192d9da81d938433dc443888c5a95ff092fd3f4521555968c69782131d0aeb"
     },
     {
       "file": "desktop-artifacts-light.png",
-      "sha256": "c7aa4fc55ca87805b97b440f2f4d30f0e6340f666d41dc074e0c657eb0ae7ec6"
+      "sha256": "cbaa0ca61023a12deff7622625217c8af5195b0a2a7b97a460d5a78a2027d891"
     },
     {
       "file": "desktop-settings-light.png",
-      "sha256": "442d050dd3b81cfb793b2a3e3e1883e3bff08a181a9f315e7476b709516139df"
+      "sha256": "f4e9ae7381877cc8973ad90f24615ec2373e1d3b805eb5cd6957231a7ecf1f77"
     },
     {
       "file": "desktop-overview-dark.png",
-      "sha256": "79d95d541f9da6853645c76d4b06d45f2ec0ccee86abcd310de759e996c4feeb"
+      "sha256": "424511ba0fefde7f7dcaac7d7f1eda684e41dc1b94719d48117e5d0c3e814663"
     },
     {
       "file": "desktop-task-dark.png",
-      "sha256": "1ec05636398e5420c23f9ef70b9a184413e49e3dd2a2289e6d20a0a0001fb4c8"
+      "sha256": "becaf1c1461b3f6f54c77fd9d6cb2e058a0ab027238dba3f500af4ca4de5bfbd"
     },
     {
       "file": "desktop-team-dark.png",
-      "sha256": "499bfc1e3a840123f6512f513188c7d17997eca59ff7ea4ba085ea9afafcab20"
+      "sha256": "1bacc59a1e30822d80457dccce3b11d43877e4adb8650fb2cd199a76badd59b8"
     },
     {
       "file": "desktop-machines-dark.png",
-      "sha256": "31a040e12ca7c4924d5ba5d10e17496f495e3f83274a7dcdeab4cc6259a70345"
+      "sha256": "8fb5e63507f760756b51194119c73e4c0f801a8413c150515a88cfb95cdf8cab"
     },
     {
       "file": "desktop-artifacts-dark.png",
-      "sha256": "ba0725c77a4eb4c7a8c1e68a3b2a59cf7558eb5f1432c78c9eb7770a2d816d87"
+      "sha256": "8e57f6c85d3ce9179f4540eeae59f35121a60ceb24a96dc9d63fda37d7155e04"
     },
     {
       "file": "desktop-settings-dark.png",
-      "sha256": "1638c649290d18228f6767636144364daa5a6cf94f596b9a6a5e2e74df6e67a9"
+      "sha256": "231612bb90ba78bd55758959777db46b24df3249d374ced81800b0b26b114783"
     },
     {
       "file": "mobile-index-light.png",
-      "sha256": "f89713df1695f9afdd8281780373d76c206390c09d6adefdd4db1cdc7a354ab3"
+      "sha256": "687ba574949c2e16c9554420d9c7cd39012717c6696f592bd1f69f7b09c7ddf7"
     },
     {
       "file": "mobile-task-light.png",
-      "sha256": "4ad02decc0ba703010c144a5b729fbc8c9baaa64a43469f4d3713fdf250a5dbf"
+      "sha256": "794a943ddcb9f791dfe43292807fcadcc300780971d08757c03eafd8d2748b76"
     },
     {
       "file": "mobile-team-light.png",
-      "sha256": "d7b487cba8cc44e3800521bd3345f515d3e0ab59ff2509ee8ffde871751a16e9"
+      "sha256": "f0e605880fb369969b13b623448d81c37e8e12e724300049ffe012a1f1db4cec"
     },
     {
       "file": "mobile-machines-light.png",
-      "sha256": "f707d42e1381f7294d9e4e15d16ccd725fb535cda87976cce927c4beb20af591"
+      "sha256": "a165ab1fea89eacf7d94603bf50f104a59abf3dedc2c2cc010416dad46c349d1"
     },
     {
       "file": "mobile-artifacts-light.png",
-      "sha256": "9d75b0af6ae28663136d735a057f94dd713c0a5da7f275e088e582223663fe2d"
+      "sha256": "c2925c872eb4521846ffb78f6ad0e530dd3f3a694917ea13e069119e3f4fbfb1"
     },
     {
       "file": "mobile-settings-light.png",
-      "sha256": "328a88ab7dc66a95f6afcb8689a9dfe82a732fcddfe4bbb0569582001d385f55"
+      "sha256": "be060954d2c26ed6e1971cb3c4693ecccce762b5132661b5dfce752e37e93508"
     },
     {
       "file": "mobile-index-dark.png",
-      "sha256": "f753734617eefd47a83a4b4296680709fec7cb2579f40d2d1654daf728e67582"
+      "sha256": "f858aaef2a7fed39334f18d49e4d2569ffc962245639d0703cd85812b780bb77"
     },
     {
       "file": "mobile-task-dark.png",
-      "sha256": "704ebddfa47e26bad9d74ba2a0f2bf14b81ce66b334ea22e32a555dd4e5fc7dc"
+      "sha256": "7f9c1d90f27725d5ff4869d6a29004dd593399590f6896758c75d1af11ebc436"
     },
     {
       "file": "mobile-team-dark.png",
-      "sha256": "6271a5f432a5d77403b64e35bd8e0c5ea4a664428813528ecdfb67f5da657cfa"
+      "sha256": "9cf922c6ebd434cce66d1e90a9436d010ced9748ae32a2a2fbc397b156d0c007"
     },
     {
       "file": "mobile-machines-dark.png",
-      "sha256": "c0a9fde62a0902f321e35f1d2688ed2f8bd3823c25e51d9fe3deec258e74a35e"
+      "sha256": "12af756d01e23058ff5fbb2fd1c5bdbf357ad8f81c2bc13ad988741ecc43688c"
     },
     {
       "file": "mobile-artifacts-dark.png",
-      "sha256": "acb34641cb33f69edfa4f2e6a159eecae4c095f00196a48ac82562a6542d9540"
+      "sha256": "228faf3a7c712cd6a01e80b4fff29d2412fc51ecf13d103bbab4c23a129b3cca"
     },
     {
       "file": "mobile-settings-dark.png",
-      "sha256": "91c3d1d702a68636f2b9c3f175446b8c91d050f149f25d15593d963f82c0dd9f"
+      "sha256": "b8f7255ffbad85d127f7d74be4a7b7993e8f92b91700a0b5d3e1cc08b6448987"
     }
   ]
 }

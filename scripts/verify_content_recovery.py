@@ -1,5 +1,5 @@
 """Inject one DOM reader fault in a separate browser session; never corrupt product data."""
-from verify_helpers import STORE, role_clicker
+from verify_helpers import STORE, role_clicker, open_composer_context
 from pathlib import Path
 
 def verify_content_recovery(command,evaluate,wait,desktop,mobile,screenshot,check):
@@ -22,10 +22,12 @@ def verify_content_recovery(command,evaluate,wait,desktop,mobile,screenshot,chec
         composer=':is([data-testid=task-composer],.task-composer)'
         wait("!!document.querySelector(':is([data-testid=task-composer],.task-composer) [data-testid=context-references]')")
         for operation in ['retry','fix']:
+            open_composer_context(command,evaluate)
             evaluate("""(()=>{window.__readerScroll=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(options){if(this.hasAttribute('data-document-start'))throw new Error('Reader recovery fixture');return window.__readerScroll.call(this,options)}})()""")
-            command('click',composer+' [data-testid=context-references] :is(button[title],.reference-source)')
+            command('focus',composer+' [data-testid=context-references] :is(button[title],.reference-source)')
+            command('press','Enter')
             wait("document.querySelector('[role=alert]')?.textContent.includes('Reader recovery fixture')")
-            assert evaluate("!!document.querySelector('textarea[aria-label=任务目标]')"),'a reader error must not remove the conversation'
+            assert evaluate("!!document.querySelector('[data-primary-editor=true]')"),'a reader error must not remove the conversation'
             evaluate("Element.prototype.scrollIntoView=window.__readerScroll;delete window.__readerScroll")
             if operation=='retry':
                 wait("!!document.querySelector('[role=alert] :is(button,[role=button])')")
@@ -36,6 +38,7 @@ def verify_content_recovery(command,evaluate,wait,desktop,mobile,screenshot,chec
                 wait("!!document.querySelector('[role=alert] :is(button,[role=button])')")
                 command('eval',"Array.from(document.querySelectorAll('[role=alert] :is(button,[role=button])'))[1]?.click();true")
                 if phone:wait("!document.querySelector('.mobile-preview')")
+                open_composer_context(command,evaluate)
                 wait("!!document.querySelector('"+composer+" textarea[aria-label^=修改要求]')")
                 wait("Array.from(document.querySelectorAll('"+composer+" textarea[aria-label^=修改要求]')).some(input=>input.value.includes('Reader recovery fixture'))")
                 assert evaluate(store+".tasks.every(task=>!task.prompt.includes('Reader recovery fixture'))"),'recovery prepares a draft without submitting it'

@@ -1,5 +1,5 @@
 """Focused conversation refinements through compiled desktop/mobile product controls."""
-from verify_helpers import STORE, reset_desktop, role_clicker
+from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context
 import json
 from pathlib import Path
 
@@ -21,7 +21,7 @@ def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
         command('set','viewport',*(['390','844'] if phone else ['1440','900']))
         reset_desktop(desktop, click, wait)
         if phone:mobile()
-        command('fill','textarea[aria-label=任务目标]','编写一份产品说明文档');command('press','Enter')
+        command('fill','[data-primary-editor=true]','编写一份产品说明文档');command('press','Enter')
         wait("location.hash.includes('/task/')||location.hash.includes('/pages/task/')")
         wait(f"{latest}.status==='succeeded'&&{latest}.prompt==='编写一份产品说明文档'")
         original=evaluate(latest+'.artifactId');task=evaluate(latest+'.id')
@@ -35,9 +35,10 @@ def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
         if phone:wait("!document.querySelector('.mobile-preview')")
         composer=':is([data-testid=task-composer],.task-composer)'
         request= composer+' textarea[aria-label^="修改要求"]'
+        open_composer_context(command,evaluate)
         wait("!!document.querySelector('"+request+"')")
         command('fill',request,'补充目标用户及使用场景')
-        assert evaluate("document.querySelector('textarea[aria-label=任务目标]').value===''"),'request-only composition must not require duplicate text'
+        assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource===''"),'request-only composition must not require duplicate text'
         no_overflow();screenshot('conversation-refinement/'+client+'-pending-changes.png')
         click('发送 ↑')
         wait(f"{latest}.status==='succeeded'&&{latest}.id!=='{task}'")
@@ -56,6 +57,7 @@ def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
         refs=evaluate("JSON.parse(localStorage.getItem('team-harness.composers.v1')||'{}')")
         assert evaluate("!!document.querySelector('"+composer+" [data-testid=context-references]')")
         source_button=composer+' [data-testid=context-references] :is(button[title],.reference-source)'
+        open_composer_context(command,evaluate)
         command('click',source_button);wait("!!document.querySelector('[data-document-start][data-selected=true]')")
         assert evaluate("document.body.innerText.includes('v1')")
         no_overflow();screenshot('conversation-refinement/'+client+'-fixed-diff-source.png')
@@ -68,7 +70,7 @@ def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
         command('set','viewport',*(['390','844'] if phone else ['1440','900']))
         if phone:mobile()
         else:desktop()
-        command('fill','textarea[aria-label=任务目标]','直接开发一个亲子猜猜应用');command('press','Enter')
+        command('fill','[data-primary-editor=true]','直接开发一个亲子猜猜应用');command('press','Enter')
         wait(f"{latest}.status==='succeeded'&&{latest}.prompt==='直接开发一个亲子猜猜应用'")
         original=evaluate(latest+'.artifactId');task=evaluate(latest+'.id')
         for index,(element,request) in enumerate([('home.title','把标题改为“星空探索”'),('home.action','把按钮改为“开始探索”')]):
@@ -82,6 +84,7 @@ def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
             wait("Array.from(document.querySelectorAll('[data-testid=development-comment] button,[data-testid=development-comment] [role=button]')).some(node=>node.textContent.trim()==='加入待发送修改'&&!node.hasAttribute('disabled')&&node.getAttribute('aria-disabled')!=='true')")
             click('加入待发送修改')
             if phone:wait("!document.querySelector('.mobile-preview')")
+            open_composer_context(command,evaluate)
             wait("document.querySelectorAll(':is([data-testid=task-composer],.task-composer) textarea[aria-label^=修改要求]').length==="+str(index+1))
         wait("document.querySelectorAll(':is([data-testid=task-composer],.task-composer) textarea[aria-label^=修改要求]').length===2")
         no_overflow();screenshot('conversation-refinement/'+client+'-multiple-changes.png')
@@ -93,14 +96,19 @@ def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
         command('click','[data-testid=content-diff] [data-kind=remove]')
         click(evaluate("document.querySelector('[data-testid=content-diff] [data-kind=remove] [aria-label^=引用此行]').getAttribute('aria-label')"))
         if phone:wait("!document.querySelector('.mobile-preview')")
+        open_composer_context(command,evaluate)
         command('click',':is([data-testid=task-composer],.task-composer) [data-testid=context-references] :is(button[title],.reference-source)')
         wait("!!document.querySelector('[data-testid=code-preview] [data-selected=true]')")
         no_overflow();screenshot('conversation-refinement/'+client+'-code-source.png')
         check(client+' two queued element requests apply separately and deleted config lines reopen the old code source')
     command('set','viewport','1440','900');desktop()
     long='编写一份对话体验规范文档：\n\n'+'\n\n'.join(str(i)+'、'+'保持单一输入框，按需打开成果并保留阅读位置。'*3 for i in range(18))
-    command('fill','textarea[aria-label=任务目标]',long);command('press','Enter');wait(f"{latest}.status==='succeeded'&&{latest}.prompt==="+json.dumps(long,ensure_ascii=False))
-    disclosure='[data-testid=chat-transcript] [class*=prompt] button[aria-expanded]'
+    command('fill','[data-primary-editor=true]',long)
+    visible=evaluate("document.querySelector('[data-primary-editor=true]').innerText")
+    assert all(line in visible for line in long.splitlines() if line), 'long input retains every supplied line'
+    canonical=evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource")
+    command('press','Enter');wait(f"{latest}.status==='succeeded'&&{latest}.prompt==="+json.dumps(canonical.strip(),ensure_ascii=False))
+    disclosure='[data-testid=chat-transcript] [data-message-long] [data-message-toggle]'
     command('focus',disclosure);command('press','Enter');wait("document.querySelector('"+disclosure+"')?.getAttribute('aria-expanded')==='true'")
     command('focus',disclosure);command('press','Enter');wait("document.querySelector('"+disclosure+"')?.getAttribute('aria-expanded')==='false'")
     task=evaluate(latest+'.id');artifact=evaluate(latest+'.artifactId')

@@ -1,0 +1,149 @@
+"""Unified assistant intent, progressive disclosure and revision in both compiled clients."""
+from verify_helpers import composer_tool
+import json
+from verify_helpers import STORE, reset_desktop, role_clicker
+
+
+def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+    click = role_clicker(command)
+    for client in ('desktop', 'mobile'):
+        command('set', 'viewport', '1440' if client == 'desktop' else '390', '900' if client == 'desktop' else '844')
+        reset_desktop(desktop, click, wait)
+        if client == 'mobile':
+            mobile()
+        wait("!!document.querySelector('[data-testid=assistant-example-build]')")
+        no_overflow()
+        assert evaluate("(()=>{const h=document.querySelector('[data-testid=assistant-home] h1,[data-testid=assistant-home] [role=heading]').getBoundingClientRect(),e=document.querySelector('[data-testid=task-composer-editor]').getBoundingClientRect(),s=document.querySelector('[data-testid=assistant-example-build]').getBoundingClientRect();return h.bottom<e.top&&e.bottom<s.top&&e.left>=0&&e.right<=innerWidth})()"), 'intent input sits between greeting and examples'
+        screenshot('assistant-ui-20261022/' + client + '-home.png')
+        click('构建')
+        wait("!!document.querySelector('[data-testid=build-catalog]')")
+        no_overflow()
+        screenshot('assistant-ui-20261022/' + client + '-build-catalog.png')
+        if client=='mobile':
+            composer_tool(command,evaluate,wait,'选择连接器')
+            command('press', 'Escape')
+            wait("!document.querySelector('[role=menu],.ms-sheet[aria-label=选择连接器]')")
+            assert evaluate("!!document.querySelector('[data-testid=build-catalog]')"), 'Escape closes the top configuration layer first'
+            command('focus', '[data-testid=build-type-website]')
+        command('press', 'Escape')
+        wait("!document.querySelector('[data-testid=build-catalog]')")
+        focus_selector='[data-home-template-trigger=build]' if client=='desktop' else '[aria-label=添加内容]'
+        wait('document.activeElement===document.querySelector(' + json.dumps(focus_selector) + ')')
+        composer_tool(command,evaluate,wait,'构建类型')
+        wait("!!document.querySelector('[data-testid=build-catalog]')")
+        command('focus', '[data-testid=build-type-website]')
+        command('press', 'Enter')
+        wait("!!document.querySelector('[data-testid=build-website-panel]')")
+        no_overflow()
+        screenshot('assistant-ui-20261022/' + client + '-build-website.png')
+        command('click', '[data-testid=build-website-panel] [aria-label="关闭构建目录"]')
+        wait("!document.querySelector('[data-testid=build-website-panel]')")
+        composer_tool(command,evaluate,wait,'选择连接器')
+        wait("!!document.querySelector('[role=menu],.ms-sheet[aria-label=选择连接器]')")
+        assert evaluate("(()=>{const node=document.querySelector('[role=menu],.ms-sheet[aria-label=选择连接器]');return node.textContent.includes('添加与管理')&&!node.textContent.includes('任务协调')&&!node.textContent.includes('执行位置')})()"), 'connector menu contains only application selection and management'
+        screenshot('assistant-ui-20261022/' + client + '-configuration.png')
+        command('press', 'Escape')
+        wait("!document.querySelector('[role=menu],.ms-sheet[aria-label=选择连接器]')")
+        assert evaluate("document.activeElement?.getAttribute('aria-label')==='选择连接器'"), 'connector menu restores its own trigger focus'
+        count = evaluate(f'{STORE}.tasks.length')
+        command('click', '[data-testid=assistant-example-build]')
+        assert evaluate("document.activeElement===document.querySelector('[data-primary-editor=true]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('协作')")
+        assert evaluate(f'{STORE}.tasks.length==={count}'), 'suggestions only fill a draft'
+        command('press', 'Enter')
+        wait(f'{STORE}.tasks.length>{count}')
+        task_id = evaluate(f'{STORE}.tasks[0].id')
+        turn = '[data-turn-id="' + task_id + '"]'
+        wait('!!document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle]') + ')')
+        evaluate("(()=>{const data=" + STORE + ";data.tasks[0].started=Date.now()-2500;data.tasks[0].pausedAt=Date.now();localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload')
+        wait('document.querySelector(' + json.dumps(turn + ' [data-testid=turn-activity]') + ')?.dataset.state===\'waiting\'')
+        command('scrollintoview', turn + ' [data-testid=progress-toggle]')
+        assert evaluate('document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle]') + ')?.getAttribute(\'aria-expanded\')===\'true\'')
+        assert evaluate('!document.querySelector(' + json.dumps(turn + ' [data-testid=collaboration-activity]') + ')'), 'collaboration lives in full details'
+        command('click',turn+' [data-testid=execution-details]')
+        assert evaluate("document.querySelector('[data-testid=execution-activity] [data-testid=collaboration-activity]')?.open===true")
+        no_overflow()
+        screenshot('assistant-ui-20261022/' + client + '-waiting-collaboration.png')
+        command('click','aside[data-open=true] header [aria-label=关闭]' if client=='desktop' else '.mobile-preview .preview-head [aria-label=关闭]')
+        evaluate("(()=>{const data=" + STORE + ";data.tasks[0].started=Date.now()-9000;delete data.tasks[0].pausedAt;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload')
+        wait(f"{STORE}.tasks[0].status==='succeeded'")
+        wait('document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle]') + ')?.getAttribute(\'aria-expanded\')===\'false\'')
+        assert evaluate('!document.querySelector(' + json.dumps(turn + ' [data-testid=conversation-plan]') + ')'), 'completed plan stays in resources, away from final delivery'
+        assert evaluate('document.querySelector(' + json.dumps(turn + ' [data-testid=ai-answer]') + ')?.textContent.includes(\'预览\')')
+        artifact = evaluate(f'{STORE}.tasks[0].artifactId')
+        command('scrollintoview', turn + ' [data-testid=progress-toggle]')
+        screenshot('assistant-ui-20261022/' + client + '-completed.png')
+        before_top=evaluate('document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle]') + ').getBoundingClientRect().top')
+        command('click', turn + ' [data-testid=progress-toggle]')
+        assert evaluate("!document.querySelector('[data-testid=chat-transcript] [data-testid=collaboration-activity]')")
+        assert evaluate('Math.abs(document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle]') + ').getBoundingClientRect().top-' + str(before_top) + ')<5'), 'opening collaboration preserves the reading position'
+        screenshot('assistant-ui-20261022/' + client + '-expanded.png')
+        command('click', turn + ' [data-testid=progress-toggle]')
+        wait("document.getAnimations().every(a=>a.effect?.getTiming().iterations===Infinity||a.playState==='finished')")
+        command('click', '[data-preview-open="' + artifact + '"]')
+        wait("!!document.querySelector('aside[data-open=true],.mobile-preview')")
+        wait("!!document.querySelector('[data-testid=development-app]')")
+        screenshot('assistant-ui-20261022/' + client + '-preview.png')
+        click('添加批注')
+        command('click', '[data-testid=development-app] [data-element="home.title"]')
+        command('fill', '[data-testid=development-comment] textarea', '把标题改为“让好想法更快发生”')
+        wait("(()=>{const b=document.querySelector('[data-testid=development-comment] > :last-child');return b?.textContent.trim()==='保存批注'&&!b.disabled&&b.getAttribute('disabled')!=='true'})()")
+        command('scrollintoview','[data-testid=development-comment] > :last-child')
+        click('保存批注')
+        wait(f"{STORE}.feedback.some(item=>item.artifactId==={json.dumps(artifact)}&&item.status==='open')")
+        wait("!document.querySelector('[data-testid=development-comment]')")
+        screenshot('flow-polish-20261022/' + client + '-saved-comment.png')
+        click('提交修改 · 1')
+        wait(f'{STORE}.tasks[0].id!=={json.dumps(task_id)}')
+        wait(f"{STORE}.tasks[0].status==='succeeded'")
+        wait("document.querySelector('[data-testid=development-app]')?.textContent.includes('让好想法更快发生')")
+        assert evaluate(f"!{STORE}.artifacts.find(item=>item.id==={json.dumps(artifact)}).development.changes['home.title']"), 'earlier revision remains unchanged'
+        no_overflow()
+        screenshot('assistant-ui-20261022/' + client + '-revision.png')
+        command('click', 'aside[data-open=true] header [aria-label=关闭]' if client == 'desktop' else '.mobile-preview .preview-head [aria-label=关闭]')
+        wait("!document.querySelector('aside[data-open=true],.mobile-preview')")
+        check(client + ' intent → optional collaboration → waiting → final delivery → preview annotation → linked revision')
+        # The separate simple-chat path should have no invented process or deliverable.
+        if client == 'desktop':
+            desktop()
+        else:
+            mobile()
+        command('click', '[data-testid=assistant-example-learn]')
+        command('press', 'Enter')
+        wait(f'{STORE}.tasks[0].chatOnly===true')
+        simple_id = evaluate(f'{STORE}.tasks[0].id')
+        wait(f"{STORE}.tasks[0].status==='succeeded'")
+        simple = '[data-turn-id="' + simple_id + '"]'
+        assert evaluate('!document.querySelector(' + json.dumps(simple + ' [data-testid=turn-activity]') + ')')
+        assert evaluate(f'{STORE}.tasks[0].artifactId===undefined')
+        screenshot('assistant-ui-20261022/' + client + '-simple-chat.png')
+        # Dark mode and narrow layouts exercise real theme variables and touch targets.
+        evaluate("(()=>{const data=" + STORE + ";data.theme='dark';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        if client == 'desktop':
+            desktop()
+        else:
+            command('set', 'viewport', '320', '568')
+            mobile()
+        command('reload')
+        wait("!!document.querySelector('[data-testid=assistant-home]')")
+        no_overflow()
+        assert evaluate("(()=>{const node=document.querySelector('.screen')||document.documentElement,s=getComputedStyle(node);return s.getPropertyValue('--bg').trim()==='#242424'&&s.filter==='none'})()"), 'dark palette stays dark without whole-page inversion'
+        screenshot('assistant-ui-20261022/' + client + '-dark-home.png')
+        command('set', 'media', 'dark', 'reduced-motion')
+        assert evaluate("Array.from(document.getAnimations()).every(item=>item.playState!=='running')"), 'reduced motion disables automatic animation'
+        command('set', 'media', 'light')
+        check(client + ' simple questions, dark theme, narrow layout and reduced motion')
+        for page in ('inbox','team','machines','artifacts','settings'):
+            desktop(page) if client=='desktop' else mobile(page)
+            no_overflow()
+            screenshot('assistant-ui-20261022/' + client + '-dark-' + page + '.png')
+        if client=='desktop':
+            click('应用与工具')
+            wait("!!document.querySelector('[data-panel=assistantCapabilities]')")
+            screenshot('assistant-ui-20261022/desktop-capabilities.png')
+            click('协作成员');wait("!!document.querySelector('[data-capabilities] [data-capability-object=developer]')")
+            command('press','Escape');wait("!document.querySelector('[role=dialog]')")
+        else:
+            click('协作成员');wait("!!document.querySelector('[data-capabilities] [data-capability-object=developer]')")
+        check(client + ' inbox, agents, environments, artifacts and settings remain reachable and fit the viewport')

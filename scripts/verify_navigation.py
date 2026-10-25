@@ -1,5 +1,5 @@
 """History navigation and reader ownership, using only the verifier's isolated browser."""
-from verify_helpers import reset_desktop, role_clicker
+from verify_helpers import conversation_tool, reset_desktop, role_clicker
 import json
 
 def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
@@ -34,12 +34,14 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
     command('hover','nav[aria-label=轮次] button:first-of-type')
     wait("!!document.querySelector('[role=tooltip]')")
     assert evaluate("document.querySelector('[role=tooltip]').textContent.includes('检查界面布局')")
-    # A live resize at the tail must not steal a reader at the first turn.
+    # The transcript is windowed: resize the rendered tail below the reader,
+    # rather than a distant turn that is intentionally absent from the DOM.
     before=evaluate("document.querySelector('[data-chat-scroll]').scrollTop")
-    evaluate("document.querySelector('[data-turn-id=nav-999] [data-testid=ai-answer]').append(document.createTextNode('追加输出'.repeat(100)))")
-    wait("document.querySelector('[data-turn-id=nav-999]').textContent.includes('追加输出')")
+    assert evaluate("document.querySelectorAll('[data-turn-id]').length<=60 && !document.querySelector('[data-turn-id=nav-999]')")
+    evaluate("(()=>{const turns=[...document.querySelectorAll('[data-turn-id]')],last=turns.at(-1);last.querySelector('[data-testid=ai-answer]').append(document.createTextNode('追加输出'.repeat(100)));return true})()")
+    evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))")
     assert abs(evaluate("document.querySelector('[data-chat-scroll]').scrollTop")-before)<=2
-    command('find','role','button','click','--name','对话','--exact')
+    command('find','role','button','click','--name','查看全部','--exact')
     wait("location.hash==='#/tasks' && document.querySelectorAll('[data-conversation-id]').length===1")
     command('click','[data-conversation-id=nav-0]')
     wait("document.querySelector('[data-chat-scroll]')?.scrollTop<30 && document.querySelector('nav[aria-label=轮次] [aria-current=true]')?.getAttribute('aria-label').includes(' 1 ')")
@@ -52,38 +54,53 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
     fixture(50);desktop('task/nav-49');command('reload');wait("!!document.querySelector('nav[aria-label=轮次]')")
     no_overflow();screenshot('conversation/desktop-navigation.png')
     manual_reading()
-    command('set','viewport','790','900')
+    command('set','viewport','600','900')
     wait("!!document.querySelector('main [aria-label=轮次]')&&!document.querySelector('nav[aria-label=轮次]')")
     command('click','main [aria-label=轮次]')
     wait("!!document.querySelector('[data-turn-list] [aria-current=true]')")
     command('press','Escape')
     command('set','viewport','390','844');mobile('task','?id=nav-49')
-    command('fill','textarea','导航保留草稿')
+    command('fill','[data-primary-editor=true]','导航保留草稿')
     wait("document.querySelector('[data-turn-id=nav-49]').getBoundingClientRect().bottom<=document.querySelector('.input-dock').getBoundingClientRect().top+1")
-    command('click','[aria-label=轮次]')
+    conversation_tool(command,evaluate,wait,'轮次')
     wait("!!document.querySelector('.turn-sheet [aria-current=true]')")
     wait("(()=>{const current=document.querySelector('.turn-sheet [aria-current=true]'),list=document.querySelector('.turn-list');return current.textContent.includes('第 50 轮')&&current.getBoundingClientRect().top>=list.getBoundingClientRect().top&&current.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom})()")
     assert evaluate("document.querySelector('.turn-sheet').getBoundingClientRect().height<=innerHeight*.7+1")
     screenshot('conversation/mobile-navigation.png')
     command('press','Escape')
     manual_reading()
-    command('click','[aria-label=轮次]')
+    conversation_tool(command,evaluate,wait,'轮次')
     command('click','.turn-list [role=button]:first-child')
     wait("!document.querySelector('.turn-sheet')")
     wait("document.querySelector('[data-turn-id=nav-0]').getBoundingClientRect().top<100")
-    assert evaluate("document.querySelector('textarea').value==='导航保留草稿'")
+    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='导航保留草稿'")
     command('find','role','button','click','--name','主导航','--exact')
     wait("!!document.querySelector('.mask.is-open .drawer') && document.querySelector('.drawer').getAnimations({subtree:true}).every(a=>a.playState==='finished')")
-    command('find','role','button','click','--name','对话','--exact')
+    command('find','role','button','click','--name','查看全部','--exact')
     wait("document.querySelectorAll('[data-conversation-id]').length===1")
     command('click','[data-conversation-id=nav-0]')
     wait("document.querySelector('[data-turn-id=nav-0]')?.getBoundingClientRect().top<100")
-    assert evaluate("document.querySelector('textarea').value==='导航保留草稿'")
-    command('click','[aria-label=轮次]');command('press','Escape')
+    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='导航保留草稿'")
+    conversation_tool(command,evaluate,wait,'轮次');command('press','Escape')
     wait("!document.querySelector('.turn-sheet')")
-    assert evaluate("document.activeElement.getAttribute('aria-label')==='轮次'")
+    assert evaluate("document.activeElement.getAttribute('aria-label')==='任务操作'")
+    # Tablet toolbar owns the entry; its target must stay usable beside other controls.
+    command('set','viewport','834','1112')
+    wait("!!document.querySelector('.topbar [aria-label=轮次]')")
+    assert evaluate("(()=>{const button=document.querySelector('.topbar [aria-label=轮次]'),r=button.getBoundingClientRect(),bar=document.querySelector('.topbar').getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=bar.left&&r.right<=bar.right&&r.top>=bar.top&&r.bottom<=bar.bottom&&button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()"), 'tablet turn entry must be visible and unobstructed'
+    conversation_tool(command,evaluate,wait,'轮次')
+    wait("!!document.querySelector('.turn-sheet [aria-current=true]')")
+    wait("!document.querySelector('.turn-mask.ms-popover-enter-active') && document.querySelector('.turn-sheet').getAnimations().every(a=>a.playState==='finished')")
+    assert evaluate("(()=>{const r=document.querySelector('.turn-sheet').getBoundingClientRect();return r.width<=480&&r.left>=16&&r.right<=innerWidth-16&&r.top>=16&&r.bottom<=innerHeight-16})()"), 'tablet list must be bounded inside the viewport'
+    # Rotation can remove the original trigger while its dialog is still open.
+    command('set','viewport','390','844')
+    wait("!document.querySelector('.topbar [aria-label=轮次]')")
+    command('press','Escape')
+    wait("!document.querySelector('.turn-sheet')")
+    assert evaluate("document.activeElement.getAttribute('aria-label')==='任务操作'"), 'rotation must restore focus to the compact entry'
     command('set','viewport','390','568');no_overflow()
-    command('click','[aria-label=轮次]')
+    conversation_tool(command,evaluate,wait,'轮次')
+    wait("!document.querySelector('.turn-mask.ms-popover-enter-active') && document.querySelector('.turn-sheet').getAnimations().every(a=>a.playState==='finished')")
     assert evaluate("document.querySelector('.turn-sheet').getBoundingClientRect().bottom<=innerHeight+1")
     command('click','.turn-sheet .turn-latest')
     check('DSH rail: 1000 turns with <60 marks, keyboard/hover, reduced motion and retained reading; mobile 50-turn sheet, jump, draft, focus and short viewport')

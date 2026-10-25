@@ -1,5 +1,5 @@
 """Five sustained histories, discovered and operated through both compiled product clients."""
-from verify_helpers import STORE, reset_both, reset_desktop, reset_mobile, role_clicker
+from verify_helpers import conversation_tool, STORE, reset_both, reset_desktop, reset_mobile, role_clicker
 def verify_recent_showcases(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,client):
     click=role_clicker(command)
     phone=client=='mobile'
@@ -7,12 +7,12 @@ def verify_recent_showcases(command,evaluate,wait,desktop,mobile,screenshot,no_o
     def visit_seed():
         if phone:mobile('task','?id=task-demo')
         else:desktop('task/task-demo')
-        wait("!!document.querySelector('textarea')")
+        wait("!!document.querySelector('[data-primary-editor=true]')")
     def history():
         if phone:mobile('tasks')
         else:desktop('tasks')
     visit_seed()
-    command('fill','textarea',draft)
+    command('fill','[data-primary-editor=true]',draft)
     history()
     wait("!!document.querySelector('[data-conversation-id=task-demo]')")
     if phone:command('find','role','button','click','--name','主导航','--exact')
@@ -21,8 +21,8 @@ def verify_recent_showcases(command,evaluate,wait,desktop,mobile,screenshot,no_o
     no_overflow();screenshot('long-showcases/'+client+'-recent-retired-draft.png')
     if phone:command('press','Escape')
     visit_seed()
-    assert evaluate("document.querySelector('textarea').value")==draft,'hidden recent entry retains its draft and direct URL'
-    command('fill','textarea','')
+    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource")==draft,'hidden recent entry retains its draft and direct URL'
+    command('fill','[data-primary-editor=true]','')
     # Opening the legacy route can persist conversation metadata; reset only this test's fixture.
     reset_mobile(mobile, click, wait) if phone else reset_desktop(desktop, click, wait)
     history()
@@ -44,7 +44,7 @@ def verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,
             else:desktop('task/'+root+'-'+str(last))
             wait("document.querySelectorAll('[data-turn-id][data-state]:not([data-state=message])').length==="+str(last))
             assert evaluate("!document.querySelector('aside[data-open=true],.mobile-preview')"),'no automatic preview'
-            assert evaluate("document.querySelectorAll('textarea').length===1")
+            assert evaluate("document.querySelectorAll('[data-primary-editor=true]').length===1")
         def close_preview():
             command('click',('.mobile-preview .preview-head' if phone else 'aside[data-open=true] header')+' [aria-label=关闭]')
             wait("!document.querySelector('aside[data-open=true],.mobile-preview')")
@@ -72,6 +72,7 @@ def verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,
             click(label)
             command('find','role','button' if phone else 'menuitem','click','--name',value,'--exact')
             wait("!document.querySelector('[role=menu],.ms-sheet')")
+        click('筛选')
         click('任务类别');screenshot('long-showcases/'+client+'-category-menu.png');command('press','Escape')
         assert evaluate("document.activeElement?.getAttribute('aria-label')==='任务类别'")
         for category,count in [('问答与学习',0),('调研与决策',1),('写作与内容',1),('数据分析',1),('设计与开发',2),('工作规划与处理',0)]:
@@ -87,7 +88,11 @@ def verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,
         click('清除筛选');wait("document.querySelectorAll('[data-conversation-id]').length===5")
         no_overflow();screenshot('long-showcases/'+client+'-list.png')
         visit('example-knowledge-project',16)
-        command('click','[data-testid=project-outline] summary');click('03 · 分工核验')
+        if phone:
+            wait("(()=>{const r=document.querySelector('[data-testid=project-outline] summary').getBoundingClientRect();return r.top>=40&&r.bottom<innerHeight-110})()")
+        command('click','[data-testid=project-outline] summary')
+        wait("!!document.querySelector('[data-testid=project-outline][open]')")
+        click('03 · 分工核验')
         wait("document.querySelector('[data-turn-id=example-knowledge-project-9]').getBoundingClientRect().top>=40&&document.querySelector('[data-turn-id=example-knowledge-project-9]').getBoundingClientRect().top<240")
         screenshot('long-showcases/'+client+'-knowledge.png')
         command('click','[data-preview-open=artifact-example-knowledge-project-14]')
@@ -130,8 +135,8 @@ def verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,
         assert evaluate(store+".artifacts.find(a=>a.id==='artifact-example-release-project-19').reviewRequired===true")
         no_overflow();screenshot('long-showcases/'+client+'-review.png')
         visit('example-login-project',17)
-        command('fill','textarea','保留我的排障草稿')
-        # Retry the terminal failed turn through its existing product control, then stop and retry again.
+        command('fill','[data-primary-editor=true]','保留我的排障草稿')
+        # Failed turns retry; stopped turns prepare a continuation without sending or replacing a draft.
         last='[data-turn-id=example-login-project-17]'
         command('scrollintoview',last)
         click('重试')
@@ -139,19 +144,21 @@ def verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,
         click('停止')
         wait(store+".tasks.find(t=>t.id==='example-login-project-17').status==='cancelled'")
         screenshot('long-showcases/'+client+'-stopped.png')
-        click('重试')
-        wait(store+".tasks.find(t=>t.id==='example-login-project-17').status==='succeeded'")
-        assert evaluate("document.querySelector('textarea').value==='保留我的排障草稿'")
-        no_overflow();screenshot('long-showcases/'+client+'-recovered.png')
+        count=evaluate(store+'.tasks.length')
+        click('继续')
+        wait("document.activeElement===document.querySelector('[data-primary-editor=true]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource==='保留我的排障草稿\\n\\n继续完成上一条任务'")
+        assert evaluate(store+'.tasks.length')==count,'continue prepares a draft without creating a turn'
+        assert evaluate(store+".tasks.some(t=>t.id==='example-login-project-17'&&t.status==='cancelled'&&t.attempt===2)"),'continuation does not retry the stopped attempt'
+        no_overflow();screenshot('long-showcases/'+client+'-continued.png')
         if phone:
-            click('轮次');wait("!!document.querySelector('.turn-sheet [aria-current=true]')")
+            conversation_tool(command,evaluate,wait,'轮次');wait("!!document.querySelector('.turn-sheet [aria-current=true]')")
             assert evaluate("document.querySelectorAll('.turn-list [role=button]').length===17")
             screenshot('long-showcases/'+client+'-turns.png');command('press','Escape')
         else:assert evaluate("!!document.querySelector('nav[aria-label=轮次] [aria-current=true]')")
-        desktop('settings');command('focus','[data-section=theme] button[aria-label=深色]');command('press','Enter');wait("document.documentElement.dataset.theme==='dark'")
+        desktop('settings');command('find','role','button','click','--name','外观','--exact');command('focus','[data-section=theme] button[aria-label=深色]');command('press','Enter');wait("document.documentElement.dataset.theme==='dark'")
         command('set','viewport','390' if phone else '1024','568' if phone else '600')
         if phone:mobile('tasks')
         else:desktop('tasks')
         no_overflow();screenshot('long-showcases/'+client+'-dark-short.png')
-        desktop('settings');command('focus','[data-section=theme] button[aria-label=浅色]');command('press','Enter');wait("document.documentElement.dataset.theme==='light'")
-        check(client+' five long histories: discovery, combined filters, chapters, sources, actual CSV sorting/table, report, fixed article diff, review and stop/retry with retained draft')
+        desktop('settings');command('find','role','button','click','--name','外观','--exact');command('focus','[data-section=theme] button[aria-label=浅色]');command('press','Enter');wait("document.documentElement.dataset.theme==='light'")
+        check(client+' five long histories: discovery, combined filters, chapters, sources, actual CSV sorting/table, report, fixed article diff, review, failed retry and stopped continuation with retained draft')

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,seed} from '../packages/demo/model'
+import {suggestedConnector,readCapabilitySection} from '../packages/demo/capabilities'
 import {connectorEntries,filterConnectorEntries,validateConnectorInput,enabledConnections} from '../packages/demo/connectors'
 let raw:string|null=null,now=10000
 const storage={getItem:()=>raw,setItem:(_key:string,value:string)=>{raw=value}}
@@ -54,3 +55,42 @@ raw=JSON.stringify({...seed(),tasks:[{...seed().tasks[0],connectors:[{id:5,name:
 assert.throws(()=>new DemoModel(storage,()=>now,false,false))
 model.dispose();restored.dispose()
 console.log('PASS external connector catalog, mock installation, per-turn selection, deduplication, disconnect/history, custom address validation and legacy storage')
+
+// A member's configuration affects future routing without rewriting recorded work.
+const memberStorage={value:null as string|null,getItem(){return this.value},setItem(_key:string,value:string){this.value=value}}
+const members=new DemoModel(memberStorage,()=>now,false,false)
+const beforeTasks=JSON.stringify(members.getSnapshot().tasks)
+const original=members.getSnapshot().bots.find(bot=>bot.id==='developer')!
+const originalConfiguration={role:original.role,responsibility:original.responsibility,defaultMachineId:original.defaultMachineId}
+await members.configureBot(original.id,{...originalConfiguration,role:'  前端工程师  ',responsibility:'实现与验证交互细节'})
+assert.equal(members.getSnapshot().bots.find(bot=>bot.id===original.id)?.role,'前端工程师')
+assert.equal(JSON.stringify(members.getSnapshot().tasks),beforeTasks)
+const saved=memberStorage.value
+for(const input of [{...originalConfiguration,role:''},{...originalConfiguration,role:'a'.repeat(61)},{...originalConfiguration,responsibility:' '},{...originalConfiguration,responsibility:'a'.repeat(1001)},{...originalConfiguration,defaultMachineId:'unknown'},{...originalConfiguration,role:'bad\x00'}]){
+ await assert.rejects(()=>members.configureBot(original.id,input))
+ assert.equal(memberStorage.value,saved)
+}
+const incompatible=members.getSnapshot().machines.find(machine=>!members.getSnapshot().runtimes.some(runtime=>runtime.machineId===machine.id&&runtime.provider===original.provider))
+if(incompatible)await assert.rejects(()=>members.configureBot(original.id,{...originalConfiguration,defaultMachineId:incompatible.id}),/支持/)
+await assert.rejects(()=>members.configureBot('missing',originalConfiguration))
+const reloadedMembers=new DemoModel(memberStorage,()=>now,false,false)
+assert.equal(reloadedMembers.getSnapshot().bots.find(bot=>bot.id===original.id)?.role,'前端工程师')
+assert.equal(JSON.stringify(reloadedMembers.getSnapshot().tasks),beforeTasks)
+members.dispose();reloadedMembers.dispose()
+console.log('PASS member configuration validation, atomic failed edits, future routing settings, persistence and historical task preservation')
+
+assert.equal(readCapabilitySection({getItem:()=>null}),'connectors')
+assert.equal(readCapabilitySection({getItem:()=>{throw new Error('unavailable')}}),'connectors')
+assert.equal(readCapabilitySection({getItem:()=> 'environments'}),'environments')
+assert.equal(suggestedConnector('请用 GitHub 整理议题',[])?.id,'github')
+assert.equal(suggestedConnector('请整理 Email',[])?.id,'email')
+assert.equal(suggestedConnector('帮我写一篇文章',[]),undefined)
+assert.equal(suggestedConnector('GitHub',model.getSnapshot().appConnections.filter(c=>c.definitionId==='github'))?.id,'github')
+console.log('PASS capability preference fallback and explicit local app suggestions')
+
+const installedGithub=entries.find(entry=>entry.definition.id==='github')!.connection!
+assert.equal(suggestedConnector('GitHub',[installedGithub]),undefined)
+assert.equal(suggestedConnector('GitHub',[{...installedGithub,status:'error'}])?.id,'github')
+const invalidMemberState=seed();invalidMemberState.bots[0].role=''
+memberStorage.value=JSON.stringify(invalidMemberState)
+assert.throws(()=>new DemoModel(memberStorage,()=>now,false,false),/角色/)

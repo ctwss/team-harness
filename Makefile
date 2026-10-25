@@ -1,4 +1,4 @@
-.PHONY: docs-check test-demo typecheck check-fast build-demo build-demo-after-fast serve-demo verify-smoke verify-demo verify-demo-serial verify-targeted verify-changed verify-changed-full
+.PHONY: docs-check test-demo typecheck check-fast build-demo build-demo-after-fast serve-demo verify-smoke verify-demo verify-demo-serial verify-targeted verify-ui verify-changed verify-changed-full
 
 SUITES ?= chat
 VISUAL_SCOPE ?=
@@ -6,6 +6,7 @@ BASE ?= HEAD
 FULL_BASE ?= origin/main
 JOBS ?= 2
 FULL_JOBS ?= 3
+UI_REPORT ?= ui-iteration/$(shell date -u +%Y%m%dT%H%M%S)/browser.json
 
 docs-check:
 	python3 scripts/check_docs.py
@@ -31,6 +32,9 @@ serve-demo:
 
 verify-targeted: build-demo-after-fast
 	python3 scripts/verify_targeted.py $(addprefix --suite ,$(SUITES)) $(if $(VISUAL_SCOPE),--visual-scope $(VISUAL_SCOPE))
+
+verify-ui: build-demo-after-fast
+	python3 scripts/verify_targeted.py --suite assistant-ui --suite ui-states --suite motion --archive-screenshots --report $(UI_REPORT)
 
 verify-smoke: build-demo-after-fast
 	TEAM_VERIFY_PROFILE=smoke python3 scripts/verify_demo.py

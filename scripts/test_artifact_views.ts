@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {seed,type Task,type Artifact} from '../packages/demo/model'
-import {artifactCapabilities,developmentWorkspaceView} from '../packages/demo/artifacts/presentation'
+import {artifactLibrarySummary,artifactCapabilities,developmentWorkspaceView} from '../packages/demo/artifacts/presentation'
 
 const data=seed(),base=data.tasks[0]
 const artifact:Artifact={...data.artifacts[0],id:'view-v1',taskId:'view-task',approved:false,reviewRequired:true,development:{stage:'build',name:'应用',direction:'clear',changes:{}}}
@@ -36,3 +36,21 @@ const submitted=developmentWorkspaceView(data,artifact,task,true)
 assert.equal(submitted.canAdvance,true)
 assert.equal(submitted.canAnnotate,false,'submitted feedback stays read only')
 console.log('PASS shared artifact capabilities: ordinary/reviewed/historical artifacts, live versus pinned previews, failed revisions and submitted annotations')
+
+const summarySource={...artifact,content:'# 交付说明\n\n| 成果 | 用途 |\n| --- | --- |\n| 应用 | 试用 |\n\n```ts\ntype State = string\n```\n\n## 版本说明\n当前版本已修复记录累积。'}
+assert.equal(artifactLibrarySummary(summarySource),'当前版本已修复记录累积。','cover prefers readable prose over table markup and implementation code')
+assert.equal(artifactLibrarySummary({...artifact,content:'| 候选 | 费用 |\n| --- | --- |\n| A | 800元 |'}),'候选 · 费用；A · 800元','table-only documents keep meaningful cells')
+assert.equal(artifactLibrarySummary({...artifact,content:''}),'')
+
+const {artifactWorkspace}=await import('../packages/demo/artifacts/workspace')
+const policy=artifactWorkspace(data,artifact)
+assert.equal(policy.kind,'development')
+assert.ok(policy.modes.includes('review'))
+assert.deepEqual(policy.actions.slice(0,3).map(a=>a.id),['copy-content','reference','download'])
+const approved=artifactWorkspace(data,{...artifact,approved:true})
+assert.ok(!approved.actions.some(a=>a.id==='approve'))
+const ordinary=artifactWorkspace(data,{...artifact,development:undefined,presentation:undefined,reviewRequired:false})
+assert.equal(ordinary.kind,'document')
+assert.ok(!ordinary.modes.includes('review'))
+assert.ok(!ordinary.actions.some(a=>a.id==='review'||a.id==='approve'))
+console.log('PASS shared preview content, modes and allowed actions for reviewable, approved and ordinary revisions')

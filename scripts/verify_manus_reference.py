@@ -47,9 +47,10 @@ def capture(session,url,reference,theme):
         browser(session,'eval',"document.documentElement.classList.remove('light','dark');document.documentElement.classList.add('"+theme+"')")
     else:
         browser(session,'eval',"location.hash='#/settings'")
-        browser(session,'wait','--fn',"document.querySelector('[data-page=settings]')!==null")
+        browser(session,'wait','--fn',"document.querySelector('[role=dialog][aria-label=设置]')!==null")
+        browser(session,'find','role','button','click','--name','外观','--exact')
         browser(session,'find','role','button','click','--name','浅色' if theme=='light' else '深色','--exact')
-        browser(session,'eval',"location.hash='#/overview'")
+        browser(session,'find','role','button','click','--name','关闭','--exact')
         browser(session,'wait','--fn',"document.querySelector('[data-home-art=build]')!==null && document.documentElement.dataset.theme==='"+theme+"'")
     browser(session,'wait','--fn',"Array.from(document.images).filter(i=>getComputedStyle(i).display!=='none').every(i=>i.complete&&i.naturalWidth>0)")
     browser(session,'mouse','move','0','0')

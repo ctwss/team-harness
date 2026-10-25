@@ -29,42 +29,52 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     # Fixtures are restored through the same product operation as a presenter.
     for theme,label in THEMES:
         desktop('settings')
+        click('外观')
         command('find','role','button','click','--name',label,'--exact')
         wait("document.documentElement.dataset.theme === '"+theme+"'")
+        command('press','Escape')
+        wait("!document.querySelector('[role=dialog]')")
         for width in desktop_widths:
             command('set','viewport',str(width),'900')
             for page in desktop_pages:
                 desktop(page)
-                wait("document.querySelector('main [data-page]')?.dataset.page === '"+page.split('/')[0]+"'")
+                if page in ('settings', 'team', 'machines'):
+                    wait("!!document.querySelector('[data-settings-dialog]') && document.querySelector('main [data-page]')?.dataset.page==='overview'")
+                    if page != 'settings':
+                        label = '协作成员' if page == 'team' else '运行环境'
+                        wait("document.querySelector('[data-settings-dialog] nav [aria-current=page]')?.textContent==='" + label + "'")
+                else:
+                    wait("document.querySelector('main [data-page]')?.dataset.page === '"+page.split('/')[0]+"'")
                 no_overflow()
                 assert evaluate("getComputedStyle(document.body).fontSize === '14px' && getComputedStyle(document.body).lineHeight === '21px'")
                 assert evaluate("Math.abs(document.querySelector('header').getBoundingClientRect().height-"+('40' if page.startswith('task/') else '48')+")<=1 && Math.abs(document.querySelector('[class*=windowBar]').getBoundingClientRect().height-40)<=1")
-                assert evaluate("Math.abs(document.querySelector('aside').getBoundingClientRect().width-240)<=1")
+                wait("Math.abs(document.querySelector('aside').getBoundingClientRect().width-"+str(68 if width<1100 else 240)+")<=1")
                 if page=='overview':
-                    assert evaluate("document.querySelectorAll('aside nav button').length===2 && document.querySelectorAll('[data-home-art]').length===3 && document.querySelectorAll('[data-home-template-trigger]').length===2")
-                    assert evaluate("Math.abs(document.querySelector('[data-testid=nav-tasks]').getBoundingClientRect().height-32)<=1")
+                    assert evaluate("document.querySelectorAll('aside nav button').length===1 && document.querySelectorAll('[data-testid^=assistant-example-]').length===3 && document.querySelectorAll('[data-home-template-trigger]').length===2")
+                    if width >= 1100:
+                        assert evaluate("Math.abs(document.querySelector('[data-testid=nav-tasks]').getBoundingClientRect().height-40)<=1")
                 if page=='overview' and width==1440:
-                    assert evaluate("(()=>{const b=document.querySelector('[data-home-template-trigger=build]').getBoundingClientRect(),c=document.querySelector('[data-home-template-trigger=create]').getBoundingClientRect(),f=document.querySelector('[data-home-art=folder]').closest('button').getBoundingClientRect(),p=document.querySelector('[class*=studioPromo]').getBoundingClientRect(),e=document.querySelector('[data-testid=task-composer-editor]').getBoundingClientRect();return Math.abs(b.x-456)<=1&&Math.abs(b.width-486)<=1&&Math.abs(b.height-130)<=1&&Math.abs(c.height-130)<=1&&Math.abs(f.x-954)<=1&&Math.abs(f.width-270)<=1&&Math.abs(f.height-272)<=1&&Math.abs(p.width-252)<=1&&Math.abs(p.height-56)<=1&&Math.abs(e.width-768)<=1})()")
+                    assert evaluate("(()=>{const h=document.querySelector('[data-testid=assistant-home] h1').getBoundingClientRect(),e=document.querySelector('[data-testid=task-composer-editor]').getBoundingClientRect(),s=document.querySelector('[data-testid=assistant-example-build]').getBoundingClientRect();return Math.abs(e.width-768)<=1&&h.bottom<e.top&&e.bottom<s.top})()")
                 if page.startswith('task/'):
                     assert evaluate("Array.from(document.querySelectorAll('main,aside[data-open=true]')).every(e=>e.getBoundingClientRect().width>=320)")
                     assert evaluate("!document.querySelector('aside[data-open=true]')")
-                    command('wait','250')
+                    wait("!!document.querySelector('[data-testid=task-composer-editor]') && !!document.querySelector('[data-testid=task-result]')")
                 if width==1440:
                     clear_notice()
                     name=screenshot_prefix+'/desktop-'+page.split('/')[0]+'-'+theme+'.png'
                     screenshot(name)
                     baseline_files.append('desktop-'+page.split('/')[0]+'-'+theme+'.png')
                 matrix.append({'client':'desktop','theme':theme,'width':width,'page':page})
+                if page in ('settings', 'team', 'machines'):
+                    command('press', 'Escape')
+                    wait("!document.querySelector('[data-settings-dialog]')")
         command('set','viewport','390','844')
         for width,height in mobile_sizes:
             command('set','viewport',str(width),str(height))
             for page in mobile_pages:
                 mobile(page,'?id=task-demo' if page=='task' else '')
                 no_overflow()
-                if page=='task' and width<=360:
-                    assert evaluate("(()=>{const h=document.querySelector('.topbar').getBoundingClientRect().height;return h>=80&&h<=100})()")
-                else:
-                    assert evaluate("Math.abs(document.querySelector('.topbar').getBoundingClientRect().height-56)<=1")
+                assert evaluate("Math.abs(document.querySelector('.topbar').getBoundingClientRect().height-56)<=1")
                 assert evaluate("getComputedStyle(document.querySelector('.screen')).fontFamily.includes('Segoe UI Variable Display')")
                 if page=='task':
                     assert evaluate("!document.querySelector('.bottom-nav') && !document.querySelector('.workspace-bar')")
@@ -90,7 +100,7 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     check(str(len(baseline_files))+' product screenshots match the reviewed immutable baseline without masks')
     command('set','viewport','1440','900')
     desktop('task/task-demo')
-    command('find','role','button','click','--name','打开预览','--exact')
+    command('click','[data-preview-open]')
     separator='[role=separator][aria-orientation=vertical]'
     wait("document.querySelector('"+separator+"')!==null")
     command('focus',separator)
@@ -112,14 +122,14 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     # Query-only changes on a cached page must update the selected entity.
     mobile('team','?id=developer')
     evaluate("location.hash='/pages/team/index?id=designer'")
-    wait("document.querySelector('.ex-title')?.textContent==='Aria'")
+    wait("Array.from(document.querySelectorAll('[data-capabilities] .cap-detail-title')).some(node=>node.getClientRects().length&&node.textContent==='Aria')")
     check('mobile fullscreen preview return and cached query-only detail navigation')
 
     mobile()
     before_count=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.length")
-    command('fill','textarea','键盘派发验证')
+    command('fill','[data-primary-editor=true]','键盘派发验证')
     command('press','Shift+Enter')
-    assert evaluate("document.querySelector('textarea').value.includes('\\n')")
+    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('\\n')")
     command('press','Enter')
     wait("location.hash.includes('/pages/task/index') && JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.length === "+str(before_count+1))
     check('mobile Shift+Enter newline and Enter submit without duplicate cached-page handling')
