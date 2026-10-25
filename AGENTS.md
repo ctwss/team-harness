@@ -46,6 +46,7 @@
 
 ## 验证与交付
 
+- UI 打磨遵循 [UI 迭代闭环](docs/testing.md#ui-迭代闭环)：按组件族与状态完成真实流程，修复共享 owner，并区分自动检查、人工视觉复核和参考证据；不得以测试通过代替美学完成。默认入口为 `make verify-ui`，按风险补充专项。
 - 当前可执行检查为 `make check-fast`、`make typecheck`、`make verify-changed`、`make verify-changed-full`、`make verify-targeted`、`make verify-smoke`、`make verify-demo`、`make verify-demo-serial`、`make docs-check`、`make test-demo` 和 `make build-demo`，步骤见 [开发指南](docs/development.md)。日常先按改动运行增量检查；完整 `verify-demo` 留给合并、夜间或发布门禁。按 [验证策略](docs/testing.md)维护所属模块的检查，不引用尚不存在的启动或构建命令。
 - 验证用户实际入口与结果；静态阶段 mock 全部业务副作用，框架与客户端使用真实实现，正式接入后 mock 仅替代必要边界。插件注册覆盖卸载，构建产物验证实际入口，具体见 [测试分层](docs/testing.md#测试分层)。
 - 按变更风险执行相关检查；通过后停止，无新证据不重复或扩成全量套件。不削弱断言、不用固定延时判断成功，不把未运行、自跳过或 mock 验证写成真实通过。

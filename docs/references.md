@@ -106,6 +106,8 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 
 ## Manus Studio 4173 实机与提取源码
 
+2026-10-24 补充核对提取 bundle 的 `getOptions` / `homeToolsVisible`、`Chat mode`、`Recent tasks` 和 `Add connectors`：添加菜单随首页和任务上下文组织材料与创作工具，Chat 属于按需场景；已保存任务页截图的输入区分别显示添加、连接器和 Cloud，没有底部常驻的自动／Agent／Chat 三档。连接器独立浮层只呈现应用与管理入口。当前实现据此拆分输入工具，保留本项目真实的机器名称与协调者能力；不把固定桌面版本当成所有线上版本的统一布局。
+
 2026-10-20 以用户启动的 `http://10.0.0.100:4173/app?demo=0` 为最终视觉与交互参照，并只读核对本地提取源码 `/data/code/personal/forma/deliveries/manus-web-demo`。`serve.py` 将 Next.js 静态导出映射到 `/app`，`frontend/_next/static/chunks/2wd3hdzu035a6.css` 提供主题变量，`18psq1rb-2v38.css` 与 `3jt9vb80plx42.js` 提供外壳、首页和卡片实现；具体文件 SHA-256 记录在 [参考快照](reference-snapshot.json)的 `manus-web-demo` 条目。运行实机优先于此前派生的 `manus-desktop-harness` 重建，源码阅读用于确认不能只靠截图猜测的字体、层叠、尺寸和状态。
 
 实测确认正文使用系统字体栈；应用有 40px 全宽窗口栏、48px 内容标题栏、240px 导航栏，首页舞台 768px、主视觉 2×2 卡片、Composer 22px 圆角并由浮层上下文条和编辑卡重叠组成。构建/设计/文件夹插画、Manus 标志和推广卡素材来自该私有演示提取，来源、SHA-256 和私有边界记录在 `packages/demo/visual/asset-sources.json`；不声称拥有公开再分发许可。Team Harness 保留自己的产品名称、业务导航、品牌词标和 mock 能力，没有把参考站的服务、账号或真实 Agent 运行时带入交付。
@@ -133,8 +135,10 @@ Plugins 页的可见元素实测补充在 `reports/manus-compare-home/raw-plugin
 
 任务页在正常参考会话达到并发上限时无法新建。仅为了读取页面骨架，本轮在 `/tmp` 之外的独立只读服务中临时提高了副本 mock 的并发字段并清空会话列表，没有修改 4173 原服务或提取源码；截图与 DOM 几何保存在 `reports/manus-compare-home/raw-4173-task-clean2.png`、`raw-task-detail2.json`。实测任务顶栏 40px，对话画布 768px、内宽 736px；用户气泡右对齐、高 34px、圆角 12px/右下 4px、内边距 6px 10px；任务输入 768×115px。完成态和活动行使用派生任务截图作次要佐证，原始空任务骨架优先。
 
-任务输入区的补充实测来自 `reports/manus-compare-home/raw-4173-task-clean2.png` 和 `raw-task-detail2.json`：桌面任务输入为 768×115px，左下有 28px 的加号与连接器圆形按钮，行内显示 Cloud；连接器按钮打开约 250×200px 的浮层，包含已连接应用和 Add connectors。产品使用真实的本地连接器集合、所选连接器 chips、当前执行位置与执行 Bot 取代参考中的静态 Phone/Email 演示，但在同一位置保留“加号、连接器、环境、发送”的信息密度。文件选择、类型/大小信息与拖入覆盖反馈为本产品扩展。
+任务输入区的补充实测来自 `reports/manus-compare-home/raw-4173-task-clean2.png` 和 `raw-task-detail2.json`：桌面任务输入为 768×115px，左下有 28px 的加号与连接器圆形按钮，行内显示 Cloud；连接器按钮打开约 250×200px 的浮层，包含已连接应用和 Add connectors。产品使用实际的本地演示连接器集合、所选连接器 chips 与当前执行位置取代参考中的静态 Phone/Email 演示，保留“加号、连接器、环境、发送”的信息密度；协调者从会话参与者面板选择。文件选择、类型/大小信息与拖入覆盖反馈为本产品扩展。
 
 任务下拉菜单的源码核对包含 Rename、Pin、Favorite、Mark read/unread/done、Copy task link 和移动到项目等会话级操作；Team Harness 只落地不改变任务与成果的标题、收藏、置顶和演示链接复制，未伪造项目移动或已读状态。
 
-核心对话交互的源码核对还覆盖三类能力：Manus 输入队列在运行中保留待发送项，提供 Send now／Edit／Delete 与 `mod+enter` 入队语义；助手消息通过 `Continue in new task` 和 `SessionService.forkSession` 从指定轮次生成独立任务，原任务保持不变；顶栏模型与输入加号菜单区分 Chat mode、Agent/工具模式及 Library、Creations、Recent tasks、Other sources、Skills 等来源。助手消息核对包含反馈、复制与从 Chat 进入 Agent 的消息级入口；Team Harness 的“开始 Agent 执行”只准备可编辑草稿，不伪造后台直接启动。输入加号菜单的来源核对只采用最近任务与最近成果两项可验证本地投影，不伪造 Library、Creations、Skills 等尚无数据所有者的入口。Team Harness 采用本地可验证的“自动／Agent／Chat”三档模式、持久化队列和“在新任务中继续”草稿分支，不伪造真实模型切换、云端 fork 或远程来源；对应页面与队列细节记录在 reports/manus-ui 和 reports/chat-ui。
+核心对话交互的源码核对还覆盖三类能力：Manus 输入队列在运行中保留待发送项，提供 Send now／Edit／Delete 与 `mod+enter` 入队语义；助手消息通过 `Continue in new task` 和 `SessionService.forkSession` 从指定轮次生成独立任务，原任务保持不变；顶栏模型与输入加号菜单区分 Chat mode、Agent/工具模式及 Library、Creations、Recent tasks、Other sources、Skills 等来源。助手消息核对包含反馈、复制与从 Chat 进入 Agent 的消息级入口；Team Harness 的“开始 Agent 执行”只准备可编辑草稿，不伪造后台直接启动。输入加号菜单的来源核对只采用最近任务与最近成果两项可验证本地投影，不伪造 Library、Creations、Skills 等尚无数据所有者的入口。2026-10-24 再核对提取版 Manus 2.0.6 的 getOptions/homeToolsVisible、Chat mode 与连接器菜单：普通输入区不常驻三档模式选择；首页按需提供构建和 Chat 场景，连接器与执行位置使用独立菜单。Team Harness 默认自动处理，显式 Chat/Agent 仅显示可取消标签，底层模式字段、持久化队列和“在新任务中继续”草稿分支契约保持有效。该组织方式依据本地提取版本，不代表所有线上版本；不伪造真实模型切换、云端 fork 或远程来源。当前验收见 [输入组件对齐报告](../reports/composer-manus-20261024/report.md)，此前队列证据保留在 reports/manus-ui 和 reports/chat-ui。
+
+2026-10-25 继续只读核对提取版 Manus 2.0.6 的 `Thinking process`、`Take control`、`View all files in this task` 与 `All files` 组织，并沿用官方[接管说明](https://help.manus.im/en/articles/11711218-how-can-i-take-over-manus-browser-or-vs-code)、[提问事件契约](https://open.manus.im/docs/v2/webhooks-overview)和[任务文件说明](https://manus.im/blog/manus-sandbox)作为交互依据。本项目将工具、提问和会话文件贯通到现有工作区；详情布局与移动断点属于本项目适配，不宣称当前线上 Manus 的逐像素还原或真实工具兼容。

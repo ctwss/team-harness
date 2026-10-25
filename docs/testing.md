@@ -50,23 +50,49 @@ mock 只替代昂贵或不确定的外部边界，尽量保留真实注册、解
 
 UI 等待具体状态或元素，不用固定延时判断成功。浏览器回归记录控制台错误、资源失败和意外外联，产品需要联网时按许可清单核对；不能把未来真实平台要求成整个系统完全离线。
 
+### UI 迭代闭环
+
+界面改进按“确定体验结果与参考证据 → 完成代表流程 → 检查同族使用方与状态 → 功能/视觉/动效/结构验证 → 沉淀规则和已审阅基线”执行。先沿用 [产品方向](product.md) 和 [对话设计](conversation-ui-design.md)，不在每轮重新设计产品。长期规则归本节，具体命令归 [开发指南](development.md#ui-迭代)，执行证据归 reports，当前结论归 [验证记录](verification.md)。通用方法可通过本机 `ui-iteration` 技能复用；仓库不依赖技能安装才能执行检查。
+
+每轮先记录源码/构建标识、已有改动、目标场景、参考版本与明确验收条件。对照时固定主题、视口和相近内容；源码推断与参考实机证据分开。当前 Manus 证据版本由 `packages/demo/visual/reference.json` 拥有，解包源码不等于完整产品，缺少可操作状态时记为证据缺口。采用其视觉与交互经验不自动要求替换 DSH/React 或 uni-app 架构。
+
+先完成一条真实旅程，再扩展到同族组件。默认样本为“首页草稿 → 发送 → 执行/用户决策 → 完成 → 成果预览 → 批注修订 → 继续”；流式、停止、失败恢复变更还需所属 chat/work-trace 专项。不能只检查页面静态默认态，也不要求每轮重跑全部页面。
+
+| 组件族与主要 owner | 必须按改动考虑的状态 | 现有验证入口 |
+| --- | --- | --- |
+| 共享视觉变量、icons；双端 Select、WorkspaceNavigation / Workspace | 透明默认面、hover/focus、按下/选中/展开、折叠导航、长标题 | ui-states、workspace-navigation；视觉规格变化加 visual |
+| Composer / Chat、共享 conversation 与 browser 状态 | 草稿、附件、首次等待、流式、工具、决策、完成、失败、停止/恢复 | assistant-ui、chat、work-trace；富文本加 message-content |
+| Settings / Capabilities 与导航 controller | 单层弹窗、搜索/空态、栏目切换、关闭、焦点返回、滚动容器 | settings、connectors、workspace-navigation |
+| TurnNavigator / ConversationParticipants、SheetTransition | 打开、退出、打断、inert、焦点、短视口、平板横竖屏、减少动效 | ui-states、motion；阅读位置加 navigation / flow-polish |
+| ArtifactWorkspace 与 preview hooks | 打开、切换、调整宽度、批注、关闭返回、未保存内容 | assistant-ui、workspace-interactions、flow-polish、reading |
+
+表中是验证归属，不是全部自动覆盖声明。`ui-states` 固定检查桌面深浅主题的默认/展开面层与键盘返回、折叠选中态，移动 834×1112 与 1024×768 平板、320×568 短屏、390×844 手机的面层、面板边界与跨尺寸焦点；hover/pressed 的美学和未列状态按实际改动补充。触控与真实软键盘仍需设备验证。路径到套件的机器映射唯一归属 `scripts/verification_manifest.py`。
+
+实现前查清样式、布局、业务状态和焦点各自的 owner，修改共享实现后核对所有消费者。禁止以父层强制覆盖掩盖子组件状态错误；必要适配须说明边界。迁移旧入口时同步修订验收的真实路径，保留原业务断言；不得因测试过期删除其业务保障。
+
+每轮交付分别报告：自动检查、人工视觉复核、动效/生命周期、结构、参考对齐、产品基线比较。`verify-targeted` 的 `result=PASS` 仅指自动断言；报告明确 `result_scope=automated_checks_only`，视觉复核默认为 pending，参考对齐默认为 not_run。截图记录视口、主题、DPR、减少动效与 SHA-256；`verify-ui` 归档截图并拒绝覆盖同名证据。报告保留构建摘要、检出 revision、脏树标记、验证脚本摘要和实际命令；revision 不能独立代表当前脏树源码。
+
+人工复核必须实际打开候选截图，检查层级、留白、字号、对齐、按钮和悬浮表面的融合。动效改动另取关键帧或录屏，验证退出、打断和焦点，不能用静态图代替。发现同类问题回到 owner 修复、补所属回归，再重跑受影响部分；通过适用检查且无未解决阻断后结束本轮。剩余设计差异与未覆盖状态明确保留，不写“绝对无回归”或“完全一致”。
+
+参考基线用于判断改进方向，已审阅产品基线用于防回归，两者不能互相代替。冻结新产品基线前保留旧证据，逐项解释差异，记录复核范围和未解决项；比较失败不自动覆盖、不提高阈值、不遮罩问题。报告可按“目标与证据 → 问题/owner/状态/前后变化 → 六类验证结果 → 剩余差异与沉淀”组织，避免另建任务管理平台。
+
 ### Manus 视觉回归
 
-共享规格由 packages/demo/visual/design.json 与 icons.ts 拥有。scripts/verify_visual.py 在现有浏览器回归中覆盖六类页面、深浅主题和各四种视口，共 96 个组合，并在 1440px 桌面宽度断言 2×2 首页卡片、252×56 推广卡和 768px Composer；同时验证预览最小宽度与键盘调整、手机全屏预览返回、缓存页查询参数和 Shift+Enter/Enter 提交。
+共享规格由 packages/demo/visual/design.json 与 icons.ts 拥有。scripts/verify_visual.py 在现有浏览器回归中覆盖六类页面、深浅主题和各四种视口，共 96 个组合，并在 1440px 桌面宽度断言统一助手首页的标题/输入/建议顺序与 768px Composer；旧 team/machines/settings 地址验证其设置弹窗目的地；同时验证预览最小宽度与键盘调整、手机全屏预览返回、缓存页查询参数和 Shift+Enter/Enter 提交。
 
-verify_demo.py/verify_context.py 覆盖本地分享访问计数与复制分享链接反馈；verify_demo.py/verify_context.py 覆盖双端撤销分享确认与取消保持有效；verify_context.py 覆盖 320px 分享操作在首屏可见；verify_ui_detail.py 覆盖桌面 Ctrl+K 与手机抽屉全局搜索任务/成果跳转；verify_ui_detail.py 覆盖桌面搜索上下键和 Enter 打开成果预览；verify_chat.py 覆盖双端全局搜索归档开关和归档任务跳转；verify_chat.py 覆盖双端打开未读会话自动标记已读；verify_chat.py 覆盖双端打开未读会话自动标记已读；verify_ui_detail.py 断言成果搜索标题唯一且显示版本家族数量；verify_ui_detail.py 断言成果搜索标题唯一且显示版本家族数量；verify_ui_detail.py 覆盖 320×568 搜索面层边界、列表滚动空间和 reduced-motion；verify_ui_detail.py 覆盖 320px 任务顶栏两行布局和标题宽度；verify_ui_detail.py 模拟 visualViewport 高度变化验证软键盘紧凑输入区；verify_context.py 覆盖 320px 成果预览头两行布局和标题宽度；verify_workspace_navigation.py 覆盖双端成果库版本家族唯一标题/卡片与版本数；verify_workspace_navigation.py 覆盖 320px 成果卡缩略图边界和高度；文档检查忽略 reports/ 下浏览器测试生成的临时 Markdown；verify_ui_detail.py 覆盖 Ctrl+K 全局搜索任务与成果结果跳转；scripts/verify_content.py 覆盖成果版本上一版/下一版和最新版快捷切换；verify_content.py 覆盖快捷版本比较按钮与 aria-pressed 状态；verify_demo/verify_content.py 覆盖快捷审核/通过和焦点回工具栏；verify_demo.py 覆盖双端 toast 4 秒自动消失；verify_demo.py 断言 toast 含延迟淡出动画；verify_demo.py 断言 toast 含延迟淡出动画；焦点回填带 isConnected/activeElement 守卫；smoke 专项覆盖快速通过后连续两次 Escape 关闭预览；verify_demo.py 覆盖待处理反馈徽标计数；verify_content.py 覆盖成果复制内容与下载入口反馈；scripts/verify_ui_detail.py 在同一入口检查输入框的 / 添加面板和起始构建/设计卡片、设置搜索、输入工具栏 44px 触控尺寸，以及手机短视口输入区位置。scripts/verify_chat.py 覆盖粗体菜单/快捷键和格式后选区恢复；verify_chat.py 覆盖双端成果摘要卡复制/下载状态；verify_chat.py 覆盖接近上限的字数计数；verify_connectors.py 覆盖直接连接器菜单过滤和移动端本轮连接器过滤；verify_connectors.py 覆盖连接器模拟失败与重新连接；verify_connectors.py 覆盖双端异常连接器阻止发送、Enter 不提交、重连后恢复和草稿保留；verify_connectors.py 额外断言 768px 连接器舞台、280×114 推荐卡、36px 搜索、32px 分类按钮、桌面三列卡片、添加菜单的三项入口、直接连接器菜单和附件格式信息；verify_chat.py 覆盖双端部分附件失败时有效文件保留、错误面板与关闭，以及运行中队列的加入、展示与编辑回草稿，并验证桌面与手机从完成轮次生成独立新任务草稿、任务重命名/收藏/置顶/完成状态/已读状态/归档/恢复/已归档筛选/复制链接，以及添加菜单对最近任务和固定成果来源的引用、助手反馈切换、纯对话轮次转 Agent 草稿，以及双端计划面板的待办进度、完成状态切换和待办继续草稿以及会话完成时目标与全部待办联动；verify_ui_detail.py 验证桌面顶栏自动/Agent/Chat 模式菜单；scripts/verify_chat.py 断言任务顶栏 40px、768px 对话/输入宽度、12px/4px 用户气泡和顶栏内任务操作，并核对添加菜单在双端的“文件/连接器/设置”入口；verify_workspace_navigation.py 断言 68px 折叠轨中图标可见、标签隐藏、入口统一为 44×40px 且无横向溢出。日常功能修改使用 `VISUAL_SCOPE=conversation` 的 16 个页面/主题/视口组合和 4 张任务页基线；作用域截图和比较报告写入 `reports/manus-ui/conversation`，不会覆盖完整报告证据；完整 96 组合与 24 张截图只在完整档或视觉规格明确变化时运行。视觉规格有意改变时，先保留旧基线与源码摘要、检查候选截图，再明确冻结新基线；验证脚本始终只读基线，不因失败自动覆盖。
+verify_demo.py/verify_context.py 覆盖本地分享访问计数与复制分享链接反馈；verify_demo.py/verify_context.py 覆盖双端撤销分享确认与取消保持有效；verify_context.py 覆盖 320px 分享操作在首屏可见；verify_ui_detail.py 覆盖桌面 Ctrl+K 与手机抽屉全局搜索任务/成果跳转；verify_ui_detail.py 覆盖桌面搜索上下键和 Enter 打开成果预览；verify_chat.py 覆盖双端全局搜索归档开关和归档任务跳转；verify_chat.py 覆盖双端打开未读会话自动标记已读；verify_chat.py 覆盖双端打开未读会话自动标记已读；verify_ui_detail.py 断言成果搜索标题唯一且显示版本家族数量；verify_ui_detail.py 断言成果搜索标题唯一且显示版本家族数量；verify_ui_detail.py 覆盖 320×568 搜索面层边界、列表滚动空间和 reduced-motion；verify_ui_detail.py 覆盖 320px 任务顶栏两行布局和标题宽度；verify_ui_detail.py 模拟 visualViewport 高度变化验证软键盘紧凑输入区；verify_context.py 覆盖 320px 成果预览头两行布局和标题宽度；verify_workspace_navigation.py 覆盖双端成果库版本家族唯一标题/卡片与版本数；verify_workspace_navigation.py 覆盖 320px 成果卡缩略图边界和高度；文档检查忽略 reports/ 下浏览器测试生成的临时 Markdown；verify_ui_detail.py 覆盖 Ctrl+K 全局搜索任务与成果结果跳转；scripts/verify_content.py 覆盖成果版本上一版/下一版和最新版快捷切换；verify_content.py 覆盖快捷版本比较按钮与 aria-pressed 状态；verify_demo/verify_content.py 覆盖快捷审核/通过和焦点回工具栏；verify_demo.py 覆盖双端 toast 4 秒自动消失；verify_demo.py 断言 toast 含延迟淡出动画；verify_demo.py 断言 toast 含延迟淡出动画；焦点回填带 isConnected/activeElement 守卫；smoke 专项覆盖快速通过后连续两次 Escape 关闭预览；verify_demo.py 覆盖待处理反馈徽标计数；verify_content.py 覆盖成果复制内容与下载入口反馈；scripts/verify_ui_detail.py 在同一入口检查输入框的 / 添加面板和起始构建/设计卡片、设置搜索、输入工具栏 44px 触控尺寸，以及手机短视口输入区位置。scripts/verify_chat.py 覆盖粗体菜单/快捷键和格式后选区恢复；verify_chat.py 覆盖双端成果摘要卡复制/下载状态；verify_chat.py 覆盖接近上限的字数计数；verify_connectors.py 覆盖直接连接器菜单过滤和移动端本轮连接器过滤；verify_connectors.py 覆盖连接器模拟失败与重新连接；verify_connectors.py 覆盖双端异常连接器阻止发送、Enter 不提交、重连后恢复和草稿保留；verify_connectors.py 额外断言 768px 连接器舞台、280×114 推荐卡、36px 搜索、32px 分类按钮、桌面三列卡片、添加菜单的三项入口、直接连接器菜单和附件格式信息；verify_chat.py 覆盖双端部分附件失败时有效文件保留、错误面板与关闭，以及运行中队列的加入、展示与编辑回草稿，并验证桌面与手机从完成轮次生成独立新任务草稿、任务重命名/收藏/置顶/完成状态/已读状态/归档/恢复/已归档筛选/复制链接，以及添加菜单对最近任务和固定成果来源的引用、助手反馈切换、纯对话轮次转 Agent 草稿，以及双端计划面板的待办进度、完成状态切换和待办继续草稿以及会话完成时目标与全部待办联动；scripts/verify_chat.py 断言任务顶栏 40px、768px 对话/输入宽度、12px/4px 用户气泡和顶栏内任务操作，并核对添加菜单在双端的“文件/连接器/设置”入口；verify_workspace_navigation.py 断言 68px 折叠轨中图标可见、标签隐藏、入口统一为 44×40px 且无横向溢出。日常功能修改使用 `VISUAL_SCOPE=conversation` 的 16 个页面/主题/视口组合和 4 张任务页基线；作用域截图和比较报告写入 `reports/manus-ui/conversation`，不会覆盖完整报告证据；完整 96 组合与 24 张截图只在完整档或视觉规格明确变化时运行。视觉规格有意改变时，先保留旧基线与源码摘要、检查候选截图，再明确冻结新基线；验证脚本始终只读基线，不因失败自动覆盖。
 
 scripts/verify_motion.py 检查编辑器焦点边框、首页三张 Manus 分层插画在减少动效下保持静态、以及手机面板检查退出动画、inert、即时焦点返回及路由清理。
 
 完整产品截图使用固定 Chromium 153、共享系统字体栈与系统 CJK 回退、DPR 1 和重置后的演示数据。桌面 1440×900、手机 390×844 各六类页面、两种主题，共 24 张，基线位于 tests/visual/baseline。检查先校验基线 SHA-256，再比较全部像素，不遮罩产品文字。任一 RGB 通道差值超过 16 记为差异，比例不得超过 1%；失败不得自动更新基线。截图等待字体、布局和有限动画完成；无限循环加载动效不阻塞截图。
 
-scripts/verify_manus_reference.py 同时提供 PNG 读取、raw 4173 首页卡片与连接器舞台对照：两主题三张首页卡片的几何误差为 0px，每张卡片的像素差异远低于 1%，13 条插画轨道在六个时间点的 156 个样本一致；Plugins 初始化后的 768px 舞台、280×114 推荐卡、36px 搜索与 32px 分类按钮在两主题下几何误差也均为 0px。当前 2×2 首页结构由 `HomeArt`/`home-art.ts` 及完整视觉矩阵验证，连接器外壳由该实机对照和 verify_connectors 的桌面几何断言共同校验；参考数据没有连接器条目，因此不伪造候选卡片的像素对照。参考素材许可与哈希继续由构建校验。
+scripts/verify_manus_reference.py 同时提供 PNG 读取、raw 4173 首页卡片与连接器舞台对照：两主题三张首页卡片的几何误差为 0px，每张卡片的像素差异远低于 1%，13 条插画轨道在六个时间点的 156 个样本一致；Plugins 初始化后的 768px 舞台、280×114 推荐卡、36px 搜索与 32px 分类按钮在两主题下几何误差也均为 0px。该项为参考素材的历史对照证据；当前统一助手首页结构由 assistant-ui 与完整视觉矩阵验证，连接器外壳由该实机对照和 verify_connectors 的桌面几何断言共同校验；参考数据没有连接器条目，因此不伪造候选卡片的像素对照。参考素材许可与哈希继续由构建校验。
 
 ## 当前可执行检查
 
 当前检查入口见 [development.md](development.md)，分别验证文档、mock、实际框架与 Web 操作。保存和本地提交使用 `make check-fast` 与 `make verify-changed`；提交或 PR 前使用 `make verify-smoke` 验证双端基础产品流和技术门禁；合并前和发布/夜间使用 `make verify-demo` 增加分片专项矩阵、故障恢复和冻结截图比较；`make verify-demo-serial` 保留单体串行流程用于定位。测试只声明其覆盖范围，后续增加真实接入检查时再验证生产契约。
 
-浏览器专项共享 `scripts/verify_helpers.py` 的按角色点击、客户端重置和 localStorage 读取表达式，业务断言仍留在各自专项；`scripts/verify_targeted.py` 在同一进程内复用隔离浏览器上下文并输出逐套件耗时，`content-recovery` 使用独立会话隔离预期故障；`verify_changed.py --jobs N` 按并发上限分批启动独立静态服务和浏览器进程，每个套件写独立 browser-targeted-<suite>.json，避免并行报告互相覆盖。`scripts/test_ui_contracts.mjs` 以静态契约守住双端 follow-up 事件转发、草稿追加、稳定输入选择器和共享可见态字段，避免纯 UI 事件链回归再次耗尽完整 E2E。`scripts/test_verify_plan.py` 固定文档、模型、对话、阅读器和视觉基线改动到验证套件的映射，避免增量入口静默退化。输入法语义、移动底部面板生命周期、固定来源链和页面/主题/视口矩阵分别只有一个主要断言 owner；双端同场景验证保留，因为 React 与 uni-app 的焦点、路由缓存和弹层生命周期是两套真实实现。
+浏览器专项共享 `scripts/verify_helpers.py` 的按角色点击、客户端重置和 localStorage 读取表达式，业务断言仍留在各自专项；`scripts/verify_targeted.py` 在同一进程内复用隔离浏览器上下文并输出逐套件耗时，`content-recovery` 使用独立会话隔离预期故障；`verify_changed.py --jobs N` 按并发上限分批启动独立静态服务和浏览器进程，每个套件写独立 browser-targeted-<suite>.json，避免并行报告互相覆盖。`scripts/test_ui_contracts.mjs` 以静态契约守住双端 follow-up 事件转发、草稿追加、稳定输入选择器和共享可见态字段，避免纯 UI 事件链回归再次耗尽完整 E2E。`scripts/test_verify_plan.py` 固定文档、模型、对话、阅读器和视觉基线改动到验证套件的映射，避免增量入口静默退化。`scripts/test_build_cache.py` 验证移动源素材修改与删除会使交付缓存失效，生成的 icons/visual 不触发自失效。输入法语义、移动底部面板生命周期、固定来源链和页面/主题/视口矩阵分别只有一个主要断言 owner；双端同场景验证保留，因为 React 与 uni-app 的焦点、路由缓存和弹层生命周期是两套真实实现。
 
 
 成果操作能力由 scripts/test_artifact_views.ts 覆盖，模型运行时依赖图由 test_model.mjs 检查无循环且不依赖浏览器读取或消息展示。AI 对话的确定性模型验证由 scripts/test_chat.ts 拥有，覆盖逐步回复、接管暂停、停止保留、当前尝试耗时、重试、前文关联、成果去重、旧数据 chatOnly、附件类型/数量/大小、GFM 语义与未闭合代码围栏、安全链接/HTML 不执行、会话草稿键、完成摘要、后续建议的草稿追加与 chat-only 提交、已审核成果的只读建议、任务/成果归属、历史成果归属与插件贡献注册撤销及 resolver 失败隔离。scripts/verify_chat.py 通过构建后的两端入口操作文件上传、附件移除、文本预览、执行摘要、完成状态与后续建议、会话上下文焦点、Enter/换行/输入法、停止重试、复制、编辑、连续追问与刷新，并验证桌面草稿隔离、手机导航后草稿恢复、成果版本、步骤展开后的阅读位置、桌面审核入口可达和手机回复完成时的自动跟随。Markdown 专项通过双端实际渲染器验证语义节点、安全链接/HTML 不执行、代码复制、局部横向滚动与追加内容后的节点保持。浏览器等待具体消息或任务状态，不用固定延时判定成功；独立静态服务不修改用户预览数据。

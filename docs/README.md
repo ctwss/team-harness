@@ -37,7 +37,7 @@ status: docs-only
 | [后台模块](../apps/desktop/README.md) | 真实框架启动、插件及后台页面入口 |
 | [移动模块](../apps/mobile/README.md) | 实际 Web 编译、页面与原生边界 |
 | [共享 mock](../packages/demo/README.md) | 当前业务操作、持久化与恢复行为 |
-| [testing.md](testing.md) | 需求验收映射、证据要求与后续测试分层 |
+| [testing.md](testing.md) | 需求验收映射、UI 迭代闭环、证据要求与测试分层 |
 | [references.md](references.md) | DSH 文档经验、参考资料来源、许可和调查限制 |
 | [reference-snapshot.json](reference-snapshot.json) | 参考检出版本、工作树状态和所读文件摘要 |
 | [AGENTS.md](AGENTS.md) | 此目录的文档写作和维护规则 |

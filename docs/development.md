@@ -8,15 +8,15 @@ status: implemented
 
 ## 前置条件
 
-需要 Python 3.9+、Node 24+，可选 Make。后台构建使用 pnpm 11.28.5、React 18.3.1、Vite 6.4.3、TypeScript 6.0.3，实际依赖与锁文件由 [后台模块](../apps/desktop/README.md)拥有。
+需要 Python 3.9+、Node 26.12.1 / npm 11.20.0，可选 Make。后台构建使用 pnpm 12.15.0、React 18.3.1、Vite 6.4.3、TypeScript 6.0.3，实际依赖与锁文件由 [后台模块](../apps/desktop/README.md)拥有。
 
 DSH 参考检出为 /data/code/personal/forma/deepseek-harness，固定 revision d743267388641bc76f17c45ce8b4c231aed1d32c。构建检查 HEAD 和 tracked 工作树，版本变化或脏文件直接失败；不切换或修改参考仓库。
 
-本机后台 node_modules 是指向既有演示依赖缓存的符号链接，仅用于读取。不要在该链接上运行实际安装。需要独立安装时，在没有此缓存链接的新副本中进入 apps/desktop，执行 pnpm install --frozen-lockfile；锁文件已生成并检查，独立依赖安装尚未在本轮验证。
+本机后台 node_modules 是指向既有演示依赖缓存的符号链接，仅用于读取。不要在该链接上运行实际安装。`pnpm-workspace.yaml` 设置 `verifyDepsBeforeRun: false`，防止 pnpm 12 在运行脚本前自动重装共享依赖；显式安装仍须先核对目录归属。需要独立安装时，在没有此缓存链接的新副本中进入 apps/desktop，执行 pnpm install --frozen-lockfile；锁文件已生成并检查，独立依赖安装尚未在本轮验证。
 
 根目录 package.json/package-lock.json 锁定移动 GFM 解析及桌面 DSH Markdown 所需依赖。在根目录执行 `npm ci --ignore-scripts --no-audit --no-fund` 恢复独立依赖树；本轮已执行安装并完成双端构建。它与只读后台缓存分开，不向缓存链接或上游参考安装依赖。
 
-移动构建使用 /opt/HBuilderX 中已有的 uniapp-cli-vite 与内置 Node。默认编译器版本 5.26，Web 输出 VDOM；工程开启 Vapor，原生编译后续验证。移动模块说明和入口见 [apps/mobile](../apps/mobile/README.md)。
+移动 Web 构建使用 /opt/HBuilderX 中已有的 uniapp-cli-vite 编译器资源，JavaScript 入口统一由宿主 Node 26.12.1 执行。默认编译器版本 5.26，Web 输出 VDOM；工程开启 Vapor，原生编译后续验证。原生或完整 HBuilderX CLI 如需其捆绑运行时，应使用固定 SDK 的 Docker 镜像，不在宿主另装旧 Node。移动模块说明和入口见 [apps/mobile](../apps/mobile/README.md)。
 
 浏览器回归需要 PATH 中可运行的 agent-browser 和 Chrome。本机已具备，验证脚本不自动下载浏览器或安装工具。
 
@@ -84,6 +84,22 @@ verify-smoke 与 verify-demo 都先执行 check-fast，再以已通过类型检�
 完整档 verify-demo 还包含 96 个视觉组合与 24 张完整产品截图基线，详细报告写入 reports/manus-ui。旧首页卡片和动画样本不再属于当前验收；基线检查只读，不提供失败后自动覆盖操作，调整视觉规格需要先审阅差异，再明确更新对应基线及清单。
 
 本项目严格类型检查与只读参考的 TS 诊断分开记录；参考代码的诊断不表示本项目通过了上游全量检查。已知限制和实际证据见 [验证记录](verification.md)。
+
+## UI 迭代
+
+执行 [UI 迭代闭环](testing.md#ui-迭代闭环) 时，先复用已确认的目标和设计规则，记录本轮组件族、状态、参考版本及验收条件，再修改实际 owner。默认代表流程与跨设备状态检查可直接运行：
+
+```sh
+make verify-ui
+# 明确本轮证据目录时，路径相对于 reports/，不要重复加 reports 前缀。
+make verify-ui UI_REPORT=ui-iteration/my-cycle/browser.json
+```
+
+该入口先执行 check-fast 和可复用构建，再串行运行 assistant-ui、ui-states、motion。它覆盖对话到成果修订的代表流程、导航面层、手机/平板状态与弹层生命周期；不是全量验收，也不自动调用外部参考。默认按 UTC 时间建立 reports/ui-iteration/<时间>/browser.json，截图归档到同目录 browser/screenshots，重复归档同名报告会拒绝覆盖。根据变化增补所属专项，映射见 [验证策略](testing.md#ui-迭代闭环)。
+
+打开报告列出的截图逐项复核，把视觉判断与其范围写入同目录 report.md；机器报告的 visual_review 保持 pending，不由脚本自封已审阅。记录参考实机/源码证据、前后变化和剩余差异。动效有变化时另外采集关键帧或录屏。冻结基线比较仍使用 `make verify-targeted SUITES=visual VISUAL_SCOPE=conversation`（全局视觉规格用 full）；失败先查看差异，不自动覆盖 tests/visual/baseline。
+
+本机通用技能可显式调用 `$ui-iteration`；技能仅承载方法，项目事实、命令和验证 owner 仍在仓库。只有文档/测试变化且构建输入未变时可复用 dist；直接运行 `scripts/verify_targeted.py` 前先确认构建摘要有效。
 
 ## 文档维护与失败处理
 

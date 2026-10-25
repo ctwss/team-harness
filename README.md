@@ -4,9 +4,9 @@ status: implemented
 ---
 # Team Harness
 
-面向团队协作的 Agent 工作台：组织不同 Agent 作为 Bot，在指定机器上完成任务，审阅设计与实施成果，并展示或分享。
+以统一助手为入口的多 Agent 工作空间：直接提出目标，按需查看分工与执行过程，在同一对话中预览、修改和交付成果。
 
-当前交付为两端静态 Web 演示。视觉以本地 4173 Manus Studio 实机与源码为最终参考，并复用其本地 logo、首页插画和推广卡素材：系统 UI 字体、40px 窗口栏 + 48px 内容标题栏、240px 侧栏（折叠 68px）、768px 首页舞台、2×2 主卡片和 22px Composer；保留 Team Harness 品牌与业务能力，配置集中在自定义。后台运行真实 DSH 的 React、Cordis、动态 Modules、Renderer、Slots 和 store；手机由启用 Vapor 的 uni-app x 工程编译，当前 Web 输出为 VDOM。全部业务由共享浏览器 mock 模型提供，没有业务后端、模型、SSH 或基础设施接入。
+当前交付为两端静态 Web 演示。交互参照本地 Manus 固定版本源码，采用统一助手首页、按需展开的协作过程和独立成果预览：系统 UI 字体、40px 窗口栏 + 48px 内容标题栏、240px 侧栏（折叠 68px）、768px 主内容和 22px Composer；保留 Team Harness 品牌与业务能力，本轮配置与长期能力管理分别可达。后台运行真实 DSH 的 React、Cordis、动态 Modules、Renderer、Slots 和 store；手机由启用 Vapor 的 uni-app x 工程编译，当前 Web 输出为 VDOM。全部业务由共享浏览器 mock 模型提供，没有业务后端、模型、SSH 或基础设施接入。
 
 ## 打开演示
 
@@ -31,7 +31,7 @@ make verify-smoke
 make verify-demo
 ```
 
-构建依赖固定只读的本地 DSH 检出、Node 24、后台依赖和现有 HBuilderX。当前后台复用既有依赖缓存，未修改参考仓库。完整前置条件和独立安装说明见 [开发指南](docs/development.md)。
+构建依赖固定只读的本地 DSH 检出、宿主 Node 工具链、后台依赖和现有 HBuilderX；版本要求和独立安装说明见 [开发指南](docs/development.md)。当前后台复用既有依赖缓存，未修改参考仓库。
 
 生成目录为 dist/desktop 和 dist/mobile；两者均包含本地资源和第三方许可，可复制整个 dist 到普通静态服务器运行，无需 Node 应用服务器、API Key 或后端。当前预览使用 Python 标准库静态服务。源码构建仍需参考检出；最终运行不需要。
 

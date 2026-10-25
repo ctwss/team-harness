@@ -4,11 +4,15 @@ status: implemented
 ---
 # 共享 mock 业务模型
 
-model.ts 是两端唯一业务实现，experience.ts 提供跨端动作类型、待处理计数和只读文件样例，i18n.ts 拥有类型化简体中文文案。后台由 Cordis 提供服务，移动 App 持有相同模型；UI store 只保存选择、草稿、搜索和面板状态。icons.ts 是统一 SVG 路径的唯一来源，保留业务 IconName，桌面内联渲染，手机生成深浅主题与语义颜色资源；Team Harness 标识独立维护。常规图标采用 Lucide（ISC）；项目符号从参考 SVG 按 18→24 坐标归一化，源路径、SHA-256 与私有演示许可记录在 visual/asset-sources.json，不声明其公开再分发权。visual/design.json 拥有系统 UI 字体栈、Manus 灰阶主题和动画规格，visual.css 由 scripts/build_visual_assets.mjs 生成；首页使用 home-art.ts 驱动构建、设计和文件夹分层插画；客户端副本不可手改。typing.ts 管理本地 lottie-web 三点加载播放器。web-ui.ts 隔离 Web 视口、焦点与缓存路由适配，不表示这些 DOM 能力已通过原生 UTS 验证。
+model.ts 是两端唯一业务实现，experience.ts 提供跨端动作类型、待处理计数和只读文件样例，i18n.ts 拥有类型化简体中文文案。后台由 Cordis 提供服务，移动 App 持有相同模型；UI store 只保存选择、草稿、搜索和面板状态。icons.ts 是统一 SVG 路径的唯一来源，保留业务 IconName，桌面内联渲染，手机生成深浅主题与语义颜色资源；Team Harness 标识独立维护。常规图标采用 Lucide（ISC）；项目符号从参考 SVG 按 18→24 坐标归一化，源路径、SHA-256 与私有演示许可记录在 visual/asset-sources.json，不声明其公开再分发权。visual/design.json 拥有系统 UI 字体栈、Manus 灰阶主题和动画规格，visual.css 由 scripts/build_visual_assets.mjs 生成；首页起步示例由 assistant-home.ts 共享，home-art.ts 保留固定版本参考插画适配；客户端副本不可手改。typing.ts 管理本地 lottie-web 三点加载播放器。web-ui.ts 隔离 Web 视口、焦点与缓存路由适配，不表示这些 DOM 能力已通过原生 UTS 验证。
+
+artifacts/presentation.ts 为双端成果库提供文档摘要投影，完整预览与版本数据不受封面影响。conversation/presentation.ts 将已完成过程命名为“执行详情”，客户端分别呈现完成状态与执行耗时。
+
+浅色表面保留现有页面底色；`hover`、`pressed` 和 `control-border` 区分轻量控件的交互层，`surface` 用于白色浮层，`menu-shadow`、`dialog-shadow` 与 `dialog-mask` 统一两端悬浮层的层次；深色使用同名语义，不复用浅色透明黑值。
 
 ## 操作和状态
 
-DemoModel 提供异步 create、converse、queue、removeQueued、sendQueuedNow、stop、retry、followup、approve、bot、machine、connectionFailure、addConnection、prepareRuntime、control、feedback、revise、deploy、message、share、revoke、theme、reset。输入非空且最长 2000 字符；创建任务要求 Bot 已启用、机器已连接且存在匹配并已准备的运行时。相同内容、Bot 与机器的活跃任务重复创建返回同一身份。会话模式 auto／agent／chat 只影响本地 mock 的任务规划和成果生成；运行中的 Bot 请求写入可选的 queuedTurns，当前任务终止后按顺序转为 followup，立即发送会停止当前任务并重排队列。
+DemoModel 提供异步 create、converse、answerQuestion、queue、removeQueued、sendQueuedNow、stop、retry、followup、approve、bot、machine、connectionFailure、addConnection、prepareRuntime、control、feedback、revise、deploy、message、share、revoke、theme、reset。输入非空且最长 2000 字符；创建任务要求 Bot 已启用、机器已连接且存在匹配并已准备的运行时。相同内容、Bot 与机器的活跃任务重复创建返回同一身份。会话模式 auto／agent／chat 只影响本地 mock 的任务规划和成果生成；运行中的 Bot 请求写入可选的 queuedTurns，当前任务终止后按顺序转为 followup，立即发送会停止当前任务，并以会话最新轮次和最近可用成果继续；原子消费继续校验队列身份、会话和输入。自动发送失败会持久暂停该会话的队列，其他会话继续执行；恢复执行条件后可显式重发。排队与普通发送使用同一协调者路由，并在入队前展开引用中的修改要求和校验总长度。队列 prompt 保存实际执行文本，可选 draft 保存可编辑的原输入，编辑回草稿不会重复展开引用请求；旧项缺少 draft 时按原 prompt 恢复。
 
 正常轮次按时间戳约 8 秒完成，也可失败或停止；仅明确要求审核的成果进入审核队列，旧成果的已审核记录继续保留；软件开发阶段完成显示已准备好。首次失败场景确定在中间步骤失败，重试递增 attempt 后成功。结果按 task/attempt 固定身份去重，审核不修改已创建的分享快照。历史讨论通过 taskId 保留关联；主输入框的 @Bot 进入同一 mock 回复流程，不触发真实 Agent 调用。
 
@@ -38,11 +42,17 @@ artifacts/presentation.ts 为双端提供成果审核能力及开发工作区投
 
 ## AI 对话与本地附件
 
-conversation/presentation.ts 的 presentConversation 从任务父链与同会话的 Message 只读投影统一时间线、逐步回复，以及每轮有稳定 ID、schema 和来源的 contents：collaboration、activity、text、artifact、plugin、retry；旧轮成果保留，计划归属上下文面板，重试仅属于当前轮。taskActivity 只呈现本轮实际发生的创建、运行、接管、停止、失败与完成事件，不把调度器内部四个时间刻度伪装成计划；产生成果的完成回合保留紧凑执行摘要和耗时，presentChatTurn 同时给出该回合的固定来源与至多三项后续建议，客户端仅展示最近成果回合的来源，建议只供填入草稿。model.ts 的 conversationWork 保存可选目标、计划修订版和待办：演示规则根据较复杂请求生成，简单问答不生成目标、计划或成果卡片；后续同一链的请求可修订计划，成果完成后对应待办完成。目标可暂存与继续；这只改变目标展示状态，不暂停底层演示调度。双端读取同一份本地状态，旧 schema 1 数据缺少该字段时为预置对话补上示例目标，其余会话保持无计划，不重置原任务和成果。每轮用户消息仍为 Task.prompt，后续消息通过 parentTaskId 接续前文；Task.answer 由同一 mock 定时器逐步显示，停止和失败保留当前内容，重试清空后重新生成。文本附件摘录与元数据留在当前浏览器，文件面板聚合会话附件；插件面板是前端演示视图，通过 reference 意图把固定成果引用及建议加入输入框，用户决定是否发送。这里没有真实模型、插件运行时或 DSH Backend Session，也不表示模型执行了输入指令。
+conversation/presentation.ts 的 presentConversation 从任务父链与同会话的 Message 只读投影统一时间线、逐步回复，以及每轮有稳定 ID、schema 和来源的 contents：collaboration、activity、text、artifact、plugin、retry；旧轮成果保留，计划归属上下文面板，重试仅属于当前轮。taskActivity 只呈现本轮实际发生的创建、运行、接管、停止、失败与完成事件，不把调度器内部四个时间刻度伪装成计划；产生成果的完成回合保留紧凑执行摘要和耗时，presentChatTurn 同时给出该回合的固定来源与记录提供的后续建议，客户端仅展示最近成果回合的来源，建议只供填入草稿。model.ts 的 conversationWork 保存可选目标、计划修订版和待办：演示规则根据较复杂请求生成，简单问答不生成目标、计划或成果卡片；后续同一链的请求可修订计划，成果完成后对应待办完成。目标可暂存与继续；这只改变目标展示状态，不暂停底层演示调度。双端读取同一份本地状态，旧 schema 1 数据缺少该字段时为预置对话补上示例目标，其余会话保持无计划，不重置原任务和成果。每轮用户消息仍为 Task.prompt，后续消息通过 parentTaskId 接续前文；Task.answer 由同一 mock 定时器逐步显示，停止和失败保留当前内容，重试清空后重新生成。文本附件摘录与元数据留在当前浏览器，文件面板聚合会话附件；插件面板是前端演示视图，通过 reference 意图把固定成果引用及建议加入输入框，用户决定是否发送。这里没有真实模型、插件运行时或 DSH Backend Session，也不表示模型执行了输入指令。
 
-附件最多 5 个、单个 20 MB，支持 TXT、Markdown、CSV、JSON、日志、图片和 PDF；文本最多读入 4000 字，图片和 PDF 只保存名称、大小和类型，不识别内容。附件信息及文本摘录与对应 Task 在当前浏览器保存，原始文件、图片字节和对象 URL 不进入持久化。browser/files.ts 的 readChatFilesPartial 逐文件读取与校验，保留有效文件并返回每个失败文件的名称、原因和原始 File 句柄；readChatFiles 仍为严格整批接口，供模型边界测试使用。重复文件去重，未发送附件属于 UI 草稿。正文不执行原始 HTML 或脚本，安全 HTTP(S)/mailto 绝对链接可由用户打开。桌面复用 DSH MarkdownText，移动 Web 使用 markdown.ts 的 CommonMark/GFM 纯数据树，引用链接收集嵌套定义并采用首个同名定义；移动图片仅显示替代文字，桌面保留 DSH 的标准 Markdown 图片行为。两端复用相同读取、校验和回复规则；浏览器复制适配在 web-ui.ts，兼容局域网 HTTP 的本地选择复制，并在不可用时提供明确提示。
+附件最多 5 个、单个 20 MB，支持 TXT、Markdown、CSV、JSON、日志、图片和 PDF；文本最多读入 4000 字，图片和 PDF 只保存名称、大小和类型，不识别内容。附件信息及文本摘录与对应 Task 在当前浏览器保存，原始文件、图片字节和对象 URL 不进入持久化。browser/files.ts 的 readChatFilesPartial 逐文件读取与校验，保留有效文件并返回每个失败文件的名称、原因和原始 File 句柄；readChatFiles 仍为严格整批接口，供模型边界测试使用。重复文件去重，未发送附件属于 UI 草稿。正文不执行原始 HTML 或脚本，安全 HTTP(S)/mailto 绝对链接可由用户打开。桌面对话使用 react-markdown 的 CommonMark/GFM 与数学渲染，并通过公开 DSH CodeBlock 保留代码高亮、复制和列宽；文档预览继续使用 DSH MarkdownText。移动 Web 使用 markdown.ts 的 CommonMark/GFM 纯数据树，引用链接收集嵌套定义并采用首个同名定义；对话中的远程图片仅显示替代文字，附件沿现有预览入口打开。两端复用相同读取、校验和回复规则；浏览器复制适配在 web-ui.ts，兼容局域网 HTTP 的本地选择复制，并在不可用时提供明确提示。
 
 conversationKey 将同一任务父链映射到稳定的草稿作用域，未开始的对话使用 `new`；草稿与未发送附件由客户端各自保存，切换会话时不带入另一会话，重置演示数据时清空。conversation-panels.ts 定义平台无关的对话贡献数据及可撤销注册表，surfaces 指定 inline/panel，actions 仅允许携带固定资源的 reference 意图；每个 resolver 抛错时返回 notice，其他贡献仍可呈现。注册表统一拥有 resolve 与失败诊断；失败按插件与轮次保留在所属注册表的内存中，不受其他注册表的解析或卸载影响，可由 getFailure(pluginId, taskId) 取得原始原因；控制台只记录错误码及插件/轮次 ID，同一持续失败不重复刷屏。异常正文不进入展示、持久化或控制台；对应轮次恢复或贡献卸载后清理诊断。示例审阅贡献只生成展示文字、固定资源引用和可插入的草稿建议，不运行插件动作。桌面 Cordis 插件注册该贡献，移动端在 App 作用域注册同一贡献并各自渲染。
+
+## 消息内回答与工具工作区
+
+Task.question 是 schema 1 的可选记录，包含稳定问题身份、单选或多选选项、可选自由文本及已提交答案。当前 mock 仅在请求明确包含“先确认”“先询问”或“让我选择”时生成提问；包含“多选”或“自由回答”可体验对应样例。等待回答时调度器不推进、不生成成果，刷新保留等待；answerQuestion 校验选项和最长 1000 字的文本，相同回答重放不重复恢复，不同回答、旧身份及已停止问题被拒绝。提交后记录 executionStartedAt 恢复执行，不改变原始消息时间；机器接管与问题等待独立，停止终止提问，重试创建新身份。
+
+conversation/tool-detail.ts 只在当前会话与当前尝试的实际 workTrace 中解析工具记录，详情显示单条工具的状态、本轮关联材料与成果；不存在的输出不会生成模拟终端日志。conversationResources 聚合会话上传材料与成果版本家族，客户端复用原附件阅读器和固定版本引用，搜索与分类只改变视图。conversationActionOptions 拥有顶栏和侧栏共用的动作定义，操作限定目标会话，不改变当前草稿。已完成协作贡献默认收拢；待选择、待审核、运行或失败贡献仍默认可见，技术记录按需展开。
 
 ## 固定引用与发送
 
@@ -52,13 +62,13 @@ conversation/context.ts 拥有 ContextReference、view/reference/submit 意图�
 
 当前 mock 用确定性规则区分引用问答和修改：带引用的解释、讨论只生成回复；明确修改绑定一个成果，支持开发元素修改并创建 previousArtifactId 版本链。历史成果可查看和讨论，过期或已通过版本的修改被拒绝。没有真实模型意图识别或跨服务并发保证。
 
-添加内容来源只从现有 conversationList/recentConversations 与 visibleArtifacts 投影选择；任务来源复用 continueFromHistory，成果来源生成 fixedArtifactReference，不复制或改写原对象。formatMarkdown 提供确定性的 Markdown 选区扩展，格式后返回新的选区，且不会突破 2000 字上限。browser/composers.ts 拥有草稿快照、引用加入、条件消费、失败恢复、新任务分支草稿和读取校验；forkComposer 取最近四轮的用户输入与助手回复摘要，保留末轮附件、固定引用和连接器选择。提交成功仅移除仍与提交一致的文字、附件、引用；后续新编辑保留。失败快照与新草稿并存，恢复合并时超出输入或附件上限会报错并保留两份内容。双端沿各自原 UI owner 保存会话草稿，分别持久化到 team-harness.composers.desktop.v1 和 team-harness.composers.mobile.v1；这些键只存文本、附件元数据/有界摘录、连接器 ID 与引用，不存原始文件或预览展开状态。存储失败提示用户保留输入，重置清除草稿。artifacts/view-state.ts 只定义按固定成果保存的页面、模式、设备、选区和按元素隔离的未提交批注等轻量状态；切换选区保留各自草稿，异步保存仅消费对应元素且内容仍相同的草稿。显式查看来源切回实际页面，由 browser/artifact-focus.ts 在挂载后滚动并短暂高亮原元素；调用端在来源或组件变化时释放定位资源。当前只在客户端内存恢复，不持久化活页面或 iframe。
+添加内容来源只从现有 conversationList/recentConversations 与 visibleArtifacts 投影选择；任务来源复用 continueFromHistory；同会话成果生成 fixedArtifactReference，其他会话成果由 addArtifactSource 导入带标题和版本的 Markdown 摘要附件，最多 4000 字，沿用上传附件的数量、大小及持久化边界，不改写来源成果。跨会话历史中的引用转成可读文字，不携带旧作用域操作。browser/chat-editor.ts 拥有双端 Web 共用的 Tiptap/ProseMirror 编辑器，使用 Markdown 扩展统一解析和序列化，事务过滤校验 2000 字上限；React/Vue 包装只负责生命周期、焦点和事件。格式工具条随真实非空选区浮动出现，快捷键直接操作结构化选区；定位跟随滚动与可视窗口，卸载释放 DOM、监听和待处理帧，手机按钮保持 44px。链接在原生模态对话框中编辑；原生输入法组合期间不提交。普通批注与逐处修改要求仍为纯文本字段。composer-suggestion.ts 通过 ProseMirror 事务映射记录建议插入范围，再次选择同一建议只选中其原插入位置，命中范围的编辑使该身份失效。browser/composers.ts 拥有草稿快照、引用加入、条件消费、失败恢复、新任务分支草稿和读取校验；forkComposer 取最近四轮的用户输入与助手回复摘要，保留末轮附件和连接器选择；引用名称与摘要进入历史文字，不把原会话的固定引用绑定到新会话。提交成功仅移除仍与提交一致的文字、附件、引用；后续新编辑保留。失败快照与新草稿并存，恢复合并时超出输入或附件上限会报错并保留两份内容。双端沿各自原 UI owner 保存会话草稿，分别持久化到 team-harness.composers.desktop.v1 和 team-harness.composers.mobile.v1；这些键只存文本、附件元数据/有界摘录、连接器 ID 与引用，不存原始文件或预览展开状态。存储失败提示用户保留输入，重置清除草稿。artifacts/view-state.ts 只定义按固定成果保存的页面、模式、设备、选区和按元素隔离的未提交批注等轻量状态；切换选区保留各自草稿，异步保存仅消费对应元素且内容仍相同的草稿。显式查看来源切回实际页面，由 browser/artifact-focus.ts 在挂载后滚动并短暂高亮原元素；调用端在来源或组件变化时释放定位资源。当前只在客户端内存恢复，不持久化活页面或 iframe。
 
 scripts/test_context.ts 覆盖引用校验、固定版本修改、重复请求、旧版与跨会话拒绝、读取和分享、内容顺序、草稿条件消费及失败合并；scripts/verify_context.py 通过现有浏览器入口验证双端实际操作。模型运行时不导入 browser/composers 或展示投影。
 
 ## 边界与检查
 
-首页使用 `home-art.ts` 的三类分层插画、13 条可逆轨道和 Manus 推广卡素材；构建校验每个参考资源的 SHA-256 并复制到双端静态产物。设计变量维护编辑器静态/聚焦边框、柔和阴影和菜单阴影。
+参考资源保留 `home-art.ts` 的分层插画和 Manus 推广卡素材，当前统一助手首页以目标输入与共享起步示例组织；构建校验每个参考资源的 SHA-256 并复制到双端静态产物。设计变量维护编辑器静态/聚焦边框、柔和阴影和菜单阴影。
 
 远程机器、Agent、应用、存储、队列和发布全部模拟；不需要真实凭据、API Key、网络业务接口或其他进程。没有多用户数据库、锁或事务，当前重复处理不构成生产并发证明。
 
@@ -69,6 +79,8 @@ node scripts/test_model.mjs
 在项目根目录执行，测试使用本项目后台工具链中的 esbuild，不安装测试服务。前端行为另由 scripts/verify_demo.py 验证，范围见 [验证策略](../../docs/testing.md)。
 
 ## 成果与导航投影
+
+`mock/work-trace.ts` 根据现有 Task 调度器的阶段生成成果任务的公开过程，不启动工具或第二套执行循环；`conversation/work-trace.ts` 统一投影逐组状态和默认可见内容，双端只持有用户展开选择。完成且最终回答就绪时默认折叠，主动展开的选择不被完成事件覆盖；等待、中断和失败保留最后活动，未完成的工具不会被标为成功。重试更换过程身份，并清除上一轮结构化回答、建议和结果门禁；旧 schema 1 可省略过程与结果类型。相关模型检查见 `scripts/test_work_trace.ts`，双端浏览器回归见 `scripts/verify_work_trace.py`。
 
 Task.output 与 Artifact.kind 为可选的 document/website 标记，reviewRequired 为可选审核要求；未标记审核要求的历史成果不自动进入待审核。规划与成果判断独立，简单输入和分析讨论不因为回复完成而生成成果。共享读取器校验新增字段并保留旧数据，分享快照携带这些可选标记。turn-navigation.ts 提供纯文本轮次摘要和固定间距窗口计算；web-ui.ts 的 followChatTranscript 统一拥有尾部跟随、navigateToTurn、refresh、当前轮次通知与 dispose，不将阅读位置写入业务快照。
 
@@ -126,3 +138,30 @@ fixture的 `deliverable.key` 只在生成时区分成果版本族；落盘继续
 `artifactSources` 从成果快照的有效固定引用投影交付来源，旧成果缺少引用快照时读取生成任务，核对实际成果、版本及会话，不从标题或文档文字推测链接。客户端的来源返回栈仅保存当前阅读链，返回后复用原阅读位置，关闭预览清空。`conversationFileOrigin` 定位当前分支实际保存附件的消息；`addStoredAttachment` 复用既有附件限额，保留文本与引用草稿。文件原图与摘录的可用边界保持不变。
 
 `browser/scrollport.ts` 统一识别正文与目录实际使用的 Web 滚动祖先；`browser/conversation-outline.ts` 仅拥有展开列表的尺寸、列表内部定位、外部关闭及 Escape 焦点恢复，调用方负责卸载。它不改变正文跟随与历史定位的权威。
+
+`conversation/text-stream.ts` 只拥有正文显示进度，传输正文与业务状态继续由模型拥有；活动内容按帧追赶，终止后补齐尾部，历史与减少动态效果即时显示，重试按 attempt 隔离并保护 UTF-16 字符边界。`conversation/markdown-stream.ts` 提供稳定顶层块和保守的流式尾部补全，复制与导出仍读取原文；`conversation/delivery.ts` 集中判断运行结束与最终回答，两者同时满足且展示补尾完成后默认收束过程。`browser/process-motion.ts` 以 Motion 管理过程高度与透明度，动画期间与阅读控制器协调跟随，显式上滑或展开选择优先，观察器和动画随组件释放。`browser/chat-motion.ts` 仅观察新增 Web 内容并管理入场动画的释放，`visual/visual.css` 拥有对话等待、流式末端、工具忙碌及折叠节奏；已有历史不重播，减少动态偏好即时取消动画。`taskActivity` 投影统一进展标题，`workspace-navigation` 统一精简入口；这些展示适配不拥有执行状态。
+
+`capabilities.ts` 拥有能力分类、汇总、成员配置校验、环境状态投影与明确应用名称的本地建议；UI 会话缓存不写回业务快照。`configureBot` 只保存角色、职责和兼容的默认环境，失败不写入，历史执行记录保持原样。运行时缺失的持久化读取继续使用既有错误语义。
+
+依赖分发缺失的许可文件及固定版本来源见 [本地许可副本](licenses/README.md)。
+
+settings.ts 统一双端设置的栏目分组、图标、能力入口和可检索的具体选项；不持有业务或 UI store。browser/settings-navigation.ts 仅实现 Web 的设置项定位与同根子页过渡，前进／返回使用 8px、250ms 位移，减少动态时跳过，取消与卸载由调用端清理。能力草稿和返回位置继续由 CapabilitySession 保存。
+
+## 历史窗口与阅读恢复
+
+`conversation/history.ts` 将完整时间线投影为最多 60 个顶层条目的本地历史窗口；协作分组作为原子条目，成员定位落到所属窗口。初始展示最近内容，用户通过“加载更早的消息 / 加载后续消息”每次移动 20 个条目；完整目录和轮次摘要保持可用。当前 mock 仍持有全部数据，此机制限制正文挂载量，不代表远程历史 API 或动态高度虚拟列表。
+
+`web-ui.ts` 的既有滚动控制器独占跟随、窗口提交、锚点恢复与来源定位。目录或固定成果来源指向未挂载轮次时，先等待 React 提交或 Vue nextTick，再展开协作容器并滚动。窗口变更保留可见轮次的偏移，历史重挂载不重播入场动画；阅读历史期间新轮次保持当前窗口，回到最新后重新加载尾部并跟随。返回同一消息链恢复最近阅读窗口和偏移；刷新、重置清除，最多缓存 100 个消息链位置。
+
+`conversation/disclosure.ts` 在内存中按轮次与 attempt 的 delivery key 保留手动过程、步骤分组选择，最多 1000 个记录；被窗口卸载后重挂恢复，刷新和演示重置清除。业务执行状态仍属于原模型，历史窗口不取消运行。
+
+`settings.ts` 拥有有限设置视图、父级关系和搜索目标；端内宿主只协调弹窗、焦点与能力会话缓存。`artifacts/workspace.ts` 统一固定成果的内容类型、阅读/比较/审核模式、版本导航及允许操作；执行仍由现有命令验证，未知或不可用操作不会触发审核。两端的审核面板在模式切换时保持挂载，未提交草稿由既有 owner 保留。
+
+conversation/markdown-resources.ts 定义正文内部地址：attachment: 加编码文件 ID，以及 artifact: 加编码成果 ID 与 ?version=N。解析只匹配调用方提供的当前消息附件和固定版本引用；缺失、无效或版本不符时显示文字，不查全局最新版本。mock/replies.ts 在附件摘要和问答引用中输出这些地址。markdown.ts 默认保留有限用户 Markdown，AI/文档按需启用公式；远程图片与原始 HTML 均不执行。browser/message-collapse.ts 由消息组件挂载并释放，按实际行高的 12 倍测量、维护过渡高度与裁切内容的键盘顺序；browser/code-highlight.ts 为移动 Web 按需载入受支持语法，库生成的转义 HTML 以外不进入 v-html。移动代码块生成期间保持源码连续显示，当前块稳定后再加载高亮，避免逐帧重新解析。
+
+`browser/question-drafts.ts` 只管理客户端回答草稿与同页提交锁，按包含 attempt 的问题身份隔离，成功或结束后清理；业务恢复、幂等与校验仍由 DemoModel.answerQuestion 拥有。`browser/file-library.ts` 为卸载后的会话文件列表保留查询、类型与展开状态（最多 80 个视图）；不写入业务快照。`browser/download.ts` 从固定生成成果导出 Markdown，批量导出使用 UTF-8、CRC32、中央目录的 ZIP 存储格式；不从摘要重建上传原件。
+
+WorkTrace 工具记录可追加类型匹配的 `output` 和明确的材料／成果资源身份。入口校验类型、内容上限及资源集合；查询仅关联当前可见会话对应轮次的资源。旧记录缺少字段时继续可读，详情说明缺失输出，不把整轮成果推断为每次工具的结果。mock 只产生明确标识的模拟读取、构建与预览记录。
+
+
+公共 Web 浮层的定位策略由 `browser/floating.ts` 拥有，供桌面 Menu、移动平板 Select 和编辑器选区工具栏使用；打开期间自动观察锚点与内容，关闭、断点改变和卸载时释放。手机 Select 保留底部面板。`visual/design.json` 是动效数值的权威来源，生成器输出 CSS 变量，`visual/motion.ts` 向 JS 提供同源参数。`browser/layout-lock.ts` 只把组内动效接到现有 transcript 阅读锁，不拥有滚动状态；整轮收束仍由 process-motion 管理。失败工具即使处于较早组也保持默认可见，完整历史继续由展开入口访问。
