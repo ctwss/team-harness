@@ -1,95 +1,23 @@
-import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react'
-import { text as t } from '../../../../../packages/demo/i18n'
-import { composerShortcut } from '../../../../../packages/demo/web-ui'
-import { formatMarkdown,type MarkdownFormat } from '../../../../../packages/demo/browser/composers'
-export interface ChatEditorHandle {
-  focus: () => void
-  format: (kind:MarkdownFormat) => void
-}
-interface ChatEditorProps {
-  draft: string
-  followup: boolean
-  placeholder?: string
-  onDraft: (value: string) => void
-  onFiles: (files: File[]) => void
-  onSubmit: () => void
-  onContext: () => void
-  onQueue?: () => void
-}
-export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
-  function ChatEditor(
-    { draft, followup, placeholder, onDraft, onFiles, onSubmit, onContext, onQueue },
-    ref,
-  ) {
-    const editor = useRef<HTMLTextAreaElement>(null)
-    const composing = useRef(false)
-    const applyFormat=(kind:MarkdownFormat)=>{
-      const node=editor.current
-      if(!node)return
-      const result=formatMarkdown(draft,node.selectionStart,node.selectionEnd,kind)
-      onDraft(result.value)
-      requestAnimationFrame(()=>{node.focus();node.setSelectionRange(result.start,result.end)})
-    }
-    useImperativeHandle(
-      ref,
-      () => ({ focus: () => editor.current?.focus(), format: applyFormat }),
-      [draft,onDraft],
-    )
-    useLayoutEffect(() => {
-      const node = editor.current
-      if (node) {
-        const minimum = 44
-        node.style.height = minimum + 'px'
-        node.style.height =
-          Math.min(180, Math.max(minimum, node.scrollHeight)) + 'px'
-      }
-    }, [draft, followup])
-    return (
-      <textarea
-        ref={editor}
-        aria-label={t('title')}
-        placeholder={placeholder ?? t('conversationPrompt')}
-        value={draft}
-        maxLength={2000}
-        onChange={(event) => onDraft(event.target.value)}
-        onCompositionStart={() => {
-          composing.current = true
-        }}
-        onCompositionEnd={() => {
-          composing.current = false
-        }}
-        onBlur={() => {
-          composing.current = false
-        }}
-        onPaste={(event) => {
-          if (event.clipboardData.files.length) {
-            event.preventDefault()
-            onFiles(Array.from(event.clipboardData.files))
-          }
-        }}
-        onKeyDown={(event) => {
-          if((event.ctrlKey||event.metaKey)&&!event.shiftKey&&['b','i','k'].includes(event.key.toLocaleLowerCase())){
-            event.preventDefault()
-            applyFormat(event.key.toLocaleLowerCase()==='b'?'bold':event.key.toLocaleLowerCase()==='i'?'italic':'link')
-            return
-          }
-          if(onQueue&&(event.ctrlKey||event.metaKey)&&!event.shiftKey&&event.key==='Enter'){
-            event.preventDefault()
-            onQueue()
-            return
-          }
-          const action = composerShortcut(
-            event.nativeEvent,
-            draft,
-            composing.current,
-          )
-          if (action) {
-            event.preventDefault()
-            if (action === 'context') onContext()
-            else onSubmit()
-          }
-        }}
-      />
-    )
-  },
-)
+import {forwardRef,useImperativeHandle,useLayoutEffect,useRef} from 'react'
+import {text as t} from '../../../../../packages/demo/i18n'
+import {composerShortcut} from '../../../../../packages/demo/web-ui'
+import {mountChatEditor} from '../../../../../packages/demo/browser/chat-editor'
+import type {MarkdownFormat} from '../../../../../packages/demo/browser/composers'
+export interface ChatEditorHandle {focus:()=>void;format:(kind:MarkdownFormat)=>void}
+interface ChatEditorProps {draft:string;maxLength?:number;followup:boolean;placeholder?:string;onDraft:(value:string)=>void;onFiles:(files:File[])=>void;onSubmit:()=>void;onContext:()=>void;onQueue?:()=>void}
+export const ChatEditor=forwardRef<ChatEditorHandle,ChatEditorProps>(function ChatEditor(props,ref){
+ const host=useRef<HTMLDivElement>(null),controller=useRef<ReturnType<typeof mountChatEditor>>()
+ const latest=useRef(props)
+ useLayoutEffect(()=>{latest.current=props},[props])
+ const options=()=>({primary:true,maxLength:latest.current.maxLength,draft:latest.current.draft,label:t('title'),placeholder:latest.current.placeholder??t('conversationPrompt'),onDraft:(value:string)=>latest.current.onDraft(value),onFiles:(files:File[])=>latest.current.onFiles(files),onKeyDown:(event:KeyboardEvent,draft:string)=>{
+  const callbacks=latest.current
+  if(callbacks.onQueue&&(event.ctrlKey||event.metaKey)&&!event.shiftKey&&event.key==='Enter'){event.preventDefault();callbacks.onQueue();return true}
+  const action=composerShortcut(event,draft,false)
+  if(!action)return false
+  event.preventDefault();if(action==='context')callbacks.onContext();else callbacks.onSubmit();return true
+ }})
+ useLayoutEffect(()=>{if(!host.current)return;controller.current=mountChatEditor(host.current,options());return()=>controller.current?.dispose()},[])
+ useLayoutEffect(()=>controller.current?.update(options()),[props])
+ useImperativeHandle(ref,()=>({focus:()=>controller.current?.focus(),format:kind=>controller.current?.format(kind)}),[])
+ return <div ref={host} className="th-chat-editor" data-compact={props.followup}/>
+})

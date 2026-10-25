@@ -1,21 +1,19 @@
 import {useState,type Ref} from 'react'
 import {Button,Menu,Modal} from '@deepseek-ai/dsh-client-ui-primitives'
-import type {AppConnection} from '../../../../../packages/demo/connectors'
 import type {Artifact} from '../../../../../packages/demo/model'
 import type {ConversationSummary} from '../../../../../packages/demo/workspace-navigation'
-import type {MarkdownFormat} from '../../../../../packages/demo/browser/composers'
-import {enabledConnections} from '../../../../../packages/demo/connectors'
 import {text as t} from '../../../../../packages/demo/i18n'
 import {Icon} from '../../ui/Icon'
 import css from './Composer.module.css'
 
-export function ComposerAddMenu({triggerRef,onAttach,onConnectors,onRecentTask,onRecentArtifact,onContext}:{
+export function ComposerAddMenu({triggerRef,onAttach,onRecentTask,onRecentArtifact,home,onBuild,onChat}:{
   triggerRef?:Ref<HTMLButtonElement>
   onAttach:()=>void
-  onConnectors:()=>void
   onRecentTask:()=>void
   onRecentArtifact:()=>void
-  onContext:()=>void
+  home:boolean
+  onBuild:()=>void
+  onChat:()=>void
 }){
   const [open,setOpen]=useState(false)
   const close=()=>setOpen(false)
@@ -30,66 +28,22 @@ export function ComposerAddMenu({triggerRef,onAttach,onConnectors,onRecentTask,o
     listClassName={css.composerAddMenu}
     anchor={<Button ref={triggerRef} className={css.footerRoundButton} aria-label={t('addContext')} title={t('addContext')} aria-haspopup="menu" aria-expanded={open} onClick={()=>setOpen(value=>!value)}><Icon name="plus" size={18}/></Button>}
   >
-    <div className={css.menuIntro} role="presentation"><strong>{t('addContext')}</strong><span>{t('composerAddHint')}</span></div>
     <button type="button" role="menuitem" aria-label={t('attachFile')} className={css.menuRow} onClick={()=>{close();onAttach()}}>
-      <span className={css.menuRowIcon}><Icon name="paperclip" size={17}/></span>
-      <span className={css.menuRowCopy}><strong>{t('attachFile')}</strong><small>{t('composerFileHint')}</small></span>
+      <span className={css.menuRowIcon}><Icon name="paperclip" size={16}/></span>
+      <span className={css.menuRowLabel}>{t('attachFile')}</span>
     </button>
-    <button type="button" role="menuitem" aria-label={t('connectorChoose')} className={css.menuRow} onClick={()=>{close();requestAnimationFrame(onConnectors)}}>
-      <span className={css.menuRowIcon}><Icon name="cable" size={17}/></span>
-      <span className={css.menuRowCopy}><strong>{t('connectorChoose')}</strong><small>{t('composerConnectorHint')}</small></span>
-    </button>
+    <hr className={css.menuDivider} role="separator"/>
     <button type="button" role="menuitem" aria-label={t('recentTasks')} className={css.menuRow} onClick={()=>{close();requestAnimationFrame(onRecentTask)}}>
-      <span className={css.menuRowIcon}><Icon name="tasks" size={17}/></span>
-      <span className={css.menuRowCopy}><strong>{t('recentTasks')}</strong><small>{t('referenceTaskHint')}</small></span>
+      <span className={css.menuRowIcon}><Icon name="tasks" size={16}/></span>
+      <span className={css.menuRowLabel}>{t('recentTasks')}</span>
+      <span className={css.menuRowTrailing} data-menu-chevron="true" aria-hidden="true"><Icon name="chevron" size={14}/></span>
     </button>
     <button type="button" role="menuitem" aria-label={t('recentArtifacts')} className={css.menuRow} onClick={()=>{close();requestAnimationFrame(onRecentArtifact)}}>
-      <span className={css.menuRowIcon}><Icon name="artifacts" size={17}/></span>
-      <span className={css.menuRowCopy}><strong>{t('recentArtifacts')}</strong><small>{t('referenceArtifactHint')}</small></span>
+      <span className={css.menuRowIcon}><Icon name="artifacts" size={16}/></span>
+      <span className={css.menuRowLabel}>{t('recentArtifacts')}</span>
+      <span className={css.menuRowTrailing} data-menu-chevron="true" aria-hidden="true"><Icon name="chevron" size={14}/></span>
     </button>
-    <button type="button" role="menuitem" aria-label={t('inputSettings')} className={css.menuRow} onClick={()=>{close();onContext()}}>
-      <span className={css.menuRowIcon}><Icon name="sliders" size={17}/></span>
-      <span className={css.menuRowCopy}><strong>{t('inputSettings')}</strong><small>{t('composerSettingsHint')}</small></span>
-    </button>
-    <div className={css.menuFoot} role="presentation">{t('composerDropFiles')} · {t('composerFileHint')}</div>
-  </Menu>
-}
-
-export function ConnectorMenu({triggerRef,connections,selected,onChange,onManage}:{
-  triggerRef?:Ref<HTMLButtonElement>
-  connections:AppConnection[]
-  selected:string[]
-  onChange:(ids:string[])=>void
-  onManage:()=>void
-}){
-  const [open,setOpen]=useState(false),[query,setQuery]=useState('')
-  const active=enabledConnections(connections,selected).map(item=>item.id)
-  const selectedSet=new Set(active)
-  const visibleConnections=connections.filter(item=>item.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
-  const toggle=(id:string)=>onChange(selectedSet.has(id)?active.filter(item=>item!==id):[...active,id])
-  return <Menu
-    open={open}
-    onClose={()=>setOpen(false)}
-    portal
-    side="top"
-    align="start"
-    autoFocus
-    listClassName={css.connectorMenu}
-    className={css.menuAnchor}
-    anchor={<Button ref={triggerRef} className={css.footerRoundButton} aria-label={t('connectorChoose')} title={t('connectorChoose')} aria-haspopup="menu" aria-expanded={open} onClick={()=>{if(!open)setQuery('');setOpen(value=>!value)}}><Icon name="cable" size={16}/>{active.length>0&&<span className={css.toolBadge}>{active.length}</span>}</Button>}
-  >
-    <div className={css.connectorMenuHead} role="presentation"><strong>{t('connectorSelection')}</strong><span>{active.length} / {connections.length}</span></div>
-    {connections.length>0&&<label className={css.connectorMenuSearch}><Icon name="search" size={14}/><input type="search" aria-label={t('connectorSearchLabel')} placeholder={t('connectorSearchLabel')} value={query} onChange={event=>setQuery(event.target.value)}/></label>}
-    {connections.length?<div className={css.connectorMenuList}>
-      {visibleConnections.map(connection=><button type="button" role="menuitem" key={connection.id} aria-pressed={selectedSet.has(connection.id)} className={css.connectorMenuRow} onClick={()=>toggle(connection.id)}>
-        <span className={css.connectorMenuMark}>{connection.name.slice(0,1).toUpperCase()}</span>
-        <span className={css.connectorMenuCopy}><strong>{connection.name}</strong><small>{t(selectedSet.has(connection.id)?'connectorSelected':'connectorNotSelected')}</small></span>
-        <span className={css.connectorMenuCheck} data-selected={selectedSet.has(connection.id)}><Icon name={selectedSet.has(connection.id)?'check':'plus'} size={14}/></span>
-      </button>)}
-    </div>:<div className={css.connectorMenuEmpty}><Icon name="cable" size={24}/><span>{t('connectorNoConnections')}</span><small>{t('connectorSelectionHint')}</small></div>}
-    {connections.length>0&&!visibleConnections.length&&<div className={css.connectorMenuEmpty}><span>{t('connectorSearchEmpty')}</span></div>}
-    <div className={css.connectorMenuDivider} role="separator"/>
-    <button type="button" role="menuitem" aria-label={t('connectorManage')} className={css.connectorMenuManage} onClick={()=>{setOpen(false);onManage()}}><Icon name="plus" size={15}/><span>{t('connectorManage')}</span></button>
+    {home&&<><hr className={css.menuDivider} role="separator"/><button type="button" role="menuitem" className={css.menuRow} data-testid="build-trigger" aria-label={t('buildTypeChoose')} onClick={()=>{close();requestAnimationFrame(onBuild)}}><span className={css.menuRowIcon}><Icon name="sparkles" size={16}/></span><span className={css.menuRowLabel}>{t('buildTypeChoose')}</span></button><button type="button" role="menuitem" className={css.menuRow} onClick={()=>{close();requestAnimationFrame(onChat)}}><span className={css.menuRowIcon}><Icon name="activity" size={16}/></span><span className={css.menuRowLabel}>{t('chatMode')}</span></button></>}
   </Menu>
 }
 
@@ -114,15 +68,4 @@ export function ComposerSourceDialog({kind,tasks,artifacts,onClose,onTask,onArti
       {kind==='artifacts'&&!visibleArtifacts.length&&<div className={css.sourceEmpty}>{t('noRecentArtifacts')}</div>}
     </div>
   </Modal>
-}
-
-export function ComposerFormatMenu({onFormat}:{onFormat:(kind:MarkdownFormat)=>void}){
-  const [open,setOpen]=useState(false)
-  const items:[MarkdownFormat,string,string][]=[['bold',t('bold'),'Ctrl+B'],['italic',t('italic'),'Ctrl+I'],['inlineCode',t('inlineCode'),'`'],['link',t('link'),'Ctrl+K'],['bulletList',t('bulletList'),'']]
-  return <Menu open={open} onClose={()=>setOpen(false)} portal side="top" align="start" autoFocus listClassName={css.connectorMenu} className={css.menuAnchor} anchor={<Button className={css.footerRoundButton} aria-label={t('format')} title={t('format')} aria-haspopup="menu" aria-expanded={open} onClick={()=>setOpen(value=>!value)}><Icon name="type" size={16}/></Button>}>
-    <div className={css.connectorMenuHead} role="presentation"><strong>{t('format')}</strong></div>
-    <div className={css.formatMenuList}>{items.map(([id,label,shortcut])=><button type="button" role="menuitem" key={id} aria-label={label} className={css.formatMenuRow} onClick={()=>{setOpen(false);onFormat(id)}}><span>{label}</span>{shortcut&&<kbd>{shortcut}</kbd>}</button>)}</div>
-    <div className={css.connectorMenuDivider} role="separator"/>
-    <div className={css.menuFoot} role="presentation">{t('formatHint')}</div>
-  </Menu>
 }

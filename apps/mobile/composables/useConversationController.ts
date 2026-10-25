@@ -1,4 +1,7 @@
-import {consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,continueFromHistory,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
+import {waitingForAnswer} from '../../../packages/demo/conversation/question'
+import {useQuestionDraft} from './useQuestionDraft'
+import {mobileQuestionDrafts} from '../model'
+import {consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,addArtifactSource,continueFromHistory,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
 import {type ContextReference} from '../../../packages/demo/conversation/context'
 import {computed,onMounted,onUnmounted,ref,shallowRef,triggerRef,watch,type Ref} from 'vue'
 import type {Snapshot,Task,DemoModel,QueuedTurn,ConversationMode} from '../../../packages/demo/model'
@@ -30,10 +33,15 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  watch(composerScope,key=>restore(mobileComposer(key)),{immediate:true,flush:'sync'})
  watch([draft,attachments,connectorIds,references,failed],()=>{if(!restoring)saveMobileComposer(composerScope.value,{draft:draft.value,attachments:attachments.value,connectorIds:connectorIds.value,references:references.value,failed:failed.value})},{flush:'sync'})
  function addReference(reference:ContextReference,prompt?:string){const next=addComposerReference(mobileComposer(composerScope.value),reference,prompt);saveMobileComposer(composerScope.value,next);restore(next)}
- function reuseHistory(task:Task){void run(async()=>{const next=continueFromHistory(mobileComposer(composerScope.value),task);saveMobileComposer(composerScope.value,next);restore(next);model().notify(text('historyAdded'))})}
+ function reuseHistory(task:Task){void run(async()=>{const next=continueFromHistory(mobileComposer(composerScope.value),task,composerScope.value);saveMobileComposer(composerScope.value,next);restore(next);model().notify(text('historyAdded'))})}
+ function sourceArtifact(artifact:Snapshot['artifacts'][number],sourceScope:string){const next=addArtifactSource(mobileComposer(composerScope.value),artifact,sourceScope,composerScope.value);saveMobileComposer(composerScope.value,next);restore(next)}
  function recover(){void run(async()=>{const next=restoreSubmission(mobileComposer(composerScope.value));saveMobileComposer(composerScope.value,next);restore(next)})}
  const queued=computed<QueuedTurn[]>(()=>(data.value.queuedTurns??[]).filter(item=>item.scope===composerScope.value))
  const currentTask=computed(()=>scope.value?conversationTask(data.value,scope.value):undefined)
+ const question=computed(()=>currentTask.value&&waitingForAnswer(currentTask.value)?currentTask.value.question:undefined)
+ const answerDraft=useQuestionDraft(()=>question.value)
+ const editorDraft=computed({get:()=>question.value?answerDraft.value.note:draft.value,set:value=>{if(question.value)mobileQuestionDrafts.set(question.value,{note:value});else draft.value=value}})
+ const canAnswer=computed(()=>!!answerDraft.value.selected.length||!!answerDraft.value.note.trim())
  const currentInfo=computed(()=>scope.value?conversationInfo(data.value,scope.value):undefined)
  const conversation=computed(()=>scope.value&&currentInfo.value?presentConversation(data.value,scope.value,panels.value):undefined)
  const routing=computed(()=>conversationComposer(data.value,scope.value,draft.value,selectedBot.value,selectedMachine.value))
@@ -45,6 +53,7 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  const work=computed(()=>conversation.value?.work),goal=computed(()=>work.value?.goal),files=computed(()=>conversation.value?.files??[])
  async function submit(fail=false){
   if(sending.value||scope.value&&!conversation.value)return
+  if(question.value&&currentTask.value){const q=question.value,task=currentTask.value;const ok=await mobileQuestionDrafts.submit(q,(selected,note)=>run(()=>model().answerQuestion(task.id,q.id,selected,note)));if(ok)requestAnimationFrame(()=>document.getElementById('question-'+q.id)?.focus({preventScroll:true}));return}
   sending.value=true
   const submittedScope=composerScope.value,submittedId=scope.value
   const submitted=submissionSnapshot({...mobileComposer(submittedScope),connectorIds:activeConnectorIds.value}),bot=botId.value,machine=machineId.value
@@ -68,8 +77,8 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  function stop(){const task=currentTask.value;if(task)void run(()=>model().stop(task.id))}
  function removeQueued(id:string){void run(()=>model().removeQueued(id))}
  function sendQueuedNow(id:string){void run(()=>model().sendQueuedNow(id))}
- function editQueued(item:QueuedTurn){const next={draft:item.prompt,attachments:item.attachments,connectorIds:item.connectorIds,references:item.references??[]};saveMobileComposer(composerScope.value,next);restore(next);void run(()=>model().removeQueued(item.id))}
+ function editQueued(item:QueuedTurn){const next={draft:item.draft??item.prompt,attachments:item.attachments,connectorIds:item.connectorIds,references:item.references??[]};saveMobileComposer(composerScope.value,next);restore(next);void run(()=>model().removeQueued(item.id))}
  let queueWatch=false
  watch([()=>data.value.revision,()=>queued.value.length],()=>{if(!scope.value)return;if(queued.value.length){queueWatch=true;return}if(!queueWatch)return;const latest=latestTask(data.value.tasks.filter(task=>conversationScope(data.value,task.id)===composerScope.value));queueWatch=false;if(latest&&latest.id!==scope.value)navigate(latest.id)})
- return {queued,removeQueued,sendQueuedNow,editQueued,draft,attachments,connectorIds,references,failed,addReference,reuseHistory,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
+ return {queued,removeQueued,sendQueuedNow,editQueued,draft:editorDraft,question,canAnswer,answerSubmitting:computed(()=>answerDraft.value.submitting),attachments,connectorIds,references,failed,addReference,sourceArtifact,reuseHistory,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
 }

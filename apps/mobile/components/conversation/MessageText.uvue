@@ -1,9 +1,16 @@
-<template><view class="message-text"><text :class="{'collapsed':long&&!expanded}">{{text}}</text><button role="button" tabindex="0" @keydown="activateWebButton" v-if="long" :aria-expanded="expanded" @click="expanded=!expanded">{{t(expanded?'collapseMessage':'expandMessage')}}</button></view></template>
+<template><view :id="id" class="th-message-text" data-message-expanded="false"><view class="th-message-viewport" :id="id+'-content'"><view class="th-message-content" data-message-content><MarkdownNodes :nodes="nodes" :resources="resources" :user="true" @resource="emit('resource',$event)"/></view></view><button class="th-message-toggle" role="button" tabindex="0" data-message-toggle data-chat-disclosure aria-expanded="false" :aria-controls="id+'-content'" @keydown="activateWebButton"><span class="expand-label">{{t('expandMessage')}}</span><span class="collapse-label">{{t('collapseMessage')}}</span></button></view></template>
 <script setup>
+import {computed,getCurrentInstance,onMounted,onUnmounted} from 'vue'
 import {activateWebButton} from '../../../../packages/demo/web-ui'
-import {ref,computed} from 'vue'
+import {markdownDocument} from '../../../../packages/demo/markdown'
+import {observeMessageCollapse} from '../../../../packages/demo/browser/message-collapse'
+import type {MarkdownResource,MarkdownResources} from '../../../../packages/demo/conversation/markdown-resources'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{text:string}>(),expanded=ref(false)
-const long=computed(()=>props.text.length>600||props.text.split('\n').length>12)
+import MarkdownNodes from '../web/MarkdownNodes.vue'
+import '../../../../packages/demo/visual/message-content.css'
+const props=defineProps<{text:string;resources?:MarkdownResources}>(),emit=defineEmits<{resource:[value:MarkdownResource]}>()
+const id='message-text-'+getCurrentInstance()!.uid,nodes=computed(()=>markdownDocument(props.text))
+let release:undefined|(()=>void)
+onMounted(()=>{const root=document.getElementById(id);if(root)release=observeMessageCollapse(root)})
+onUnmounted(()=>release?.())
 </script>
-<style scoped>.message-text>text{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/25px var(--th-font);color:var(--text)}.collapsed{max-height:240px;overflow:hidden}.message-text>button{display:block;min-height:44px;padding:8px 0;margin:0;border:0;background:transparent;color:var(--secondary);font:12px/20px var(--th-font);text-align:left}</style>

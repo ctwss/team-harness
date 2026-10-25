@@ -2,8 +2,16 @@ import type {Artifact,Snapshot,Task} from '../model'
 import {isCurrentArtifact,developmentDecisionTask} from './queries'
 import {stageLabel} from '../development'
 import type {Word} from '../i18n'
+import {plainSummary} from '../turn-navigation'
 
 export function artifactKind(artifact:Artifact):'document'|'website' {return artifact.kind??(artifact.development||artifact.presentation?'website':'document')}
+/** Readable cover copy for the library, independent of the full document preview. */
+export function artifactLibrarySummary(artifact:Artifact):string {
+ const lines=artifact.content.replace(/```[\s\S]*?(?:```|$)/g,'').split('\n').map(line=>line.trim()).filter(line=>line&&!/^#{1,6}\s|^[-*_]{3,}$/.test(line))
+ const prose=lines.filter(line=>!line.startsWith('|')).map(line=>line.replace(/^(?:[-*+]\s+|\d+[.)]\s+)/,''))
+ const table=lines.filter(line=>line.startsWith('|')&&!/^\|?[\s:|-]+\|$/.test(line)).map(line=>line.split('|').map(cell=>cell.trim()).filter(Boolean).join(' · '))
+ return plainSummary(prose.length?prose.join(' '):table.join('；'))
+}
 export const artifactStatusLabel=(artifact:Artifact):Word=>artifact.development?stageLabel(artifact.development.stage):artifact.approved?'approved':artifact.reviewRequired?'succeeded':'chatSettled'
 
 /** UI capabilities describe a fixed revision; commands still validate in DemoModel. */

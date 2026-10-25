@@ -1,4 +1,5 @@
 :root {
+  --th-chrome-height: 40px;
   --dsw-font-family: var(--th-font);
   --ds-transition-duration: var(--th-duration);
   --ds-ease-in-out: var(--th-ease);
@@ -13,11 +14,11 @@
   --dsw-alias-bg-layer-2: var(--surface);
   --dsw-alias-bg-layer-3: var(--surface3);
   --dsw-alias-bg-layer-4: var(--surface3);
-  --dsw-alias-bg-mask-1: #0006;
+  --dsw-alias-bg-mask-1: var(--dialog-mask);
   --dsw-alias-bg-module-platform: var(--side);
   --dsw-alias-border-l1: var(--line);
   --dsw-alias-border-l2: var(--line);
-  --dsw-alias-border-l3: var(--line);
+  --dsw-alias-border-l3: var(--control-border);
   --dsw-alias-border-l4: var(--line);
   --dsw-alias-border-l2-darkmode-thin: var(--line);
   --dsw-alias-label-primary: var(--text);
@@ -30,22 +31,22 @@
   --dsw-alias-label-error: var(--error);
   --dsw-alias-brand-primary: var(--accent);
   --dsw-alias-button-primary-fill: var(--accent);
-  --dsw-alias-button-primary-hover: var(--muted);
+  --dsw-alias-button-primary-hover: color-mix(in srgb, var(--accent) 88%, var(--main));
   --dsw-alias-button-primary-label: var(--on-accent);
   --dsw-alias-button-primary-border: transparent;
   --dsw-alias-button-ghost-fill: transparent;
   --dsw-alias-button-ghost-label: var(--text);
   --dsw-alias-button-ghost-border: transparent;
-  --dsw-alias-button-ghost-hover: var(--surface2);
+  --dsw-alias-button-ghost-hover: var(--hover);
   --dsw-alias-button-ghost-active-fill: var(--surface3);
   --dsw-alias-button-ghost-active-border: var(--line);
-  --dsw-alias-button-outline-fill: var(--surface);
+  --dsw-alias-button-outline-fill: transparent;
   --dsw-alias-button-outline-label: var(--text);
-  --dsw-alias-button-outline-border: var(--line);
-  --dsw-alias-button-outline-hover: var(--surface2);
+  --dsw-alias-button-outline-border: var(--control-border);
+  --dsw-alias-button-outline-hover: var(--hover);
   --dsw-alias-button-tool-bar-fill: transparent;
-  --dsw-alias-button-tool-bar-hover: var(--surface2);
-  --dsw-alias-interactive-bg-hover: var(--surface2);
+  --dsw-alias-button-tool-bar-hover: var(--hover);
+  --dsw-alias-interactive-bg-hover: var(--hover);
   --dsw-alias-interactive-bg-active: var(--surface3);
   --dsw-alias-interactive-bg-hover-danger: #e04a4a18;
   --dsw-alias-switch-thumb: #fff;
@@ -73,11 +74,11 @@
   --dsw-alias-scrollbar-bg-l2: var(--line);
   --dsw-alias-scrollbar-hover-l2: var(--muted);
   --dsw-hovercard-bg: var(--surface);
-  --dsw-mask-blur: 4px;
+  --dsw-mask-blur: blur(4px);
   --dsw-menu-backdrop-filter: none;
-  --dsw-elevation-panel: var(--shadow);
-  --dsw-elevation-prominent: 0 12px 60px #0003;
-  --dsw-elevation-soft: 0 2px 8px #0001;
+  --dsw-elevation-panel: var(--dialog-shadow);
+  --dsw-elevation-prominent: var(--dialog-shadow);
+  --dsw-elevation-soft: var(--menu-shadow);
   --dsw-elevation-stroke-color: var(--line);
   --dsw-focus-ring-color: var(--focus);
   --dsw-focus-ring-width: 2px;
@@ -234,4 +235,3 @@ img {
     scroll-behavior: auto !important;
   }
 }
-

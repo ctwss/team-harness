@@ -19,6 +19,16 @@
 .composer textarea::placeholder {
   color: var(--disabled);
 }
+.composerContext {
+  max-height: min(280px, 16dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+/* Context and the draft share short windows; keep room to read the conversation. */
+.composer:has(.composerContext > :not([hidden])) {
+  --th-composer-editor-limit: max(50px, calc(40dvh - 110px));
+}
 .composerFooter {
   display: flex;
   align-items: center;
@@ -166,92 +176,66 @@
   background: var(--surface2);
   border-radius: 8px;
 }
-.references{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0;padding:0;max-height:240px;overflow:auto}.references>li{min-width:0;max-width:100%;background:var(--surface2);border-radius:8px;overflow:hidden}.referenceRow{display:flex;align-items:center;min-width:0;max-width:100%}.reference{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:7px 9px;color:var(--secondary);font:12px/20px var(--th-font);text-align:left;background:none;border:0}.reference>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.referenceRemove,.referenceToggle{flex:none;padding:6px;min-width:28px;background:none;border:0}.referenceSummary{padding:8px 12px;border-top:1px solid var(--line);font:12px/20px var(--th-font);color:var(--secondary)}.referenceSummary p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.referenceSummary button{display:flex;align-items:center;gap:6px;margin-top:6px;padding:2px 0;font-size:12px}.composer>.references{margin:12px 16px 0}.recovery{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:12px/20px var(--th-font);color:var(--muted);margin:8px 16px 0}
+.composerContext>[data-testid=context-references]{margin:12px 16px 0}.recovery{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:12px/20px var(--th-font);color:var(--muted);margin:8px 16px 0}
 
-.changeRequest{padding:6px 10px 10px}.changeRequest>small{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.changeRequest textarea{box-sizing:border-box;width:100%;min-width:180px;max-width:100%;min-height:52px;resize:vertical;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font:13px/20px var(--th-font)}.changeRequest p{white-space:pre-wrap;margin:4px 0;font-size:12px}
-.pendingHeading{width:100%;font-size:12px;color:var(--muted);padding:4px 0}
 
-.configurationRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.configurationRow>span{color:var(--secondary)}.connectorBadge{display:flex!important;align-items:center;gap:4px!important;padding:2px 6px!important;min-height:28px!important;font-size:11px!important;color:var(--secondary)!important;background:var(--surface2)!important}
 
-/* Manus home composer: floating context shelf above a 22px editor card. */
+
+
+/* Manus home composer: environment and project controls stay in the editor footer. */
 .composerShell{border-radius:22px}
 .composer{display:flex;flex-direction:column;gap:8px;padding:10px 0 8px;border-radius:22px;border-color:var(--composer-border)}
 .composer:focus-within{border-color:var(--composer-active);box-shadow:0 12px 32px #00000005}
-.composer textarea{padding:1px 16px 6px;height:44px;min-height:44px;font-size:15px;line-height:24px}
-.homeShell{display:flex;flex-direction:column;height:166px;padding-bottom:10px;border:0!important;background:transparent!important;box-shadow:none!important}
-.composerContext{position:relative;z-index:0;display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:2px;height:64px;padding:8px 10px 28px;margin:0;border-radius:22px 22px 0 0;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
-.contextChip{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:8px;color:var(--secondary);font-size:14px;line-height:20px;white-space:nowrap;min-width:0}
-.contextChip:hover{background:var(--surface3)}
-.contextChip>span{max-width:220px;overflow:hidden;text-overflow:ellipsis}
-.homeShell>.composer{position:relative;z-index:1;flex:none;height:112px;margin:-20px 0 0;border-radius:22px;background:var(--surface);box-shadow:var(--composer-shadow)}
+.composer textarea{padding:1px 16px 6px;height:44px;min-height:44px;font-size:14px;line-height:22px;color:var(--text)}
+.homeShell{display:flex;flex-direction:column;height:122px;padding-bottom:10px;border:0!important;background:transparent!important;box-shadow:none!important}
+.homeShell>.composer{position:relative;z-index:1;flex:none;height:112px;margin:0;border-radius:22px;background:var(--surface);box-shadow:var(--composer-shadow);width:min(768px,100%);box-sizing:border-box;align-self:center}
 .homeShell .composerFooter{padding:0 10px;min-height:32px;gap:8px}
 .homeShell .composerTools{gap:6px}
 .botTrigger{height:32px!important;padding:0 10px!important;border:1px solid var(--line)!important;border-radius:100px!important;font-size:13px!important;color:var(--text)!important;background:transparent!important;max-width:180px}
-.botTrigger:hover{background:var(--surface2)!important}
+.botTrigger:hover{background:var(--hover)!important}
 .roundTrigger{width:28px!important;min-width:28px!important;height:28px!important;border-color:var(--line)!important;background:transparent!important}
 .botPicker{display:flex;min-width:0;max-width:180px}
 .botPicker>span{display:flex;flex:1;min-width:0}.botPicker button{max-width:180px;min-width:0}
 .botPicker>button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .homeShell .connectorBadge{width:28px;min-width:28px!important;height:28px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important}
 .homeShell .sendButton{width:28px!important;height:28px!important}
-.homeShell .references{margin:4px 16px 0}
+.homeShell [data-testid=context-references]{margin:4px 16px 0}
 .homeShell .recovery{margin:4px 16px 0}
 .followupShell{border-radius:22px}
 .followupShell>.composer{margin:0;border-radius:22px}
 .followupShell .composerFooter{padding:4px 10px 10px}
-.homeShell:has([data-chat-attachments]){height:auto;min-height:166px}
-.homeShell>.composer:has([data-chat-attachments]){height:auto;min-height:112px}
+.homeShell:has(.composerContext > :not([hidden])){height:auto;min-height:122px}
+.homeShell>.composer:has(.composerContext > :not([hidden])){height:auto;min-height:112px}
 .homeShell>.composer:has([data-chat-attachments]) .composerFooter{padding-top:2px}
 
 /* Task follow-up keeps the same compact 115px Manus editor without the home context shelf. */
 .followupShell{width:100%;border:0!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important}
 .followupShell>.composer{display:flex;flex-direction:column;justify-content:space-between;min-height:115px;height:auto;margin:0;padding:10px 0 8px;border-radius:22px;background:var(--surface);border:1px solid var(--composer-border);box-shadow:var(--composer-shadow)}
 .followupShell>.composer:focus-within{border-color:var(--composer-active)}
-.followupShell textarea{padding:1px 16px 6px;font-size:15px;line-height:24px;min-height:44px}
+.followupShell textarea{padding:1px 16px 6px;font-size:14px;line-height:22px;min-height:44px;color:var(--text)}
 .followupShell .composerFooter{padding:0 10px;min-height:32px;gap:8px}
 
-/* Manus-style composer tools: direct files/connectors/settings, compact context and visible selections. */
+/* Manus composer: independent materials, connector and execution-environment menus. */
 .composerShell{position:relative}
 .composerTools{display:flex;align-items:center;gap:6px;min-width:0}
 .composerFooter>.composerTools:first-child{flex:1;overflow-x:auto;scrollbar-width:none}
 .composerFooter>.composerTools:first-child::-webkit-scrollbar{display:none}
 .menuAnchor{display:flex;flex:none}
 .footerRoundButton{position:relative;display:grid!important;place-items:center!important;width:28px!important;min-width:28px!important;height:28px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;background:transparent!important;color:var(--secondary)!important}
-.footerRoundButton:hover{background:var(--surface2)!important;color:var(--text)!important}
+.footerRoundButton:hover{background:var(--hover)!important;color:var(--text)!important}
 .toolBadge{position:absolute;top:-4px;right:-4px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--text);color:var(--main);font:600 9px/15px var(--th-font)}
-.environmentChip{display:flex!important;align-items:center;gap:5px!important;height:28px!important;min-height:28px!important;max-width:150px;padding:0 9px!important;border:1px solid var(--line)!important;border-radius:100px!important;background:transparent!important;color:var(--secondary)!important;font-size:12px!important;white-space:nowrap}
-.environmentChip:hover{background:var(--surface2)!important;color:var(--text)!important}
+.environmentChip{display:flex!important;align-items:center;gap:5px!important;height:28px!important;min-height:28px!important;max-width:150px;padding:0 9px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--secondary)!important;font-size:12px!important;white-space:nowrap}
+.environmentChip:hover{background:var(--hover)!important;color:var(--text)!important}
 .environmentChip>span{overflow:hidden;text-overflow:ellipsis}
-.composerAddMenu,.connectorMenu{width:300px;max-width:calc(100vw - 24px);padding:6px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:var(--menu-shadow)!important;color:var(--text)!important;font-size:13px!important}
-.connectorMenu{width:286px}
-.menuIntro{display:flex;flex-direction:column;gap:2px;padding:8px 9px 7px}
-.menuIntro strong{font-size:13px;line-height:18px;font-weight:600;color:var(--text)}
-.menuIntro span{font-size:11px;line-height:16px;color:var(--muted)}
-.menuRow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left}
-.menuRow:hover,.menuRow:focus-visible{background:var(--surface3)}
-.menuRowIcon{display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--secondary)}
-.menuRowCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
-.menuRowCopy strong{font-size:13px;line-height:18px;font-weight:500;color:var(--text)}
-.menuRowCopy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:16px;color:var(--muted)}
+.composerAddMenu{width:252px;max-width:calc(100vw - 24px);padding:5px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:var(--menu-shadow)!important;color:var(--text)!important;font-size:13px!important}
+/* Manus add-content menu: single-line rows, hairline groups, trailing glyph only for a further panel. */
+.menuRow{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:4px 8px;border:0;border-radius:7px;background:transparent;color:var(--text);text-align:left}
+.menuRow:hover,.menuRow:focus-visible{background:var(--hover)}
+.menuRowIcon{display:grid;place-items:center;width:18px;height:18px;flex:none;color:var(--secondary)}
+.menuRowLabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px;font-weight:450;color:var(--text)}
+.menuRowTrailing{display:grid;place-items:center;flex:none;color:var(--muted)}
+.menuDivider{height:1px;margin:4px 2px;border:0;background:var(--line)}
 .menuFoot{padding:8px 9px 4px;border-top:1px solid var(--line);margin-top:4px;font-size:11px;line-height:16px;color:var(--muted)}
-.connectorMenuHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 9px 7px;border-bottom:1px solid var(--line)}
-.connectorMenuHead strong{font-size:13px;line-height:18px;font-weight:600;color:var(--text)}
-.connectorMenuHead span{font-size:11px;line-height:16px;color:var(--muted)}
-.connectorMenuList{display:flex;flex-direction:column;gap:1px;max-height:230px;overflow:auto;padding:4px 0}
-.connectorMenuRow{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:5px 7px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left}
-.connectorMenuRow:hover,.connectorMenuRow:focus-visible{background:var(--surface3)}
-.connectorMenuMark{display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid var(--line);border-radius:7px;background:var(--surface2);font:600 11px/1 var(--th-font);color:var(--secondary)}
-.connectorMenuCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
-.connectorMenuCopy strong{font-size:13px;line-height:18px;font-weight:500}
-.connectorMenuCopy small{font-size:11px;line-height:16px;color:var(--muted)}
-.connectorMenuCheck{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:6px;color:var(--muted);background:var(--surface2)}
-.connectorMenuCheck[data-selected=true]{background:transparent;color:var(--success)}
-.connectorMenuEmpty{display:flex;flex-direction:column;align-items:center;gap:5px;padding:18px 12px;text-align:center;color:var(--muted)}
-.connectorMenuEmpty>span{font-size:12px;line-height:18px;color:var(--text)}
-.connectorMenuEmpty>small{max-width:220px;font-size:11px;line-height:16px}
-.connectorMenuDivider{height:1px;margin:4px 2px;background:var(--line)}
-.connectorMenuManage{display:flex;align-items:center;gap:7px;width:100%;min-height:38px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--secondary);text-align:left;font-size:12px;line-height:18px}
-.connectorMenuManage:hover{background:var(--surface3);color:var(--text)}
 .selectedConnectors{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 16px 0;overflow-x:auto;scrollbar-width:none}
 .selectedConnectors::-webkit-scrollbar{display:none}
 .selectedConnectorsLabel{flex:none;font-size:11px;line-height:18px;color:var(--muted)}
@@ -263,24 +247,29 @@
 .dropOverlayIcon{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--secondary);margin-bottom:4px}
 .dropOverlay strong{font-size:14px;line-height:20px;font-weight:500;color:var(--text)}
 .dropOverlay small{font-size:12px;line-height:18px;color:var(--muted)}
-.homeShell:has([data-testid=selected-connectors]){height:auto;min-height:166px}
-.homeShell>.composer:has([data-testid=selected-connectors]){height:auto;min-height:112px}
-.followupShell>.composer:has([data-testid=selected-connectors]){min-height:142px}
+
 .selectedConnectorChip[data-connected=false]{border-style:dashed;color:var(--muted)}
 .selectedConnectorChip[data-connected=false]>small{font-size:9px;line-height:16px;color:var(--muted);padding-left:1px}
 
 /* Running conversations keep queued check-ins visible without replacing the draft. */
-.queuedMessages{display:flex;flex-direction:column;margin:0 10px;padding:4px 0 7px;border-bottom:1px solid var(--line);max-height:210px;overflow:auto}
-.queuedHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 5px;color:var(--secondary);font-size:11px;line-height:16px}
-.queuedHeading strong{font-weight:500;color:var(--text)}.queuedHeading span{color:var(--muted)}
-.queuedRow{display:flex;align-items:flex-start;gap:8px;padding:5px 2px;min-width:0}
-.queuedCopy{flex:1;min-width:0}.queuedCopy p{display:-webkit-box;overflow:hidden;margin:0;color:var(--text);font-size:12px;line-height:18px;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.queuedCopy small{display:block;margin-top:1px;color:var(--muted);font-size:10px;line-height:14px}
-.queuedActions{display:flex;align-items:center;gap:2px;flex:none}.queuedActions button{height:26px!important;min-height:26px!important;padding:0 6px!important;border-radius:6px!important;font-size:11px!important;color:var(--secondary)!important}.queuedActions button:hover{background:var(--surface3)!important;color:var(--text)!important}
-.queuedActions .queuedIcon{display:grid!important;place-items:center!important;width:26px!important;min-width:26px!important;padding:0!important}
+.queuedMessages{margin:0 10px;padding:4px 0 7px;border-bottom:1px solid var(--line);overflow:visible}
+.queuePaused{display:flex;align-items:center;gap:20px;height:36px;padding:0 8px;border-radius:8px;box-sizing:border-box}
+.queuePausedReason{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:var(--th-font);font-size:14px;line-height:20px;font-weight:500;color:var(--text)}
+.queueResume{flex:none!important;height:28px!important;min-height:28px!important;padding:0!important;border:0!important;background:none!important;font-family:var(--th-font);font-size:14px!important;line-height:20px!important;font-weight:500!important;color:rgb(0,129,242)!important}
+.queuedList{overflow-y:auto;overflow-x:auto;max-height:144px}
+.queuedListPaused{max-height:108px}
+.queuedCompactRow{display:flex;flex-direction:row;align-items:center;gap:24px;height:36px;padding:0 4px;box-sizing:border-box;min-width:0;position:relative}
+.queueItem{display:block}.queueItem .queueMenu{position:static;margin:2px 4px 4px}
+.queuedPrompt{flex:1;min-width:0;border:0;padding:0;background:none;text-align:left;font-family:var(--th-font);font-size:14px;line-height:20px;font-weight:400;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.queuedActions{display:flex;align-items:center;gap:2px;flex:none;height:36px}.queuedActions button{height:28px!important;min-height:28px!important;padding:0 6px!important;border-radius:6px!important;font-size:12px!important;color:var(--secondary)!important}.queuedActions button:hover{background:var(--surface3)!important;color:var(--text)!important}
+.queueSend{white-space:nowrap}
+.queueMore{position:relative;display:flex;align-items:center}.queueMoreButton{display:flex!important;align-items:center!important;justify-content:center!important;width:28px!important;min-width:28px!important;padding:0!important}
+.queueMenu{position:absolute;right:0;top:31px;z-index:20;display:flex;flex-direction:column;min-width:150px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:var(--menu-shadow)}
+.queueMenu button{border:0;background:none;text-align:left;padding:7px 9px;border-radius:6px;font:14px/20px var(--th-font);color:var(--text);cursor:pointer}.queueMenu button:hover{background:var(--surface3)}
 .submitGroup{display:flex;align-items:center;gap:6px;flex:none}
-.stopButton{display:grid!important;place-items:center!important;width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;background:var(--surface3)!important;color:var(--text)!important}
-.stopButton:hover{background:var(--surface2)!important}
-.homeShell.homeLong{height:auto;min-height:166px}
+.stopButton{display:grid!important;place-items:center!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#1a1a19!important;color:#fff!important}:root[data-theme='dark'] .stopButton{background:#fffffff2!important;color:#000000d9!important}
+.stopButton:hover{opacity:.85}
+.homeShell.homeLong{height:auto;min-height:122px}
 .homeShell.homeLong>.composer{height:auto;min-height:112px}
 
 /* Existing task/artifact sources reuse the composer context dialog language. */
@@ -299,9 +288,101 @@
 .fileIssues ul{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}.fileIssues li{display:flex;gap:6px;min-width:0}.fileIssues li strong{max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.fileIssues li span{color:var(--muted);overflow-wrap:anywhere}
 .fileRetry{align-self:flex-start;height:26px;min-height:26px;padding:0 8px;font-size:11px}
 
-.connectorMenuSearch{display:flex;align-items:center;gap:6px;height:32px;margin:2px 0 4px;padding:0 8px;border:1px solid var(--line);border-radius:7px;color:var(--muted)}
-.connectorMenuSearch input{flex:1;min-width:0;height:30px;border:0;outline:0;background:transparent;color:var(--text);font:12px/18px var(--th-font)}
 
 .charCount{font:11px/18px var(--th-font);color:var(--muted);white-space:nowrap;margin-right:2px}
 
-.formatMenuList{display:flex;flex-direction:column;gap:1px;min-width:180px}.formatMenuRow{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:32px;padding:5px 8px;border:0;border-radius:7px;background:transparent;color:var(--text);font:13px/20px var(--th-font);text-align:left}.formatMenuRow:hover{background:var(--surface3)}.formatMenuRow kbd{font:11px/18px var(--th-font);color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+
+/* Build selector: source places the catalog (panel padding 16) and website panel (12) inline above the composer. */
+.buildTypeTrigger{display:flex;align-items:center;gap:5px;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--secondary);font-size:12px;white-space:nowrap;max-width:150px}
+.buildTypeTrigger:hover{background:var(--hover);color:var(--text)}
+.buildTypeTrigger>span{overflow:hidden;text-overflow:ellipsis}
+.buildTypeClear{display:grid!important;place-items:center;width:24px!important;min-width:24px!important;height:24px!important;padding:0!important;border:0!important;border-radius:50%;color:var(--muted)!important;background:transparent!important}
+.buildTypeClear:hover{background:var(--hover)!important;color:var(--text)!important}
+
+/* Catalog panel: rounded 24, padding 16, 2 columns (4 at a 560px container), 12/16 gaps. */
+.buildCatalog{display:flex;flex-direction:column;margin-bottom:12px;padding:16px;border-radius:24px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 1px 2px #0001,0 2px 4px #0001;max-height:calc(100dvh - 220px);overflow-y:auto;container-type:inline-size}
+.buildCatalogHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.buildCatalogTitle{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--text)}
+.buildCatalogClose{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--secondary)}
+.buildCatalogClose:hover{background:var(--hover)}
+.buildCatalogGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+@container (min-width:560px){.buildCatalogGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.buildCatalogItem{display:flex;min-width:0;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;border-radius:8px;background:transparent;text-align:center;color:var(--text)}
+.buildCatalogPreview{position:relative;display:flex;aspect-ratio:16/9;width:100%;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:var(--surface2);color:var(--secondary)}
+.buildCatalogPreview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.buildCatalogItem:hover .buildCatalogPreview{background:var(--surface3)}
+.buildCatalogLabel{display:flex;min-height:36px;flex-direction:column;align-items:center;font-size:14px;line-height:20px;color:var(--text)}
+
+/* Website feature panel: source default padding 12, header min-height 32, 177x100 cards, 112px idea cards. */
+.buildWebsite{display:flex;flex-direction:column;gap:12px;margin-bottom:8px;padding:12px 12px 24px;border-radius:24px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 1px 2px #0001,0 2px 4px #0001;max-height:calc(100dvh - 220px);overflow-y:auto;container-type:inline-size;width:min(768px,100%);box-sizing:border-box;align-self:center}
+.buildWebsiteHeader{display:flex;min-height:32px;width:100%;align-items:center;justify-content:space-between;gap:8px;padding-inline-start:12px}
+.buildWebsiteTitle{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;font-weight:500;color:var(--text)}
+.buildWebsiteActions{display:flex;align-items:center;gap:4px}
+.buildArrow{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--secondary)}
+.buildArrow:hover{background:var(--hover)}
+.buildArrow[data-disabled=true]{opacity:.4;cursor:not-allowed}
+.buildTemplateScroller{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.buildTemplateScroller::-webkit-scrollbar{display:none}
+.buildTemplateTrack{display:flex;width:max-content;gap:12px}
+.buildTemplateCard{position:relative;display:flex;width:177px;height:100px;flex:none;flex-direction:column;align-items:center;overflow:hidden;padding:0;border:0;border-radius:12px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
+.buildTemplateCard[data-selected=true]{border-color:transparent;box-shadow:inset 0 0 0 2px #2f6bff}
+.buildTemplateName{display:flex;height:36px;width:100%;flex:none;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:14px;line-height:20px}
+.buildTemplateCard[data-selected=true] .buildTemplateName{color:#2f6bff}
+.buildTemplatePreview{position:relative;display:block;margin-top:auto;height:64px;flex:none;width:100%;overflow:hidden}
+.buildMiniBrowser{position:absolute;left:50%;top:0;width:120px;height:82px;transform:translateX(-50%);overflow:hidden;border:1px solid var(--line);border-radius:6px 6px 0 0;background:var(--surface)}
+.buildMiniToolbar{display:flex;height:15px;align-items:center;gap:3px;padding:0 6px;border-bottom:1px solid var(--line)}
+.buildMiniDot{width:3px;height:3px;border-radius:50%}
+.buildMiniDot[data-tone=error]{background:#e05c5c}
+.buildMiniDot[data-tone=warning]{background:#e0a95c}
+.buildMiniDot[data-tone=success]{background:#5cbf7a}
+.buildMiniUrl{margin-inline-start:10px;height:3px;width:30px;border-radius:999px;background:var(--line)}
+.buildMiniBody{display:block;height:66px}
+.buildMiniBody[data-preview=ecommerce]{background:linear-gradient(180deg,var(--surface) 24%,#f3eee6 24%,#f3eee6 100%)}
+.buildMiniBody[data-preview=landing]{background:linear-gradient(180deg,#eef2ff 0 30%,var(--surface) 30% 100%)}
+.buildMiniBody[data-preview=dashboard]{background:linear-gradient(90deg,#f7f7f7 0 24%,var(--surface) 24% 100%)}
+.buildMiniBody[data-preview=profile]{background:linear-gradient(180deg,#f5f5f0 0 30%,var(--surface) 30% 100%)}
+.buildIdeasHeader{display:flex;min-height:32px;align-items:center;justify-content:space-between;gap:8px;padding-inline-start:12px;padding-top:4px}
+.buildIdeasGrid{display:grid;grid-template-columns:1fr;gap:12px}
+@container (min-width:640px){.buildIdeasGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.buildIdeaCard{display:flex;min-height:112px;width:100%;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:transparent;text-align:start}
+.buildIdeaCard:hover{background:var(--hover)}
+.buildIdeaIcon{display:flex;width:100%;align-items:center;color:var(--secondary)}
+.buildIdeaLabel{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:40px;overflow:hidden;font-size:14px;font-weight:400;line-height:20px;color:var(--secondary)}
+
+/* The source panels live in the composer region; keep the home shell open while one is mounted. */
+.homeShell:has([data-testid=build-catalog]),.homeShell:has([data-testid=build-website-panel]){height:auto;min-height:122px}
+
+.buildCatalogBadge{font-size:12px;line-height:16px;color:var(--muted)}
+.miniPreview{display:flex;height:66px;flex-direction:column;padding:5px 7px 0;width:100%;box-sizing:border-box}
+.miniEcommerceTitle{font-size:5px;line-height:7px;font-weight:500;color:var(--text);text-align:start}
+.miniProducts{display:flex;gap:3px;margin-top:4px}
+.miniProduct{display:flex;width:22px;height:28px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:2px;background:var(--surface2)}
+.miniProduct[data-active=true]{border-color:#2f6bff;background:#e8eeff}
+.miniProductIcon{display:block;width:8px;height:8px;border-radius:1px;background:var(--line)}
+.miniDot{display:block;width:4px;height:4px;border-radius:50%;background:#2f6bff}
+.miniLandingTitle{margin-top:8px;width:100%;text-align:center;font-size:5px;line-height:6px;font-weight:500;color:var(--text)}
+.miniCta{display:block;margin:4px auto 0;width:18px;height:6px;border-radius:2px;background:#2f6bff}
+.miniDashboardTitle{margin-top:5px;font-size:5px;line-height:7px;font-weight:500;color:var(--text);text-align:start}
+.miniBar{display:block;margin-top:2px;width:100%;height:3px;border-radius:999px;background:var(--line)}
+.miniPanel{display:block;margin-top:3px;width:100%;height:23px;border:1px dashed var(--line);border-radius:2px}
+.miniProfileTitle{margin:7px auto 0;text-align:center;font-size:5px;line-height:7px;font-weight:500;color:var(--text)}
+.miniRule{display:block;margin:2px auto 0;width:24px;height:1px;background:var(--text)}
+.miniPhotos{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.miniPhoto{display:block;width:27px;height:18px;background:var(--surface2)}
+.stopSquare{display:block;width:10px;height:10px;border-radius:2px;background:currentColor}
+.capabilitySuggestion{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--secondary)}.capabilitySuggestion>svg{flex:none;margin-top:3px}.capabilitySuggestion>span{flex:1;min-width:0}.capabilitySuggestion strong{display:block;font-weight:500;font-size:12px;line-height:20px;color:var(--text)}.capabilitySuggestion small{display:block;font-size:11px;line-height:19px;color:var(--muted);margin-top:2px}.capabilitySuggestion>button{flex:none;min-height:32px;font-size:11px!important;white-space:nowrap}
+
+.contextSummary{min-width:0;margin:2px 10px 4px}.contextSummary>summary,.queueDisclosure>summary{display:flex;align-items:center;gap:7px;min-height:32px;padding:4px 6px;border-radius:7px;list-style:none;color:var(--secondary);cursor:pointer;font:12px/20px var(--th-font)}
+.contextSummary>summary::-webkit-details-marker,.queueDisclosure>summary::-webkit-details-marker{display:none}.contextSummary>summary>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.contextSummary>summary>svg,.queueDisclosure>summary>svg{flex:none;transition:transform var(--th-duration-fast) var(--th-ease)}.contextSummary[open]>summary>svg:last-child,.queueDisclosure[open]>summary>svg{transform:rotate(180deg)}.contextSummary>summary:hover,.queueDisclosure>summary:hover{background:var(--hover)}
+.contextItems{min-width:0;padding:4px 0 6px}.contextItems [data-testid=context-references]{margin:4px 6px}.contextItems .selectedConnectors{padding:4px 6px;flex-wrap:wrap;overflow:visible}.queueDisclosure>summary{justify-content:space-between}
+@media(pointer:coarse){.contextSummary>summary,.queueDisclosure>summary,.menuRow{min-height:44px}.footerRoundButton,.buildTypeClear{width:44px!important;min-width:44px!important;height:44px!important}.buildTypeTrigger{min-height:44px}.connectorRemove{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.contextSummary>summary>svg,.queueDisclosure>summary>svg{transition:none}}
+
+.toolOptions{max-height:min(320px,50dvh);overflow-y:auto;overscroll-behavior:contain}.toolSearch{width:calc(100% - 8px);height:32px;margin:4px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface2);color:var(--text);font:13px var(--th-font)}.menuEmpty{margin:0;padding:16px 10px;color:var(--muted);font:13px/20px var(--th-font)}.connectionError{display:block;color:var(--error);font-size:11px;font-weight:400}.menuRow:disabled{opacity:.45;cursor:default}.menuRow:disabled:hover{background:transparent}.menuRow:focus-visible,.modeTag:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}.modeTag{display:inline-flex;align-items:center;gap:5px;flex:none;height:28px;padding:0 7px;border:0;border-radius:8px;background:var(--surface2);color:var(--secondary);font:12px/18px var(--th-font);white-space:nowrap}.modeTag:hover{background:var(--surface3)}
+
+.materialDialog{display:flex;flex-direction:column;max-height:85dvh;overflow:hidden}
+.materialDialog header,.materialDialog>p{flex:none}
+.materialDialog :global(.th-material-body){min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 4px;scrollbar-width:thin}
+
+.materialDialog{width:680px!important}
+.materialDialog :global(.th-material-body) p{font-size:15px;line-height:1.75;color:var(--text);margin:0 0 14px}

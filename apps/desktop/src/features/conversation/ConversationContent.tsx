@@ -1,3 +1,4 @@
+import {QuestionCard} from './QuestionCard'
 import type {ConversationIntent} from '../../../../../packages/demo/conversation/context'
 import type {ReactNode} from 'react'
 import {Button} from '@deepseek-ai/dsh-client-ui-primitives'
@@ -10,8 +11,9 @@ import {TaskResult} from '../artifacts/TaskResult'
 import {Icon} from '../../ui/Icon'
 import css from './Chat.module.css'
 
-export function ConversationContentView({item,onPlan,onRetry,onIntent,renderExtension}: {
+export function ConversationContentView({item,onPlan,onRetry,onIntent,onAnswer,renderExtension}: {
  item:ConversationContent
+ onAnswer:(questionId:string,selected:string[],note:string)=>Promise<boolean|undefined>
  onPlan:()=>void
  onRetry:(id:string)=>void
  onIntent:(intent:ConversationIntent)=>void
@@ -19,9 +21,10 @@ export function ConversationContentView({item,onPlan,onRetry,onIntent,renderExte
 }){
  let content:ReactNode
  switch(item.kind){
+   case 'question':content=<QuestionCard key={item.question.id} question={item.question} active={item.active} onAnswer={(selected,note)=>onAnswer(item.question.id,selected,note)}/>;break
    case 'data':content=<DataPreview data={item.data}/>;break
    case 'plan':content= <button key="plan" className={css.planLink} data-testid="conversation-plan" aria-label={t('workDetails')} onClick={onPlan}><Icon name="tasks" size={16}/><span><strong>{t('plan')} · v{item.plan.revision}</strong><small>{item.plan.summary}</small></span><span>{t('workDetails')}</span><Icon name="chevron" size={14}/></button>;break
-   case 'retry':content= <div key="retry" className={css.retry}>{item.failed&&<p>{t('failure')}</p>}<Button variant="outline" onClick={()=>onRetry(item.taskId)}>{t('retry')}</Button></div>;break
+   case 'retry':content= <div key="retry" className={css.retry}>{item.failed&&<p>{t('failure')}</p>}<Button data-testid="turn-retry" variant="outline" onClick={()=>onRetry(item.taskId)}>{t('retry')}</Button></div>;break
    case 'artifact':content= item.artifact.development?<DevelopmentCard key={item.artifact.id} artifact={item.artifact} current={item.current} decision={item.decision} onOpen={()=>onIntent({kind:'view',reference:item.reference})} onDevelop={command=>onIntent({kind:'submit',reference:item.reference,command})}/>:<TaskResult key={item.artifact.id} artifact={item.artifact} onOpen={()=>onIntent({kind:'view',reference:item.reference})}/>;break
    case 'plugin':content=renderExtension(item.view);break
    default:return null

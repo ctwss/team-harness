@@ -1,5 +1,7 @@
+import type {ToolSelection} from '../../../../packages/demo/conversation/tool-detail'
+import {readCapabilitySection,type CapabilitySection,type BotConfiguration} from '../../../../packages/demo/capabilities'
 import {developmentViewState,revealDevelopment,type DevelopmentViewState} from '../../../../packages/demo/artifacts/view-state'
-import {composerFor,consumeSubmission,restoreSubmission,addComposerReference,continueFromHistory,forkComposer,type ComposerDraft,type SubmittedDraft} from '../../../../packages/demo/browser/composers'
+import {composerFor,consumeSubmission,restoreSubmission,addComposerReference,addArtifactSource,continueFromHistory,forkComposer,type ComposerDraft,type SubmittedDraft} from '../../../../packages/demo/browser/composers'
 import {type ContextReference,type ConversationIntent} from '../../../../packages/demo/conversation/context'
 export {composerFor} from '../../../../packages/demo/browser/composers'
 import type {ConnectorInput} from '../../../../packages/demo/connectors'
@@ -16,13 +18,14 @@ import {text,type Word} from '../../../../packages/demo/i18n'
 interface DocumentSource {artifactId:string;range:{start:number;end:number};request:number}
 export interface ConversationExtensionProps {view:ConversationPanelView;onOpen:()=>void}
 export function createViewStore(initialComposers:Record<string,ComposerDraft>={}){
- return defineStore({init:()=>({resourceTrail:[] as {artifactId:string;}[],documentSource:undefined as DocumentSource|undefined,artifactViews:{} as Record<string,DevelopmentViewState>,composers:initialComposers,bot:'developer',machine:'workstation',mode:'auto' as ConversationMode,query:'',searchRequested:false,selected:'artifact-demo',selectedForTask:'',panelTaskId:'',contextOpen:false,workPanel:'details' as 'details'|'plan'|'files'|'plugin',preview:false,previewWidth:.55,nav:true,confirmation:null as 'reset'|'empty'|null}),
+ return defineStore({init:()=>({resourceTrail:[] as {artifactId:string;}[],documentSource:undefined as DocumentSource|undefined,artifactViews:{} as Record<string,DevelopmentViewState>,composers:initialComposers,bot:'developer',machine:'workstation',mode:'auto' as ConversationMode,query:'',searchOpen:false,selected:'artifact-demo',selectedForTask:'',panelTaskId:'',toolSelection:undefined as ToolSelection|undefined,contextOpen:false,workPanel:'details' as 'details'|'plan'|'files'|'plugin'|'tool',preview:false,previewWidth:.55,nav:true,settingsOpen:false,settingsPanel:'generalSettings' as Word,capabilitySection:readCapabilitySection(localStorage),capabilityId:'',confirmation:null as 'reset'|'empty'|null}),
  actions:{
   revealReference:(s,artifact:Artifact,reference:ContextReference,taskId='',remember=false)=>{if(remember&&s.selected!==artifact.id)s.resourceTrail.push({artifactId:s.selected});else if(!remember)s.resourceTrail=[];s.selected=artifact.id;s.selectedForTask=taskId;s.contextOpen=false;s.preview=true;s.documentSource=(reference.range??reference.codeRange)?{artifactId:artifact.id,range:(reference.range??reference.codeRange)!,request:(s.documentSource?.request??0)+1}:undefined;if(artifact.development&&reference.codeRange)s.artifactViews[artifact.id]={...(s.artifactViews[artifact.id]??developmentViewState(artifact.development)),mode:'code'};if(artifact.development&&reference.anchor)s.artifactViews[artifact.id]=revealDevelopment(s.artifactViews[artifact.id]??developmentViewState(artifact.development),reference.anchor)},
   previousResource:s=>{const previous=s.resourceTrail.pop();if(previous){s.selected=previous.artifactId;s.documentSource=undefined;s.contextOpen=false;s.preview=true}},
   artifactView:(s,artifact:Artifact,patch:Partial<DevelopmentViewState>)=>{if(artifact.development)s.artifactViews[artifact.id]={...(s.artifactViews[artifact.id]??developmentViewState(artifact.development)),...patch}},
   references:(s,refs:ContextReference[],key:string)=>{s.composers[key]={...composerFor(s.composers,key),references:refs}},
-  reuseHistory:(s,task:Task,key:string)=>{s.composers[key]=continueFromHistory(composerFor(s.composers,key),task)},
+  reuseHistory:(s,task:Task,key:string)=>{s.composers[key]=continueFromHistory(composerFor(s.composers,key),task,key)},
+  sourceArtifact:(s,artifact:Artifact,sourceScope:string,key:string)=>{s.composers[key]=addArtifactSource(composerFor(s.composers,key),artifact,sourceScope,key)},
   forkHistory:(s,turns:{task:Task;response:string}[],key='new')=>{s.composers[key]=forkComposer(turns)},
   reference:(s,reference:ContextReference,key:string,prompt?:string)=>{s.composers[key]=addComposerReference(composerFor(s.composers,key),reference,prompt)},
   submitted:(s,key:string,submitted:SubmittedDraft,resultKey:string,migrate:boolean)=>{const remaining=consumeSubmission(composerFor(s.composers,key),submitted);s.composers[key]=remaining;if(key==='new'&&migrate){s.composers[resultKey]={...remaining,connectorIds:submitted.connectorIds};s.composers[key]={draft:'',attachments:[]}}},
@@ -30,10 +33,14 @@ export function createViewStore(initialComposers:Record<string,ComposerDraft>={}
   restoreSubmitted:(s,key:string)=>{s.composers[key]=restoreSubmission(composerFor(s.composers,key))},
   attachments:(s,v:ChatAttachment[],key:string)=>{const current=s.composers[key]??{draft:'',attachments:[]};s.composers[key]={...current,attachments:v}},draft:(s,v:string,key:string)=>{const current=s.composers[key]??{draft:'',attachments:[]};s.composers[key]={...current,draft:v}},bot:(s,v:string)=>{s.bot=v},machine:(s,v:string)=>{s.machine=v},mode:(s,v:ConversationMode)=>{s.mode=v},
   connectors:(s,ids:string[],key:string)=>{const current=s.composers[key]??{draft:'',attachments:[]};s.composers[key]={...current,connectorIds:ids}},
-  search:(s,v:boolean)=>{s.searchRequested=v},
+  search:(s,v:boolean)=>{s.searchOpen=v},
   query:(s,v:string)=>{s.query=v},selected:(s,id:string,taskId='')=>{s.resourceTrail=[];s.documentSource=undefined;s.selected=id;s.selectedForTask=taskId;s.contextOpen=false;s.preview=true},
-  workPanel:(s,v:'details'|'plan'|'files'|'plugin',taskId?:string)=>{if(taskId!==undefined)s.panelTaskId=taskId;s.workPanel=v;s.contextOpen=true},context:(s,v:boolean)=>{s.contextOpen=v},
+  tool:(s,selection:ToolSelection)=>{s.toolSelection=selection;s.panelTaskId=selection.taskId;s.workPanel='tool';s.contextOpen=true},
+  workPanel:(s,v:'details'|'plan'|'files'|'plugin'|'tool',taskId?:string)=>{if(taskId!==undefined)s.panelTaskId=taskId;s.workPanel=v;s.contextOpen=true},context:(s,v:boolean)=>{s.contextOpen=v},
   confirmation:(s,v:'reset'|'empty'|null)=>{s.confirmation=v},
+  settings:(s,v:boolean)=>{s.settingsOpen=v;if(v)s.settingsPanel='generalSettings'},
+  settingsPanel:(s,panel:Word)=>{s.settingsPanel=panel},
+  capabilities:(s,section:CapabilitySection,id='')=>{s.capabilitySection=section;s.capabilityId=id;s.settingsPanel='assistantCapabilities';s.settingsOpen=true},
   previewWidth:(s,v:number)=>{s.previewWidth=v},preview:(s,v:boolean)=>{s.preview=v;if(!v)s.resourceTrail=[]},nav:(s)=>{s.nav=!s.nav},clear:(s)=>{s.resourceTrail=[];s.documentSource=undefined;s.contextOpen=false;s.artifactViews={};delete s.composers.new;s.query='';s.preview=false},resetComposers:(s)=>{s.composers={}},
  }})
 }
@@ -47,6 +54,7 @@ export function uiFace(ctx:Context,actions:BoundActions<ReturnType<typeof create
  openReference:(reference:ContextReference,taskId?:string,remember=false)=>{const artifact=model.getSnapshot().artifacts.find(item=>item.id===reference.artifactId&&item.version===reference.version);if(!artifact){model.notify(text('referenceUnavailable'));return}actions.revealReference(artifact,reference,taskId,remember)},
  converse:(scope:string|undefined,prompt:string,bot:string,machine:string,attachments:ChatAttachment[]=[],connectorIds?:string[],references:ContextReference[]=[],mode:ConversationMode='auto')=>safe(()=>model.converse(scope,prompt,bot,machine,attachments,connectorIds,references,mode)),
  submitIntent:(scope:string,intent:Extract<ConversationIntent,{kind:'submit'}>)=>safe(async()=>{const id=await model.submitIntent(scope,intent);ctx.teamNavigation.go({page:'task',id});return id}),
+ answerQuestion:(id:string,questionId:string,selected:string[],note:string)=>safe(()=>model.answerQuestion(id,questionId,selected,note)),
  coordinator:(scope:string,bot:string)=>safe(()=>model.coordinator(scope,bot)),
  reactTask:(id:string,reaction:'up'|'down')=>safe(async()=>{await model.reactTask(id,reaction);return true}),
  toggleTodo:(id:string,index:number)=>safe(async()=>{await model.toggleTodo(id,index);return true}),
@@ -58,15 +66,16 @@ export function uiFace(ctx:Context,actions:BoundActions<ReturnType<typeof create
  setConversationUnread:(id:string,unread:boolean,silent=false)=>safe(async()=>{await model.setConversationUnread(id,unread,silent);return true}),
  create:(prompt:string,bot:string,machine:string,fail=false,attachments:ChatAttachment[]=[],connectorIds:string[]=[])=>safe(async()=>{const id=await model.create(prompt,bot,machine,fail,undefined,attachments,connectorIds);ctx.teamNavigation.go({page:'task',id});return id}),
  develop:(id:string,command:DevelopmentCommand,artifactId?:string)=>safe(async()=>{const next=await model.develop(id,command,artifactId);ctx.teamNavigation.go({page:'task',id:next});return next}),
- stop:(id:string)=>safe(()=>model.stop(id)),retry:(id:string)=>safe(()=>model.retry(id)),approve:(id:string,artifactId?:string)=>safe(()=>model.approve(id,artifactId)),
+ stop:async(id:string)=>{try{await model.stop(id)}catch{model.notify(text('stopFailed'))}},retry:(id:string)=>safe(()=>model.retry(id)),approve:(id:string,artifactId?:string)=>safe(()=>model.approve(id,artifactId)),
  goalStatus:(id:string,status:'active'|'paused')=>safe(()=>model.goalStatus(id,status)),
  followup:(id:string,prompt:string,attachments:ChatAttachment[]=[],connectorIds?:string[],mode:ConversationMode='auto')=>safe(async()=>{const next=await model.followup(id,prompt,attachments,connectorIds,undefined,[],mode);ctx.teamNavigation.go({page:'task',id:next});return next}),
  queue:(scope:string,prompt:string,bot:string,machine:string,attachments:ChatAttachment[]=[],connectorIds?:string[],references:ContextReference[]=[],mode:ConversationMode='auto')=>safe(()=>model.queue(scope,prompt,bot,machine,attachments,connectorIds,references,mode)),
  removeQueued:(id:string)=>safe(()=>model.removeQueued(id)),
  sendQueuedNow:(id:string)=>safe(()=>model.sendQueuedNow(id)),
  addAppConnection:(input:ConnectorInput)=>safe(()=>model.addAppConnection(input)),removeAppConnection:(id:string)=>safe(async()=>{await model.removeAppConnection(id);return true}),connectorFailure:(id:string)=>safe(async()=>{await model.connectorFailure(id);return true}),reconnectAppConnection:(id:string)=>safe(async()=>{await model.reconnectAppConnection(id);return true}),
+ configureBot:(id:string,input:BotConfiguration)=>safe(async()=>{await model.configureBot(id,input);return true}),
  bot:(id:string)=>safe(()=>model.bot(id)),machine:(id:string)=>safe(()=>model.machine(id)),deploy:(id:string)=>safe(()=>model.deploy(id)),
- addConnection:(input:ConnectionInput)=>safe(async()=>{const id=await model.addConnection(input);ctx.teamNavigation.go({page:'machines',id});return id}),
+ addConnection:(input:ConnectionInput)=>safe(()=>model.addConnection(input)),
  prepareRuntime:(id:string)=>safe(()=>model.prepareRuntime(id)),
  connectionFailure:(id:string)=>safe(()=>model.connectionFailure(id)),
  control:(id:string,action:'request'|'take'|'release')=>safe(()=>model.control(id,action)),

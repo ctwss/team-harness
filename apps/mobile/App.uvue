@@ -1,11 +1,15 @@
 <script setup>
 import {onUnmounted} from 'vue'
 import {getMobileModel,disposeMobileModel} from './model'
+const model=getMobileModel()
+const syncTheme=()=>{document.documentElement.dataset.theme=model.getSnapshot().theme}
+syncTheme()
+const unsubscribe=model.subscribe(syncTheme)
 onLaunch(() => {getMobileModel()})
-onUnmounted(disposeMobileModel)
+onUnmounted(()=>{unsubscribe();disposeMobileModel()})
 </script>
 <style>
 /* Web host styles; native tokens will be verified in the later App stage. */
-page { background: #ffffff; }
+page { background: var(--main); }
 </style>
 

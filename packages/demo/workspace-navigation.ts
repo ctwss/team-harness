@@ -1,21 +1,22 @@
 /** Navigation describes locations; it never owns business or execution state. */
 import type {Page,Task,Snapshot} from './model'
-import {conversationScopes,conversationMembers,latestTask,taskActivityAt,messageScope,WORKSPACE_CONVERSATION,type ConversationData,type Author} from './collaboration'
+import {conversationInfo,conversationScopes,conversationMembers,latestTask,taskActivityAt,messageScope,WORKSPACE_CONVERSATION,type ConversationData,type Author} from './collaboration'
 import {text} from './i18n'
 import {showcaseMetadata,showcaseCatalog,showcaseRoot,taskCategories,showcaseCapabilities,type TaskCategory,type ShowcaseCapability} from './showcase-catalog'
 import {hiddenDefaultConversations,retiredDefaultRoots} from './showcase-visibility'
 import {plainSummary} from './turn-navigation'
 export const routePages:Page[]=['overview','inbox','team','tasks','machines','infrastructure','artifacts','activity','settings','customize','task','share']
-export const primaryNavigation=[{page:'tasks',label:'tasks',icon:'tasks'},{page:'artifacts',label:'artifacts',icon:'artifacts'}] as const
-export const customizeSections=[{id:'bots',icon:'team',label:'botsLabel',page:'team'},{id:'connectors',icon:'cable',label:'connectors',page:'customize'},{id:'environments',icon:'machines',label:'runtimeEnvironment',page:'machines'}] as const
+export const primaryNavigation=[{page:'artifacts',label:'artifacts',icon:'artifacts'}] as const
+export const customizeSections=[{id:'connectors',icon:'cable',label:'capabilityApps',page:'customize'},{id:'bots',icon:'team',label:'capabilityMembers',page:'team'},{id:'environments',icon:'machines',label:'runtimeEnvironment',page:'machines'}] as const
 export type CustomizeSection=typeof customizeSections[number]['id']
 export function customizeSection(page:Page,section?:string):CustomizeSection {
+ if(page==='team')return 'bots'
  if(page==='machines')return 'environments'
  if(page==='infrastructure'||section==='resources')return 'environments'
- return customizeSections.find(item=>item.id===section)?.id??'bots'
+ return customizeSections.find(item=>item.id===section)?.id??'connectors'
 }
 export function isCustomizePage(page:Page){return ['customize','team','machines','infrastructure'].includes(page)}
-export function navigationTitle(page:Page){return page==='overview'?'newTask':page==='task'||page==='activity'?'tasks':page==='share'?'shareTitle':isCustomizePage(page)?'customize':page}
+export function navigationTitle(page:Page){return page==='overview'?'newTask':page==='task'||page==='activity'?'tasks':page==='share'?'shareTitle':isCustomizePage(page)?'assistantCapabilities':page}
 export interface ConversationSummary {id:string;latestId:string;title:string;summary:string;task?:Task;updated:number;search:string;members:Author[];category?:TaskCategory;capabilities:readonly ShowcaseCapability[];example:boolean;pinned?:boolean;favorite?:boolean;archived?:boolean;done?:boolean;unread?:boolean}
 const currentShowcases=new Set(showcaseCatalog.map(entry=>showcaseRoot(entry.key)))
 const retiredShowcases=new Set(retiredDefaultRoots)
@@ -41,4 +42,18 @@ export function conversationList(data:ConversationData&Partial<Snapshot>,preserv
   const classification=metadata?[text(taskCategories.find(c=>c.id===metadata.category)!.label),...metadata.capabilities.map(id=>text(showcaseCapabilities.find(c=>c.id===id)!.label))]:[]
   return {category:metadata?.category,capabilities:metadata?.capabilities??[],example:!!metadata,id,latestId:latest?.id??id,title,summary:plainSummary(summary),task:latest,updated:Math.max(0,...turns.map(taskActivityAt),...messages.map(m=>m.created)),search:[title,...classification,...turns.map(turn=>turn.prompt),...messages.map(m=>m.content)].join(' ').toLocaleLowerCase(),members:conversationMembers(data,id),pinned:record?.pinned===true,favorite:record?.favorite===true,archived:record?.archived===true,done:record?.done===true,unread:record?.unread===true}
  }).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.updated-a.updated||a.id.localeCompare(b.id))
+}
+
+/** Header and recent-list menus share the same available conversation actions. */
+export function conversationActionOptions(data:Snapshot,id:string){
+ const record=conversationInfo(data,id)
+ return [
+  {id:'rename',label:text('renameTask')},
+  {id:record?.pinned?'unpin':'pin',label:text(record?.pinned?'unpinTask':'pinTask')},
+  {id:record?.favorite?'unfavorite':'favorite',label:text(record?.favorite?'unfavoriteTask':'favoriteTask')},
+  {id:record?.done?'active':'done',label:text(record?.done?'markActive':'markDone')},
+  {id:record?.unread?'read':'unread',label:text(record?.unread?'markRead':'markUnread')},
+  {id:record?.archived?'unarchive':'archive',label:text(record?.archived?'unarchiveTask':'archiveTask')},
+  {id:'copy-link',label:text('copyTaskLink')},
+ ]
 }

@@ -36,6 +36,9 @@ export function appendExamples(data:Snapshot,now:number,entries:readonly {key:st
    if(turn.dependsOn)task.dependsOn=turn.dependsOn.map(key=>{const source=byKey.get(key);if(!source)throw new Error(text('missing'));return source.id})
    if(turn.milestone)task.milestone=turn.milestone
    if(turn.sources)task.references=turn.sources.map(key=>{const source=byKey.get(key),artifact=artifacts.find(a=>a.id===source?.artifactId);if(!artifact)throw new Error(text('noArtifact'));return fixedArtifactReference(root,artifact)})
+   if(turn.answerContents)task.answerContents=turn.answerContents
+    if(turn.workTrace)task.workTrace=turn.workTrace
+    if(turn.suggestion)task.suggestion=turn.suggestion
    if(turn.attachments)task.attachments=turn.attachments.map(file=>({...file,size:new TextEncoder().encode(file.excerpt??'').length}))
    if(turn.teamwork)task.delegations=data.bots.filter(b=>b.id!==bot.id).map(b=>({botId:b.id,assignment:b.responsibility}))
    if(turn.development)task.development=turn.development

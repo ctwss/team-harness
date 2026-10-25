@@ -1,0 +1,24 @@
+<template>
+ <view v-if="detail" class="th-tool-detail" data-testid="tool-detail" :data-tool-id="detail.item.id" :data-tool-kind="detail.item.tool">
+  <view class="th-tool-heading"><view class="th-tool-glyph"><Icon :name="detail.item.tool==='terminal'?'terminal':detail.item.tool==='team'?'team':detail.item.tool==='browser'?'browser':'tasks'" :size="20"/></view><view><text class="th-tool-title">{{detail.item.title}}</text><text class="th-tool-status">{{detail.statusLabel}} · {{detail.group.title}}</text></view></view>
+  <div v-if="detail.item.output" class="th-tool-output" data-testid="tool-output" :data-kind="detail.item.output.kind"><template v-if="detail.item.output.kind==='terminal'"><code class="th-terminal-command">$ {{detail.item.output.command}}</code><pre>{{detail.item.output.output}}</pre></template><template v-else-if="detail.item.output.kind==='file'"><small>{{t(detail.item.output.operation==='read'?'toolRead':'toolWrite')}}</small><MarkdownBody :source="detail.item.output.content"/></template><template v-else-if="detail.item.output.kind==='browser'"><div class="th-browser-bar"><Icon name="browser" :size="16"/><span>{{detail.item.output.title}}</span></div><p>{{detail.item.output.summary}}</p></template></div>
+  <view v-if="detail.item.tool==='team'&&detail.members.length" class="th-tool-members"><view v-for="member in detail.members" :key="member.botId" class="th-tool-member"><text class="th-tool-member-name">{{member.name}}</text><text>{{member.assignment}}</text></view></view>
+  <ConversationFiles :key="detail.item.id" :scope="detail.item.id" compact v-if="detail.artifacts.length+detail.attachments.length" :uploads="detail.attachments" :families="families" @use-file="emit('useFile',$event)" @file-origin="emit('fileOrigin',$event)" @open-artifact="emit('openArtifact',$event)" @reference-artifact="emit('referenceArtifact',$event)"/>
+  <text v-else-if="!detail.item.output" class="th-resource-empty">{{t(detail.group.state==='running'?'toolPreparing':'toolNoOutput')}}</text>
+  <details class="th-tool-record"><summary>{{t('toolRecord')}}</summary><text class="th-tool-record-label">{{t('recordedAction')}}</text><text>{{detail.item.title}}</text><text class="th-tool-record-label">{{t('toolGroup')}}</text><text>{{detail.group.title}}</text><text class="th-tool-record-label">{{t('machine')}}</text><text>{{detail.machineName}}</text></details>
+ </view><text v-else class="th-resource-empty">{{t('toolUnavailable')}}</text>
+</template>
+<script setup>
+import MarkdownBody from '../web/MarkdownBody.vue'
+import {computed} from 'vue'
+import type {toolDetail} from '../../../../packages/demo/conversation/tool-detail'
+import type {Artifact} from '../../../../packages/demo/model'
+import type {ChatAttachment} from '../../../../packages/demo/attachments'
+import {latestArtifactFamilies} from '../../../../packages/demo/artifacts/queries'
+import {text as t} from '../../../../packages/demo/i18n'
+import ConversationFiles from './ConversationFiles.uvue'
+import Icon from '../Icon.uvue'
+const props=defineProps<{detail:ReturnType<typeof toolDetail>}>()
+const emit=defineEmits<{useFile:[file:ChatAttachment];fileOrigin:[file:ChatAttachment];openArtifact:[artifact:Artifact];referenceArtifact:[artifact:Artifact]}>()
+const families=computed(()=>latestArtifactFamilies(props.detail?.artifacts??[]))
+</script>

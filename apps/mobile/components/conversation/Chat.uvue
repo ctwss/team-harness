@@ -1,17 +1,19 @@
 <template>
  <view :id="transcriptId" class="transcript" role="region" :aria-label="t('chat')" data-testid="chat-transcript" :data-reading-scope="scope+':'+(turns[turns.length-1]?.task.id??'messages')">
   <ConversationOutline v-if="chapters.length" :chapters="chapters" :active-id="activeId" @navigate="id=>controller?.navigateToTurn(id)"/>
-  <TurnNavigator :items="timelineSummaries(timeline)" :active-id="activeId" @navigate="id=>controller?.navigateToTurn(id)" @latest="controller?.jump()"/>
-  <template v-for="entry in conversationEntries(timeline)" :key="entry.id">
+  <TurnNavigator ref="turnNavigatorRef" :items="timelineSummaries(timeline)" :active-id="activeId" @navigate="id=>controller?.navigateToTurn(id)" @latest="controller?.jump()"/>
+  <button v-if="range.start>0" class="history-load" data-history-load="earlier" role="button" tabindex="0" @keydown="activate" @click="controller?.load('earlier')">{{t('chatEarlier')}}</button>
+  <template v-for="entry in entries.slice(range.start,range.end)" :key="entry.id">
    <view v-if="entry.kind==='group'" class="contribution-group" data-testid="collaboration-group" :data-owner-id="entry.ownerId">
     <view class="contribution-links"><strong>{{t('collaborationResult')}}</strong><button role="button" tabindex="0" @keydown="activate" v-for="item in entry.members" :key="item.id" @click="controller?.navigateToTurn(item.id)">{{item.turn.bot?.name}} · {{item.turn.task.title}}</button></view>
-    <details data-chat-group :open="entry.expanded||undefined"><summary data-chat-disclosure>{{t('collaborationProcess')}} · {{entry.members.length}}</summary><ConversationTurn v-for="item in entry.members" :key="item.id" :item="item" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)"/></details>
+    <details data-chat-group :open="entry.expanded||undefined"><summary data-chat-disclosure>{{t('collaborationProcess')}} · {{entry.members.length}}</summary><ConversationTurn :answer-question="answerQuestion" @tool="(taskId,itemId,trigger)=>emit('tool',taskId,itemId,trigger)" v-for="item in entry.members" :key="item.id" :item="item" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @details="(id,trigger)=>emit('details',id,trigger)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)" @continue="emit('continue')"/></details>
    </view>
-   <ConversationTurn v-else :item="entry" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)"/>
+   <ConversationTurn :answer-question="answerQuestion" @tool="(taskId,itemId,trigger)=>emit('tool',taskId,itemId,trigger)" v-else :item="entry" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @details="(id,trigger)=>emit('details',id,trigger)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)" @continue="emit('continue')"/>
   </template>
 
+  <button v-if="range.end<entries.length" class="history-load" data-history-load="later" role="button" tabindex="0" @keydown="activate" @click="controller?.load('later')">{{t('chatLater')}}</button>
   <AttachmentReader v-if="attachment" :file="attachment" @close="attachment=null"/>
-  <button v-if="showLatest" role="button" tabindex="0" class="latest" @click="jumpLatest" @keydown="activate"><Icon name="down" :size="16"/><text>{{t('chatLatest')}}</text></button>
+  <button v-if="showLatest" data-testid="chat-latest" role="button" tabindex="0" class="latest" @click="jumpLatest" @keydown="activate"><Icon name="down" :size="16"/><text>{{t('chatLatest')}}</text></button>
  </view>
 </template>
 <script setup>
@@ -26,16 +28,22 @@ import type {Task} from '../../../../packages/demo/model'
 import type {ChatAttachment} from '../../../../packages/demo/attachments'
 import type {ConversationIntent} from '../../../../packages/demo/conversation/context'
 import {type presentConversation} from '../../../../packages/demo/conversation/presentation'
-import {copyBrowserText,followChatTranscript} from '../../../../packages/demo/web-ui'
+import {copyBrowserText,followChatTranscript,chatReadingAnchor} from '../../../../packages/demo/web-ui'
+import {historyEntries,historyForTurn,type ChatHistoryWindow} from '../../../../packages/demo/conversation/history'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{turns:ReturnType<typeof presentConversation>['turns'];timeline:ConversationTimeline;scope:string;dark:boolean}>()
-const emit=defineEmits<{intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];followup:[value:string];fork:[taskId:string,response:string];react:[taskId:string,reaction:'up'|'down'];startAgent:[taskId:string,response:string]}>()
+const props=defineProps<{answerQuestion:(taskId:string,questionId:string,selected:string[],note:string)=>Promise<boolean|undefined>;turns:ReturnType<typeof presentConversation>['turns'];timeline:ConversationTimeline;scope:string;dark:boolean}>()
+const emit=defineEmits<{tool:[taskId:string,itemId:string,trigger:EventTarget|null];details:[taskId:string,trigger:EventTarget|null];intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];followup:[value:string];fork:[taskId:string,response:string];react:[taskId:string,reaction:'up'|'down'];startAgent:[taskId:string,response:string];continue:[]}>()
+const turnNavigatorRef=ref<{show:(trigger:HTMLElement|null)=>void}>()
+defineExpose({showTurns:(trigger:HTMLElement|null)=>turnNavigatorRef.value?.show(trigger)})
+const entries=computed(()=>conversationEntries(props.timeline))
+const range=ref(historyForTurn(historyEntries(entries.value),chatReadingAnchor(props.scope+':'+(props.turns[props.turns.length-1]?.task.id??'messages'))))
+const history:ChatHistoryWindow={entries:()=>historyEntries(entries.value),range:()=>range.value,render:async next=>{range.value=next;await nextTick()}}
 const chapters=computed(()=>conversationChapters(props.timeline))
 const copied=ref(''),activeId=ref(''),attachment=ref<ChatAttachment|null>(null)
 const transcriptId='transcript-'+getCurrentInstance()?.uid,showLatest=ref(false)
 let controller:ReturnType<typeof followChatTranscript>|undefined
 function jumpLatest(){controller?.jump()}
-onMounted(()=>{const root=document.getElementById(transcriptId);if(root)controller=followChatTranscript(root,following=>showLatest.value=!following,state=>activeId.value=state.activeId)})
+onMounted(()=>{const root=document.getElementById(transcriptId);if(root)controller=followChatTranscript(root,following=>showLatest.value=!following,state=>activeId.value=state.activeId,history)})
 let timer:ReturnType<typeof setTimeout>|undefined,alive=true
 watch(()=>props.timeline.map(item=>item.id).join('|'),()=>nextTick(()=>controller?.refresh()))
 onUnmounted(()=>{alive=false;clearTimeout(timer);controller?.dispose()})
@@ -43,7 +51,8 @@ async function copy(value:string,id:string){const ok=await copyBrowserText(value
 function activate(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){event.preventDefault();(event.currentTarget as HTMLElement).click()}}
 </script>
 <style scoped>
-.transcript{width:100%;min-width:0}.latest{position:sticky;bottom:8px;display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--border);border-radius:22px;background:var(--surface);color:var(--text);padding:8px 14px;margin:0 auto;font-size:13px}
+.history-load{display:block;min-height:44px;margin:12px auto;padding:8px 18px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--secondary);font:12px/20px var(--th-font)}.history-load:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.transcript{width:100%;min-width:0;overflow:visible}.latest{position:sticky;bottom:8px;display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--border);border-radius:22px;background:var(--surface);color:var(--text);padding:8px 14px;margin:0 auto;font-size:13px}
 
 .contribution-group{margin:8px 0 24px;border-left:2px solid var(--border);padding-left:12px}.contribution-links{display:flex;flex-direction:column;gap:0;font-size:12px;color:var(--secondary)}.contribution-links button{background:none;color:var(--secondary);text-align:left;min-height:44px;font:12px/20px var(--th-font);padding:6px 0;margin:0;white-space:normal}.contribution-group>details>summary{min-height:44px;line-height:44px;font-size:12px;cursor:pointer;color:var(--muted)}
 </style>

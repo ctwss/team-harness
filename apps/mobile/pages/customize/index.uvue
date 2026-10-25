@@ -1,6 +1,6 @@
 <template><Workspace initial-page="customize" :initial-section="section" /></template>
 <script setup>
 import Workspace from '../../components/Workspace.uvue'
-const section=ref('bots')
-onLoad(options=>{section.value=options?.section??'bots'})
+const section=ref('connectors')
+onLoad(options=>{section.value=options?.section??'connectors'})
 </script>

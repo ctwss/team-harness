@@ -1,32 +1,54 @@
-import { useId, useState } from 'react'
-import type { Machine } from '../../../../../packages/demo/model'
-import {activityEventLabel,type TaskActivityView} from '../../../../../packages/demo/conversation/presentation'
-import { text as t } from '../../../../../packages/demo/i18n'
-import { Icon } from '../../ui/Icon'
-import type {presentChatTurn} from '../../../../../packages/demo/conversation/presentation'
-import { Thinking } from './Thinking'
+import {readDisclosure,writeDisclosure} from '../../../../../packages/demo/conversation/disclosure'
+import {useId,useState} from 'react'
+import type {Machine} from '../../../../../packages/demo/model'
+import {activityEventLabel,type TaskActivityView,type presentChatTurn} from '../../../../../packages/demo/conversation/presentation'
+import type {WorkTraceGroupView} from '../../../../../packages/demo/conversation/work-trace'
+import {text as t} from '../../../../../packages/demo/i18n'
+import {Icon} from '../../ui/Icon'
+import {WorkTrace} from './WorkTrace'
 import css from './TaskActivity.module.css'
 
-export function TaskActivity({contributions=[],dependencies=[],onNavigate,activity,machine,provider,dark,collaboration=[],collaborationStatus}:{contributions?:ReturnType<typeof presentChatTurn>['contributions'];dependencies?:ReturnType<typeof presentChatTurn>['dependencies'];onNavigate?:(id:string)=>void;activity:TaskActivityView;machine?:Machine;provider?:string;dark:boolean;collaboration?:ReturnType<typeof presentChatTurn>['collaboration'];collaborationStatus?:ReturnType<typeof presentChatTurn>['collaborationStatus']}) {
-  const [choice, setChoice] = useState<boolean | null>(null)
-  const panelId = useId()
-  const open = choice ?? activity.defaultExpanded
-  return <div className={css.process} data-testid="turn-activity" data-state={activity.paused?'paused':activity.generating?'running':activity.summary==='chatSettled'?'settled':'attention'}>
-    <div className={css.summary}>
-      <button type="button" data-chat-disclosure aria-label={t('chatExecutionDetails')} aria-controls={panelId} aria-expanded={open} onClick={() => setChoice(!open)}>
-        <Icon name={open ? 'down' : 'chevron'} size={14}/><span>{activity.label}</span>{!activity.generating&&<small>{t('chatCompletedShort')}</small>}
-      </button>
-      {activity.generating && <Thinking dark={dark}/>}
-    </div>
-    {open && <div id={panelId} className={css.details}>
-      {collaboration.length>0&&<section data-testid="collaboration-activity"><strong>{t('collaboration')} · {collaborationStatus&&t(collaborationStatus)}</strong>{collaboration.map(item=><p key={item.botId}>{item.bot?.name??item.botId} · {item.assignment}</p>)}</section>}
-      {contributions.length>0&&<section className={css.dependencies} data-testid="collaboration-results"><strong>{t('collaborationResult')}</strong>{contributions.map(item=><button key={item.id} onClick={()=>onNavigate?.(item.id)}><span>{item.owner} · {item.title}</span><small>{t(item.status)}</small></button>)}</section>}
-      {dependencies.length>0&&<section className={css.dependencies} data-testid="task-dependencies"><strong>{t('projectDependencies')}</strong>{dependencies.map(dependency=><button key={dependency.id} onClick={()=>onNavigate?.(dependency.id)}><span>{dependency.title}</span><small>{dependency.owner} · {t(dependency.status)}</small></button>)}</section>}
-      <ol>{activity.events.map(event => <li key={event.status + ':' + event.at} data-status={event.status}><Icon name={event.status==='succeeded'?'check':'chevron'} size={14}/><span>{t(activityEventLabel(event.status))}</span><small>{t(event.status==='succeeded'?'chatCompletedShort':event.status)}</small></li>)}</ol>
-      <div className={css.environment}>
-        <span>{t('executionBinding')} · {provider} @ {machine?.host}</span>
-        <span>{machine?.path}</span>
-      </div>
-    </div>}
-  </div>
+const eventTimeFormat=new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
+type Turn=ReturnType<typeof presentChatTurn>
+interface ActivityProps {
+ onTool?:(id:string)=>void;cacheKey?:string;detailed?:boolean;onDetails?:()=>void;groups:WorkTraceGroupView[]
+ contributions:Turn['contributions'];dependencies:Turn['dependencies'];onNavigate?:(id:string)=>void
+ activity:TaskActivityView;machine?:Machine;provider?:string;dark:boolean
+ collaboration:Turn['collaboration'];collaborationStatus?:Turn['collaborationStatus']
+}
+/** The transcript shows public steps; the existing context surface owns full evidence. */
+export function TaskActivity(props:ActivityProps) {
+ const {groups,activity,detailed=false,onDetails}=props
+ const [choice,updateChoice]=useState(()=>readDisclosure(props.cacheKey).process)
+ const setChoice=(value:boolean)=>{writeDisclosure(props.cacheKey,{process:value});updateChoice(value)}
+ const open=detailed||(choice??activity.defaultExpanded)
+ const panelId=useId()
+ return <section className={css.process} data-testid={detailed?'execution-activity':'turn-activity'} data-state={activity.state} data-detailed={detailed||undefined}>
+  {!detailed&&<button type="button" className={css.summary} data-chat-disclosure data-testid="progress-toggle" aria-expanded={open} aria-label={t(activity.summary)+' · '+(activity.currentAction??t(activity.heading))} aria-controls={panelId} onClick={()=>setChoice(!open)}>
+   <span className={css.stateIcon} aria-hidden="true"><Icon name={activity.state==='completed'?'check':activity.state==='running'?'sparkles':'info'} size={16}/></span>
+   <span>{activity.currentAction??t(activity.heading)}</span>
+   {activity.durationSeconds!==undefined&&<small>{activity.durationSeconds}s</small>}
+   <Icon name={open?'down':'chevron'} size={14}/>
+  </button>}
+  <div id={panelId} className="th-disclosure" data-open={open} aria-hidden={!open} {...(open?{}:{inert:''})}><div className={css.progressBody}>
+   <WorkTrace onTool={props.onTool} cacheKey={props.cacheKey} groups={groups} onInspect={()=>setChoice(true)}/>
+   {detailed?<ExecutionDetails {...props}/>:onDetails&&<button type="button" className={css.fullDetails} data-testid="execution-details" onClick={onDetails}>{t('executionFullDetails')}<Icon name="external" size={13}/></button>}
+  </div></div>
+ </section>
+}
+
+function ExecutionDetails({collaboration,collaborationStatus,contributions,dependencies,onNavigate,activity,machine,provider}:ActivityProps){
+ return <>
+  {collaboration.length>0&&<details open className={css.collaboration} data-testid="collaboration-activity">
+   <summary data-chat-disclosure data-testid="collaboration-toggle"><Icon name="team" size={15}/><span>{t('assistantCollaborators')} · {collaboration.length}</span><small>{collaborationStatus&&t(collaborationStatus)}</small><Icon name="down" size={14}/></summary>
+   {collaboration.map(item=><div className={css.member} key={item.botId}><span className={css.avatar} style={{color:item.bot?.color}}>{(item.bot?.name??item.botId).slice(0,1)}</span><div><strong>{item.bot?.name??item.botId}</strong><span>{item.bot?.role}</span><p>{item.assignment}</p></div></div>)}
+  </details>}
+  {contributions.length>0&&<section className={css.dependencies} data-testid="collaboration-results"><strong>{t('collaborationResult')}</strong>{contributions.map(item=><button key={item.id} onClick={()=>onNavigate?.(item.id)}><span>{item.owner} · {item.title}</span><small>{t(item.status)}</small><Icon name="forward" size={14}/></button>)}</section>}
+  {dependencies.length>0&&<section className={css.dependencies} data-testid="task-dependencies"><strong>{t('projectDependencies')}</strong>{dependencies.map(item=><button key={item.id} onClick={()=>onNavigate?.(item.id)}><span>{item.title}</span><small>{item.owner} · {t(item.status)}</small><Icon name="forward" size={14}/></button>)}</section>}
+  <details className={css.details}>
+   <summary data-chat-disclosure data-testid="execution-records">{t('assistantProcessDetails')}</summary>
+   <ol className={css.processEvents} data-testid="execution-events">{activity.events.map(event=><li key={event.status+':'+event.at} data-testid="execution-event" data-status={event.status}><span>{t(activityEventLabel(event.status))}</span><time>{eventTimeFormat.format(event.at)}</time></li>)}</ol>
+   <div className={css.environment}><span>{machine?.name} · {provider}</span><span>{machine?.host}{machine?.path?' · '+machine.path:''}</span></div>
+  </details>
+ </>
 }

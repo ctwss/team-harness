@@ -1,0 +1,32 @@
+<template>
+ <SheetTransition><view v-if="open" class="wm-mask" @click.self="emit('close')"><view :id="panelId" class="wm-panel" role="dialog" aria-modal="true" :aria-label="t('workspace')">
+  <view class="wm-header"><text>{{t('workspace')}}</text><button role="button" tabindex="0" @keydown="activate" :aria-label="t('close')" @click="emit('close')"><Icon name="close" :size="18"/></button></view>
+  <view class="wm-identity" data-workspace-current><view class="wm-avatar"><Icon name="team" :size="18"/></view><view class="wm-copy"><text>{{t('workspaceName')}}</text><text>{{t('currentWorkspace')}}</text></view><Icon name="check" :size="16"/></view>
+  <view class="wm-separator"/>
+  <button role="button" tabindex="0" @keydown="activate" class="wm-action" @click="emit('info')"><Icon name="settings" :size="16"/><text>{{t('spaceInfo')}}</text></button>
+ </view></view></SheetTransition>
+</template>
+<script setup lang="ts">
+import {getCurrentInstance,nextTick,onUnmounted,watch} from 'vue'
+import {anchorFloating} from '../../../packages/demo/browser/floating'
+import {activateWebButton as activate,trapDialog} from '../../../packages/demo/web-ui'
+import {text as t} from '../../../packages/demo/i18n'
+import Icon from './Icon.uvue'
+import SheetTransition from './web/SheetTransition.vue'
+const props=defineProps<{open:boolean;anchorId:string}>(),emit=defineEmits<{close:[];info:[]}>()
+const panelId='workspace-menu-'+getCurrentInstance()?.uid
+let release:(()=>void)|undefined
+watch(()=>props.open,async(open,_,onCleanup)=>{
+ let active=true;onCleanup(()=>active=false);release?.();release=undefined
+ if(!open)return
+ await nextTick();if(!active)return
+ const anchor=document.getElementById(props.anchorId),panel=document.getElementById(panelId)
+ if(!anchor||!panel)return
+ const untrap=trapDialog(panel,()=>emit('close')),unplace=anchorFloating(anchor,panel,'bottom-start',320)
+ release=()=>{unplace(false);untrap()}
+})
+onUnmounted(()=>release?.())
+</script>
+<style>
+.wm-mask{position:fixed;inset:0;z-index:90;transition:opacity var(--th-motion-menu) var(--th-ease)}.wm-panel{position:fixed;display:flex;flex-direction:column;box-sizing:border-box;width:min(280px,calc(100vw - 24px));padding:6px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:var(--menu-shadow);transition:transform var(--th-motion-menu) var(--th-ease)}.wm-header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding-left:8px;color:var(--muted);font-size:12px}.wm-header>uni-text{font-size:12px;line-height:18px}.wm-header>button{display:flex;align-items:center;justify-content:center;margin:0;padding:0;width:44px;height:44px;background:transparent;color:var(--secondary)}.wm-identity{display:flex;flex-direction:row;align-items:center;gap:10px;padding:6px 8px 10px}.wm-avatar{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:10px;background:var(--surface3)}.wm-copy{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}.wm-copy>uni-text:first-child{font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wm-copy>uni-text:last-child{font-size:12px;line-height:18px;color:var(--muted)}.wm-separator{height:1px;min-height:1px;background:var(--line);margin:4px 6px}.wm-action{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px;margin:0;background:transparent;color:var(--text);border-radius:8px;font-size:14px;text-align:left}.wm-action>uni-text{font-size:14px;line-height:20px}.wm-action:hover,.wm-action:focus-visible{background:var(--hover)}.wm-action:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}.wm-mask.ms-popover-enter-from,.wm-mask.ms-popover-leave-to{opacity:0}.wm-mask.ms-popover-enter-from .wm-panel,.wm-mask.ms-popover-leave-to .wm-panel{transform:translateY(-4px) scale(.98)}
+</style>

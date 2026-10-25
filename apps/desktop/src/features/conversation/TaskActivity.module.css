@@ -1,25 +1,20 @@
-.process{margin:12px 0 16px 32px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);overflow:hidden}
-.summary{display:flex;align-items:center;min-height:36px;padding-right:10px;gap:8px}
-.summary>button{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:36px;padding:8px 10px;text-align:left;font-size:13px;line-height:20px;color:var(--secondary)}
-.summary>button>span{flex:1;min-width:0;overflow-wrap:anywhere}.summary svg{flex:none}
-.details{padding:0 12px 10px;border-top:1px solid var(--line)}
-.environment{display:flex;flex-direction:column;gap:2px;padding-top:8px;font-size:12px;line-height:18px;color:var(--muted);overflow-wrap:anywhere}
-.details ol{list-style:none;margin:0;padding:8px 0}.details li{font-size:12px;line-height:22px;color:var(--muted)}.details li::before{content:'•';margin-right:8px;color:var(--secondary)}
+.process{margin:12px 0 18px;min-width:0;color:var(--secondary)}
+.summary{display:flex;align-items:center;gap:8px;min-height:36px;max-width:100%;padding:4px 8px 4px 0;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:20px;color:var(--secondary)}
+.summary>span:nth-child(2){min-width:0;overflow-wrap:anywhere}.summary>svg{flex:none;color:var(--muted)}.summary small{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;white-space:nowrap}.stateIcon{display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none}
+.summary:hover{color:var(--text);background:var(--surface3)}.process[data-state=completed] .stateIcon{color:var(--success)}.process[data-state=failed] .stateIcon{color:var(--error)}
+.progressBody{padding:0;min-height:0;overflow:hidden}
+.collaboration{margin:8px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.collaboration summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:0;font-size:12px;color:var(--muted)}.collaboration summary small{font-size:11px}
+.member{display:flex;gap:10px;padding:10px 0}.member+.member{border-top:1px solid var(--line)}.avatar{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;background:var(--surface3);font-size:12px;font-weight:600}.member>div{min-width:0}.member strong{font-size:13px;font-weight:550}.member div>span{font-size:12px;color:var(--muted);margin-left:8px}.member p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--secondary);overflow-wrap:anywhere}
+.details{font-size:12px;color:var(--muted);margin-top:8px}.details summary{width:fit-content;cursor:pointer;min-height:32px;line-height:32px}.environment{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:11px;line-height:18px;overflow-wrap:anywhere}
+.processEvents{list-style:none;margin:4px 0;padding:0 12px;border-left:1px solid var(--line)}.processEvents li{display:flex;align-items:center;gap:16px;min-height:28px;font-size:12px}.processEvents time{margin-left:auto;font-variant-numeric:tabular-nums}
+.dependencies{display:flex;flex-direction:column;gap:4px;margin:12px 0}.dependencies>strong{font-size:12px;font-weight:500}.dependencies button{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 0;text-align:left;font-size:12px;line-height:20px}.dependencies button>span{flex:1;min-width:0;overflow-wrap:anywhere}.dependencies small{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.progressBody:not([hidden]){animation:none}}
 
-.process[data-state=settled]{background:transparent;border-color:transparent;border-radius:0}.process[data-state=settled] .summary>button{padding-left:0;color:var(--muted)}.process[data-state=settled] .details{border-top:0;border-left:1px solid var(--line);margin-left:6px;padding-left:13px}
+.collaboration summary{cursor:pointer;min-height:28px;list-style:none}.collaboration summary::-webkit-details-marker{display:none}.collaboration summary>span{flex:1}.collaboration[open] summary{margin-bottom:8px}.collaboration:not([open]) summary>svg:last-child{transform:rotate(-90deg)}
 
-.dependencies{display:flex;flex-direction:column;gap:4px;padding-top:8px}.dependencies strong{font-size:12px;color:var(--secondary)}.dependencies button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:44px;padding:8px 0;color:var(--secondary);font-size:12px;line-height:20px}.dependencies small{color:var(--muted);font-size:11px}.dependencies span{overflow-wrap:anywhere}
+.summary,.collaboration summary,.details summary{scroll-margin-block:24px}
 
-/* Keep the settled process visible as one compact Manus-style summary card. */
-.process{margin:12px 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
-.process[data-state=settled]{background:var(--surface);border-color:var(--line);border-radius:10px}
-.process[data-state=settled] .summary>button{padding:8px 10px;color:var(--secondary)}
-.process[data-state=settled] .details{border-top:1px solid var(--line);border-left:0;margin-left:0;padding-left:12px}
-.summary>button small{margin-left:auto;color:var(--muted);font-size:12px;line-height:18px;white-space:nowrap}
-.details ol{margin:0;padding:0}
-.details li{display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px;line-height:20px;color:var(--secondary)}
-.details li::before{display:none;content:none}
-.details li>svg{flex:none;color:var(--muted)}
-.details li[data-status=succeeded]>svg,.details li[data-status=approved]>svg{color:var(--success)}
-.details li>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.details li>small{color:var(--muted);font-size:12px;white-space:nowrap}
+.fullDetails{display:flex;align-items:center;gap:6px;width:fit-content;min-height:32px;margin:4px 0 2px;padding:4px 7px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:12px/20px var(--th-font);cursor:pointer}.fullDetails:hover{background:var(--surface3);color:var(--text)}
+.process[data-detailed]{margin:0}.process[data-detailed] .progressBody{overflow:visible}
+@media(pointer:coarse){.summary,.fullDetails,.collaboration summary,.details summary,.dependencies button{min-height:44px}}

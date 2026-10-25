@@ -13,7 +13,7 @@ export function TurnNavigator({scope,items,state,onNavigate,onLatest}:Navigation
  const wide=state.width>=560
  const entry=document.getElementById('turn-navigation-entry-'+scope)
  return <>
-  {!wide&&entry&&createPortal(<button className={css.trigger} aria-label={t('turnNavigation')} onClick={()=>setOpen(true)}>{t('turnNavigation')}</button>,entry)}
+  {!wide&&entry&&createPortal(<button className={css.trigger} aria-label={t('turnNavigation')} aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}>{t('turnNavigation')}</button>,entry)}
   {wide&&state.overflow&&<TurnRail items={items} state={state} onNavigate={onNavigate}/>}
   <TurnList items={items} activeId={state.activeId} open={open&&!wide} onClose={()=>setOpen(false)} onNavigate={onNavigate} onLatest={onLatest}/>
  </>

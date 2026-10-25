@@ -1,4 +1,7 @@
 <template>
+  <view class="composer-stack" @keydown="closeBuildFromKeyboard">
+  <BuildPanel v-if="buildCatalog||buildType==='website'" :dark="dark" :kind="buildCatalog?'catalog':'website'" @pick="chooseBuild" @close="closeBuild" @idea="applyIdea"/>
+
   <view class="task-composer" :data-mode="mode" data-testid="task-composer-editor" :class="{ 'followup-composer': locked, 'keyboard-open': keyboardOpen }" :data-keyboard-open="keyboardOpen">
     <view
       class="editor"
@@ -11,17 +14,32 @@
         :label="t('attachFile')"
         @files="addFiles"
       />
+      <view class="composer-context" data-testid="composer-context">
+      <view v-if="capabilitySuggestion" class="capability-suggestion" data-capability-suggestion><Icon name="cable" :size="16"/><view><text class="capability-suggestion-title">{{t('capabilitySuggested')}} · {{capabilitySuggestion.name}}</text><text class="capability-suggestion-hint">{{t('capabilitySuggestHint').replace('{name}',capabilitySuggestion.name)}}</text></view><button role="button" tabindex="0" @keydown="activate" @click="emit('manage','connectors',capabilitySuggestion.id)">{{t('capabilityReviewConnect')}}</button></view>
       <view v-if="queued.length" class="queued-messages" data-testid="queued-messages" :aria-label="t('queuedMessages')">
-        <view class="queued-heading"><text>{{t('queuedMessages')}}</text><text>{{queued.length}}</text></view>
-        <view v-for="item in queued" :key="item.id" class="queued-row">
-          <text class="queued-prompt">{{item.prompt}}</text>
-          <view class="queued-actions">
-            <button role="button" tabindex="0" @keydown="activate" :aria-label="t('sendNow')" @click="emit('sendQueued',item.id)"><text>{{t('sendNow')}}</text></button>
-            <button role="button" tabindex="0" @keydown="activate" :aria-label="t('editQueued')" @click="emit('editQueued',item)"><Icon name="edit" :size="16"/></button>
-            <button role="button" tabindex="0" @keydown="activate" :aria-label="t('deleteQueued')" @click="emit('removeQueued',item.id)"><Icon name="close" :size="16"/></button>
-          </view>
+        <view v-if="queuePaused" class="queue-paused" data-testid="queue-paused" role="status">
+          <text class="queue-paused-reason">{{t('queuePausedReason')}}</text>
+          <button class="queue-resume" role="button" tabindex="0" @keydown="activate" :aria-label="t('resumeQueue')" @click="emit('sendQueued',queued[0].id)"><text>{{t('resumeQueue')}}</text></button>
         </view>
+        <details class="queue-disclosure" :open="queuePaused||undefined"><summary data-chat-disclosure>{{t('queueSummary').replace('{count}',String(queued.length))}}<Icon name="down" :size="13"/></summary><scroll-view class="queued-list" :class="{ 'queued-list-paused': queuePaused }" scroll-y>
+          <view v-for="(item,index) in queued" :key="item.id" class="queued-item">
+          <view class="queued-compact-row" :class="{ 'queue-row-open': queueMenu===item.id, 'queue-row-last': index===queued.length-1 }" :data-testid="index===0?'queue-first-row':undefined">
+            <text class="queued-prompt" data-testid="queue-prompt" @click="selectQueued(item)">{{item.prompt}}</text>
+            <view class="queued-actions">
+              <button class="queue-send" role="button" tabindex="0" @keydown="activate" :aria-label="t('sendNow')" @click="emit('sendQueued',item.id)"><text>{{t('sendNow')}}</text></button>
+              <view class="queue-more">
+                <button class="queue-more-button" role="button" tabindex="0" @keydown="activate" :aria-label="t('moreActions')" :aria-expanded="queueMenu===item.id" @click.stop="queueMenu=queueMenu===item.id?null:item.id"><Icon name="more" :size="14"/></button>
+              </view>
+            </view>
+          </view>
+          <view v-if="queueMenu===item.id" class="queue-menu" role="menu">
+            <button role="menuitem" tabindex="0" :aria-label="t('editQueued')" @click="selectQueued(item)"><text>{{t('editQueued')}}</text></button>
+            <button role="menuitem" tabindex="0" :aria-label="t('deleteQueued')" @click="queueMenu=null;emit('removeQueued',item.id)"><text>{{t('deleteQueued')}}</text></button>
+          </view>
+          </view>
+        </scroll-view></details>
       </view>
+      <details v-if="contextSummary" class="context-summary" data-testid="composer-context-details" :open="connectorError||undefined"><summary data-chat-disclosure :aria-label="t('composerContextExpand')"><Icon name="paperclip" :size="14"/><span :title="contextSummary">{{contextSummary}}</span><Icon name="down" :size="13"/></summary><view class="context-items">
       <view v-if="attachments.length" class="attachments" data-chat-attachments>
         <view v-for="file in attachments" :key="file.id" class="attachment" :data-kind="fileMark(file).kind">
           <text class="attachment-mark" :data-kind="fileMark(file).kind">{{fileMark(file).label}}</text>
@@ -45,11 +63,6 @@
           </button>
         </view>
       </view>
-      <view v-if="fileIssues.length" class="file-issues" data-testid="attachment-errors" role="status">
-        <view class="file-issues-head"><view class="file-issues-title"><Icon name="info" :size="15"/><text>{{t('attachmentSkipped')}}</text></view><button role="button" tabindex="0" :aria-label="t('dismiss')" @click="dismissFileIssues" @keydown="activate"><Icon name="close" :size="14"/></button></view>
-        <view v-for="issue in fileIssues" :key="issue.name+'|'+issue.message" class="file-issue"><text class="file-issue-name">{{issue.name}}</text><text class="file-issue-message">{{issue.message}}</text></view>
-        <button v-if="failedFiles.length" role="button" tabindex="0" class="file-retry" :disabled="reading" @click="retryFiles" @keydown="activate"><Icon name="retry" :size="14"/><text>{{t('retryFailedFiles')}}</text></button>
-      </view>
       <view v-if="selectedConnections.length" class="selected-connectors" data-testid="selected-connectors" :aria-label="t('connectorSelection')">
         <text class="selected-connectors-label">{{t('connectorSelection')}}</text>
         <view v-for="connection in selectedConnections" :key="connection.id" class="selected-connector" :data-connected="connection.status!=='error'" :data-error="connection.status==='error'||undefined">
@@ -59,53 +72,35 @@
         </view>
       </view>
       <view v-if="references?.length" class="composer-references"><ReferenceList :references="references" interactive removable @change="refs=>emit('references',refs)" @open="reference=>emit('openReference',reference)" @remove="id=>emit('references',(references??[]).filter(item=>item.id!==id))"/></view>
+      </view></details>
+      <view v-if="fileIssues.length" class="file-issues" data-testid="attachment-errors" role="status">
+        <view class="file-issues-head"><view class="file-issues-title"><Icon name="info" :size="15"/><text>{{t('attachmentSkipped')}}</text></view><button role="button" tabindex="0" :aria-label="t('dismiss')" @click="dismissFileIssues" @keydown="activate"><Icon name="close" :size="14"/></button></view>
+        <view v-for="issue in fileIssues" :key="issue.name+'|'+issue.message" class="file-issue"><text class="file-issue-name">{{issue.name}}</text><text class="file-issue-message">{{issue.message}}</text></view>
+        <button v-if="failedFiles.length" role="button" tabindex="0" class="file-retry" :disabled="reading" @click="retryFiles" @keydown="activate"><Icon name="retry" :size="14"/><text>{{t('retryFailedFiles')}}</text></button>
+      </view>
       <view v-if="failed" class="chat-hint" role="status"><text>{{t('sendFailedDraft')}}</text><button role="button" tabindex="0" @keydown="activate" @click="emit('recover')">{{t('restoreSubmitted')}}</button></view>
-      <ChatEditor
-        ref="editor"
-        :draft="draft"
-        :compact="locked"
-        :label="t('title')"
-        :placeholder="composerPlaceholder"
-        @draft="(value) => emit('draft', value)"
-        @submit="submit"
-        @context="addMenu?.show()"
-      />
+      </view>
+      <view class="mobile-editor-wrap" data-testid="mobile-editor-wrap">
+        <ChatEditor
+          primary
+          ref="editor"
+          :draft="draft"
+          :max-length="answering?1000:2000"
+          :compact="locked"
+          :label="t('title')"
+          :placeholder="composerPlaceholder"
+          @draft="(value) => emit('draft', value)"
+          @submit="submit"
+          @context="addMenu?.show()"
+        />
+      </view>
       <view class="editor-toolbar">
         <view class="tools">
-          <Select
-            v-if="draft.trim().length"
-            icon-only
-            icon="type"
-            :label="t('format')"
-            value=""
-            :options="[{ id: 'bold', label: t('bold') },{ id: 'italic', label: t('italic') },{ id: 'inlineCode', label: t('inlineCode') },{ id: 'link', label: t('link') },{ id: 'bulletList', label: t('bulletList') }]"
-            @change="formatDraft"
-          />
-          <Select
-            ref="addMenu"
-            icon-only
-            icon="plus"
-            :label="t('addContext')"
-            value=""
-            :options="[
-              { id: 'file', label: t('attachFile') },
-              { id: 'connectors', label: t('connectorChoose') },
-              { id: 'recent-task', label: t('recentTasks') },
-              { id: 'recent-artifact', label: t('recentArtifacts') },
-              { id: 'settings', label: t('inputSettings') },
-            ]"
-            @change="key=>key==='file'?addFile():key==='recent-task'?openSources('tasks'):key==='recent-artifact'?openSources('artifacts'):context=true"
-          />
-          <Select
-            quiet
-            icon="team"
-            :label="t(locked?'coordination':'bot')"
-            :placeholder="locked?bots.find(bot=>bot.id===botId)?.label.split(' · ')[0]+' · '+t('coordinates'):undefined"
-            :value="botId"
-            :options="[...bots,{id:'manage-bots',label:t('manageBots')}]"
-            @change="key=>key==='manage-bots'?emit('manage','bots'):emit('bot',key)"
-          />
-          <button role="button" tabindex="0" @keydown="activate" class="connector-tool" :aria-label="t('connectorChoose')" @click="context=true"><Icon name="cable" :size="16"/><text v-if="activeConnectorCount" class="connector-tool-count">{{activeConnectorCount}}</text></button>
+          <Select ref="addMenu" outlined icon-only icon="plus" :label="t('addContext')" value="" :options="addOptions" @change="chooseAdd"/>
+          <Select outlined icon-only icon="cable" multiple :selected="connectorIds" :label="t('connectorChoose')" value="" :options="connectorOptions" :empty-hint="t('connectorEmpty')" :action="{id:'manage-connectors',label:t('connectorManage')}" @change="chooseConnector"/>
+          <Select quiet icon="cloud" :label="t('machine')" :value="machineId" :options="environmentOptions" :hint="locked?t('conversationEnvironmentLocked'):undefined" :action="{id:'manage-environments',label:t('manageEnvironments'),icon:'settings'}" @change="chooseEnvironment"/>
+          <button v-if="mode!=='auto'" class="mode-tag" role="button" tabindex="0" data-testid="composer-mode-tag" :aria-label="t('clearConversationMode')" @keydown="activate" @click="emit('mode','auto')"><Icon :name="mode==='chat'?'activity':'sparkles'" :size="14"/><text>{{t(mode==='chat'?'chatMode':'agentMode')}}</text><Icon name="close" :size="12"/></button>
+          <BuildTypePicker v-if="buildType" :build-type="buildType" :open="buildCatalog" @toggle="buildCatalog=!buildCatalog" @clear="clearBuild"/>
         </view>
         <view class="tools">
           <text v-if="draft.length>=1600" class="char-count" data-testid="composer-count" role="status">{{draft.length}}/2000</text>
@@ -114,23 +109,25 @@
             role="button"
             tabindex="0"
             class="send-button stop-button"
+            data-testid="composer-stop"
             :aria-label="t('stop')"
             @click="emit('stop')"
             @keydown="activate"
           >
-            <view class="stop-circle">
-              <Icon name="stop" :size="15" />
+            <view class="stop-circle" data-testid="stop-circle">
+              <view class="stop-square" data-testid="stop-square"/>
             </view>
           </button>
           <button
+            v-if="answering || !busy || hasComposerContent({draft,attachments,references})"
             role="button"
             tabindex="0"
             class="composer-submit send-button"
-            :aria-label="(busy ? t('chatQueueSend') : t('send')) + ' ↑'"
+            data-testid="composer-send"
+            :aria-label="(answering?t('questionAnswer'):busy ? t('chatQueueSend') : t('send')) + ' ↑'"
             :disabled="
-              !hasComposerContent({draft,attachments,references}) ||
-              !!blocked ||
-              connectorError ||
+              (answering?!canAnswer:!hasComposerContent({draft,attachments,references})) ||
+              (!answering&&(!!blocked||connectorError)) ||
               reading ||
               sending
             "
@@ -156,38 +153,10 @@
     <text v-if="blocked || reading || connectorError" class="blocked" role="status"
       >{{ reading ? t('fileReading')+(fileProgress?' '+fileProgress.current+'/'+fileProgress.total:'') : connectorError ? t('connectorErrorHint') : blocked }}
     </text>
-    <text v-if="locked && busy" class="chat-hint" role="status"
+    <text v-if="locked && busy && !answering" class="chat-hint" role="status"
       >{{ busyBotName }} · {{ busyHint }}
     </text>
-    <view
-      v-if="context"
-      :id="dialogId"
-      class="context-mask"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="t('inputSettings')"
-      @click.self="context = false"
-    >
-      <view class="context-panel">
-        <view class="context-head">
-          <text>{{t('inputSettings')}}</text>
-          <button
-            role="button"
-            tabindex="0"
-            :aria-label="t('close')"
-            @click="context = false"
-            @keydown="activate"
-          >
-            <Icon name="close" :size="18" />
-          </button>
-        </view>
-        <text class="context-info">{{t('chatContextHint')}}</text>
-        <view class="configuration-row"><text>{{t('modelMode')}}</text><Select :label="t('modelMode')" :value="mode" :options="[{id:'auto',label:t('autoMode')+' · '+t('autoModeHint')},{id:'agent',label:t('agentMode')+' · '+t('agentModeHint')},{id:'chat',label:t('chatMode')+' · '+t('chatModeHint')}]" @change="key=>emit('mode',key as ConversationMode)"/></view>
-        <view class="configuration-row"><text>{{t('machine')}}</text><Select :label="t('machine')" :value="machineId" :disabled="locked" :options="[...machines,{id:'manage-environments',label:t('manageEnvironments')}]" @change="key=>key==='manage-environments'?manage('environments'):emit('machine',key)"/></view>
-        <view class="configuration-row"><text>{{t('connectors')}}</text><ConnectorPicker :connections="connections" :selected="connectorIds" @change="ids=>emit('connectors',ids)" @manage="manage('connectors')"/></view>
-      </view>
-    </view>
-    <view v-if="sourceKind" :id="sourceId" class="context-mask" role="dialog" aria-modal="true" :aria-label="sourceKind==='tasks'?t('recentTasks'):t('recentArtifacts')" @click.self="sourceKind=null">
+    <SheetTransition><view v-if="sourceKind" :id="sourceId" class="context-mask" role="dialog" aria-modal="true" :aria-label="sourceKind==='tasks'?t('recentTasks'):t('recentArtifacts')" @click.self="sourceKind=null">
       <view class="context-panel source-panel">
         <view class="context-head"><text>{{sourceKind==='tasks'?t('recentTasks'):t('recentArtifacts')}}</text><button role="button" tabindex="0" :aria-label="t('close')" @click="sourceKind=null" @keydown="activate"><Icon name="close" :size="18"/></button></view>
         <text class="context-info">{{t('sourceDialogHint')}}</text>
@@ -201,46 +170,88 @@
           <text v-if="!visibleSources.length" class="source-empty">{{t(sourceKind==='tasks'?'noRecentTasks':'noRecentArtifacts')}}</text>
         </view>
       </view>
-    </view>
+    </view></SheetTransition>
     <AttachmentReader v-if="selectedFile" :file="selectedFile" @close="selectedFile=undefined"/>
+  </view>
   </view>
 </template>
 <script setup>
-import {hasComposerContent,type MarkdownFormat} from '../../../../packages/demo/browser/composers'
-import {computed,ref,watch,nextTick,onUnmounted,getCurrentInstance} from 'vue'
+import {composerContextSummary} from '../../../../packages/demo/composer'
+import {suggestedConnector} from '../../../../packages/demo/capabilities'
+import {hasComposerContent} from '../../../../packages/demo/browser/composers'
+import {computed,ref,watch,nextTick,onMounted,onUnmounted,getCurrentInstance} from 'vue'
+import {observeSuggestionEditor} from '../../../../packages/demo/composer-suggestion'
 import AttachmentReader from '../web/AttachmentReader.vue'
 import ChatFileInput from '../web/ChatFileInput.vue'
 import ChatEditor from '../web/ChatEditor.vue'
+import SheetTransition from '../web/SheetTransition.vue'
 import {readChatFilesPartial,type ChatFileIssue,type ChatFileProgress} from '../../../../packages/demo/browser/files'
 import {fileSize,type ChatAttachment} from '../../../../packages/demo/attachments'
 import {trapDialog,activateWebButton as activate} from '../../../../packages/demo/web-ui'
 import ReferenceList from './ReferenceList.uvue'
 import type {ContextReference} from '../../../../packages/demo/conversation/context'
 import Icon from '../Icon.uvue'
+import BuildTypePicker from '../web/BuildTypePicker.vue'
+import BuildPanel from '../web/BuildPanel.vue'
 import Select from '../Select.uvue'
-import ConnectorPicker from '../ConnectorPicker.uvue'
-import {enabledConnections,type AppConnection} from '../../../../packages/demo/connectors'
+import type {ConversationMode,QueuedTurn} from '../../../../packages/demo/model'
+import {type AppConnection} from '../../../../packages/demo/connectors'
+import {type BuildType} from '../../../../packages/demo/build-types'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{queued:QueuedTurn[];mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;busyState?:'queued'|'running'|'paused';busyBotId?:string;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
-const emit=defineEmits<{references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string];draft:[value:string];bot:[id:string];machine:[id:string];submit:[];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
-const fileInput=ref(),addMenu=ref(),editor=ref<{format:(kind:MarkdownFormat)=>void}>(),reading=ref(false),selectedFile=ref<ChatAttachment>(),context=ref(false),sourceKind=ref<'tasks'|'artifacts'|null>(null),sourceQuery=ref(''),fileIssues=ref<ChatFileIssue[]>([]),failedFiles=ref<File[]>([]),fileProgress=ref<ChatFileProgress>()
-const instanceId=getCurrentInstance()?.uid,dialogId='chat-context-'+instanceId
+const props=defineProps<{answering?:boolean;canAnswer?:boolean;dark?:boolean;queued:QueuedTurn[];queuePaused?:boolean;mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;latestPrompt?:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;busyState?:'queued'|'running'|'paused'|'waitingAnswer';busyBotId?:string;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
+const emit=defineEmits<{feature:[active:boolean];references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string,id?:string];draft:[value:string];machine:[id:string];submit:[];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
+const buildType=ref<BuildType|null>(null),buildCatalog=ref(false),fileInput=ref(),addMenu=ref(),editor=ref<{focus:()=>void}>(),reading=ref(false),selectedFile=ref<ChatAttachment>(),sourceKind=ref<'tasks'|'artifacts'|null>(null),sourceQuery=ref(''),fileIssues=ref<ChatFileIssue[]>([]),failedFiles=ref<File[]>([]),fileProgress=ref<ChatFileProgress>(),queueMenu=ref<string|null>(null)
+watch(()=>buildCatalog.value||buildType.value==='website',active=>emit('feature',active))
+watch(buildCatalog,async active=>{if(active){await nextTick();const node=document.querySelector('[data-testid="build-type-website"]');if(node instanceof HTMLElement)node.focus()}})
+function focusBuild(){nextTick(()=>{const node=document.querySelector('[data-home-template-trigger="build"]')??document.querySelector('[data-testid="build-trigger"]');if(node instanceof HTMLElement)node.focus();else addMenu.value?.focus()})}
+function closeBuildFromKeyboard(event:KeyboardEvent){if(event.key!=='Escape'||event.defaultPrevented||!buildCatalog.value&&buildType.value!=='website')return;const target=event.target;if(target instanceof HTMLElement&&target.closest('[role="dialog"]'))return;event.preventDefault();event.stopPropagation();closeBuild()}
+defineExpose({openBuild:()=>{buildCatalog.value=true}})
+function selectQueued(item:QueuedTurn){queueMenu.value=null;emit('editQueued',item);nextTick(()=>document.querySelector<HTMLElement>('[data-testid="task-composer-editor"] [data-primary-editor=true]')?.focus())}
+const sourceId='chat-source-'+getCurrentInstance()?.uid
 let alive=true,release
-watch(context,async(value,previous,onCleanup)=>{let active=true;onCleanup(()=>active=false);release?.();release=undefined;if(value){await nextTick();if(!active||!context.value)return;const node=document.getElementById(dialogId);if(node){const close=()=>context.value=false,untrap=trapDialog(node,close);window.addEventListener('hashchange',close);release=()=>{window.removeEventListener('hashchange',close);untrap()}}}})
-onUnmounted(()=>{alive=false;release?.()})
+watch(sourceKind,async(source,previous,onCleanup)=>{
+ let active=true;onCleanup(()=>active=false);release?.();release=undefined
+ if(!source)return
+ await nextTick();if(!active)return
+ const node=document.getElementById(sourceId)
+ if(!node)return
+ node.querySelector('input')?.setAttribute('aria-label',t('search'))
+ const close=()=>{sourceKind.value=null}
+ const untrap=trapDialog(node,close)
+ window.addEventListener('hashchange',close)
+ release=()=>{window.removeEventListener('hashchange',close);untrap()}
+})
+let releaseSuggestion
+let removeSuggestionError
+try{onMounted(()=>{
+ const node=document.querySelector('[data-testid="task-composer-editor"] [data-primary-editor=true]')
+ releaseSuggestion=node?observeSuggestionEditor(node):undefined
+ const onError=event=>{if(event?.detail?.message)emit('notice',event.detail.message)}
+ window.addEventListener('dsh-composer-error',onError)
+ removeSuggestionError=()=>window.removeEventListener('dsh-composer-error',onError)
+})}catch(error){void error}
+onUnmounted(()=>{alive=false;release?.();releaseSuggestion?.();removeSuggestionError?.()})
 const selectedConnections=computed(()=>props.connectorIds.map(id=>props.connections.find(connection=>connection.id===id)).filter((connection):connection is AppConnection=>!!connection))
-const activeConnections=computed(()=>selectedConnections.value.filter(connection=>connection.status!=='error'))
+const contextSummary=computed(()=>composerContextSummary(props.attachments,props.references??[],selectedConnections.value))
+const addOptions=computed(()=>[{id:'file',label:t('attachFile'),icon:'paperclip'},{id:'recent-task',label:t('recentTasks'),icon:'tasks'},{id:'recent-artifact',label:t('recentArtifacts'),icon:'artifacts'},...(!props.locked?[{id:'build',label:t('buildTypeChoose'),icon:'sparkles'},{id:'chat',label:t('chatMode'),icon:'activity'}]:[])])
+function chooseAdd(key:string){nextTick(()=>{if(key==='file')addFile();else if(key==='recent-task')openSources('tasks');else if(key==='recent-artifact')openSources('artifacts');else if(key==='build')buildCatalog.value=true;else if(key==='chat')emit('mode','chat')})}
+const connectorOptions=computed(()=>props.connections.map(connection=>({id:connection.id,label:connection.name+(connection.status==='error'?' · '+t('connectorError'):''),icon:'cable'})))
+function chooseConnector(key:string){if(key==='manage-connectors'){nextTick(()=>emit('manage','connectors'));return}emit('connectors',props.connectorIds.includes(key)?props.connectorIds.filter(id=>id!==key):[...props.connectorIds,key])}
+const environmentOptions=computed(()=>props.machines.map(machine=>({...machine,disabled:machine.id!==props.machineId&&(props.locked||machine.disabled),icon:'cloud'})))
+function chooseEnvironment(key:string){if(key==='manage-environments')nextTick(()=>emit('manage','environments'));else emit('machine',key)}
+const capabilitySuggestion=computed(()=>suggestedConnector(props.draft||props.latestPrompt||'',props.connections))
 const connectorError=computed(()=>selectedConnections.value.some(connection=>connection.status==='error'))
 const visibleSources=computed(()=>{const query=sourceQuery.value.toLocaleLowerCase();return sourceKind.value==='tasks'?props.recentTasks.filter(item=>[item.title,item.summary].join(' ').toLocaleLowerCase().includes(query)):props.recentArtifacts.filter(item=>[item.title,String(item.version)].join(' ').toLocaleLowerCase().includes(query))})
-const activeConnectorCount=computed(()=>selectedConnections.value.length)
 function fileMark(file:ChatAttachment){if(file.type.startsWith('image/'))return {label:'IMG',kind:'image',meta:t('attachmentImage')};if(file.type==='application/pdf'||file.name.toLocaleLowerCase().endsWith('.pdf'))return {label:'PDF',kind:'pdf',meta:'PDF'};const extension=file.name.split('.').pop()?.toLocaleUpperCase().slice(0,4);return {label:extension||'FILE',kind:'text',meta:t('attachmentFile')}}
 const composerBotName=computed(()=>props.bots.find(bot=>bot.id===props.botId)?.label.split(' · ')[0]??'Bot')
 const busyBotName=computed(()=>props.bots.find(bot=>bot.id===props.busyBotId)?.label.split(' · ')[0]??composerBotName.value)
-const busyHint=computed(()=>t(props.busyState==='paused'?'chatPausedHint':props.busyState==='queued'?'chatQueuedHint':'chatRunningHint'))
-const composerPlaceholder=computed(()=>t('chatMessageTo')+' '+composerBotName.value+'…')
-function manage(section:string){context.value=false;emit('manage',section)}
+const busyHint=computed(()=>t(props.busyState==='waitingAnswer'?'chatAnswerHint':props.busyState==='paused'?'chatPausedHint':props.busyState==='queued'?'chatQueuedHint':'chatRunningHint'))
+const composerPlaceholder=computed(()=>props.answering?t('questionOptional'):props.locked?t('assistantFollowup'):buildType.value==='website'?t('buildWebsitePlaceholder'):t('assignTask'))
+function chooseBuild(key:string){buildType.value=key as BuildType;buildCatalog.value=false}
+function closeBuild(){if(buildCatalog.value)buildCatalog.value=false;else buildType.value=null;focusBuild()}
+function clearBuild(){buildType.value=null;buildCatalog.value=false;focusBuild()}
+function applyIdea(prompt:string){emit('draft',prompt);nextTick(()=>{const node=document.querySelector<HTMLElement>('[data-testid="task-composer-editor"] [data-primary-editor=true]');node?.focus()})}
 function addFile(){fileInput.value?.pick()}
-function formatDraft(kind:MarkdownFormat){editor.value?.format(kind)}
 function openSources(kind:'tasks'|'artifacts'){sourceQuery.value='';sourceKind.value=kind}
 function chooseSource(item:any){const kind=sourceKind.value;sourceKind.value=null;if(kind==='tasks')emit('referenceTask',item.taskId);else if(kind==='artifacts')emit('referenceArtifact',item.id)}
 async function addFiles(files:File[]){if(reading.value||!files.length)return;reading.value=true;fileIssues.value=[];failedFiles.value=[];try{const result=await readChatFilesPartial(files,props.attachments,progress=>{if(alive)fileProgress.value=progress});if(alive){emit('attachments',result.files);fileIssues.value=result.errors;failedFiles.value=result.errors.map(issue=>issue.file)}}catch(error){if(alive)emit('notice',error instanceof Error?error.message:String(error))}finally{if(alive){reading.value=false;fileProgress.value=undefined}}}
@@ -249,48 +260,55 @@ function dismissFileIssues(){fileIssues.value=[];failedFiles.value=[]}
 function dropFiles(event:DragEvent){void addFiles(Array.from(event.dataTransfer?.files??[]))}
 function pasteFiles(event:ClipboardEvent){if(event.clipboardData?.files.length){event.preventDefault();void addFiles(Array.from(event.clipboardData.files))}}
 function submit(){
- if(!reading.value&&!props.sending&&!props.blocked&&!connectorError.value&&hasComposerContent(props))emit('submit')
+ if(!reading.value&&!props.sending&&(props.answering?props.canAnswer:!props.blocked&&!connectorError.value&&hasComposerContent(props)))emit('submit')
 }
 </script>
 <style scoped>
-.followup-composer.task-composer {
-  border: 0;
-  border-radius: 20px;
-  background: transparent;
-}
-.followup-composer > .editor {
-  margin: 0;
-  border-radius: 20px;
-}
 .task-composer {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--bg);
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
   box-shadow: none;
   overflow: visible;
 }
+.composer-stack{width:100%;min-width:0}
+.composer-stack>.build-source{margin-top:0}
+.composer-stack:has([data-testid="build-catalog"])>.build-source{margin-top:0}
 .composer-references{padding:0 12px}
+.composer-context{max-height:clamp(56px,calc(var(--th-viewport-height,100dvh) - 480px),280px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.editor:has(.composer-context > *){--th-composer-editor-limit:max(44px,calc(var(--th-viewport-height,100dvh) * .4 - 110px))}
+/* Match the text inset to the visible 28px controls inside their 44px targets. */
+.mobile-editor-wrap :deep(.th-chat-editor[data-compact=true] [data-chat-editor]){min-height:44px;font-size:16px;line-height:24px}
+.composer-context:empty{display:none}
 .editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
   border: 1px solid var(--composer-border);
   box-shadow: var(--composer-shadow);
   transition: border-color 150ms var(--th-ease);
-  border-radius: 18px;
+  border-radius: 22px;
   background: var(--surface);
-  margin: 0 -1px -1px;
+  margin: 0;
   overflow: hidden;
 }
 .editor:focus-within {
   border-color: var(--composer-active);
 }
+/* Short windows reserve room for history even with context and a status notice. */
+@media(max-height:480px){.editor{padding-block:6px;gap:4px}}
 .editor-toolbar {
   min-width: 0;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px 4px;
-  min-height: 48px;
+  gap: 4px;
+  padding: 0 8px;
+  min-height: 44px;
+  overflow: hidden;
 }
 .tools {
   flex-shrink: 0;
@@ -298,6 +316,21 @@ function submit(){
   flex-direction: row;
   align-items: center;
   gap: 0;
+}
+/* Keep the send button fully visible: non-critical chips scroll inside the first group. */
+.tools:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.tools:first-child::-webkit-scrollbar {
+  display: none;
+}
+.tools:last-child {
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 .tool,
 .send-button {
@@ -404,7 +437,7 @@ function submit(){
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: #0006;
+  background: var(--dialog-mask);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -418,6 +451,8 @@ function submit(){
   padding: 16px;
   width: 100%;
   max-width: 400px;
+  max-height: calc(var(--th-viewport-height,100dvh) - 48px);
+  overflow-y: auto;
 }
 .context-head {
   display: flex;
@@ -441,11 +476,9 @@ function submit(){
 .task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
 </style>
 
-<style scoped>.file-preview-button{display:flex;align-items:center;min-width:44px;width:auto;text-align:left;justify-content:flex-start;font:12px/20px var(--th-font);min-height:44px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0 4px;margin:0;color:var(--text)}.context-panel{max-height:80dvh;overflow:auto}.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+<style scoped>.file-preview-button{display:flex;align-items:center;min-width:44px;width:auto;text-align:left;justify-content:flex-start;font:12px/20px var(--th-font);min-height:44px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0 4px;margin:0;color:var(--text)}
 </style>
 
-<style scoped>.configuration-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--secondary)}.connector-badge{display:flex;align-items:center;gap:4px;min-height:44px;margin:0;padding:4px;background:transparent;color:var(--secondary);font-size:11px}.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
-</style>
 
 <style scoped>
 .attachment{min-height:52px;padding:2px 0 2px 6px;background:var(--surface2)}
@@ -462,39 +495,93 @@ function submit(){
 .selected-connector .connector-error{color:var(--error);font-size:11px}.selected-connector button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;margin:0;border:0;background:transparent;color:var(--muted)}
 .connector-tool{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:var(--secondary)}
 .connector-tool-count{position:absolute;top:3px;right:2px;display:flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--text);color:var(--main);font-size:9px;line-height:15px;font-weight:600}
-.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+
 </style>
 
 <style scoped>
-.queued-messages{display:flex;flex-direction:column;padding:8px 10px 4px;border-bottom:1px solid var(--border);max-height:210px;overflow:auto}
-.queued-heading{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:0 2px 4px;font-size:11px;line-height:16px;color:var(--muted)}
-.queued-row{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--border)}
-.queued-prompt{font-size:12px;line-height:18px;color:var(--text);overflow-wrap:anywhere}
-.queued-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:2px}
-.queued-actions button{display:flex;align-items:center;justify-content:center;min-height:44px;height:44px;padding:0 8px;margin:0;border:0;border-radius:8px;background:transparent;color:var(--secondary);font-size:12px}
-.queued-actions button:last-child,.queued-actions button:nth-last-child(2){width:44px;min-width:44px;padding:0}
-.stop-button .stop-circle{width:28px;height:28px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface3);color:var(--text)}
-.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+.queued-messages{display:block;padding:8px 10px 4px;border-bottom:1px solid var(--border);overflow:visible}
+.queue-paused{display:flex;flex-direction:row;align-items:center;gap:20px;height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px}
+.queue-paused-reason{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:var(--th-font);font-size:14px;line-height:20px;font-weight:500;color:var(--text)}
+.queue-resume{flex:none;min-height:28px;height:28px;padding:0;margin:0;border:0;background:none;font-family:var(--th-font);font-size:14px;line-height:20px;font-weight:500;color:rgb(0,129,242)}
+.queued-list{display:block;max-height:144px;overflow-y:auto;overflow-x:auto}
+.queued-list-paused{max-height:108px}
+.queued-compact-row{display:flex;flex-direction:row;align-items:center;gap:24px;height:36px;padding:0 4px;box-sizing:border-box;min-width:0;position:relative}
+.queued-item{display:block}
+.queued-prompt{flex:1;min-width:0;display:block!important;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden!important;white-space:nowrap;text-overflow:ellipsis!important;font-family:var(--th-font);font-size:14px;line-height:20px;font-weight:400;color:var(--text);cursor:pointer}
+.queued-prompt :deep(span){display:block!important;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden!important;white-space:nowrap;text-overflow:ellipsis!important}
+.queue-row-open{z-index:30}.queue-row-last .queue-menu{top:auto;bottom:31px}
+.queued-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:2px;flex:none;height:36px}
+.queued-actions button{display:flex;align-items:center;justify-content:center;height:28px;min-height:28px;padding:0 6px;margin:0;border:0;border-radius:6px;background:transparent;color:var(--secondary);font-family:var(--th-font);font-size:12px;line-height:20px}
+.queue-send{white-space:nowrap}
+.queue-more{position:relative;display:flex;align-items:center}
+.queue-more-button{width:28px;min-width:28px;padding:0}
+.queue-menu{position:static;margin:2px 4px 4px;z-index:20;display:flex;flex-direction:column;min-width:150px;padding:4px;border:1px solid var(--border);border-radius:8px;background:var(--surface);box-shadow:var(--menu-shadow)}
+.queue-menu button{display:flex;align-items:center;justify-content:flex-start;height:32px;min-height:32px;padding:0 9px;border:0;background:none;text-align:left;font-family:var(--th-font);font-size:14px;line-height:20px;color:var(--text)}
+.stop-button .stop-circle{width:32px;height:32px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1a1a19;color:#fff}.stop-square{width:10px;height:10px;border-radius:2px;background:currentColor}
+
 </style>
 
 <style scoped>
-.source-panel{max-height:min(70dvh,560px);display:flex;flex-direction:column}
+.source-panel{max-height:min(560px,calc(var(--th-viewport-height,100dvh) - 48px));display:flex;flex-direction:column;overflow:hidden}
+.source-panel>.context-head,.source-panel>.context-info,.source-panel>.source-search{flex-shrink:0}
 .source-search{display:block;height:44px;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;padding:0 12px;background:var(--surface);color:var(--text);font-size:14px;margin:10px 0}
-.source-list{display:flex;flex-direction:column;min-height:0;overflow:auto}
-.source-row{display:flex;flex-direction:row;align-items:center;gap:9px;width:100%;min-height:52px;padding:7px 6px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left}
+.source-list{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain}
+.source-row{display:flex;flex-direction:row;align-items:center;gap:9px;width:100%;min-height:52px;flex-shrink:0;padding:7px 6px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left}
 .source-icon{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--secondary)}
 .source-copy{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}.source-title{font-size:13px;line-height:18px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source-meta{font-size:11px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source-empty{display:block;padding:28px 12px;text-align:center;font-size:13px;color:var(--muted)}
-.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+
 </style>
 
 <style scoped>
 .file-issues{display:flex;flex-direction:column;gap:5px;margin:6px 0 2px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);font-size:12px;line-height:17px}
 .file-issues-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;color:var(--text);font-weight:500}.file-issues-title{display:flex;flex-direction:row;align-items:center;gap:6px}.file-issues-head button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;margin:-8px -8px -8px 0;padding:0;border:0;background:transparent;color:var(--secondary)}
 .file-issue{display:flex;flex-direction:column;gap:1px;min-width:0}.file-issue-name{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-issue-message{color:var(--muted);overflow-wrap:anywhere}.file-retry{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;align-self:flex-start;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--secondary);font-size:12px}
-.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+
 </style>
 
 <style scoped>
 .char-count{font-size:11px;line-height:18px;color:var(--muted);white-space:nowrap;margin-right:2px}
-.task-composer.keyboard-open .editor-toolbar .tools:first-child{display:none}.task-composer.keyboard-open .editor-toolbar .tools:last-child{margin-left:auto}
+
+
+.build-panel{display:flex;flex-direction:column;gap:8px;margin:8px 12px 2px;padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.build-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.build-import{display:flex;align-items:center;gap:4px;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--secondary);font-size:11px}
+.build-template-row{display:flex;gap:6px;overflow-x:auto}
+.build-template{display:flex;align-items:center;gap:5px;flex:none;height:30px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px}
+
+.build-type-trigger{display:flex;flex-direction:row;align-items:center;gap:4px;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--secondary);font-size:12px;max-width:160px}
+.build-type-clear{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;background:transparent;color:var(--muted)}
+.build-suggestions{display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding-top:2px;border-top:1px dashed var(--line)}
+.build-suggestion{display:flex;flex-direction:row;align-items:center;gap:4px;flex:none;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:11px}
+.build-catalog-mask{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:12px;background:var(--dialog-mask)}
+.build-catalog{display:flex;flex-direction:column;gap:10px;width:100%;max-height:80vh;padding:14px;border-radius:16px;background:var(--surface);overflow:auto}
+.build-catalog-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;font-size:16px;font-weight:600;color:var(--text)}
+.build-catalog-head button{display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--muted)}
+.build-catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.build-catalog-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:82px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text);text-align:left}
+.build-catalog-card[data-available=false]{opacity:.55}
+.build-catalog-label{font-size:12px;line-height:17px;font-weight:500}
+.build-catalog-badge{font-size:10px;line-height:14px;color:var(--muted)}
+</style>
+
+
+<style scoped>.composer-stack>.build-source{margin:0 0 12px}</style>
+
+<style>
+.context-mask{transition:opacity 200ms var(--th-ease)}
+.context-panel{max-height:calc(var(--th-viewport-height,100dvh) - 48px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;transition:transform 200ms var(--th-ease)}
+.ms-popover-enter-from .context-panel,.ms-popover-leave-to .context-panel{transform:translateY(8px) scale(.98)}
+.context-head{position:sticky;top:-16px;background:var(--surface);z-index:1;padding-block:8px}
+@media(min-width:600px){.context-panel{max-width:480px;padding:24px;border-radius:20px;box-shadow:var(--shadow)}.context-head{top:-24px}}
+
+.capability-suggestion{display:flex;flex-direction:row;align-items:flex-start;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}.capability-suggestion>view{flex:1;min-width:0}.capability-suggestion-title{display:block;font-size:12px;line-height:20px;color:var(--text);font-weight:500}.capability-suggestion-hint{display:block;font-size:11px;line-height:18px;color:var(--muted);margin-top:3px}.capability-suggestion>button{flex-shrink:0;min-height:44px;padding:8px;font-size:11px;border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--text);margin:0}
+</style>
+
+<style scoped>
+.context-summary{margin:0 8px;min-width:0}.context-summary>summary,.queue-disclosure>summary{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:44px;padding:4px 6px;list-style:none;color:var(--secondary);font-size:12px;line-height:20px;cursor:pointer}.context-summary>summary::-webkit-details-marker,.queue-disclosure>summary::-webkit-details-marker{display:none}.context-summary>summary>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.context-summary>summary>svg,.queue-disclosure>summary>svg{flex:none;transition:transform var(--th-duration-fast) var(--th-ease)}.context-summary[open]>summary>svg:last-child,.queue-disclosure[open]>summary>svg{transform:rotate(180deg)}.context-items{padding-bottom:6px;min-width:0}.queue-disclosure>summary{justify-content:space-between}.context-items .selected-connectors{flex-wrap:wrap;overflow:visible}
+@media(prefers-reduced-motion:reduce){.context-summary>summary>svg,.queue-disclosure>summary>svg{transition:none}}
+</style>
+
+<style scoped>
+.mode-tag{display:flex;align-items:center;gap:5px;margin:0 4px;padding:0 8px;height:32px;min-height:44px;flex-shrink:0;border:0;border-radius:8px;background:transparent;color:var(--secondary);font:12px/18px var(--th-font)}.mode-tag>text{white-space:nowrap}.mode-tag:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 </style>

@@ -3,23 +3,24 @@ import {Button} from '@deepseek-ai/dsh-client-ui-primitives'
 import {referenceLabel,type ContextReference} from '../../../../../packages/demo/conversation/context'
 import {text as t} from '../../../../../packages/demo/i18n'
 import {Icon} from '../../ui/Icon'
-import css from './Composer.module.css'
-export function ReferenceList({references,onOpen,onRemove,onChange}:{references:readonly ContextReference[];onOpen?:(reference:ContextReference)=>void;onRemove?:(id:string)=>void;onChange?:(references:ContextReference[])=>void}){
+import css from './ReferenceList.module.css'
+export function ReferenceList({references,onOpen,onRemove,onChange,presentation='material'}:{references:readonly ContextReference[];presentation?:'material'|'message';onOpen?:(reference:ContextReference)=>void;onRemove?:(id:string)=>void;onChange?:(references:ContextReference[])=>void}){
  const [expanded,setExpanded]=useState(''),[all,setAll]=useState(false),prefix=useId()
  const collapsed=!onChange&&!onRemove&&!all&&references.length>2
  const visible=collapsed?references.slice(0,2):references
  if(!references.length)return null
- return <ul data-pending-changes={!!onChange} className={css.references} aria-label={t('referenceContext')} data-testid="context-references">{onChange&&references.some(ref=>ref.request!==undefined)&&<li className={css.pendingHeading}>{t('pendingChanges')} · {references.filter(ref=>ref.request!==undefined).length}</li>}{visible.map((reference,index)=>{
+ return <ul data-presentation={presentation} data-pending-changes={!!onChange} className={css.references} aria-label={t('referenceContext')} data-testid="context-references">{onChange&&references.some(ref=>ref.request!==undefined)&&<li className={css.pendingHeading}>{t('pendingChanges')} · {references.filter(ref=>ref.request!==undefined).length}</li>}{visible.map((reference,index)=>{
   const open=expanded===reference.id,detailsId=prefix+'-'+index
-  return <li key={reference.id}>
+  const label=referenceLabel(reference)
+  return <li key={reference.id} data-reference-id={reference.id} data-expanded={open||undefined}>
    <div className={css.referenceRow}>
-    {onOpen?<Button className={css.reference} title={reference.summary} onClick={()=>onOpen(reference)}><Icon name="tasks" size={14}/><span>{referenceLabel(reference)}</span></Button>:<span className={css.reference}>{referenceLabel(reference)}</span>}
+    {onOpen?<Button className={css.reference} aria-label={label} title={reference.summary} onClick={()=>onOpen(reference)}><Icon name="tasks" size={14}/><span className={css.referenceLabel}>{presentation==='message'?<><span className={css.referenceName}>{reference.title}</span><small>v{reference.version}</small></>:label}</span></Button>:<span className={css.reference}>{label}</span>}
     {onOpen&&<Button className={css.referenceToggle} aria-label={t('referenceSummary')+' · '+referenceLabel(reference)} aria-expanded={open} aria-controls={detailsId} onClick={()=>setExpanded(open?'':reference.id)}><Icon name={open?'down':'chevron'} size={14}/></Button>}
     {onRemove&&<Button className={css.referenceRemove} aria-label={t('referenceRemove')+' · '+referenceLabel(reference)} onClick={()=>onRemove(reference.id)}><Icon name="close" size={14}/></Button>}
    </div>
    {reference.request!==undefined&&<div className={css.changeRequest}><small>{t(onChange?'pendingChanges':'changeRequest')}</small>{onChange?<textarea aria-label={t('changeRequest')+' · '+referenceLabel(reference)} placeholder={t('changeRequest')} maxLength={1000} rows={2} value={reference.request} onChange={e=>onChange(references.map(ref=>ref.id===reference.id?{...ref,request:e.target.value}:ref))}/>:<p>{reference.request}</p>}</div>}
    {onChange&&reference.request===undefined&&<Button onClick={()=>onChange(references.map(ref=>ref.id===reference.id?{...ref,request:''}:ref))}>{t('requestChange')}</Button>}
-   {(open||!onOpen)&&<div id={detailsId} className={css.referenceSummary} data-testid="reference-summary"><p>{reference.summary}</p>{onOpen&&<Button onClick={()=>onOpen(reference)}>{t('referenceSource')}<Icon name="external" size={13}/></Button>}</div>}
+   {(open||!onOpen)&&<div id={detailsId} className={css.referenceSummary} data-testid="reference-summary">{presentation==='message'&&<small>{label}</small>}<p>{reference.summary}</p>{onOpen&&<Button onClick={()=>onOpen(reference)}>{t('referenceSource')}<Icon name="external" size={13}/></Button>}</div>}
   </li>
- })}{!onChange&&!onRemove&&references.length>2&&<li><Button aria-expanded={all} onClick={()=>setAll(!all)}>{t(all?'lessReferences':'moreReferences')} · {references.length-2}</Button></li>}</ul>
+ })}{!onChange&&!onRemove&&references.length>2&&<li className={css.more}><Button aria-label={t(all?'lessReferences':'moreReferences')+' · '+(references.length-2)} aria-expanded={all} onClick={()=>setAll(!all)}>{presentation==='message'?(all?t('lessReferences'):'+'+(references.length-2)):t(all?'lessReferences':'moreReferences')+' · '+(references.length-2)}</Button></li>}</ul>
 }

@@ -1,31 +1,35 @@
 <template>
- <template v-for="node in nodes" :key="node.key">
+ <template v-for="{node,resource} in entries" :key="node.key">
   <template v-if="node.tag==='text'">{{node.text}}</template>
-  <section v-else-if="node.tag==='pre'" class="md-code">
-   <header><span>{{node.language||t('codeBlock')}}</span><component :is="'button'" class="md-copy" type="button" :aria-label="copied===node.key?t('chatCopied'):t('copyCode')" @click="copy(node)">{{t(copied===node.key?'chatCopied':'copyCode')}}</component></header>
-   <pre tabindex="0"><code>{{node.text}}</code></pre>
-  </section>
-  <div v-else-if="node.tag==='table'" class="md-table-scroll" tabindex="0"><table><tbody><MarkdownNodes :nodes="node.children" @notice="emit('notice',$event)"/></tbody></table></div>
-  <component v-else :is="node.tag==='a'&&!node.href?'span':node.tag" :class="node.checked!==undefined?'md-task-item':undefined" :href="node.href" :target="node.href?'_blank':undefined" :rel="node.href?'noopener noreferrer':undefined" :start="node.tag==='ol'?node.start:undefined">
+  <template v-else-if="node.tag==='pre'">
+   <pre v-if="user" tabindex="0"><code>{{node.text}}</code></pre>
+   <CodeFence v-else :source="node.text??''" :language="node.language" :streaming="streaming" @notice="emit('notice',$event)"/>
+  </template>
+  <MathFormula v-else-if="node.tag==='math'" :source="node.text??''" :display="node.display"/>
+  <template v-else-if="node.tag==='a'||node.tag==='img'">
+   <MarkdownResource v-if="resource" :resource="resource" :image="node.tag==='img'" @open="emit('resource',$event)"><template v-if="node.tag==='img'">{{node.text}}</template><MarkdownNodes v-else :nodes="node.children" :resources="resources" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)"/></MarkdownResource>
+   <a v-else-if="node.tag==='a'&&externalHref(node)" :href="externalHref(node)" target="_blank" rel="noopener noreferrer"><MarkdownNodes :nodes="node.children" :resources="resources" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)"/></a>
+   <span v-else><template v-if="node.text!==undefined">{{node.text}}</template><MarkdownNodes v-else :nodes="node.children" :resources="resources" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)"/></span>
+  </template>
+  <div v-else-if="node.tag==='table'" class="md-table-scroll" tabindex="0"><table><tbody><MarkdownNodes :nodes="node.children" :resources="resources" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)"/></tbody></table></div>
+  <component v-else :is="node.tag" :class="node.checked!==undefined?'md-task-item':undefined" :start="node.tag==='ol'?node.start:undefined">
    <component :is="'input'" v-if="node.checked!==undefined" class="md-task-check" type="checkbox" :checked="node.checked" disabled :aria-label="t('todo')"/>
    <template v-if="node.text!==undefined">{{node.text}}</template>
-   <MarkdownNodes v-else :nodes="node.children" @notice="emit('notice',$event)"/>
+   <MarkdownNodes v-else :nodes="node.children" :resources="resources" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)"/>
   </component>
  </template>
 </template>
 <script setup lang="ts">
-import {ref,onUnmounted} from 'vue'
+import {computed} from 'vue'
 import type {MarkdownNode} from '../../../../packages/demo/markdown'
-import {copyBrowserText} from '../../../../packages/demo/web-ui'
+import {markdownHref} from '../../../../packages/demo/markdown'
+import {resolveMarkdownResource,type MarkdownResource as Resource,type MarkdownResources} from '../../../../packages/demo/conversation/markdown-resources'
 import {text as t} from '../../../../packages/demo/i18n'
-defineProps<{nodes:MarkdownNode[]}>()
-const emit=defineEmits<{notice:[value:string]}>(),copied=ref('')
-let timer:ReturnType<typeof setTimeout>|undefined,alive=true
-onUnmounted(()=>{alive=false;clearTimeout(timer)})
-async function copy(node:MarkdownNode){
- const ok=await copyBrowserText(node.text??'')
- if(!alive)return
- if(!ok){emit('notice',t('copyFailed'));return}
- clearTimeout(timer);copied.value=node.key;timer=setTimeout(()=>copied.value='',1200)
-}
+import CodeFence from './CodeFence.vue'
+import MathFormula from './MathFormula.vue'
+import MarkdownResource from './MarkdownResource.vue'
+const props=defineProps<{nodes:MarkdownNode[];resources?:MarkdownResources;user?:boolean;streaming?:boolean}>()
+const emit=defineEmits<{notice:[value:string];resource:[value:Resource]}>()
+const entries=computed(()=>props.nodes.map(node=>({node,resource:resolveMarkdownResource(node.href??'',props.resources)})))
+const externalHref=(node:MarkdownNode)=>markdownHref(node.href??'')
 </script>

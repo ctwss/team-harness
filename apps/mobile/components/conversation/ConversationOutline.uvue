@@ -1,6 +1,6 @@
 <template>
  <details :id="id" class="outline" data-testid="project-outline" data-chat-sticky>
-  <summary data-chat-disclosure>{{t('projectChapters')}}<small>{{chapters.find(chapter=>chapter.items.some(item=>item.id===activeId))?.title}}</small></summary>
+  <summary data-chat-disclosure><Icon name="menu" :size="14"/><span>{{t('projectChapters')}}</span><small>{{chapters.find(chapter=>chapter.items.some(item=>item.id===activeId))?.title}}</small><Icon name="down" :size="12"/></summary>
   <nav :aria-label="t('projectChapters')"><section v-for="chapter in chapters" :key="chapter.id">
    <button role="button" tabindex="0" @keydown="activateWebButton" @click="navigate(chapter.id)"><strong>{{chapter.title}}</strong></button><p>{{chapter.summary}}</p>
    <button v-for="item in chapter.items" :key="item.id" role="button" tabindex="0" :aria-current="item.id===activeId?'location':undefined" @keydown="activateWebButton" @click="navigate(item.id)"><small>{{item.kind}}</small><span>{{item.title}}</span></button>
@@ -12,6 +12,7 @@ import {getCurrentInstance,onMounted,onUnmounted} from 'vue'
 import type {conversationChapters} from '../../../../packages/demo/conversation/presentation'
 import {bindConversationOutline} from '../../../../packages/demo/browser/conversation-outline'
 import {activateWebButton} from '../../../../packages/demo/web-ui'
+import Icon from '../Icon.uvue'
 import {text as t} from '../../../../packages/demo/i18n'
 defineProps<{chapters:ReturnType<typeof conversationChapters>;activeId:string}>()
 const emit=defineEmits<{navigate:[id:string]}>(),id='conversation-outline-'+getCurrentInstance()?.uid
@@ -21,12 +22,16 @@ onUnmounted(()=>dispose?.())
 function navigate(target:string){const menu=document.getElementById(id);if(menu instanceof HTMLDetailsElement){menu.open=false;menu.querySelector('summary')?.focus({preventScroll:true})}emit('navigate',target)}
 </script>
 <style scoped>
-.outline{position:sticky;top:0;z-index:15;margin:8px 0 24px;background:var(--bg);color:var(--muted);font-size:12px}
-.outline summary{display:list-item;padding:12px 0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.outline summary small{margin-left:8px;font-weight:400}
-.outline nav{box-sizing:border-box;position:absolute;top:100%;left:0;right:0;z-index:12;max-height:360px;overflow:auto;overscroll-behavior:contain;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--menu-shadow)}
-.outline section{padding:8px 0;border-bottom:1px solid var(--border)}.outline section:last-child{border-bottom:0}
-.outline p{margin:4px 8px;font-size:12px;line-height:20px;color:var(--muted)}
-.outline button{display:flex;width:100%;gap:8px;min-height:44px;text-align:left;align-items:baseline;padding:8px;margin:0;background:transparent;color:var(--text);font-size:12px;border-radius:6px}
-.outline button small{flex:none;color:var(--muted)}.outline button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.outline button[aria-current]{background:var(--surface2)}
+.outline{position:sticky;top:0;z-index:15;margin:0 0 20px;padding:4px 0;background:var(--main);color:var(--secondary);font:12px/20px var(--th-font)}
+.outline summary{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;min-height:44px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;list-style:none;box-sizing:border-box}
+.outline summary::-webkit-details-marker{display:none}.outline summary::marker{content:''}.outline summary>span{flex:none}.outline summary small{min-width:0;padding-left:7px;border-left:1px solid var(--border);font:inherit;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.outline summary>:last-child{transition:transform var(--th-duration-fast) var(--th-ease)}.outline[open]>summary>:last-child{transform:rotate(180deg)}.outline[open]>summary{background:var(--surface3);color:var(--text)}
+.outline summary:focus-visible,.outline button:focus-visible{outline:2px solid var(--input-focus);outline-offset:-2px}
+.outline nav{box-sizing:border-box;position:absolute;top:100%;left:0;right:0;z-index:12;max-height:360px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--menu-shadow)}
+.outline section{padding:6px;border-bottom:1px solid var(--border)}.outline section:last-child{border-bottom:0}
+.outline p{margin:2px 8px 6px;font:12px/20px var(--th-font);color:var(--muted)}
+.outline button{display:flex;width:100%;gap:10px;min-height:44px;text-align:left;align-items:center;padding:8px;margin:0;border:0;background:transparent;color:var(--secondary);font:12px/20px var(--th-font);border-radius:7px}
+.outline strong{font-size:13px;color:var(--text)}.outline button small{flex:none;font-size:11px;color:var(--muted)}.outline button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.outline button[aria-current]{background:var(--surface3);color:var(--text)}
+@media(hover:hover){.outline:not([open]) summary:hover,.outline button:not([aria-current]):hover{background:var(--hover);color:var(--text)}}
+@media(prefers-reduced-motion:reduce){.outline summary>:last-child{transition:none}}
 </style>

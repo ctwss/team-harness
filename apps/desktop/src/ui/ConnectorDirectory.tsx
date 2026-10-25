@@ -1,64 +1,56 @@
 import {useState} from 'react'
-import {Button,Modal} from '@deepseek-ai/dsh-client-ui-primitives'
+import {Button} from '@deepseek-ai/dsh-client-ui-primitives'
 import type {UIProps} from '../framework/ui-face'
-import {connectorEntries,filterConnectorEntries,isCustomConnector,type ConnectorEntry,type ConnectorKind} from '../../../../packages/demo/connectors'
+import {connectorEntries,filterConnectorEntries,isCustomConnector,type ConnectorEntry,type ConnectorInput} from '../../../../packages/demo/connectors'
+import {connectorExample,type CapabilitySession} from '../../../../packages/demo/capabilities'
 import {text as t} from '../../../../packages/demo/i18n'
 import {Icon} from './Icon'
 import css from './Connectors.module.css'
-
 const connectorStatus=(connection:ConnectorEntry['connection'])=>connection?.status==='error'?'connectorError':connection?'connectorConnected':'connectorNotAdded'
-function ConnectorMark({item}:{item:ConnectorEntry}){
- return <span aria-hidden="true" className={css.symbol} data-service={item.definition.id}>{item.definition.mark}</span>
-}
-export function ConnectorDirectory(props:UIProps){
- const data=props.useData(s=>s),route=props.useRoute(s=>s)
- const [query,setQuery]=useState(''),[filter,setFilter]=useState<ConnectorFilter>('all'),[adding,setAdding]=useState(false)
- const entries=connectorEntries(data.appConnections),selected=entries.find(item=>item.id===route.id)
- const filtered=filterConnectorEntries(entries,query,filter==='added').filter(item=>filter==='apps'?!isCustomConnector(item.definition.id):filter==='custom'?isCustomConnector(item.definition.id):true)
- const goBack=()=>props.go({page:'customize',section:'connectors'})
- return <section className={css.directory}>
-  {selected?<ConnectorDetail selected={selected} props={props} goBack={goBack}/>:<ConnectorCatalog entries={entries} connectionsCount={data.appConnections.length} filtered={filtered} query={query} setQuery={setQuery} filter={filter} setFilter={setFilter} onAdd={()=>setAdding(true)} props={props}/>}
-  <footer className={css.disclosure}><Icon name="info" size={15}/><span>{t('connectorDemo')}</span></footer>
-  <Modal open={adding} onClose={()=>setAdding(false)} title={t('connectorCustom')} headless backdropBlur={false} className={css.addDialog}><header><h2>{t('connectorCustom')}</h2><Button aria-label={t('close')} onClick={()=>setAdding(false)}><Icon name="close" size={18}/></Button></header><p>{t('connectorCustomHint')}</p><CustomConnectorForm onAdd={async input=>{const id=await props.addAppConnection(input);if(id){setAdding(false);props.go({page:'customize',section:'connectors',id})}}}/></Modal>
+function ConnectorMark({item}:{item:ConnectorEntry}){return <span aria-hidden="true" className={css.symbol} data-service={item.definition.id}>{item.definition.mark}</span>}
+export function ConnectorDirectory(props:UIProps&{selectedId:string;session:CapabilitySession;onSelect:(id:string)=>void;onUse:(id:string,example?:string)=>void}){
+ const data=props.useData(s=>s),[query,setQueryValue]=useState(()=>props.session.appQuery),[discover,setDiscoverValue]=useState(()=>props.session.discover),[pending,setPending]=useState(false),[error,setError]=useState(''),[disconnect,setDisconnect]=useState(false)
+ const setQuery=(value:string)=>{props.session.appQuery=value;setQueryValue(value)},setDiscover=(value:boolean)=>{props.session.discover=value;setDiscoverValue(value)}
+ const entries=connectorEntries(data.appConnections),selected=entries.find(item=>item.id===props.selectedId)
+ const select=(id:string)=>{setError('');setDisconnect(false);props.onSelect(id)}
+ const add=async(input:ConnectorInput)=>{if(pending)return;setPending(true);setError('');try{const id=await props.addAppConnection(input);if(id)select(isCustomConnector(input.definitionId)?id:input.definitionId);else setError(t('connectorInvalid'))}finally{setPending(false)}}
+ const initialEmpty=!discover&&data.appConnections.length===0
+ const filtered=filterConnectorEntries(entries,query,!discover)
+ return <section className={css.directory} data-connector-directory>
+  {props.selectedId==='add'?<div data-capability-detail><Button className={css.back} onClick={()=>select('')}><Icon name="back" size={15}/>{t('capabilityBack')}</Button><h2 tabIndex={-1}>{t('connectorCustom')}</h2><p className={css.description}>{t('connectorCustomHint')}</p><CustomConnectorForm session={props.session} pending={pending} onAdd={add}/></div>:selected?<ConnectorDetails {...props} selected={selected} pending={pending} setPending={setPending} disconnect={disconnect} setDisconnect={setDisconnect} onSelect={select} onAdd={add}/>:props.selectedId?<div className={css.empty}><p>{t('missing')}</p><Button onClick={()=>select('')}>{t('capabilityBack')}</Button></div>:<>
+   <div className={css.catalogHeading}><p className={css.description}>{t('capabilityAppsHint')}</p>{!initialEmpty&&!discover&&<Button variant="outline" onClick={()=>{setDiscover(true);setQuery('')}}><Icon name="plus" size={14}/>{t('capabilityAddApp')}</Button>}</div>
+   {initialEmpty?<div className={css.empty} data-connector-initial-empty><Icon name="cable" size={28}/><h3>{t('capabilityConnectedEmpty')}</h3><p>{t('capabilityConnectedEmptyHint')}</p><Button variant="primary" onClick={()=>{setQuery('');setDiscover(true)}}>{t('capabilityDiscover')}<Icon name="forward" size={14}/></Button><Button className={css.emptySecondary} onClick={()=>select('add')}>{t('capabilityCustomAdd')}</Button></div>:<>
+   <div className={css.filters} role="group" aria-label={t('capabilityApps')}><button type="button" aria-pressed={!discover} onClick={()=>setDiscover(false)}>{t('capabilityConnected')}<span>{data.appConnections.length}</span></button><button type="button" aria-pressed={discover} onClick={()=>setDiscover(true)}>{t('capabilityDiscover')}</button></div>
+   <label className={css.search}><Icon name="search" size={16}/><input type="search" aria-label={t('connectorSearchLabel')} placeholder={t('connectorSearchLabel')} value={query} onChange={event=>setQuery(event.target.value)}/>{query&&<button type="button" aria-label={t('capabilityClearSearch')} onClick={()=>setQuery('')}><Icon name="close" size={14}/></button>}</label>
+   <div className={css.list}>{filtered.map(item=><article className={css.card} key={item.id}><ConnectorMark item={item}/><button type="button" data-capability-object={item.id} className={css.open} onClick={()=>select(item.id)}><strong>{item.name}</strong><span>{item.description}</span>{item.connection&&<small>{item.connection.name}</small>}</button><span className={css.status} data-connected={!!item.connection&&item.connection.status!=='error'} data-error={item.connection?.status==='error'||undefined}>{t(connectorStatus(item.connection))}</span><Button variant="outline" aria-label={t(item.connection?'connectorManage':'capabilityReviewConnect')+' '+item.name} onClick={()=>select(item.id)}>{t(item.connection?'details':'capabilityReviewConnect')}<Icon name="chevron" size={14}/></Button></article>)}</div>
+   {!filtered.length&&<div className={css.empty}><Icon name={query?'search':'cable'} size={28}/><h3>{t(query?'connectorNoResults':'capabilityConnectedEmpty')}</h3><p>{t(query?'capabilityNoSearchResults':'capabilityConnectedEmptyHint')}</p>{!query&&<Button variant="outline" onClick={()=>setDiscover(true)}>{t('capabilityDiscover')}<Icon name="forward" size={14}/></Button>}</div>}
+   </>}
+   {discover&&<button type="button" className={css.customEntry} aria-label={t('capabilityCustomAdd')} onClick={()=>select('add')}><Icon name="cable" size={20}/><span><strong>{t('capabilityCustomAdd')}</strong><small>{t('connectorCustomHint')}</small></span><Icon name="plus" size={16}/></button>}
+  </>}
+  {error&&<p className={css.connectionError} role="alert">{error}</p>}
  </section>
 }
 
-function ConnectorDetail({selected,props,goBack}:{selected:ConnectorEntry;props:UIProps;goBack:()=>void}){
- return <>
-   <Button className={css.back} onClick={goBack}><Icon name="back" size={15}/>{t('back')}</Button>
-   <header className={css.detailHeading}><ConnectorMark item={selected}/><div><h1>{selected.name}</h1><p>{selected.description}</p></div><span className={css.status} data-connected={!!selected.connection&&selected.connection.status!=='error'} data-error={selected.connection?.status==='error'||undefined}>{selected.connection&&<Icon name={selected.connection.status==='error'?'info':'check'} size={13}/>} {t(connectorStatus(selected.connection))}</span></header>
-   <div className={css.detailLayout}><section className={css.detail}><h2>{t('connectorCapabilities')}</h2><p>{t('connectorAccessHint')}</p><ul className={css.capabilities}>{selected.capabilities.map(cap=><li key={cap}><Icon name="check" size={16}/>{cap}</li>)}</ul><h2>{t('connectorUsage')}</h2><p>{t('connectorUsageHint')}</p></section>
-   <aside className={css.connection}><h2>{t('connectorConfiguration')}</h2><dl><dt>{t('connectorKind')}</dt><dd>{selected.definition.id==='mcp'?'MCP':selected.definition.id==='api'?'API':t('connectorApps')}</dd>{selected.connection&&<><dt>{t('connectorExampleAccount')}</dt><dd>{selected.connection.name}</dd>{selected.connection.endpoint&&<><dt>{t('connectorEndpoint')}</dt><dd>{selected.connection.endpoint}</dd></>}</>}</dl>{selected.connection?.status==='error'&&<p className={css.connectionError} role="status">{selected.connection.lastError??t('connectorFailureDemo')}</p>}
-{selected.connection?<div className={css.connectionActions}><Button variant={selected.connection.status==='error'?'primary':'outline'} onClick={async()=>{if(selected.connection){if(selected.connection.status==='error')await props.reconnectAppConnection(selected.connection.id);else await props.connectorFailure(selected.connection.id)}}}>{t(selected.connection.status==='error'?'connectorRetry':'connectorFail')}</Button><Button variant="outline" onClick={async()=>{if(selected.connection&&await props.removeAppConnection(selected.connection.id))goBack()}}>{t('connectorDisconnect')}</Button></div>:<Button variant="primary" onClick={()=>void props.addAppConnection({definitionId:selected.definition.id})}>{t('connectorConnect')}</Button>}</aside></div></>
+type ConnectorDetailProps=UIProps&{selected:ConnectorEntry;pending:boolean;setPending:(value:boolean)=>void;disconnect:boolean;setDisconnect:(value:boolean)=>void;onSelect:(id:string)=>void;onAdd:(input:ConnectorInput)=>Promise<void>;onUse:(id:string,example?:string)=>void}
+function ConnectorDetails(props:ConnectorDetailProps){
+ const {selected,onSelect:select}=props
+ return <div data-capability-detail>
+   <Button className={css.back} onClick={()=>select('')}><Icon name="back" size={15}/>{t('capabilityBack')}</Button>
+   <header className={css.detailHeading}><ConnectorMark item={selected}/><div><h2 tabIndex={-1}>{selected.name}</h2><p>{selected.description}</p></div><span className={css.status} data-connected={!!selected.connection&&selected.connection.status!=='error'} data-error={selected.connection?.status==='error'||undefined}>{t(connectorStatus(selected.connection))}</span></header>
+   <div className={css.detailLayout}><section className={css.detail}><h3>{t('connectorCapabilities')}</h3><ul className={css.capabilities}>{selected.capabilities.map(cap=><li key={cap}><Icon name="check" size={15}/>{cap}</li>)}</ul><h3>{t('capabilityExample')}</h3><blockquote className={css.example}>{connectorExample(selected)}</blockquote><p className={css.description}>{t('capabilityUseHint')}</p></section>
+   <aside className={css.connection}><h3>{t('connectorConfiguration')}</h3><dl><dt>{t('connectorKind')}</dt><dd>{isCustomConnector(selected.definition.id)?selected.definition.name:t('connectorApps')}</dd>{selected.connection&&<><dt>{t('connectorExampleAccount')}</dt><dd>{selected.connection.name}</dd>{selected.connection.endpoint&&<><dt>{t('connectorEndpoint')}</dt><dd>{selected.connection.endpoint}</dd></>}</>}</dl>
+    {selected.connection?.status==='error'&&<p className={css.connectionError} role="status">{selected.connection.lastError??t('connectorFailureDemo')}</p>}
+    <ConnectorActions {...props}/>
+   </aside></div>
+  </div>
 }
-type ConnectorFilter='all'|'added'|'apps'|'custom'
-function ConnectorCatalog({entries,connectionsCount,filtered,query,setQuery,filter,setFilter,onAdd,props}:{entries:ConnectorEntry[];connectionsCount:number;filtered:ConnectorEntry[];query:string;setQuery:(value:string)=>void;filter:ConnectorFilter;setFilter:(value:ConnectorFilter)=>void;onAdd:()=>void;props:UIProps}){
- const items=[
-  {id:'all' as const,label:t('connectorAll')},
-  {id:'added' as const,label:t('connectorAdded')},
-  {id:'apps' as const,label:t('connectorApps')},
-  {id:'custom' as const,label:t('connectorCustom')},
- ]
- return <>
-   <h1 className={css.srOnly}>{t('connectors')}</h1>
-   <Button className={css.topAdd} variant="outline" aria-haspopup="dialog" onClick={onAdd}><Icon name="plus" size={15}/>{t('connectorAdd')}</Button>
-   <div className={css.suggestionRail} aria-label={t('connectorApps')}>{entries.slice(0,3).map(item=><button key={item.id} type="button" className={css.suggestionCard} onClick={()=>props.go({page:'customize',section:'connectors',id:item.id})}><span className={css.suggestionMark}><Icon name="cable" size={22}/></span><span>{item.description}</span></button>)}</div>
-   <label className={css.search}><Icon name="search" size={16}/><input type="search" aria-label={t('connectorSearchLabel')} placeholder={t('connectorSearchLabel')} value={query} onChange={event=>setQuery(event.target.value)}/></label>
-   <div className={css.filters} role="group" aria-label={t('connectors')}>{items.map(item=><button type="button" key={item.id} aria-label={item.label} aria-pressed={filter===item.id} onClick={()=>setFilter(item.id)}>{item.label}</button>)}</div>
-   <div className={css.list}>{filtered.map(item=><article className={css.card} key={item.id}>
-    <div className={css.cardTop}><ConnectorMark item={item}/><span className={css.status} data-connected={!!item.connection&&item.connection.status!=='error'} data-error={item.connection?.status==='error'||undefined}>{t(connectorStatus(item.connection))}</span></div>
-    <button className={css.open} onClick={()=>props.go({page:'customize',section:'connectors',id:item.id})}><strong>{item.name}</strong><span>{item.description}</span></button>
-    <div className={css.cardBottom}><span className={css.category}>{t(isCustomConnector(item.definition.id)?'connectorCustom':'connectorApps')}</span><Button variant="outline" aria-label={t(item.connection?'connectorManage':'connectorConnect')+' '+item.name} onClick={()=>item.connection?props.go({page:'customize',section:'connectors',id:item.id}):void props.addAppConnection({definitionId:item.definition.id})}>{item.connection?<Icon name="settings" size={14}/>:<Icon name="plus" size={14}/>} {t(item.connection?'details':'connect')}</Button></div>
-   </article>)}</div>
-   {!filtered.length&&<div className={css.empty}><Icon name={query?'search':'cable'} size={32}/><h2>{t(filter==='added'&&!connectionsCount?'connectorEmpty':'connectorNoResults')}</h2><p>{t('connectorUsageHint')}</p></div>}
-   <button type="button" className={css.customEntry} onClick={onAdd}><span className={css.customIcon}><Icon name="cable" size={22}/></span><span><strong>{t('connectorCustom')}</strong><small>{t('connectorCustomHint')}</small></span><Icon name="plus" size={18}/></button>
- </>
+function ConnectorActions(props:ConnectorDetailProps){
+ const {selected,pending,setPending,disconnect,setDisconnect,onSelect:select,onAdd:add}=props
+ return <div className={css.connectionActions}>{selected.connection?(selected.connection.status==='error'?<Button variant="primary" disabled={pending} onClick={async()=>{setPending(true);try{await props.reconnectAppConnection(selected.connection!.id)}finally{setPending(false)}}}>{t(pending?'capabilityConnecting':'connectorRetry')}</Button>:<><Button variant="primary" onClick={()=>props.onUse(selected.connection!.id)}>{t('capabilityUse')}</Button><Button variant="outline" onClick={()=>props.onUse(selected.connection!.id,connectorExample(selected))}>{t('capabilityTry')}</Button></>):<Button variant="primary" disabled={pending} onClick={()=>void add({definitionId:selected.definition.id})}>{t(pending?'capabilityConnecting':'connectorConnect')}</Button>}
+    {selected.connection&&<><Button variant="outline" disabled={pending} onClick={()=>setDisconnect(!disconnect)}>{t('connectorDisconnect')}</Button>{disconnect&&<div className={css.disconnect} role="group" aria-label={t('capabilityDisconnectConfirm')}><p>{t('capabilityDisconnectHint')}</p><Button variant="outline" onClick={()=>setDisconnect(false)}>{t('cancel')}</Button><Button variant="primary" disabled={pending} onClick={async()=>{setPending(true);try{if(await props.removeAppConnection(selected.connection!.id))select('')}finally{setPending(false)}}}>{t('capabilityDisconnectConfirm')}</Button></div>}</>}
+    </div>
 }
-
-function CustomConnectorForm({onAdd}:{onAdd:(input:{definitionId:ConnectorKind;name:string;endpoint:string})=>Promise<void>}){
- const [kind,setKind]=useState<'mcp'|'api'>('mcp'),[name,setName]=useState(''),[endpoint,setEndpoint]=useState(''),[pending,setPending]=useState(false)
- return <form className={css.form} onSubmit={async event=>{event.preventDefault();if(pending)return;setPending(true);try{await onAdd({definitionId:kind,name,endpoint})}finally{setPending(false)}}}>
- <label>{t('connectorKind')}<select value={kind} onChange={event=>setKind(event.target.value==='api'?'api':'mcp')}><option value="mcp">MCP</option><option value="api">API</option></select></label>
- <label>{t('connectorName')}<input value={name} maxLength={60} onChange={event=>setName(event.target.value)} required/></label><label>{t('connectorEndpoint')}<input type="url" value={endpoint} placeholder="https://tools.example/mcp" maxLength={500} onChange={event=>setEndpoint(event.target.value)} required/></label><p>{t('connectorEndpointHint')}</p><Button type="submit" variant="primary" disabled={pending||!name.trim()||!endpoint.trim()}>{t('connectorConnect')}</Button>
- </form>
+function CustomConnectorForm({onAdd,pending,session}:{session:CapabilitySession;onAdd:(input:ConnectorInput)=>Promise<void>;pending:boolean}){
+ const [kind,setKind]=useState<'mcp'|'api'>(()=>session.custom.kind),[name,setName]=useState(()=>session.custom.name),[endpoint,setEndpoint]=useState(()=>session.custom.endpoint)
+ return <form className={css.form} onSubmit={async event=>{event.preventDefault();await onAdd({definitionId:kind,name,endpoint})}}><label>{t('connectorKind')}<select value={kind} onChange={event=>{const value=event.target.value==='api'?'api':'mcp';setKind(value);session.custom.kind=value}}><option value="mcp">MCP</option><option value="api">API</option></select></label><label>{t('connectorName')}<input value={name} maxLength={60} onChange={event=>{setName(event.target.value);session.custom.name=event.target.value}} required/></label><label>{t('connectorEndpoint')}<input type="url" value={endpoint} placeholder="https://tools.example/mcp" maxLength={500} onChange={event=>{setEndpoint(event.target.value);session.custom.endpoint=event.target.value}} required/></label><p>{t('connectorEndpointHint')}</p><Button type="submit" variant="primary" disabled={pending||!name.trim()||!endpoint.trim()}>{t(pending?'capabilityConnecting':'connectorConnect')}</Button></form>
 }

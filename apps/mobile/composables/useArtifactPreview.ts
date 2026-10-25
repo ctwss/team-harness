@@ -9,9 +9,9 @@ import {conversationKey} from '../../../packages/demo/conversation/queries'
 import {trapDialog} from '../../../packages/demo/web-ui'
 interface Options {
  data:Ref<Snapshot>;scope:Ref<string|undefined>;task:Ref<Task|undefined>;dialogId:Ref<string>;model:()=>DemoModel
- covered:Ref<boolean>;run:<T>(action:()=>Promise<T>)=>Promise<T|undefined>;navigate:(id:string)=>void
+ covered:Ref<boolean>;modal:Ref<boolean>;run:<T>(action:()=>Promise<T>)=>Promise<T|undefined>;navigate:(id:string)=>void
 }
-export function useArtifactPreview({data,scope,task,dialogId,model,run,navigate,covered}:Options){
+export function useArtifactPreview({data,scope,task,dialogId,model,run,navigate,covered,modal}:Options){
  const documentSource=ref<{artifactId:string;range:DocumentRange;request:number}>(),selectedId=ref(''),views=ref<Record<string,DevelopmentViewState>>({})
  const viewState=computed(()=>{const a=artifact.value;return a?.development?views.value[a.id]??developmentViewState(a.development):undefined})
  function updateView(patch:Partial<DevelopmentViewState>){const a=artifact.value;if(a?.development)views.value[a.id]={...(views.value[a.id]??developmentViewState(a.development)),...patch}}
@@ -22,12 +22,19 @@ export function useArtifactPreview({data,scope,task,dialogId,model,run,navigate,
  const trail=ref<{id:string}[]>([])
  const pinned=computed(()=>!selectedId.value.startsWith('live:'))
  let release:(()=>void)|undefined,afterClose:(()=>void)|undefined
- watch([selectedId,covered],async ([value,hidden])=>{
+ let trigger:HTMLElement|null=null
+ watch([selectedId,covered,modal],async ([value,hidden,isModal],previousValues)=>{
+  const opening=!!value&&!previousValues?.[0]
+  if(opening)trigger=document.activeElement instanceof HTMLElement?document.activeElement:null
   const previous=release;release=undefined
   await nextTick();previous?.()
-  if(selectedId.value!==value||covered.value!==hidden)return
-  if(value&&!hidden){const dialog=document.getElementById(dialogId.value);if(dialog)release=trapDialog(dialog,()=>{const a=artifact.value,current=a?views.value[a.id]:undefined;if(current&&(current.anchor||current.annotating||current.referencing)){updateView({anchor:undefined,annotating:false,referencing:false});dialog.focus()}else close()})}
-  else if(!value){const focus=afterClose;afterClose=undefined;focus?.()}
+  if(selectedId.value!==value||covered.value!==hidden||modal.value!==isModal)return
+  if(value&&!hidden){const dialog=document.getElementById(dialogId.value);if(dialog){
+   const dismiss=()=>{const a=artifact.value,current=a?views.value[a.id]:undefined;if(current&&(current.anchor||current.annotating||current.referencing)){updateView({anchor:undefined,annotating:false,referencing:false});dialog.focus()}else close()}
+   if(isModal)release=trapDialog(dialog,dismiss,{focus:opening||!dialog.contains(document.activeElement),restoreFocus:()=>false})
+   else{const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented&&dialog.contains(document.activeElement)){event.preventDefault();dismiss()}};window.addEventListener('keydown',key);release=()=>window.removeEventListener('keydown',key);if(opening)dialog.focus({preventScroll:true})}
+  }}
+  else if(!value){const focus=afterClose;afterClose=undefined;if(focus)focus();else if(trigger?.isConnected)trigger.focus({preventScroll:true});trigger=null}
  })
  onUnmounted(()=>{afterClose=undefined;release?.()})
  function openReference(reference:ContextReference,remember=false){const a=data.value.artifacts.find(item=>item.id===reference.artifactId&&item.version===reference.version);if(!a){model().notify(text('referenceUnavailable'));return}if(remember&&artifact.value&&artifact.value.id!==a.id)trail.value.push({id:artifact.value.id});else if(!remember)trail.value=[];documentSource.value=(reference.range??reference.codeRange)?{artifactId:a.id,range:(reference.range??reference.codeRange)!,request:(documentSource.value?.request??0)+1}:undefined;if(a.development&&reference.codeRange)views.value[a.id]={...(views.value[a.id]??developmentViewState(a.development)),mode:'code'};if(a.development&&reference.anchor)views.value[a.id]=revealDevelopment(views.value[a.id]??developmentViewState(a.development),reference.anchor);selectedId.value=a.id}

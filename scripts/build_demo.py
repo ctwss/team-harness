@@ -9,12 +9,12 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE_VERSION = "2"
+CACHE_VERSION = "3"
 STAMP_NAME = ".build-stamp.json"
 STAMP = ROOT / "dist" / STAMP_NAME
 SKIP_DIRS = {".git", "__pycache__", "dist", "node_modules", "reports", "unpackage"}
 IGNORE_FILES = {"apps/desktop/public/boot-graph.json", "apps/desktop/public/reference.json"}
-IGNORE_PREFIXES = ("apps/desktop/public/plugins/", "apps/desktop/public/visual/")
+IGNORE_PREFIXES = ("apps/desktop/public/plugins/", "apps/desktop/public/visual/", "apps/mobile/static/icons/", "apps/mobile/static/visual/")
 OPTIONAL_INPUTS = {"apps/desktop/public"}
 INPUTS = [
     "THIRD_PARTY_NOTICES.txt",
@@ -34,10 +34,12 @@ INPUTS = [
     "apps/mobile/composables",
     "apps/mobile/index.html",
     "apps/mobile/main.ts",
+    "apps/mobile/vite.config.mjs",
     "apps/mobile/manifest.json",
     "apps/mobile/model.ts",
     "apps/mobile/pages",
     "apps/mobile/pages.json",
+    "apps/mobile/static",
     "packages/demo",
     "scripts/build_demo.py",
     "scripts/build_visual_assets.mjs",
@@ -141,30 +143,38 @@ def install_staging(staging):
         shutil.rmtree(previous)
 
 
-digest = source_digest()
-if cache_matches(digest):
-    check_reference()
-    print("PASS static delivery reused: dist/desktop and dist/mobile (source unchanged)")
-    raise SystemExit(0)
+def main():
+    digest = source_digest()
+    if cache_matches(digest):
+        check_reference()
+        print("PASS static delivery reused: dist/desktop and dist/mobile (source unchanged)")
+        raise SystemExit(0)
 
-check_reference()
-staging = ROOT / (".dist-staging-" + str(os.getpid()))
-if staging.exists():
-    shutil.rmtree(staging)
-staging.mkdir()
-try:
-    subprocess.run(["node", "scripts/build_visual_assets.mjs"], cwd=ROOT, check=True)
-    subprocess.run(["python3", "scripts/collect_licenses.py"], cwd=ROOT, check=True)
-    if os.environ.get("TEAM_BUILD_SKIP_TYPECHECK") != "1":
-        subprocess.run(["node", "scripts/typecheck.mjs"], cwd=ROOT / "apps/desktop", check=True)
-    subprocess.run(["node", "scripts/build.mjs"], cwd=ROOT / "apps/desktop", check=True)
-    subprocess.run(["bash", "build.sh"], cwd=ROOT / "apps/mobile", check=True)
-    assemble(staging)
-    final_digest = source_digest()
-    outputs = output_digest(staging)
-    (staging / STAMP_NAME).write_text(json.dumps({"version": CACHE_VERSION, "digest": final_digest, "outputs": outputs, "created": int(time.time())}, indent=2) + "\n")
-    install_staging(staging)
-finally:
+    check_reference()
+    staging = ROOT / (".dist-staging-" + str(os.getpid()))
     if staging.exists():
-        shutil.rmtree(staging, ignore_errors=True)
-print("PASS static delivery assembled: dist/desktop and dist/mobile")
+        shutil.rmtree(staging)
+    staging.mkdir()
+    try:
+        subprocess.run(["node", "scripts/build_visual_assets.mjs"], cwd=ROOT, check=True)
+        subprocess.run(["python3", "scripts/collect_licenses.py"], cwd=ROOT, check=True)
+        prepared_digest = source_digest()
+        if os.environ.get("TEAM_BUILD_SKIP_TYPECHECK") != "1":
+            subprocess.run(["node", "scripts/typecheck.mjs"], cwd=ROOT / "apps/desktop", check=True)
+        subprocess.run(["node", "scripts/build.mjs"], cwd=ROOT / "apps/desktop", check=True)
+        subprocess.run(["bash", "build.sh"], cwd=ROOT / "apps/mobile", check=True)
+        assemble(staging)
+        final_digest = source_digest()
+        if final_digest != prepared_digest:
+            raise RuntimeError("Build inputs changed during compilation; rerun make build-demo before verification.")
+        outputs = output_digest(staging)
+        (staging / STAMP_NAME).write_text(json.dumps({"version": CACHE_VERSION, "digest": final_digest, "outputs": outputs, "created": int(time.time())}, indent=2) + "\n")
+        install_staging(staging)
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging, ignore_errors=True)
+    print("PASS static delivery assembled: dist/desktop and dist/mobile")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,36 +1,47 @@
 <template>
- <view class="task-activity" data-testid="turn-activity" :data-state="activity.paused?'paused':activity.generating?'running':activity.summary==='chatSettled'?'settled':'attention'">
-  <view class="activity-summary">
-   <button role="button" tabindex="0" class="activity-toggle" data-chat-disclosure :aria-label="t('chatExecutionDetails')" :aria-expanded="open" :aria-controls="detailsId" @click="choice=!open" @keydown="activate">
-    <Icon :name="open?'down':'chevron'" :size="14"/><text class="summary-label">{{activity.label}}</text>
-   </button>
-   <Thinking v-if="activity.generating" :dark="dark" :host-id="detailsId+'-thinking'"/>
-  </view>
-  <view v-if="open" :id="detailsId" class="activity-details" :aria-label="t('chatExecutionDetails')">
-   <view v-if="collaboration?.length" data-testid="collaboration-activity"><text class="activity-event">{{t('collaboration')}} · {{collaborationStatus?t(collaborationStatus):''}}</text><text v-for="member in collaboration" :key="member.botId" class="activity-event">{{member.bot?.name??member.botId}} · {{member.assignment}}</text></view>
-   <view v-if="contributions?.length" class="dependencies" data-testid="collaboration-results"><text>{{t('collaborationResult')}}</text><button v-for="item in contributions" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.owner}} · {{item.title}}</text><text>{{t(item.status)}}</text></button></view>
-   <view v-if="dependencies?.length" class="dependencies" data-testid="task-dependencies"><text>{{t('projectDependencies')}}</text><button v-for="dependency in dependencies" :key="dependency.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',dependency.id)"><text>{{dependency.title}}</text><text>{{dependency.owner}} · {{t(dependency.status)}}</text></button></view>
-   <text v-for="event in activity.events" :key="event.status+':'+event.at" class="activity-event">• {{t(activityEventLabel(event.status))}}</text>
-   <view v-if="machine" class="execution-location"><text>{{machine.name}} · {{provider}}</text><text>{{machine.host}}{{machine.path?' · '+machine.path:''}}</text></view>
-  </view>
+ <view class="task-activity" :data-testid="detailed?'execution-activity':'turn-activity'" :data-detailed="detailed||undefined" :data-state="activity.state">
+  <button v-if="!detailed" role="button" tabindex="0" class="progress-toggle" data-chat-disclosure data-testid="progress-toggle" :aria-expanded="open?'true':'false'" :aria-label="t(activity.summary)+' · '+(activity.currentAction??t(activity.heading))" :aria-controls="panelId" @click="setChoice(!open)" @keydown="activate">
+   <Icon :name="activity.state==='completed'?'check':activity.state==='running'?'sparkles':'info'" :size="16"/>
+   <text>{{activity.currentAction??t(activity.heading)}}</text>
+   <text v-if="activity.durationSeconds!==undefined" class="duration">{{activity.durationSeconds}}s</text><Icon :name="open?'down':'chevron'" :size="14"/>
+  </button>
+  <view :id="panelId" class="th-disclosure" :data-open="detailed||open" :aria-hidden="!detailed&&!open" :inert="!detailed&&!open"><view class="progress-body">
+   <WorkTrace @tool="(id,trigger)=>emit('tool',id,trigger)" :cache-key="cacheKey" :groups="groups??[]" @inspect="setChoice(true)"/>
+   <details v-if="detailed&&collaboration?.length" open class="collaboration" data-testid="collaboration-activity" @toggle="event=>{if(event.target.open)setChoice(true)}">
+    <summary class="collaboration-header" data-chat-disclosure data-testid="collaboration-toggle"><Icon name="team" :size="15"/><text>{{t('assistantCollaborators')}} · {{collaboration.length}}</text><text>{{collaborationStatus?t(collaborationStatus):''}}</text><Icon name="down" :size="14"/></summary>
+    <view v-for="member in collaboration" :key="member.botId" class="collaborator"><view class="avatar" :style="{color:member.bot?.color}"><text>{{(member.bot?.name??member.botId).slice(0,1)}}</text></view><view class="member-copy"><view class="member-heading"><text>{{member.bot?.name??member.botId}}</text><text>{{member.bot?.role}}</text></view><text class="assignment">{{member.assignment}}</text></view></view>
+   </details>
+   <view v-if="detailed&&contributions?.length" class="dependencies" data-testid="collaboration-results"><text>{{t('collaborationResult')}}</text><button v-for="item in contributions" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.owner}} · {{item.title}}</text><text>{{t(item.status)}}</text><Icon name="forward" :size="14"/></button></view>
+   <view v-if="detailed&&dependencies?.length" class="dependencies" data-testid="task-dependencies"><text>{{t('projectDependencies')}}</text><button v-for="item in dependencies" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.title}}</text><text>{{item.owner}} · {{t(item.status)}}</text><Icon name="forward" :size="14"/></button></view>
+   <details v-if="detailed" class="technical-details" @toggle="event=>{if(event.target.open)setChoice(true)}"><summary data-chat-disclosure data-testid="execution-records">{{t('assistantProcessDetails')}}</summary><view class="process-events" data-testid="execution-events"><view v-for="event in activity.events" :key="event.status+':'+event.at" class="process-event" data-testid="execution-event" :data-status="event.status"><text>{{t(activityEventLabel(event.status))}}</text><text>{{time(event.at)}}</text></view></view><view v-if="machine" class="execution-location"><text>{{machine.name}} · {{provider}}</text><text>{{machine.host}}{{machine.path?' · '+machine.path:''}}</text></view></details>
+   <button v-if="!detailed" role="button" tabindex="0" class="full-details" data-testid="execution-details" @keydown="activate" @click="emit('details',$event.currentTarget)">{{t('executionFullDetails')}}<Icon name="external" :size="13"/></button>
+  </view></view>
  </view>
 </template>
 <script setup>
+import {readDisclosure,writeDisclosure} from '../../../../packages/demo/conversation/disclosure'
 import {computed,ref,getCurrentInstance} from 'vue'
 import Icon from '../Icon.uvue'
-import Thinking from './Thinking.uvue'
+import WorkTrace from './WorkTrace.uvue'
 import type {Machine} from '../../../../packages/demo/model'
+import type {WorkTraceGroupView} from '../../../../packages/demo/conversation/work-trace'
 import {activityEventLabel,type presentChatTurn,type TaskActivityView} from '../../../../packages/demo/conversation/presentation'
+import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{contributions?:ReturnType<typeof presentChatTurn>['contributions'];dependencies?:ReturnType<typeof presentChatTurn>['dependencies'];collaboration?:ReturnType<typeof presentChatTurn>['collaboration'];collaborationStatus?:ReturnType<typeof presentChatTurn>['collaborationStatus'];activity:TaskActivityView;machine?:Machine;provider?:string;dark:boolean}>()
-const emit=defineEmits<{navigate:[id:string]}>()
-const choice=ref<boolean|null>(null)
+const props=defineProps<{cacheKey?:string;detailed?:boolean;groups?:WorkTraceGroupView[];contributions?:ReturnType<typeof presentChatTurn>['contributions'];dependencies?:ReturnType<typeof presentChatTurn>['dependencies'];collaboration?:ReturnType<typeof presentChatTurn>['collaboration'];collaborationStatus?:ReturnType<typeof presentChatTurn>['collaborationStatus'];activity:TaskActivityView;machine?:Machine;provider?:string;dark:boolean}>()
+const emit=defineEmits<{tool:[itemId:string,trigger:EventTarget|null];navigate:[id:string];details:[trigger:EventTarget|null]}>()
+const choice=ref(readDisclosure(props.cacheKey).process)
+function setChoice(value:boolean){writeDisclosure(props.cacheKey,{process:value});choice.value=value}
 const open=computed(()=>choice.value??props.activity.defaultExpanded)
-const detailsId='activity-details-'+getCurrentInstance()?.uid
-function activate(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){event.preventDefault();(event.currentTarget as HTMLElement).click()}}
+const panelId='progress-'+getCurrentInstance()?.uid
+const timeFormat=new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
+function time(value:number){return timeFormat.format(value)}
 </script>
 <style scoped>
-.task-activity{min-width:0;margin:4px 0 8px}.activity-summary{display:flex;flex-direction:row;align-items:center;gap:4px}.activity-toggle{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:44px;min-width:44px;flex:1;margin:0;padding:5px 0;background:transparent;border:0;border-radius:6px;text-align:left;color:var(--muted);font-family:var(--th-font)}.summary-label{flex:1;min-width:0;font-size:12px;line-height:18px;overflow-wrap:anywhere}.activity-details{margin:0 0 8px 7px;padding:8px 0 0 13px;border-left:1px solid var(--border)}.activity-event{display:block;font-size:12px;line-height:22px;color:var(--muted)}.execution-location{margin-top:8px}.execution-location text{display:block;font-size:11px;line-height:18px;color:var(--muted);overflow-wrap:anywhere}.execution-location text+text{font-family:monospace;margin-top:2px}.activity-toggle:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
-.task-activity[data-state=running],.task-activity[data-state=paused],.task-activity[data-state=attention]{padding:4px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
-.dependencies{display:flex;flex-direction:column;gap:4px;margin:8px 0}.dependencies>text{font-size:12px;color:var(--muted)}.dependencies button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:44px;margin:0;padding:8px 0;background:transparent;color:var(--text);text-align:left}.dependencies button text{font-size:12px;line-height:20px;overflow-wrap:anywhere}.dependencies button text+text{font-size:11px;color:var(--muted)}
+.task-activity{min-width:0;margin:8px 0 16px;color:var(--secondary)}.progress-toggle{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;margin:0;padding:4px 0;background:transparent;color:var(--secondary);text-align:left;border:0;font-size:13px;line-height:20px}.progress-toggle>text{font-size:13px;line-height:20px}.progress-toggle .duration{font-size:12px;color:var(--muted)}.progress-body{padding:0;min-height:0;overflow:hidden}
+.collaboration{margin:8px 0 12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}.collaboration-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:12px;line-height:20px;color:var(--muted)}.collaborator{display:flex;flex-direction:row;gap:10px;padding:10px 0}.collaborator+.collaborator{border-top:1px solid var(--border)}.avatar{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:28px;height:28px;border-radius:9px;background:var(--surface3);font-size:12px;font-weight:600}.member-copy{min-width:0;flex:1}.member-heading{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;font-size:13px;line-height:20px;color:var(--text)}.member-heading>text+text{font-size:12px;color:var(--muted)}.assignment{display:block;margin-top:4px;font-size:12px;line-height:20px;color:var(--secondary);overflow-wrap:anywhere}
+.technical-details{font-size:12px;color:var(--muted);margin-top:4px}.technical-details>summary{min-height:44px;line-height:44px;cursor:pointer}.process-events{padding-left:12px;border-left:1px solid var(--border)}.process-event{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:28px}.execution-location{margin-top:8px}.execution-location>text{display:block;font-size:11px;line-height:18px;overflow-wrap:anywhere}.dependencies{display:flex;flex-direction:column;gap:4px;margin:12px 0}.dependencies>text{font-size:12px;color:var(--muted)}.dependencies>button{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;margin:0;padding:6px 0;background:transparent;text-align:left;color:var(--secondary);font-size:12px;line-height:20px}.dependencies>button>text:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.dependencies>button>text+text{color:var(--muted);font-size:11px}
+.full-details{display:flex;flex-direction:row;align-items:center;gap:6px;min-height:44px;margin:2px 0;padding:4px 6px;background:transparent;color:var(--muted);text-align:left;font-size:12px;line-height:20px}.task-activity[data-detailed]{margin:0}.task-activity[data-detailed] .progress-body{overflow:visible}.progress-toggle{max-width:100%}.progress-toggle>text:first-of-type{min-width:0;overflow-wrap:anywhere}.progress-toggle>svg,.progress-toggle .duration{flex:none}
 </style>
+
+<style scoped>.collaboration{padding:4px 12px}.collaboration-header{min-height:44px;margin:0;list-style:none;cursor:pointer}.collaboration-header::-webkit-details-marker{display:none}.collaboration-header>text:first-of-type{flex:1}.collaboration:not([open]) .collaboration-header>svg:last-child{transform:rotate(-90deg)}</style>

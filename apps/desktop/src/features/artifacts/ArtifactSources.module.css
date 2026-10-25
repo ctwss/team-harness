@@ -1,6 +1,11 @@
 .sources{margin:0 8px 8px;border-bottom:1px solid var(--line);color:var(--secondary);font-size:12px}
-.sources summary{padding:10px 0;cursor:pointer;min-height:36px}
-.sources summary span{margin-left:8px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.sources summary{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;padding:6px 8px;margin-left:-8px;cursor:pointer;min-height:36px;border-radius:7px;list-style:none;font:12px/20px var(--th-font)}
+.sources summary::-webkit-details-marker{display:none}.sources summary::marker{content:''}.sources summary:hover{background:var(--surface2);color:var(--text)}
+.sources summary small{padding:0 5px;border-radius:4px;background:var(--surface2);font-size:11px;line-height:18px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.sources summary>svg:last-child{transition:transform var(--th-duration-fast) var(--th-ease)}.sources[open]>summary>svg:last-child{transform:rotate(180deg)}
+.sources summary:focus-visible{outline:2px solid var(--input-focus);outline-offset:-2px}
 .sources nav{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 0 12px}
 .sources button{display:flex;align-items:center;gap:6px;min-height:36px;max-width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:6px 0;overflow-wrap:anywhere}
 .sources button:hover{text-decoration:underline;text-underline-offset:3px}
+
+@media(prefers-reduced-motion:reduce){.sources summary>svg:last-child{transition:none}}

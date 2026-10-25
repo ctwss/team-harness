@@ -10,7 +10,7 @@
       "surface3": "#37352f0f",
       "text": "#1a1a1a",
       "secondary": "#4d4d4d",
-      "muted": "#737373",
+      "muted": "#707070",
       "disabled": "#a6a6a6",
       "line": "#0000000f",
       "line-strong": "#00000024",
@@ -27,8 +27,14 @@
       "composer-border": "#00000014",
       "composer-active": "#00000033",
       "composer-shadow": "0 12px 32px #00000005",
-      "menu-shadow": "0 4px 11px #0000000f",
-      "promo": "#1a1a19"
+      "menu-shadow": "0 24px 24px -12px #0000000a, 0 3px 3px -1.5px #0000000f, 0 10px 20px 1px #0000000a",
+      "promo": "#1a1a19",
+      "bubble-outline": "#0000000a",
+      "hover": "#37352f0a",
+      "pressed": "#37352f14",
+      "control-border": "#0000001f",
+      "dialog-mask": "#0000004d",
+      "dialog-shadow": "0 0 0 .5px #0000000f, 0 24px 24px -12px #0000000a, 0 3px 3px -1.5px #0000000f, 0 10px 20px 1px #0000000a"
     },
     "dark": {
       "bg": "#242424",
@@ -56,8 +62,14 @@
       "composer-border": "#ffffff1f",
       "composer-active": "#ffffff52",
       "composer-shadow": "0 12px 32px #0000001f",
-      "menu-shadow": "0 4px 11px #00000047",
-      "promo": "#000000"
+      "menu-shadow": "0 24px 24px -12px #00000029, 0 3px 3px -1.5px #00000047, 0 10px 20px 1px #00000029",
+      "promo": "#000000",
+      "bubble-outline": "#ffffff08",
+      "hover": "#ffffff0a",
+      "pressed": "#ffffff14",
+      "control-border": "#ffffff1f",
+      "dialog-mask": "#00000099",
+      "dialog-shadow": "0 0 0 .5px #00000047, 0 24px 24px -12px #00000029, 0 3px 3px -1.5px #00000047, 0 10px 20px 1px #00000029"
     }
   },
   "motion": {
@@ -65,7 +77,22 @@
     "panel": "200ms",
     "home": "450ms",
     "homeDelay": "120ms",
-    "easing": "cubic-bezier(.4,0,.2,1)"
+    "easing": "cubic-bezier(.4,0,.2,1)",
+    "menu": 150,
+    "dialog": 200,
+    "textBlock": 180,
+    "messageEnter": 240,
+    "traceEnter": 220,
+    "traceExit": 160,
+    "traceLayout": 200,
+    "traceStagger": 40,
+    "processFold": 350,
+    "processEase": [
+      0.23,
+      1,
+      0.32,
+      1
+    ]
   },
   "brandFont": "Georgia, \"Times New Roman\", \"Liberation Serif\", serif"
 }

@@ -1,7 +1,7 @@
 import {text} from './i18n'
 /** Read-only navigation data and fixed-pitch windowing shared by both clients. */
 export interface TurnSummary {id:string;number:number;kind?:'turn'|'message'|'collaboration';prompt:string;response:string}
-export function plainSummary(value:string):string {return value.replace(/```[\s\S]*?(?:```|$)/g,' [代码] ').replace(/!?(\[([^\]]*)\])\([^)]*\)/g,'$2').replace(/<[^>]*>/g,'').replace(/[#*_`>|~]/g,'').replace(/\s+/g,' ').trim().slice(0,320)}
+export function plainSummary(value:string):string {return value.replace(/^\s*(?:[-+*]|\d+[.)])\s+/gm,'').replace(/```[\s\S]*?(?:```|$)/g,' [代码] ').replace(/!?(\[([^\]]*)\])\([^)]*\)/g,'$2').replace(/<[^>]*>/g,'').replace(/[#*_`>|~]/g,'').replace(/\s+/g,' ').trim().slice(0,320)}
 export function turnSummaries(turns:readonly {task:{id:string;prompt:string};response:string}[]):TurnSummary[]{return turns.map((turn,index)=>({id:turn.task.id,number:index+1,prompt:plainSummary(turn.task.prompt),response:plainSummary(turn.response)}))}
 export const TURN_PITCH=10
 export const TURN_INSET=6

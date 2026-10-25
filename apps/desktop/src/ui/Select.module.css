@@ -1,0 +1,14 @@
+.selectTrigger{font-size:13px!important;max-width:220px;gap:6px!important;height:28px!important;min-height:28px!important;padding:0 8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent!important}
+.selectTrigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.selectTrigger>svg{flex:none}
+.selectMenu{font-size:14px!important;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--menu-shadow)!important}
+.quietSelect{height:28px!important;font-size:14px!important;padding:0 4px!important;color:var(--secondary)!important;gap:6px!important}
+.quietSelect>svg:last-child{display:none}
+.iconSelect{width:28px!important;min-width:28px!important;height:28px!important;border-radius:8px!important;border:0!important;padding:0!important;display:grid!important;place-items:center!important;color:var(--secondary)!important}
+.selectTrigger:not(:disabled):hover{background:var(--hover)!important}
+.selectTrigger:not(:disabled)[aria-expanded=true]{background:var(--surface3)!important}
+.selectTrigger:not(:disabled):active{background:var(--pressed)!important}
+@container(max-width:730px){.selectTrigger{max-width:175px}}
+
+
+@media(pointer:coarse){.selectTrigger,.quietSelect,.iconSelect{min-width:44px!important;min-height:44px!important;height:44px!important}}

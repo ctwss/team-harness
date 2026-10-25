@@ -1,4 +1,4 @@
-import type {ConversationWork,Task} from './model'
+import type {AnswerContents,ConversationWork,Task,TaskSuggestion,WorkTrace} from './model'
 import type {ChatAttachment} from './attachments'
 import type {DevelopmentTurn,DevelopmentAnchor} from './development'
 
@@ -22,6 +22,9 @@ export interface ShowcaseTurn {
  annotation?:{source:string;content:string;anchor:DevelopmentAnchor}
  review?:boolean
  attachments?:ChatAttachment[]
+ answerContents?:AnswerContents
+ workTrace?:WorkTrace
+ suggestion?:TaskSuggestion
  teamwork?:boolean
 }
 export interface ShowcaseExample {

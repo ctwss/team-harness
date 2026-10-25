@@ -1,3 +1,4 @@
+import {questionDrafts} from '../features/conversation/question-drafts'
 import {readComposers,type ComposerDraft} from '../../../../packages/demo/browser/composers'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
@@ -17,6 +18,7 @@ export function apply(ctx:Context):void{
  ctx.slots.installLocale({getSnapshot:locale.getSnapshot,subscribe:locale.subscribe,bind:()=>key=>text(key as Word)})
  const present=()=>{document.documentElement.dataset.theme=ctx.team.getSnapshot().theme
   if(ctx.team.getSnapshot().theme==='dark')document.body.setAttribute('data-ds-dark-theme','');else document.body.removeAttribute('data-ds-dark-theme')}
+ questionDrafts.reconcile(ctx.team.getSnapshot().tasks);ctx.effect(()=>ctx.team.subscribe(()=>questionDrafts.reconcile(ctx.team.getSnapshot().tasks)),'question drafts')
  present();ctx.effect(()=>ctx.team.subscribe(present),'team theme observer')
  let drafts:Record<string,ComposerDraft>={}
  try{drafts=readComposers(localStorage,'team-harness.composers.desktop.v1')}catch{ctx.team.notify(text('composerStorageError'))}

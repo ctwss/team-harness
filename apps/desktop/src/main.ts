@@ -6,7 +6,7 @@ import * as Cordis from '@deepseek-ai/cordis'
 import * as Store from '@deepseek-ai/dsh-client-store'
 import * as Slots from '@deepseek-ai/dsh-client-ui-slots'
 import * as Modules from '@deepseek-ai/dsh-client-modules/client'
-import { Button, Input, Modal, Switch, Menu, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input, Modal, Switch, Menu, MarkdownText, CodeBlock } from '@deepseek-ai/dsh-client-ui-primitives'
 import { clampSizes } from '@deepseek-ai/dsh-client-ui-dockkit'
 import { bootClient } from '@deepseek-ai/dsh-client-web/src/boot-client.ts'
 import { mountClient } from '@deepseek-ai/dsh-client-web/src/mount.ts'
@@ -17,6 +17,7 @@ import type {
 } from '@deepseek-ai/dsh-client-modules/client'
 import type {} from './framework/ui-face'
 import { assertGraphDependencies } from './framework/graph'
+import '@deepseek-ai/dsh-client-ui-theme/src/styles/shiki.css'
 import './theme.css'
 
 
@@ -50,7 +51,7 @@ async function start(): Promise<void> {
     const modules = target.create({ boot: graph, loadBundle: loadScript, staticModules: {
       react: React, 'react/jsx-runtime': ReactJsxRuntime, 'react-dom': ReactDom, 'react-dom/client': ReactDomClient,
       '@deepseek-ai/cordis': Cordis, '@deepseek-ai/dsh-client-store': Store, '@deepseek-ai/dsh-client-ui-slots': Slots,
-      '@deepseek-ai/dsh-client-ui-primitives': { Button, Input, Modal, Switch, Menu, MarkdownText },
+      '@deepseek-ai/dsh-client-ui-primitives': { Button, Input, Modal, Switch, Menu, MarkdownText, CodeBlock },
       '@deepseek-ai/dsh-client-ui-dockkit': { clampSizes },
     } })
     ctx = new Cordis.Context()

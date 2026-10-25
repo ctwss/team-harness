@@ -18,14 +18,14 @@ export function AttachmentList({
 }: {
   files: ChatAttachment[]
   onRemove?: (id: string) => void
-  onPreview?: (file: ChatAttachment) => void
+  onPreview?: (file: ChatAttachment, trigger?: HTMLElement) => void
 }) {
   return files.length ? (
     <div className={css.attachments} data-chat-attachments>
       {files.map((file) => {
         const mark=fileMark(file)
         return <div key={file.id} className={css.attachment} data-kind={mark.kind}>
-          <button type="button" title={file.name} onClick={() => onPreview?.(file)} disabled={!onPreview}>
+          <button type="button" title={file.name} onClick={(event) => onPreview?.(file,event.currentTarget)} disabled={!onPreview}>
             <span className={css.attachmentMark} data-kind={mark.kind}>{mark.label}</span>
             <span className={css.attachmentCopy}>
               <strong>{file.name}</strong>

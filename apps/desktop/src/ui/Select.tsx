@@ -2,7 +2,7 @@ import { useState, type Ref } from 'react'
 import { Button, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
 import { Icon } from './Icon'
 import type { IconName } from '../../../../packages/demo/icons'
-import css from './Workspace.module.css'
+import css from './Select.module.css'
 export interface Choice {
   id: string
   label: string
@@ -20,6 +20,7 @@ export function Select({
   placeholder,
   triggerRef,
   className,
+  side = 'bottom',
 }: {
   label: string
   value: string
@@ -31,6 +32,7 @@ export function Select({
   quiet?: boolean
   placeholder?: string
   triggerRef?: Ref<HTMLButtonElement>
+  side?: 'top' | 'bottom'
   className?: string
 }) {
   const [open, setOpen] = useState(false)
@@ -39,7 +41,7 @@ export function Select({
       open={open && !disabled}
       onClose={() => setOpen(false)}
       portal
-      side="top"
+      side={side}
       dense
       autoFocus
       selectedId={value}
@@ -55,7 +57,7 @@ export function Select({
           className={[
             css.selectTrigger,
             quiet ? css.quietSelect : '',
-            iconOnly ? css.roundSelect : '',
+            iconOnly ? css.iconSelect : '',
             className ?? '',
           ].join(' ')}
           disabled={disabled}
@@ -70,9 +72,9 @@ export function Select({
           onClick={() => setOpen((v) => !v)}
         >
           {icon && <Icon name={icon} size={16} />}
-          <span className={iconOnly ? css.visuallyHidden : undefined}>
+          {!iconOnly && <span>
             {placeholder ?? options.find((o) => o.id === value)?.label ?? label}
-          </span>
+          </span>}
           {!iconOnly && <Icon name="down" size={12} />}
         </Button>
       }

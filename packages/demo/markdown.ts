@@ -2,16 +2,20 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 import { gfmFromMarkdown } from 'mdast-util-gfm'
 import { gfm } from 'micromark-extension-gfm'
 import type { Nodes } from 'mdast'
+import {math} from 'micromark-extension-math'
+import {mathFromMarkdown} from 'mdast-util-math'
+import {resourceAddress} from './conversation/markdown-resources'
 
 export interface MarkdownNode {
  key:string
- tag:'text'|'p'|`h${1|2|3|4|5|6}`|'strong'|'em'|'del'|'code'|'pre'|'blockquote'|'ol'|'ul'|'li'|'a'|'br'|'hr'|'table'|'tr'|'td'|'span'
+ tag:'text'|'p'|`h${1|2|3|4|5|6}`|'strong'|'em'|'del'|'code'|'pre'|'blockquote'|'ol'|'ul'|'li'|'a'|'br'|'hr'|'table'|'tr'|'td'|'span'|'math'|'img'
  text?:string
  children:MarkdownNode[]
  href?:string
  language?:string
  start?:number
  checked?:boolean
+ display?:boolean
 }
 
 /** Absolute navigation only; raw HTML is always displayed as inert text. */
@@ -21,8 +25,9 @@ export function markdownHref(value:string):string|undefined {
 }
 
 /** Standard CommonMark/GFM grammar; this projection never produces HTML strings. */
-export function markdownDocument(source:string):MarkdownNode[]{
- const root=fromMarkdown(source,{extensions:[gfm()],mdastExtensions:[gfmFromMarkdown()]})
+export function markdownDocument(source:string,formulas=false):MarkdownNode[]{
+ const root=fromMarkdown(source,{extensions:[gfm(),...(formulas?[math()]:[])],mdastExtensions:[gfmFromMarkdown(),...(formulas?[mathFromMarkdown()]:[])]})
+ const href=(value:string)=>resourceAddress(value)?value:markdownHref(value)
  const definitions=new Map<string,string>()
  function collectDefinitions(node:Nodes){
   if(node.type==='definition'&&!definitions.has(node.identifier))definitions.set(node.identifier,node.url)
@@ -45,9 +50,10 @@ export function markdownDocument(source:string):MarkdownNode[]{
    case 'blockquote':return {...base,tag:'blockquote'}
    case 'list':return {...base,tag:node.ordered?'ol':'ul',start:node.start??1}
    case 'listItem':return {...base,tag:'li',checked:node.checked??undefined}
-   case 'link':return {...base,tag:'a',href:markdownHref(node.url)}
-   case 'linkReference':return {...base,tag:'a',href:markdownHref(definitions.get(node.identifier)??'')}
-   case 'image':case 'imageReference':return {...base,tag:'text',text:node.alt??''}
+   case 'link':return {...base,tag:'a',href:href(node.url)}
+   case 'linkReference':return {...base,tag:'a',href:href(definitions.get(node.identifier)??'')}
+   case 'image':case 'imageReference':{const url=node.type==='image'?node.url:definitions.get(node.identifier)??'';return resourceAddress(url)?{...base,tag:'img',href:url,text:node.alt??''}:{...base,tag:'text',text:node.alt??''}}
+   case 'math':case 'inlineMath':return {...base,tag:'math',text:node.value,display:node.type==='math'}
    case 'break':return {...base,tag:'br'}
    case 'thematicBreak':return {...base,tag:'hr'}
    case 'table':return {...base,tag:'table'}

@@ -1,60 +1,45 @@
 <template>
  <view class="connections">
   <template v-if="!machineId">
-   <text class="heading">{{t('agentConnections')}}</text><text class="sub">{{t('connectionIntro')}}</text>
-   <button role="button" tabindex="0" @keydown="activate" class="outline wide" :aria-expanded="adding" @click="adding=!adding"><Icon name="plus" :size="14"/><text>{{t('addConnection')}}</text></button>
-   <view v-if="adding" class="card cn-form"><text class="card-title">{{t('addConnection')}}</text><text class="sub">{{t('connectionHelp')}}</text>
-    <text class="cn-label">{{t('connectionName')}}</text><input class="cn-input" :aria-label="t('connectionName')" v-model="name" :maxlength="60" :placeholder="t('connectionNameExample')"/>
-    <text class="cn-label">{{t('connectionHost')}}</text><input class="cn-input" :aria-label="t('connectionHost')" v-model="host" :maxlength="120" placeholder="dev.example"/>
-    <text class="cn-label">{{t('connectionPath')}}</text><input class="cn-input" :aria-label="t('connectionPath')" v-model="path" :maxlength="300"/>
+   <text class="heading">{{t('runtimeEnvironment')}}</text><text class="sub">{{t('capabilityEnvironmentsHint')}}</text>
+   <button role="button" tabindex="0" @keydown="activate" class="outline wide" :aria-expanded="adding" @click="adding=!adding"><Icon name="plus" :size="14"/><text>{{t('capabilityAddEnvironment')}}</text></button>
+   <view v-if="adding" class="card cn-form"><text class="card-title">{{t('capabilityAddEnvironment')}}</text><text class="sub">{{t('connectionHelp')}}</text>
+    <text class="cn-label">{{t('connectionName')}}</text><TextInput class="cn-input" :label="t('connectionName')" v-model="name" :maxlength="60" :placeholder="t('connectionNameExample')"/>
+    <text class="cn-label">{{t('connectionHost')}}</text><TextInput class="cn-input" :label="t('connectionHost')" v-model="host" :maxlength="120" placeholder="dev.example"/>
+    <text class="cn-label">{{t('connectionPath')}}</text><TextInput class="cn-input" :label="t('connectionPath')" v-model="path" :maxlength="300"/>
     <text class="cn-label">{{t('connectionEngine')}}</text><Select :label="t('connectionEngine')" :value="engines[providerIndex]" :options="engines.map(id=>({id,label:id}))" @change="key=>providerIndex=engines.indexOf(key)"/>
-    <button role="button" tabindex="0" @keydown="activate" class="primary wide" :disabled="!name.trim()||!host.trim()||!path.trim()" @click="perform({kind:'addConnection',input:{name,host,path,provider:engines[providerIndex]}})">{{t('connect')}}</button>
+    <button role="button" tabindex="0" @keydown="activate" class="primary wide" :disabled="pending||!name.trim()||!host.trim()||!path.trim()" :aria-disabled="pending||!name.trim()||!host.trim()||!path.trim()" @click="addEnvironment">{{t(pending?'capabilityConnecting':'connect')}}</button><text v-if="error" class="cn-error" role="alert">{{error}}</text><button role="button" tabindex="0" @keydown="activate" class="outline wide" :disabled="pending" :aria-disabled="pending" @click="adding=false">{{t('cancel')}}</button>
    </view>
    <text class="sub cn-hint">{{t('runtimeHint')}}</text>
-   <view v-for="machine in data.machines" :key="machine.id" class="card cn-machine"><view class="task-line"><view class="resource-icon"><Icon name="machines" :size="21"/></view><view class="grow"><text class="card-title">{{machine.name}}</text><text class="sub">{{machine.host}}</text></view><text class="status" :class="{approved:machine.connected}">{{t(machine.connectionError?'failed':machine.connected?'ready':'offline')}}</text></view><text class="sub location">{{t(machine.link==='local'?'localLink':'remoteLink')}} · {{machine.system}}</text><text class="path">{{machine.path}}</text><view class="tags"><text v-for="runtime in data.runtimes.filter(r=>r.machineId===machine.id)" :key="runtime.id" class="tag">{{runtime.provider}} · {{t(runtime.state==='ready'?'runtimeReady':runtime.state==='login-required'?'runtimeLoginState':'runtimeMissingState')}}</text></view><view class="actions"><button role="button" tabindex="0" @keydown="activate" class="primary" @click="perform({kind:'navigate',page:'machines',id:machine.id})">{{t('machineWorkspace')}}</button><button role="button" tabindex="0" @keydown="activate" class="outline" @click="perform({kind:'connect',id:machine.id})">{{t(machine.connected?'disconnect':'connect')}}</button></view></view>
+   <view v-for="machine in data.machines" :key="machine.id" class="card cn-machine"><view class="task-line"><view class="resource-icon"><Icon name="machines" :size="21"/></view><view class="grow"><text class="card-title">{{machine.name}}</text><text class="sub">{{t(machine.link==='local'?'localLink':'remoteLink')}} · {{data.runtimes.filter(r=>r.machineId===machine.id).map(r=>r.provider).join(' / ')}}</text></view><text class="status" :class="{approved:machine.connected}">{{t(environmentStatus(data,machine.id))}}</text></view><view class="actions"><button role="button" tabindex="0" @keydown="activate" class="primary" :data-capability-object="machine.id" @click="perform({kind:'navigate',page:'machines',id:machine.id})">{{t('capabilityManageEnvironment')}}</button><Select icon="more" icon-only :label="t('moreActions')+' · '+machine.name" value="" :options="[{id:'connection',label:t(machine.connected?'disconnect':'connect')}]" @change="perform({kind:'connect',id:machine.id})"/></view></view>
   </template>
   <template v-else><text class="cn-title">{{t('runtimeList')}}</text><text class="sub">{{t('runtimeHint')}}</text>
-   <view v-for="runtime in data.runtimes.filter(r=>r.machineId===machineId)" :key="runtime.id" class="cn-runtime" :data-runtime="runtime.id"><view class="grow"><text class="card-title">{{runtime.provider}}</text><text class="sub">{{runtime.version}}</text><text class="sub">{{t(!machine?.connected?'offline':runtime.state==='ready'?'runtimeReady':runtime.state==='login-required'?'runtimeLoginState':'runtimeMissingState')}}</text></view><button v-if="runtime.state!=='ready'" role="button" tabindex="0" @keydown="activate" class="outline" :disabled="!machine?.connected" @click="perform({kind:'prepareRuntime',id:runtime.id})">{{t('runtimePrepare')}}</button><button v-else role="button" tabindex="0" @keydown="activate" class="outline" :disabled="!canLaunch(runtime.id)" @click="perform({kind:'launchRuntime',id:runtime.id})">{{t('runtimeLaunch')}}</button></view>
+   <view v-for="runtime in data.runtimes.filter(r=>r.machineId===machineId)" :key="runtime.id" class="cn-runtime" :data-runtime="runtime.id"><view class="grow"><text class="card-title">{{runtime.provider}}</text><text class="sub">{{runtime.version}}</text><text class="sub">{{t(!machine?.connected?'offline':runtime.state==='ready'?'runtimeReady':runtime.state==='login-required'?'runtimeLoginState':'runtimeMissingState')}}</text></view><button v-if="runtime.state!=='ready'" role="button" tabindex="0" @keydown="activate" class="outline" :disabled="!machine?.connected" :aria-disabled="!machine?.connected" @click="perform({kind:'prepareRuntime',id:runtime.id})">{{t(runtime.state==='login-required'?'capabilityLoginRuntime':'capabilityInstallRuntime')}}</button><button v-else role="button" tabindex="0" @keydown="activate" class="outline" :disabled="!canLaunch(runtime.id)" :aria-disabled="!canLaunch(runtime.id)" @click="perform({kind:'launchRuntime',id:runtime.id})">{{t('runtimeLaunch')}}</button></view>
   </template>
  </view>
 </template>
 <script setup>
 import {computed,ref} from 'vue'
 import Select from './Select.uvue'
+import TextInput from './web/TextInput.vue'
 import Icon from './Icon.uvue'
+import {environmentStatus} from '../../../packages/demo/capabilities'
 import {engines,executionBlock,type Snapshot} from '../../../packages/demo/model'
 import {text,type Word} from '../../../packages/demo/i18n'
 import type {ExperienceAction} from '../../../packages/demo/experience'
 const props=defineProps<{data:Snapshot;machineId?:string;perform:(action:ExperienceAction)=>Promise<boolean>}>()
 const t=(key:Word)=>text(key)
-const adding=ref(false),name=ref(''),host=ref(''),path=ref('/workspaces/starlight'),providerIndex=ref(1)
+const adding=ref(false),name=ref(''),host=ref(''),path=ref('/workspaces/starlight'),providerIndex=ref(1),pending=ref(false),error=ref('')
 const machine=computed(()=>props.data.machines.find(m=>m.id===props.machineId))
+async function addEnvironment(){if(pending.value)return;pending.value=true;error.value='';try{if(!await props.perform({kind:'addConnection',input:{name:name.value,host:host.value,path:path.value,provider:engines[providerIndex.value]}}))error.value=t('connectionInvalid')}finally{pending.value=false}}
 function canLaunch(id:string):boolean{const runtime=props.data.runtimes.find(r=>r.id===id),bot=props.data.bots.find(b=>b.enabled&&b.provider===runtime?.provider);return !!runtime&&!!bot&&!executionBlock(props.data,bot.id,runtime.machineId)}
 function activate(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){event.preventDefault();const target=event.currentTarget as HTMLElement;if(target.getAttribute('disabled')!=='true')target.click()}}
 </script>
 <style>
-.connections{font-family:var(--th-font);color:var(--text)}
-.connections .heading{display:block;font-size:25px;line-height:1.5;font-weight:600;margin:0 0 12px;word-break:break-word}
-.connections .sub{display:block;font-size:14px;line-height:22px;color:var(--muted);word-break:break-word}
-.connections .card{border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:18px;background:var(--surface);min-width:0}
-.connections .card-title{display:block;font-size:13px;line-height:1.8;font-weight:600;word-break:break-word}
-.connections .task-line{display:flex;flex-direction:row;align-items:center;gap:12px}
-.connections .grow{flex:1;min-width:0}
-.connections .resource-icon{width:38px;height:38px;border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.connections .status{font-size:13px;line-height:1.8;color:var(--muted);flex-shrink:0}
-.connections .status.approved{color:var(--success)}
-.connections .location{margin-top:14px}
-.connections .path{display:block;font:10px/1.9 monospace;word-break:break-all;color:var(--muted);margin:16px 0}
-.connections .tags,.connections .actions{display:flex;flex-direction:row;flex-wrap:wrap;gap:7px;margin-top:16px}
-.connections .tag{font-size:13px;line-height:1.8;border-radius:5px;padding:4px 7px;background:var(--surface);color:var(--muted)}
-.connections .outline,.connections .primary{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 12px;margin:0;height:44px;line-height:44px;font-size:13px;border-radius:8px;white-space:nowrap}
-.connections .outline{border:1px solid var(--border);background:var(--surface);color:var(--text)}
-.connections .primary{background:var(--accent);color:var(--on-accent)}
-.connections .wide{width:100%;margin-top:16px}
-.connections .outline[disabled],.connections .primary[disabled]{opacity:.4}
-.connections button>text:not(.th-icon){font-size:inherit;line-height:inherit}
-
-.connections{min-width:0}.cn-label{display:block;font-size:13px;color:var(--muted);margin:18px 0 8px}.cn-input{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;height:42px;padding:0 12px;font-size:13px;background:var(--surface);color:var(--text)}.cn-picker{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:8px}.cn-picker>text{font-size:13px}.cn-hint{margin-top:22px}.cn-title{display:block;font-size:13px;font-weight:600;margin:24px 0 10px}.cn-runtime{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--border)}.cn-runtime .grow{min-width:120px}.connections button:focus-visible{outline:2px solid #8b8678;outline-offset:2px}.connections button{transition:background-color var(--th-duration-fast) var(--th-ease),color var(--th-duration-fast) var(--th-ease)}
-.cn-machine .card-title,.cn-machine .sub{word-break:break-word}
-.connections>.heading{font-size:24px;line-height:32px}.cn-machine{border-radius:14px;padding:20px}.cn-machine .resource-icon{border:1px solid var(--border);border-radius:12px}.cn-machine .path{display:block;background:var(--surface2);padding:10px 12px;border-radius:8px;font-size:12px}.cn-machine .actions{padding-top:16px;border-top:1px solid var(--border)}
+.connections{min-width:0;font-family:var(--th-font);color:var(--text)}
+.connections>.heading{display:none}.connections .sub{display:block;font-size:12px;line-height:20px;color:var(--muted);overflow-wrap:anywhere}.connections>.sub{font-size:13px;line-height:22px}.connections .card-title{display:block;font-size:13px;line-height:22px;font-weight:500;overflow-wrap:anywhere}
+.connections .task-line{display:flex;flex-direction:row;align-items:center;gap:12px}.connections .grow{flex:1;min-width:0}.connections .resource-icon{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0}.connections .status{font-size:11px;line-height:18px;color:var(--muted)}.connections .status.approved{color:var(--capability-success,var(--success))}
+.connections .location{margin-top:12px}.connections .path{display:block;font:11px/20px monospace;overflow-wrap:anywhere;color:var(--muted);margin:10px 0}.connections .tags,.connections .actions{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:12px}.connections .tag{font-size:11px;line-height:18px;border-radius:5px;padding:2px 6px;background:var(--surface2);color:var(--muted)}
+.connections .outline,.connections .primary{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:8px 12px;margin:0;min-height:44px;line-height:20px;font-size:13px;border-radius:8px;white-space:nowrap}.connections .outline{border:1px solid var(--border);background:transparent;color:var(--text)}.connections .primary{background:var(--text);color:var(--bg)}.connections .wide{width:100%;margin-top:16px}.connections>.wide{width:auto;align-self:flex-start}.connections button[disabled]{opacity:.45}.connections button>text:not(.th-icon){font-size:inherit;line-height:inherit}.connections button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.cn-machine{border-bottom:1px solid var(--border);padding:20px 0}.cn-form{border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:18px;background:var(--surface);min-width:0}.cn-label{display:block;font-size:13px;line-height:22px;margin:18px 0 8px}.cn-input{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;height:44px;padding:0 12px;font-size:13px;background:var(--bg);color:var(--text)}.cn-hint{display:none}.cn-title{display:block;font-size:13px;font-weight:500;line-height:22px;margin:24px 0 10px}.cn-runtime{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--border)}.cn-runtime .grow{min-width:120px}.cn-error{display:block;font-size:12px;line-height:20px;color:var(--error);margin-top:10px}
 </style>

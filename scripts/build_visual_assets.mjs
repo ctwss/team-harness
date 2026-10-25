@@ -25,6 +25,7 @@ for (const [theme, values] of Object.entries(design.themes)) {
  css += selector + '{color-scheme:' + theme + ';' + Object.entries(values).map(([key,value])=>'--'+key+':'+value+';').join('') + '}\n'
 }
 css += ':root{--th-font:'+design.font+';--th-brand-font:'+(design.brandFont??design.font)+';--th-duration-fast:'+design.motion.control+';--th-duration:'+design.motion.panel+';--th-ease:'+design.motion.easing+'}\n'
+css += ':root{' + Object.entries(design.motion).filter(([,value])=>typeof value === 'number').map(([key,value])=>'--th-motion-'+key.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase())+':'+value+'ms;').join('') + '--th-process-ease:cubic-bezier('+design.motion.processEase.join(',')+')}\n'
 const existing = await fs.readFile(path.join(source,'visual.css'),'utf8')
 css += existing.slice(existing.indexOf('.th-typing'))
 await fs.writeFile(path.join(source,'visual.css'),css)

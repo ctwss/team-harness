@@ -1,0 +1,26 @@
+<template>
+ <view v-if="question.response" class="th-question th-question-answered" data-testid="question-answered" :id="'question-'+question.id" tabindex="-1"><details><summary><Icon name="check" :size="16"/><span>{{t('questionAnswered')}}</span><Icon name="down" :size="13"/></summary><p>{{questionResponseText(question)}}</p></details></view>
+ <text v-else-if="!active" class="th-question-ended">{{t('questionStopped')}}</text>
+ <view v-else class="th-question" data-testid="question-card" :data-question-id="question.id" role="group" :aria-label="t('waitingAnswer')">
+  <view class="th-question-heading"><Icon name="activity" :size="18"/><text>{{question.prompt}}</text></view>
+  <text v-if="question.options.length" class="th-question-hint">{{t(question.multiple?'questionMultiple':'questionSingle')}}</text>
+  <view class="th-question-options" role="group" :aria-label="question.prompt"><button v-for="option in question.options" :key="option.id" role="button" tabindex="0" class="th-question-option" :aria-pressed="selected.includes(option.id)" :disabled="submitting" :aria-disabled="submitting" @keydown="activate" @click="choose(option.id)"><view class="th-question-check" :data-multiple="question.multiple"><Icon v-if="selected.includes(option.id)" name="check" tone="on-accent" :size="12"/></view><view class="th-question-option-copy"><text class="th-question-option-title">{{option.label}}</text><text v-if="option.description" class="th-question-option-description">{{option.description}}</text></view></button></view>
+  <details class="th-question-supplement"><summary>{{t('questionSupplement')}}</summary><TextArea class="th-question-note" :label="t('questionOptional')" :placeholder="t('questionOptional')" :maxlength="1000" v-model="note" :disabled="submitting"/></details>
+  <view class="th-question-footer"><text role="status">{{draft.storageError?t('composerStorageError'):''}}</text><button class="th-workspace-primary" role="button" tabindex="0" :disabled="submitting||(!selected.length&&!note.trim())" :aria-disabled="submitting||(!selected.length&&!note.trim())" @keydown="activate" @click="submit">{{t(submitting?'questionSubmitting':'questionAnswer')}}<Icon name="forward" tone="on-accent" :size="15"/></button></view>
+ </view>
+</template>
+<script setup>
+import {computed} from 'vue'
+import {useQuestionDraft} from '../../composables/useQuestionDraft'
+import {mobileQuestionDrafts} from '../../model'
+import type {TaskQuestion} from '../../../../packages/demo/conversation/question'
+import {questionResponseText} from '../../../../packages/demo/conversation/question'
+import {text as t} from '../../../../packages/demo/i18n'
+import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
+import Icon from '../Icon.uvue'
+import TextArea from '../web/TextArea.vue'
+const props=defineProps<{question:TaskQuestion;active:boolean;onAnswer:(selected:string[],note:string)=>Promise<boolean|undefined>}>()
+const draft=useQuestionDraft(()=>props.question),selected=computed(()=>draft.value.selected),submitting=computed(()=>draft.value.submitting),note=computed({get:()=>draft.value.note,set:note=>mobileQuestionDrafts.set(props.question,{note})})
+function choose(id:string){mobileQuestionDrafts.set(props.question,{selected:selected.value.includes(id)?selected.value.filter(value=>value!==id):props.question.multiple?[...selected.value,id]:[id]})}
+async function submit(){if(submitting.value||!selected.value.length&&!note.value.trim())return;const ok=await mobileQuestionDrafts.submit(props.question,props.onAnswer);if(ok)requestAnimationFrame(()=>document.getElementById('question-'+props.question.id)?.focus({preventScroll:true}))}
+</script>

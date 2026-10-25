@@ -1,0 +1,26 @@
+.references{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0;padding:0;max-height:240px;overflow:auto}.references>li{min-width:0;max-width:100%;background:var(--surface2);border-radius:8px;overflow:hidden}.referenceRow{display:flex;align-items:center;min-width:0;max-width:100%}.reference{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:7px 9px;color:var(--secondary);font:12px/20px var(--th-font);text-align:left;background:none;border:0}.reference>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.referenceRemove,.referenceToggle{flex:none;padding:6px;min-width:28px;background:none;border:0}.referenceSummary{padding:8px 12px;border-top:1px solid var(--line);font:12px/20px var(--th-font);color:var(--secondary)}.referenceSummary p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.referenceSummary button{display:flex;align-items:center;gap:6px;margin-top:6px;padding:2px 0;font-size:12px}
+.changeRequest{padding:6px 10px 10px}.changeRequest>small{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.changeRequest textarea{box-sizing:border-box;width:100%;min-width:180px;max-width:100%;min-height:52px;resize:vertical;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font:13px/20px var(--th-font)}.changeRequest p{white-space:pre-wrap;margin:4px 0;font-size:12px}
+.pendingHeading{width:100%;font-size:12px;color:var(--muted);padding:4px 0}
+
+/* Message chips keep a small visible surface while coarse pointers retain 44px targets. */
+.references[data-presentation=message]{align-items:flex-start;gap:2px 6px;margin:4px 0 0;max-height:none;overflow:visible}
+.references[data-presentation=message]>li{background:transparent;border-radius:0;overflow:visible}
+.references[data-presentation=message]>li[data-expanded=true]{width:100%}
+.references[data-presentation=message] .referenceRow{position:relative;width:fit-content}
+.references[data-presentation=message] .referenceRow::before{content:'';position:absolute;inset-inline:0;top:50%;height:26px;transform:translateY(-50%);box-sizing:border-box;border:1px solid var(--control-border);border-radius:6px;pointer-events:none}
+.references[data-presentation=message] .reference{position:relative;flex:0 1 auto;height:28px;min-height:28px;padding:4px 6px;font:12px/18px var(--th-font);border-radius:6px}
+.referenceLabel{min-width:0}
+.references[data-presentation=message] .referenceLabel{display:flex;align-items:center;gap:6px;max-width:260px}
+.referenceName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.referenceLabel small{flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.references[data-presentation=message] .referenceToggle{position:relative;display:flex;align-items:center;justify-content:center;height:28px;min-height:28px;min-width:28px;padding:0;color:var(--muted);border-radius:6px}
+.references[data-presentation=message] .referenceSummary{padding:6px 2px 8px;border:0;max-width:440px}
+.references[data-presentation=message] .referenceSummary>small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+.references[data-presentation=message] .referenceSummary button{min-height:28px}
+.references[data-presentation=message] .more>button{height:28px;min-height:28px;padding:4px 7px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:12px/18px var(--th-font)}
+.references[data-presentation=message] button:focus-visible{outline:2px solid var(--input-focus);outline-offset:-2px}
+@media(hover:hover){.references[data-presentation=message] .reference:hover,.references[data-presentation=message] .referenceToggle:hover,.references[data-presentation=message] .more>button:hover{background:var(--hover);color:var(--text)}}
+@media(pointer:coarse){
+ .references[data-presentation=message] .reference,.references[data-presentation=message] .referenceToggle,.references[data-presentation=message] .more>button{height:44px;min-height:44px;min-width:44px}
+ .references[data-presentation=message] .referenceSummary button{min-height:44px}
+}

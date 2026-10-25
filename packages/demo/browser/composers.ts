@@ -1,7 +1,8 @@
 import {text} from '../i18n'
 import {validateAttachments,type ChatAttachment} from '../attachments'
-import {appendReference,validReferences,type ContextReference} from '../conversation/context'
-import type {Task,StoragePort} from '../model'
+import {appendReference,fixedArtifactReference,referenceLabel,validReferences,type ContextReference} from '../conversation/context'
+import {artifactText} from '../artifacts/content'
+import type {Artifact,Task,StoragePort} from '../model'
 
 export interface ComposerDraft {draft:string;attachments:ChatAttachment[];connectorIds?:string[];references?:ContextReference[];failed?:SubmittedDraft}
 export interface SubmittedDraft {draft:string;attachments:ChatAttachment[];connectorIds?:string[];references?:ContextReference[]}
@@ -18,6 +19,12 @@ export function addComposerReference(current:ComposerDraft,reference:ContextRefe
  const draft=prompt?(current.draft.trim()?current.draft.trimEnd()+'\n\n'+prompt:prompt):current.draft
  if(draft.length>2000)throw new Error(text('invalid'))
  return {...current,draft,references:appendReference(current.references??[],reference)}
+}
+/** Cross-conversation material is a bounded frozen excerpt, never an executable source reference. */
+export function addArtifactSource(current:ComposerDraft,artifact:Artifact,sourceScope:string,targetScope?:string):ComposerDraft{
+ if(sourceScope===targetScope)return addComposerReference(current,fixedArtifactReference(sourceScope,artifact))
+ const excerpt=('# '+artifact.title+' · v'+artifact.version+'\n\n'+artifactText(artifact)).slice(0,4000)
+ return addStoredAttachment(current,{id:'artifact-excerpt:'+artifact.id+':v'+artifact.version,name:artifact.title.slice(0,220)+' · v'+artifact.version+' · '+text('artifactExcerpt')+'.md',type:'text/markdown',size:new TextEncoder().encode(excerpt).length,excerpt})
 }
 /** Consume only unchanged submitted fields; later edits belong to the next message. */
 export function consumeSubmission(current:ComposerDraft,submitted:SubmittedDraft):ComposerDraft{
@@ -53,18 +60,19 @@ export interface ForkTurn {task:Task;response:string}
 export function forkComposer(turns:ForkTurn[]):ComposerDraft {
  const latest=turns.at(-1)?.task
  if(!latest)return emptyComposer()
- const history=turns.slice(-4).map(turn=>text('historyRequest')+'\n'+turn.task.prompt+(turn.response.trim()?'\n'+text('assistantReply')+': '+turn.response.trim().slice(0,320):'')).join('\n\n')
+ const history=turns.slice(-4).map(turn=>text('historyRequest')+'\n'+turn.task.prompt+(turn.response.trim()?'\n'+text('assistantReply')+': '+turn.response.trim().slice(0,320):'')+(turn.task.references?.length?'\n'+turn.task.references.map(ref=>referenceLabel(ref)+'\n'+ref.summary).join('\n').slice(0,600):'')).join('\n\n')
  const draft=(text('forkRequest')+'\n\n'+history+'\n\n'+text('forkInstruction')).slice(0,2000)
- return {draft,attachments:(latest.attachments??[]).map(file=>({...file})),references:(latest.references??[]).map(ref=>({...ref,...(ref.anchor?{anchor:{...ref.anchor}}:{}),...(ref.range?{range:{...ref.range}}:{}),...(ref.codeRange?{codeRange:{...ref.codeRange}}:{})})),connectorIds:latest.connectors?.map(item=>item.id)??[]}
+ return {draft,attachments:(latest.attachments??[]).map(file=>({...file})),references:[],connectorIds:latest.connectors?.map(item=>item.id)??[]}
 }
 
-export function continueFromHistory(current:ComposerDraft,task:Task):ComposerDraft {
- const prompt=text('historyRequest')+'\n'+task.prompt
+export function continueFromHistory(current:ComposerDraft,task:Task,targetScope?:string):ComposerDraft {
+ const external=(task.references??[]).filter(reference=>reference.conversationId!==targetScope)
+ const prompt=[text('historyRequest')+'\n'+task.prompt,...external.map(reference=>referenceLabel(reference)+'\n'+reference.summary)].join('\n\n')
  const draft=current.draft.trim()?current.draft.trimEnd()+'\n\n'+prompt:prompt
  if(draft.length>2000)throw new Error(text('restoreDraftLimit'))
  const attachments=[...current.attachments,...(task.attachments??[]).filter(file=>!current.attachments.some(item=>item.id===file.id))]
  let references=current.references??[]
- for(const reference of task.references??[])if(!references.some(item=>item.id===reference.id))references=appendReference(references,{...reference,request:undefined})
+ for(const reference of task.references??[])if(reference.conversationId===targetScope&&!references.some(item=>item.id===reference.id))references=appendReference(references,{...reference,request:undefined})
  validateAttachments(attachments)
  return {...current,draft,attachments,references}
 }
@@ -77,15 +85,3 @@ export function addStoredAttachment(current:ComposerDraft,file:ChatAttachment):C
 }
 
 export type MarkdownFormat='bold'|'italic'|'inlineCode'|'link'|'bulletList'
-export interface MarkdownEdit {value:string;start:number;end:number}
-/** Apply one deterministic Markdown edit while retaining a meaningful text selection. */
-export function formatMarkdown(value:string,start:number,end:number,format:MarkdownFormat):MarkdownEdit{
- const from=Math.max(0,Math.min(value.length,start)),to=Math.max(from,Math.min(value.length,end)),selected=value.slice(from,to)
- const wrap=(prefix:string,suffix:string,placeholder:string):MarkdownEdit=>{const body=selected||placeholder,next={value:value.slice(0,from)+prefix+body+suffix+value.slice(to),start:from+prefix.length,end:from+prefix.length+body.length};return next.value.length>2000?{value,start:from,end:to}:next}
- if(format==='bold')return wrap('**','**',text('formatTextPlaceholder'))
- if(format==='italic')return wrap('*','*',text('formatTextPlaceholder'))
- if(format==='inlineCode')return wrap('`','`',text('inlineCode'))
- if(format==='link'){const body=selected||text('link'),next={value:value.slice(0,from)+'['+body+'](https://)'+value.slice(to),start:from+1,end:from+1+body.length};return next.value.length>2000?{value,start:from,end:to}:next}
- const lineStart=value.lastIndexOf('\n',from-1)+1,block=value.slice(lineStart,to),prefixed=block.split('\n').map(line=>'- '+line).join('\n'),next={value:value.slice(0,lineStart)+prefixed+value.slice(to),start:lineStart,end:lineStart+prefixed.length}
- return next.value.length>2000?{value,start:from,end:to}:next
-}
