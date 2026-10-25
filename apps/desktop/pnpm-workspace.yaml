@@ -2,3 +2,7 @@ packages: []
 allowBuilds:
   esbuild: true
 
+pmOnFail: error
+# node_modules is a read-only link to a shared demonstration dependency tree.
+# Install explicitly in an independent checkout; script execution must not install.
+verifyDepsBeforeRun: false

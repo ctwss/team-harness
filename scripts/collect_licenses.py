@@ -8,9 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DSH = ROOT.parent / "forma/deepseek-harness"
 HBUILDER = Path(os.environ.get("HBUILDER_DIR", "/opt/HBuilderX")) / "plugins/uniapp-cli-vite/node_modules"
 rows, texts = [], []
+# These monorepo npm tarballs omit the release's root MIT license.
+license_overrides = {(name, version): ROOT / "packages/demo/licenses/remark-math-MIT.txt" for name, version in [("rehype-katex", "7.0.1"), ("remark-math", "6.0.0")]}
 def add(name, version, directory):
     candidates = sorted(path for path in directory.iterdir() if path.is_file() and path.name.lower() in {"license", "license.txt", "license.md", "license-mit", "license-mit.txt"})
-    license_path = next((path for path in candidates if path.is_file()), None)
+    license_path = next((path for path in candidates if path.is_file()), license_overrides.get((name, version)))
     if not license_path:
         raise RuntimeError("Missing runtime license text: " + name)
     content = license_path.read_text()

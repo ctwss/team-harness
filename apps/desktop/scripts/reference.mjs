@@ -76,9 +76,18 @@ export function resolveSource() {
       build.onResolve({ filter: /^node:module$/ }, () => ({
         path: path.join(reference, 'apps/web/src/node-module-stub.ts'),
       }))
-      build.onResolve({ filter: /^[^./]/ }, (args) => {
+      build.onResolve({ filter: /^[^./]/ }, async (args) => {
+        // Relative CSS assets and package-private imports belong to the importer.
+        if (args.kind === 'url-token' || args.path.startsWith('#')) return undefined
         if (args.path.startsWith('@deepseek-ai/')) return undefined
-        return { path: requireProject.resolve(args.path) }
+        if (args.pluginData?.resolveFromProject) return undefined
+        // Keep a single dependency tree while honoring import/require and browser exports.
+        const resolved = await build.resolve(args.path, {
+          kind: args.kind,
+          resolveDir: project,
+          pluginData: { resolveFromProject: true },
+        })
+        return { ...resolved, pluginData: undefined }
       })
     },
   }

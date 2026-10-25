@@ -29,3 +29,6 @@ __pycache__/
 .netrc
 *.pem
 *.key
+
+/apps/desktop/build-analysis/
+/.forma/check-results/

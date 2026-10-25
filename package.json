@@ -3,7 +3,15 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@floating-ui/dom": "1.8.0",
+    "@floating-ui/react": "0.27.20",
     "@shikijs/langs": "4.4.3",
+    "@tiptap/core": "3.32.0",
+    "@tiptap/markdown": "3.32.0",
+    "@tiptap/pm": "3.32.0",
+    "@tiptap/starter-kit": "3.32.0",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
     "katex": "0.18.7",
     "mdast-util-from-markdown": "2.0.3",
     "mdast-util-gfm": "3.1.0",
@@ -17,6 +25,13 @@
     "micromark-util-sanitize-uri": "2.0.1",
     "micromark-util-symbol": "2.0.1",
     "micromark-util-types": "2.0.2",
+    "motion": "14.6.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-markdown": "10.1.0",
+    "rehype-katex": "7.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
     "shiki": "4.4.3",
     "simple-icons": "16.31.0"
   },
@@ -25,6 +40,8 @@
     "@types/mdast": "4.0.4"
   },
   "engines": {
-    "node": ">=24.0.0"
-  }
+    "node": ">=26.12.1 <27",
+    "npm": "11.20.0"
+  },
+  "packageManager": "npm@11.20.0"
 }

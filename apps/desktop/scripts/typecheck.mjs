@@ -62,6 +62,7 @@ for (const name of ['zustand', 'immer', 'clsx', '@standard-schema/spec']) {
 // Reference source resolves its dependencies through this delivery's pinned
 // runtime, just as the two bundlers do. Never mutate the reference checkout.
 for(const name of markdownDependencies){
+ if(name === 'react' || name === 'react-dom' || name.startsWith('@types/')) continue
  paths[name]=[path.resolve(project,'../../node_modules',name)]
  paths[name+'/*']=[path.resolve(project,'../../node_modules',name,'*')]
 }

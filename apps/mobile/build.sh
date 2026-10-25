@@ -8,6 +8,6 @@ export UNI_HBUILDERX_PLUGINS="$hbuilder_dir/plugins"
 export UNI_INPUT_DIR="$project_dir"
 export UNI_OUTPUT_DIR="$project_dir/unpackage/dist/build/web"
 export UNI_APP_X=true
-"$hbuilder_dir/plugins/node/node" "$compiler_dir/node_modules/@dcloudio/vite-plugin-uni/bin/uni.js" build -p h5 --assetsInlineLimit 0
+node "$compiler_dir/node_modules/@dcloudio/vite-plugin-uni/bin/uni.js" build -p h5 --assetsInlineLimit 0
 test -f "$UNI_OUTPUT_DIR/index.html"
 
