@@ -124,6 +124,12 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 
 仓库 [LICENSE](https://github.com/Caho1/open-claude-ui/blob/2834bc158a4849f21c97cbb2e0b10525f6e646f1/LICENSE) 为 MIT。本轮只参考交互方法，自行实现双端调整，没有引入其组件源码、图片、字体、音频或其他资源。
 
+## 本地参考检出维护
+
+2026-10-26（Asia/Hong_Kong）更新 ZCode、open-claude-ui、Multica、Rakazo、Orca 和 DeepSeek-Bot 的本地参考源码；当前检出以 [参考快照](reference-snapshot.json)各仓库的 `localCheckout` 为准，原有 `head` 与 `selectedFiles` 保留此前阅读证据，不表示新版已经完成重新阅读或兼容验证。ZCode 位于 `/data/code/personal/forma/ZCode`，初次纳入快照时只核对 README 与许可声明；此后的具体源码阅读范围见本页核心对话补读，未引入源码。
+
+DSH 已按本次直接升级要求更新至 0.2.1-rc.3，后台构建源码固定到新的 revision；当前构建版本由 `apps/desktop/scripts/reference.mjs` 拥有，旧版调查文件摘要继续保留。DeepSeek-Bot 的远端主分支发生强制更新，参考工作区以 detached HEAD 检出新版，旧本地 `main` 保留，未合并两段历史。其他参考仓库采用快进更新；未安装依赖或启动参考服务。内部项目 zk_pay_center 与提取演示 Manus、eazo 保持原状。
+
 ## 调查证据如何使用
 
 实现前重新核对相关文件、许可和公开接口；不同检出或工作树变化可能使快照过期。快照只覆盖列出的文件，不宣称完整冻结整个参考仓库，也不允许检查器自动切换版本、改写工作树或连接服务。外部网页内容可能更新，版本结论以固定本地材料及后续真实兼容验证为准。
@@ -142,3 +148,28 @@ Plugins 页的可见元素实测补充在 `reports/manus-compare-home/raw-plugin
 核心对话交互的源码核对还覆盖三类能力：Manus 输入队列在运行中保留待发送项，提供 Send now／Edit／Delete 与 `mod+enter` 入队语义；助手消息通过 `Continue in new task` 和 `SessionService.forkSession` 从指定轮次生成独立任务，原任务保持不变；顶栏模型与输入加号菜单区分 Chat mode、Agent/工具模式及 Library、Creations、Recent tasks、Other sources、Skills 等来源。助手消息核对包含反馈、复制与从 Chat 进入 Agent 的消息级入口；Team Harness 的“开始 Agent 执行”只准备可编辑草稿，不伪造后台直接启动。输入加号菜单的来源核对只采用最近任务与最近成果两项可验证本地投影，不伪造 Library、Creations、Skills 等尚无数据所有者的入口。2026-10-24 再核对提取版 Manus 2.0.6 的 getOptions/homeToolsVisible、Chat mode 与连接器菜单：普通输入区不常驻三档模式选择；首页按需提供构建和 Chat 场景，连接器与执行位置使用独立菜单。Team Harness 默认自动处理，显式 Chat/Agent 仅显示可取消标签，底层模式字段、持久化队列和“在新任务中继续”草稿分支契约保持有效。该组织方式依据本地提取版本，不代表所有线上版本；不伪造真实模型切换、云端 fork 或远程来源。当前验收见 [输入组件对齐报告](../reports/composer-manus-20261024/report.md)，此前队列证据保留在 reports/manus-ui 和 reports/chat-ui。
 
 2026-10-25 继续只读核对提取版 Manus 2.0.6 的 `Thinking process`、`Take control`、`View all files in this task` 与 `All files` 组织，并沿用官方[接管说明](https://help.manus.im/en/articles/11711218-how-can-i-take-over-manus-browser-or-vs-code)、[提问事件契约](https://open.manus.im/docs/v2/webhooks-overview)和[任务文件说明](https://manus.im/blog/manus-sandbox)作为交互依据。本项目将工具、提问和会话文件贯通到现有工作区；详情布局与移动断点属于本项目适配，不宣称当前线上 Manus 的逐像素还原或真实工具兼容。
+
+## ZCode 与 Manus 核心对话补读（2026-10-26）
+
+本次只读阅读 ZCode `3c5b22764937` 的 `packages/ui/src/v4` 源码，未安装依赖或运行其客户端；文件摘要补入[参考快照](reference-snapshot.json)。Manus 依据仍是本地 `deliveries/manus-web-demo` 中提取自 2.0.6 的 `frontend/_next/static/chunks/3jt9vb80plx42.js`，不代表当前线上版本。下表是源码事实，面向本项目的取舍与优先级属于[对话优化建议](conversation-ui-design.md#核心对话优化2026-10-26已确认实施)，六项已按静态能力实施。
+
+| 来源 | 本次核实的事实 | 适用边界 |
+| --- | --- | --- |
+| ZCode `useConversationTimelineFind.ts`、`conversationFindIndex.ts` | 按消息建立查找索引，维护命中数量与稳定命中身份，连接全局搜索高亮，并按需加载旧消息；自动加载有 1200 行上限 | 可借鉴历史数据索引与定位方式，不能把已加载范围的命中数当作无限历史的全量结果 |
+| ZCode `ConversationSelectionTooltip.tsx`、`SelectionActionMenu.tsx` | 支持用户、助手、reasoning 和工具行中的受控文本选区，带来源会话与行身份，可加入当前任务或旁支讨论 | 本项目优先开放用户可见正文；引用范围、原文定位和发送保护需与现有引用 owner 贯通，不据参考暴露模型私有推理 |
+| ZCode `composer/followupModeSettings.ts`、`ConversationPendingGuideList.tsx`、`ConversationComposer.tsx` | 区分 guide、queue 和 startNow 请求，显示等待引导的消息；最终是否引导或回落排队由命令层裁决 | 当前静态 mock 的停止后续聊不等于真实运行中引导，需执行层能力与明确接收状态 |
+| ZCode `ConversationTurnGroup.tsx`、`ConversationFileSummaryPanel.tsx`、`ConversationWorkflowCompletion.tsx` | 区分 API 重试状态、轮次文件变更及有记录支持的工作流交付摘要；文件回退具备独立预览与应用入口 | 可借鉴恢复范围及完成证据的呈现，不能默认把所有执行步骤变成可重试断点，也不直接移植文件回退 |
+| Manus `messageQuote`、来源定位逻辑 | 输入引用节点同时保存文字和来源；点击后按 eventId 等待消息挂载，尝试定位并高亮原文，无法精确匹配时可以只滚动到来源，定位失败提供提示 | 借鉴消息引用可回查，不能只保存一段脱离消息身份的文本 |
+| Manus `SessionService.forkSession` 调用 | 传入 sessionUid 与 anchorEventUid，从选定事件分叉；界面说明原任务保留，另有工作区策略参数 | 这是原生会话级能力的调用证据；没有验证后端实现或各工作区策略效果，不能等同于复制几轮文字 |
+
+当前项目的定点浏览器观察与具体差距记录在同一对话设计文档；未修改参考源码，也未引入参考组件或运行依赖。
+
+## Manus 网页设计现场采集（2026-10-26）
+
+本次通过旧 Forma 项目恢复的 BrowserSkill 独立 CLI，实际打开用户提供的 [Manus 任务页](https://manus.im/app/MQV2fqVqHTLsWyuMFiEb6L)，采集桌面已完成任务的对话、电脑历史、文件与画布、任务菜单与概览、分享与协作、技能管理和 Webhooks 界面。用户原始 10 张截图、现场截图、观察文本、来源摘要及当前源码对应关系集中在[现场采集报告](../reports/manus-web-design-20261026/report.md)，与上述本地提取版 Manus 2.0.6 的证据分开；线上页头的 Manus 2.0 Lite 是模型标签，不作为网站版本号。
+
+实际核实的核心链路是：展开工作过程与动作列表，点击搜索动作查看对应结果，在电脑历史中回看较早页面，再通过“跳到实时”返回最后的编辑记录；任务始终保持已完成。另核实了资源页签、任务概览中的文件短路径、分享/协作分栏、技能的 GitHub 导入表单，以及设置中的三种运行中消息发送偏好。此次仅查看界面，没有执行分享、邀请、导入、设置变更或新任务发送；不据这些入口宣称后台权限、消息引导、技能安装和事件投递已验证。
+
+采集报告中的优先级属于新一轮建议，尚未改变[已确认的对话方案](conversation-ui-design.md#核心对话优化2026-10-26已确认实施)或产品实现。BrowserSkill 的本轮专属窗口已关闭，原配对和恢复的共享 CLI/守护进程保留复用；版本、摘要和资源回读随报告记录。
+
+同日结合该现场证据，补读本地编译 chunk `0ms898qvtk561.js`、`0h60ud0hds7z_.js` 与既有 `3jt9vb80plx42.js`。核实了按会话归属的资源页签、文件匹配与预览替换、Agent 自动打开时的阅读保护、基于事件的历史定位与分段加载，以及用量时钟和发送意图分派的客户端逻辑；新增文件摘要归入参考快照，22 个定位点与当前源码差距见报告的[编译代码核对](../reports/manus-web-design-20261026/report.md#编译代码核对与优化建议)。这些是固定提取版的前端事实，不证明当前线上后台实现；新建议仍属于参考分析。

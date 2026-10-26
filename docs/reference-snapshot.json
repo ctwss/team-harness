@@ -70,7 +70,15 @@
           "sha256": "be03cfad53e5b0211651ba17a3d5170872139c8f3d7c086e60625f5d38a0998f"
         }
       ],
-      "declaredPackageVersion": "0.2.1-alpha.2"
+      "declaredPackageVersion": "0.2.1-alpha.2",
+      "localCheckout": {
+        "checkedAt": "2026-10-26T09:02:55+08:00",
+        "head": "22ddee3792402c3e70ec5f86a63c3e3e895a2f60",
+        "branch": "master",
+        "trackedChangedFiles": 0,
+        "declaredPackageVersion": "0.2.1-rc.3",
+        "note": "Direct upgrade of the build source; pinned by apps/desktop/scripts/reference.mjs. Historical selectedFiles describe the earlier investigation."
+      }
     },
     {
       "id": "multica",
@@ -110,7 +118,13 @@
           "path": "apps/docs/content/docs/agents-create.zh.mdx",
           "sha256": "1ffadc231d559ae1d410fbfaf4da51bd0148bfbf13215622e1e9cc2d32314dff"
         }
-      ]
+      ],
+      "localCheckout": {
+        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "head": "3de79cbeaf181283765f850327e9d82a3b2af6b0",
+        "branch": "main",
+        "trackedChangedFiles": 0
+      }
     },
     {
       "id": "deepseek-bot",
@@ -136,7 +150,14 @@
         }
       ],
       "declaredPackageVersion": "0.1.5",
-      "declaredTestedDshVersion": "0.2.0-rc.2"
+      "declaredTestedDshVersion": "0.2.0-rc.2",
+      "localCheckout": {
+        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "head": "de55888a93983fc51c94f7d22bc94b4f8293205d",
+        "branch": null,
+        "trackedChangedFiles": 0,
+        "note": "Detached at updated origin/main after upstream forced update; original local main retained."
+      }
     },
     {
       "id": "infrastructure",
@@ -208,7 +229,13 @@
           "path": "apps/web/src/components/computer/ComputerWorkspace.tsx",
           "sha256": "115678f132fc6180882eaf8be8faa70682a6e43f48c5e5339ac33c386329a706"
         }
-      ]
+      ],
+      "localCheckout": {
+        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "head": "f9165321526c4923816c5e854c16ff078059bd07",
+        "branch": "main",
+        "trackedChangedFiles": 0
+      }
     },
     {
       "id": "orca",
@@ -248,7 +275,13 @@
           "path": "src/main/browser/browser-grab-payload.ts",
           "sha256": "6f0af97c2092c400ffa312d960f22363e798fb86254d7a361a13ae74b3fb261e"
         }
-      ]
+      ],
+      "localCheckout": {
+        "checkedAt": "2026-10-26T08:58:08+08:00",
+        "head": "5dfaee07b1a80f4e879be11f7c007603263ad596",
+        "branch": "main",
+        "trackedChangedFiles": 0
+      }
     },
     {
       "id": "open-claude-ui",
@@ -341,7 +374,80 @@
           "path": "docs/v2/04-系统底座全景解密.md",
           "sha256": "db253d6d750b1a7529dfaee21e250d4d9356782ba0f6adf1ce11a774ff3a45e2"
         }
-      ]
+      ],
+      "localCheckout": {
+        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "head": "c1f923ae0051a871941b98a0e2e3183a545e6a85",
+        "branch": "main",
+        "trackedChangedFiles": 0
+      }
+    },
+    {
+      "id": "zcode",
+      "path": "/data/code/personal/forma/ZCode",
+      "capturedAt": "2026-10-26T01:36:04+00:00",
+      "head": "3c5b227649371507ddc4eb46ac5133afe6db1cab",
+      "trackedChangedFiles": 0,
+      "selectedFiles": [
+        {
+          "path": "README.md",
+          "sha256": "3f67f60bc12ba0905e160f834c46331c0f9bef72a9946efe59bbc3d5240cd992"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "606c36baf38b973227273df12a74930e4b4137280eea835c5cd623aa4553c13b"
+        },
+        {
+          "path": "THIRD-PARTY-NOTICES.md",
+          "sha256": "a762a71f8de6eeb35aacf87f03ee0c903b2871ad87d4ce85e53e8f7f82825d34"
+        },
+        {
+          "path": "packages/ui/src/v4/useConversationTimelineFind.ts",
+          "sha256": "46710da907282b1bfefc82859b66066fd1ae6f4fb5d57905d85ba882609c791c"
+        },
+        {
+          "path": "packages/ui/src/v4/conversationFindIndex.ts",
+          "sha256": "8fa820b5fa09230d532653185c23b9c63cb518608ceb73b20f84e47a510eab7c"
+        },
+        {
+          "path": "packages/ui/src/v4/ConversationSelectionTooltip.tsx",
+          "sha256": "16d438cfb065038f628e5c0937557308dec2f67b11125d1b6be034fe748be4c9"
+        },
+        {
+          "path": "packages/ui/src/v4/SelectionActionMenu.tsx",
+          "sha256": "6ea3264664f74491e6361c19bbe0ee7709721a769c6a59ae627d3340acf2d0b3"
+        },
+        {
+          "path": "packages/ui/src/v4/composer/followupModeSettings.ts",
+          "sha256": "f771859b4e8320129bfa98dc2b69b279dd384555689abc8ad702578b7d5e6f2d"
+        },
+        {
+          "path": "packages/ui/src/v4/ConversationPendingGuideList.tsx",
+          "sha256": "139010c758300b3f3215f4f21c2bb2b34dfb23628f94eb9ae5636a90f82d08af"
+        },
+        {
+          "path": "packages/ui/src/v4/ConversationComposer.tsx",
+          "sha256": "573d0836d0794053d7d79bc24270df24d177327dcb523149ed84265d71f0f1bc"
+        },
+        {
+          "path": "packages/ui/src/v4/ConversationTurnGroup.tsx",
+          "sha256": "04f32ee90fae75db6aba1f08bd87bfc7a1949cd829b4d2a7ef8b0d427456c431"
+        },
+        {
+          "path": "packages/ui/src/v4/ConversationFileSummaryPanel.tsx",
+          "sha256": "48dbcdbd47b23b8328ea6adf7511a5550aa1a8b099fd942e5e7e0b64fc06a900"
+        },
+        {
+          "path": "packages/ui/src/v4/ConversationWorkflowCompletion.tsx",
+          "sha256": "a254a4dc8e1444aadc79ce7744702cb27bd6fddbfa231d01e1e1505c2a9ec706"
+        }
+      ],
+      "localCheckout": {
+        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "head": "3c5b227649371507ddc4eb46ac5133afe6db1cab",
+        "branch": "main",
+        "trackedChangedFiles": 0
+      }
     }
   ],
   "extractedReferences": [
@@ -392,6 +498,14 @@
         {
           "path": "frontend/_next/static/chunks/3jt9vb80plx42.js",
           "sha256": "4a1b722499a02f045cb648e975aa4381697700cb6fd0714a6b71c05920a9ddb4"
+        },
+        {
+          "path": "frontend/_next/static/chunks/0ms898qvtk561.js",
+          "sha256": "59add74a8b8de067b47dc0798824bf950556e296b3adad5c6891f2f11d226767"
+        },
+        {
+          "path": "frontend/_next/static/chunks/0h60ud0hds7z_.js",
+          "sha256": "1d310fc65e8432f6628b99934c95f300c41b53a95df64968abec2b396612236d"
         }
       ]
     }
