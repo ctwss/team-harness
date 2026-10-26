@@ -8,9 +8,11 @@ status: implemented
 
 ## 前置条件
 
-需要 Python 3.9+、Node 26.12.1 / npm 11.20.0，可选 Make。后台构建使用 pnpm 12.15.0、React 18.3.1、Vite 6.4.3、TypeScript 6.0.3，实际依赖与锁文件由 [后台模块](../apps/desktop/README.md)拥有。
+需要 Python 3.9+、Node 26.12.1 / npm 12.2.1，可选 Make。后台构建使用 pnpm 12.15.0、React 18.3.1、Vite 6.4.3、TypeScript 6.0.3，实际依赖与锁文件由 [后台模块](../apps/desktop/README.md)拥有。
 
-DSH 参考检出为 /data/code/personal/forma/deepseek-harness，固定 revision d743267388641bc76f17c45ce8b4c231aed1d32c。构建检查 HEAD 和 tracked 工作树，版本变化或脏文件直接失败；不切换或修改参考仓库。
+DSH 参考检出为 /data/code/personal/forma/deepseek-harness，版本 0.2.1-rc.3，固定 revision 22ddee3792402c3e70ec5f86a63c3e3e895a2f60。构建检查 HEAD 和 tracked 工作树，版本变化或脏文件直接失败；不切换或修改参考仓库。
+
+升级 DSH 时先核对参考工作树与远端版本，再更新 `apps/desktop/scripts/reference.mjs` 的 revision，通过当前项目的源码解析映射检查实际使用的框架接口；不在上游安装依赖或启动 Host。`scripts/collect_licenses.py` 从实际检出 HEAD 生成许可版本，构建产物中的 `reference.json` 与双端许可声明应对应同一 revision。升级后按影响执行严格类型、双端构建、启动与卸载、Markdown/控件及视觉回归，并将结果写入[验证记录](verification.md)。
 
 本机后台 node_modules 是指向既有演示依赖缓存的符号链接，仅用于读取。不要在该链接上运行实际安装。`pnpm-workspace.yaml` 设置 `verifyDepsBeforeRun: false`，防止 pnpm 12 在运行脚本前自动重装共享依赖；显式安装仍须先核对目录归属。需要独立安装时，在没有此缓存链接的新副本中进入 apps/desktop，执行 pnpm install --frozen-lockfile；锁文件已生成并检查，独立依赖安装尚未在本轮验证。
 

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import subprocess
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DSH = ROOT.parent / "forma/deepseek-harness"
@@ -18,7 +19,7 @@ def add(name, version, directory):
     content = license_path.read_text()
     rows.append({"name": name, "version": version, "license_sha256": hashlib.sha256(content.encode()).hexdigest()})
     texts.append("\n\n" + "=" * 72 + "\n" + name + " @ " + version + "\n" + content)
-add("DeepSeek Harness", "d743267388641bc76f17c45ce8b4c231aed1d32c", DSH)
+add("DeepSeek Harness", subprocess.check_output(["git", "-C", str(DSH), "rev-parse", "HEAD"], text=True).strip(), DSH)
 for directory in sorted((DSH / "vendor").iterdir()):
     if directory.is_dir() and (directory / "LICENSE").is_file():
         add("DSH vendor/" + directory.name, "pinned checkout", directory)

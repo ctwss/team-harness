@@ -112,6 +112,6 @@ if (owned.length) {
   process.exit(1)
 }
 console.log(
-  `PASS: strict types for ${files.length} delivery sources. Unchanged reference diagnostics (${external.length}) recorded separately; upstream project is not typechecked by this delivery.`,
+  `PASS: strict types for ${files.length} delivery sources. Reference-source diagnostics (${external.length}) recorded separately; upstream project is not typechecked by this delivery.`,
 )
 

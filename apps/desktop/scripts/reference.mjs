@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 
 export const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const reference = path.resolve(project, '../../../forma/deepseek-harness')
-export const revision = 'd743267388641bc76f17c45ce8b4c231aed1d32c'
+export const revision = '22ddee3792402c3e70ec5f86a63c3e3e895a2f60'
 export const requireProject = createRequire(path.join(project, 'package.json'))
 export const markdownDependencies=Object.keys(JSON.parse(fs.readFileSync(path.resolve(project,'../../package.json'),'utf8')).dependencies)
 
