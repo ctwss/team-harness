@@ -50,7 +50,7 @@ def verify_message_content(command,evaluate,wait,desktop,mobile,screenshot,no_ov
         else:
             command('click','.menu-button')
             wait("!!document.querySelector('.mask.is-modal') && document.getAnimations().every(a=>a.effect?.getTiming().iterations===Infinity||a.playState==='finished')")
-            click('新对话')
+            click('新任务')
             wait("location.hash.startsWith('#/pages/index/index')")
         wait("window.__contentUrls.created.every(url=>window.__contentUrls.revoked.includes(url))")
         if client=='desktop':

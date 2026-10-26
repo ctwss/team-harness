@@ -18,29 +18,31 @@
  </view>
 </template>
 <script setup lang="ts">
+import {findConversationMatches,type ConversationSearchDocument,type ConversationMatch} from '../../../packages/demo/conversation/search'
+import {requestConversationLocate} from '../../../packages/demo/browser/conversation-tools'
 import {computed,getCurrentInstance,nextTick,onMounted,onUnmounted,ref,watch} from 'vue'
 import {activateWebButton as activate,trapDialog} from '../../../packages/demo/web-ui'
 import {text as t,type Word} from '../../../packages/demo/i18n'
 import Icon from './Icon.uvue'
-interface TaskSource {id:string;latestId:string;title:string;summary:string;archived?:boolean}
+interface TaskSource {documents:ConversationSearchDocument[];id:string;latestId:string;title:string;summary:string;archived?:boolean}
 interface ArtifactSource {id:string;taskId:string;title:string;version:number;versions:number;kind?:'document'|'website'}
 interface BotSource {id:string;name:string;role:string;provider:string}
 interface MachineSource {id:string;name:string;host:string;path:string}
 const props=defineProps<{tasks:TaskSource[];archivedTasks:TaskSource[];artifacts:ArtifactSource[];bots:BotSource[];machines:MachineSource[]}>()
 const emit=defineEmits<{close:[];select:[kind:'new'|'task'|'artifact'|'bot'|'machine',id:string]}>()
 const query=ref(''),includeArchived=ref(false),active=ref(0),panelId='global-search-'+getCurrentInstance()?.uid
-interface Result {key:string;kind:'new'|'task'|'artifact'|'bot'|'machine';id:string;title:string;summary:string;icon:'squarePlus'|'tasks'|'artifacts'|'team'|'machines';kindLabel:Word;archived?:boolean}
+interface Result {scope?:string;match?:ConversationMatch;key:string;kind:'new'|'task'|'artifact'|'bot'|'machine';id:string;title:string;summary:string;icon:'squarePlus'|'tasks'|'artifacts'|'team'|'machines';kindLabel:Word;archived?:boolean}
 const results=computed<Result[]>(()=>{
  const q=query.value.trim().toLocaleLowerCase()
  const match=(values:(string|undefined)[])=>values.join(' ').toLocaleLowerCase().includes(q)
  const taskPool=includeArchived.value?[...props.tasks,...props.archivedTasks]:props.tasks
- const tasks=q?taskPool.filter(item=>match([item.title,item.summary])).slice(0,6):taskPool.slice(0,3)
+ const tasks=taskPool.map(item=>({...item,match:q?findConversationMatches(item.documents,query.value)[0]:undefined})).filter(item=>!q||item.match||match([item.title,item.summary])).slice(0,q?6:3)
  const artifacts=q?props.artifacts.filter(item=>match([item.title,String(item.version),item.kind])).slice(0,6):props.artifacts.slice(0,2)
  const bots=q?props.bots.filter(item=>match([item.name,item.role,item.provider])).slice(0,4):[]
  const machines=q?props.machines.filter(item=>match([item.name,item.host,item.path])).slice(0,4):[]
  return [
   ...(!q?[{key:'new',kind:'new' as const,id:'new',title:t('newTask'),summary:'',icon:'squarePlus' as const,kindLabel:'newTask' as const}]:[]),
-  ...tasks.map(item=>({key:'task:'+item.id,kind:'task' as const,id:item.latestId,title:item.title,summary:item.summary,icon:'tasks' as const,kindLabel:'tasks' as const,archived:item.archived})),
+  ...tasks.map(item=>({key:'task:'+item.id,kind:'task' as const,id:item.latestId,scope:item.id,match:item.match,title:item.title,summary:item.match?item.match.document.text.slice(Math.max(0,item.match.start-35),item.match.end+80):item.summary,icon:'tasks' as const,kindLabel:'tasks' as const,archived:item.archived})),
   ...artifacts.map(item=>({key:'artifact:'+item.id,kind:'artifact' as const,id:item.id,title:item.title,summary:'v'+item.version+' · '+item.versions+' '+t('versions')+' · '+t(item.kind==='website'?'website':'document'),icon:'artifacts' as const,kindLabel:'artifacts' as const})),
   ...bots.map(item=>({key:'bot:'+item.id,kind:'bot' as const,id:item.id,title:item.name,summary:item.role+' · '+item.provider,icon:'team' as const,kindLabel:'botsLabel' as const})),
   ...machines.map(item=>({key:'machine:'+item.id,kind:'machine' as const,id:item.id,title:item.name,summary:item.host+' · '+item.path,icon:'machines' as const,kindLabel:'machines' as const})),
@@ -48,7 +50,7 @@ const results=computed<Result[]>(()=>{
 })
 // Keep DOM identity stable when filtering reorders the same result.
 function resultId(item:Result){return panelId+'-result-'+item.key}
-function choose(item:Result){emit('select',item.kind,item.id)}
+function choose(item:Result){if(item.match&&item.scope)requestConversationLocate({scope:item.scope,turnId:item.match.document.turnId,role:item.match.document.role,attempt:item.match.document.attempt,start:item.match.start,end:item.match.end});emit('select',item.kind,item.id)}
 function keydown(event:KeyboardEvent){
  if(event.isComposing||event.keyCode===229)return
  if(event.key==='Escape'){event.preventDefault();emit('close');return}

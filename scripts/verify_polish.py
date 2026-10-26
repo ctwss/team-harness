@@ -1,5 +1,6 @@
 """Conversation presentation, source browsing and draft-safe file reuse in compiled clients."""
-from verify_helpers import role_clicker
+import json
+from verify_helpers import STORE, role_clicker
 def verify_polish(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     click = role_clicker(command)
     for client in clients:
@@ -8,11 +9,13 @@ def verify_polish(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,ch
         mobile('task','?id=example-project-32') if phone else desktop('task/example-project-32')
         wait("document.querySelectorAll('[data-turn-id]').length===32")
         evaluate("document.querySelector('[class*=toast] [aria-label=关闭]')?.click()")
-        sources='[data-testid=turn-sources]'
-        assert evaluate("Array.from(document.querySelectorAll('"+sources+"')).some(node=>node.textContent.includes('来源') && node.textContent.includes('5'))"),'delivery turn exposes fixed source summary'
+        sources='[data-turn-id=example-project-32] [data-testid=turn-sources]'
+        expected=evaluate(f"{STORE}.tasks.find(task=>task.id==='example-project-32').references.map(reference=>({{'title':reference.title,'version':reference.version}}))")
+        assert len(expected)==3, 'the final discussion cites its three fixed inputs, separate from delivered files'
+        assert evaluate("document.querySelector('"+sources+" summary small')?.textContent==='3'"),'delivery turn exposes its exact fixed source count'
         command('focus',sources+' summary');command('press','Enter')
         wait("document.querySelector('"+sources+"').open")
-        assert evaluate("document.querySelectorAll('"+sources+" :is(button,[role=button])').length===5")
+        assert evaluate("(()=>{const buttons=Array.from(document.querySelectorAll('"+sources+" :is(button,[role=button])'));return buttons.length===3&&"+json.dumps(expected)+".every(reference=>buttons.some(button=>button.textContent.includes(reference.title)&&button.textContent.includes('v'+reference.version)))})()"), 'every source retains its stored title and fixed version'
         command('focus',sources+' :is(button,[role=button])');command('press','Enter')
         wait("!!document.querySelector('aside[data-open=true],.mobile-preview')")
         assert evaluate("document.querySelector('aside[data-open=true],.mobile-preview').textContent.includes('需求与验收')")

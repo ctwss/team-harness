@@ -8,7 +8,7 @@ export function retainedComposerScopes(storage:StoragePort,current?:Record<strin
  try {
   const desktop=readComposers(storage,desktopComposerKey)
   const stores=[current??desktop,readComposers(storage,mobileComposerKey)]
-  return [...new Set(stores.flatMap(store=>Object.entries(store).filter(([,entry])=>!!(entry.draft.trim()||entry.attachments.length||entry.references?.length||entry.failed||entry.connectorIds?.length)).map(([scope])=>scope)))]
+  return [...new Set(stores.flatMap(store=>Object.entries(store).filter(([,entry])=>!!(entry.draft.trim()||entry.attachments.length||entry.references?.length||entry.failed||entry.branch||entry.connectorIds?.length)).map(([scope])=>scope)))]
  }catch{
   // Unreadable drafts cannot establish that a preset is untouched. The composer owner reports the error.
   return retiredDefaultRoots.slice()

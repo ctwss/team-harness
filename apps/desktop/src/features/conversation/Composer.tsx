@@ -1,3 +1,4 @@
+import {requestConversationLocate} from '../../../../../packages/demo/browser/conversation-tools'
 import {waitingForAnswer} from '../../../../../packages/demo/conversation/question'
 import {questionDrafts,useQuestionDraft} from './question-drafts'
 import {suggestedConnector} from '../../../../../packages/demo/capabilities'
@@ -130,7 +131,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
         else actions.submissionFailed(draftKey,submitted)
         return
       }
-      const id=await props.converse(props.followupId,submitted.draft,botId,machineId,submitted.attachments,submitted.connectorIds,submitted.references,mode)
+      const id=await props.converse(props.followupId,submitted.draft,botId,machineId,submitted.attachments,submitted.connectorIds,submitted.references,mode,submitted.branch)
       if(id){
         const active=mounted.current&&activeRoute.current===sourceRoute
         actions.submitted(draftKey,submitted,id,active)
@@ -213,7 +214,9 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
 
         {composer.failed&&<div className={css.recovery} role="status"><span>{t('sendFailedDraft')}</span><Button onClick={()=>{try{actions.restoreSubmitted(draftKey)}catch(error){props.notify(error instanceof Error?error.message:String(error))}}}>{t('restoreSubmitted')}</Button></div>}
         {queued.length>0&&<QueuedMessages items={queued} paused={queuePaused} onResume={()=>void props.sendQueuedNow(queued[0].id)} onSendNow={id=>void props.sendQueuedNow(id)} onDelete={id=>void props.removeQueued(id)} onEdit={item=>{void props.removeQueued(item.id);actions.draft(item.draft??item.prompt,draftKey);actions.attachments(item.attachments,draftKey);actions.references(item.references??[],draftKey);actions.connectors(item.connectorIds??[],draftKey);requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}}/>}
+        {composer.branch&&<div className="th-branch-context" data-testid="branch-context"><strong>{t('branchContext')} · {t('branchCount').replace('{count}',String(composer.branch.turns.length))}</strong><span>{composer.branch.title}</span><small>{t('branchHint')}</small><div><button type="button" onClick={()=>{requestConversationLocate({scope:composer.branch!.conversationId,turnId:composer.branch!.taskId,role:'user',attempt:composer.branch!.turns.at(-1)!.attempt});props.go({page:'task',id:composer.branch!.taskId})}}>{t('branchSource')}</button><button type="button" onClick={()=>actions.branch(undefined,draftKey)}>{t('branchRemove')}</button></div></div>}
         {contextSummary&&<details className={css.contextSummary} data-testid="composer-context-details" open={connectorError||undefined}><summary aria-label={t('composerContextExpand')} data-chat-disclosure><Icon name="paperclip" size={14}/><span title={contextSummary}>{contextSummary}</span><Icon name="down" size={13}/></summary><div className={css.contextItems}>
+
         <ReferenceList onChange={refs=>actions.references(refs,draftKey)} references={composer.references??[]} onRemove={id=>actions.references((composer.references??[]).filter(item=>item.id!==id),draftKey)} onOpen={reference=>props.openReference(reference,props.followupId)}/>
         {selectedConnectorUses.length>0&&<div className={css.selectedConnectors} data-testid="selected-connectors" aria-label={t('connectorSelection')}><span className={css.selectedConnectorsLabel}>{t('connectorSelection')}</span>{selectedConnectorUses.map(connection=><span className={css.selectedConnectorChip} data-connected={connection.connected} data-error={connection.error||undefined} key={connection.id}><span className={css.connectorMark}>{connection.name.slice(0,1).toUpperCase()}</span><span>{connection.name}</span>{!connection.connected&&<small>{t(connection.error?'connectorError':'connectorDisconnected')}</small>}<Button className={css.connectorRemove} aria-label={t('connectorRemove')+' '+connection.name} title={t('connectorRemove')} onClick={()=>actions.connectors(connectorIds.filter(id=>id!==connection.id),draftKey)}><Icon name="close" size={12}/></Button></span>)}</div>}
         <AttachmentList
@@ -287,11 +290,11 @@ function QueuedMessages({items,paused,onResume,onSendNow,onEdit,onDelete}:{items
  return <section className={css.queuedMessages} data-testid="queued-messages" aria-label={t('queuedMessages')}>
   {paused&&<div className={css.queuePaused} data-testid="queue-paused" role="status"><span className={css.queuePausedReason}>{t('queuePausedReason')}</span><Button className={css.queueResume} aria-label={t('resumeQueue')} title={t('resumeQueue')} onClick={onResume}>{t('resumeQueue')}</Button></div>}
   <details className={css.queueDisclosure} open={paused||undefined}><summary data-chat-disclosure>{t('queueSummary').replace('{count}',String(items.length))}<Icon name="down" size={13}/></summary>
-  <div className={[css.queuedList,paused?css.queuedListPaused:''].filter(Boolean).join(' ')}>
+  <p className="th-execution-hint">{t('queueDeliveryHint')}</p><div className={[css.queuedList,paused?css.queuedListPaused:''].filter(Boolean).join(' ')}>
   {items.map((item,index)=><div className={css.queueItem} key={item.id}>
    <div className={css.queuedCompactRow} data-testid={index===0?'queue-first-row':undefined}>
     <button type="button" className={css.queuedPrompt} data-testid="queue-prompt" title={item.prompt} onClick={()=>{setMenu(null);onEdit(item)}}>{item.prompt}</button>
-    <div className={css.queuedActions}><Button className={css.queueSend} aria-label={t('sendNow')} title={t('sendNow')} onClick={()=>{setMenu(null);onSendNow(item.id)}}>{t('sendNow')}</Button>
+    <div className={css.queuedActions}><Button className={css.queueSend} aria-label={t('stopAndSend')} title={t('stopAndSend')} onClick={()=>{setMenu(null);onSendNow(item.id)}}>{t('stopAndSend')}</Button>
      <div className={css.queueMore}><Button className={css.queueMoreButton} aria-label={t('moreActions')} title={t('moreActions')} aria-expanded={menu===item.id} onClick={()=>setMenu(menu===item.id?null:item.id)}><Icon name="more" size={14}/></Button></div>
     </div>
    </div>

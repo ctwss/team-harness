@@ -1,9 +1,11 @@
 <template>
    <view class="page task-page" data-testid="conversation-page">
     <template v-if="conversation">
-     <Chat :answer-question="answerQuestion" @tool="(taskId,itemId,trigger)=>emit('tool',taskId,itemId,trigger)" ref="chatRef" v-if="conversation" :key="conversation.key" :turns="conversation.turns" :timeline="conversation.timeline" :scope="conversation.key" :dark="dark" @intent="intent=>emit('intent',intent)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="trigger=>emit('plan',trigger)" @details="(id,trigger)=>emit('details',id,trigger)" @plugin="(taskId,trigger)=>emit('plugin',taskId,trigger)" @retry="key=>emit('retry',key)" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)" @continue="emit('continue')"/>
+     <details class="demo-boundary" data-testid="demo-boundary"><summary>{{t('demoLabel')}}</summary><p>{{t('deliveryBoundary')}}</p></details>
+     <view v-if="currentTask?.pausedAt!==undefined" class="control-wait" role="status"><text>{{t('waitingControl')}}</text><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="emit('machine',currentTask?.machineId??'')">{{t('machineWorkspace')}}</button></view>
+     <Chat @branch="id=>emit('branch',id)" :answer-question="answerQuestion" @tool="(taskId,itemId,trigger)=>emit('tool',taskId,itemId,trigger)" ref="chatRef" v-if="conversation" :key="conversation.key" :turns="conversation.turns" :timeline="conversation.timeline" :scope="conversation.key" :dark="dark" @intent="intent=>emit('intent',intent)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="trigger=>emit('plan',trigger)" @details="(id,trigger)=>emit('details',id,trigger)" @plugin="(taskId,trigger)=>emit('plugin',taskId,trigger)" @retry="key=>emit('retry',key)" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)" @continue="emit('continue')"/>
      <button v-if="currentTask?.development&&['queued','running'].includes(currentTask.status)&&conversation?.turns.some(turn=>!!turn.task.artifactId)" role="button" tabindex="0" @keydown="activateButton" class="outline wide" @click="emit('previewLive')">{{t('devOpen')}} · {{t('devGenerating')}}</button>
-     <view v-if="currentTask?.pausedAt!==undefined" class="error"><text>{{t('waitingControl')}}</text><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="emit('machine',currentTask?.machineId??'')">{{t('machineWorkspace')}}</button></view>
+
 
     </template><view v-else class="empty"><text>{{t('missing')}}</text><button role="button" tabindex="0" @keydown="activateButton" class="outline" @click="emit('home')">{{t('returnHome')}}</button></view>
    </view>
@@ -19,11 +21,15 @@ import type {presentConversation} from '../../../../packages/demo/conversation/p
 defineProps<{answerQuestion:(taskId:string,questionId:string,selected:string[],note:string)=>Promise<boolean|undefined>;conversation:ReturnType<typeof presentConversation>|undefined;currentTask?:Task;dark:boolean}>()
 const chatRef=ref<{showTurns:(trigger:HTMLElement|null)=>void}>()
 defineExpose({showTurns:(trigger:HTMLElement|null)=>chatRef.value?.showTurns(trigger)})
-const emit=defineEmits<{tool:[taskId:string,itemId:string,trigger:EventTarget|null];details:[taskId:string,trigger:EventTarget|null];intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];followup:[value:string];fork:[taskId:string,response:string];react:[taskId:string,reaction:'up'|'down'];startAgent:[taskId:string,response:string];continue:[];previewLive:[];machine:[id:string];home:[]}>()
+const emit=defineEmits<{branch:[id:string];tool:[taskId:string,itemId:string,trigger:EventTarget|null];details:[taskId:string,trigger:EventTarget|null];intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];followup:[value:string];fork:[taskId:string,response:string];react:[taskId:string,reaction:'up'|'down'];startAgent:[taskId:string,response:string];continue:[];previewLive:[];machine:[id:string];home:[]}>()
 </script>
 
 <style src="../web/workspace-controls.css"></style>
 <style scoped>
 /* Let the scroll-view own overflow so the conversation directory can stay sticky. */
 .task-page{overflow:visible}
+</style>
+
+<style scoped>
+.demo-boundary{margin-bottom:8px;color:var(--muted);font:11px/18px var(--th-font)}.demo-boundary summary{min-height:32px;line-height:32px;width:fit-content;cursor:pointer}.demo-boundary p{margin:4px 0;font-size:12px}.control-wait{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--secondary);font-size:13px}
 </style>

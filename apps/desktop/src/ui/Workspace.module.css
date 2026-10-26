@@ -7,8 +7,8 @@
 .history{padding:24px 8px 8px;flex:1;min-height:50px;overflow:auto}
 .history button{width:100%;height:32px;display:flex;align-items:center;gap:8px;text-align:left;padding:0 4px;border-radius:6px;font-size:13px}
 .history button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history i{width:4px;height:4px;border-radius:50%;background:var(--muted);flex:none}
-.history i[data-running=true]{background:var(--success);box-shadow:0 0 0 3px #a8b89430}
+
+
 .sidebarFooter{border-top:1px solid var(--line);padding:12px 4px 0;display:flex;gap:8px;align-items:center;flex:none}
 .sidebarFooter>div{flex:1}
 .sidebarFooter strong{font-size:14px;font-weight:500}
@@ -90,7 +90,7 @@
 .meter span{transition:width var(--th-duration) var(--th-ease)}
 .taskRow:hover,.navItem:hover,.history button:hover{background:var(--hover)}
 .taskRow:active,.navItem:active,.newTask:active{background:var(--pressed)}
-.status i,.history i{transition:background-color var(--th-duration-fast) var(--th-ease)}
+.status i,
 .confirmation{background:var(--surface)!important;padding:24px!important;gap:16px!important}
 .confirmation header{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .confirmation h2{margin:0;font-size:18px}
@@ -172,8 +172,8 @@
 .history{padding:20px 0 0;flex:1;min-height:48px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:1px}
 .history button{width:100%;height:32px;display:flex;align-items:center;gap:8px;text-align:left;padding:0 6px;border-radius:10px;font-size:13px;line-height:20px;color:var(--secondary)}
 .history button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history i{width:4px;height:4px;border-radius:50%;background:var(--muted);flex:none}
-.history i[data-running=true]{background:var(--success);box-shadow:0 0 0 3px #25ba3b24}
+
+
 .history .allConversations{color:var(--muted);font-size:12px}
 .sidebarFooter{border-top:1px solid var(--line);padding:7px 2px 8px;display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}
 .sidebarFooter>div{flex:none}
@@ -345,7 +345,7 @@
 
 .clearFilters{display:inline-flex!important;align-items:center;gap:5px}.clearFilters[aria-pressed=true]{background:var(--surface3)!important;color:var(--text)!important}
 
-.history i[data-unread=true]{background:var(--text)}.history i[data-running=true][data-unread=true]{background:var(--success)}
+.history i[data-running=true][data-unread=true]{background:var(--success)}
 
 .shareMeta{display:flex;align-items:center;gap:14px;margin:0 0 10px;font-size:12px;color:var(--muted)}.shareActions{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.shareActions>label{flex:1;min-width:240px}.shareActions>button{height:34px;min-height:34px}
 
@@ -400,3 +400,7 @@
 @media(prefers-reduced-motion:reduce){.historyActions{transition:none}}
 
 .history::-webkit-scrollbar{display:none}
+
+.history .historyTaskIcon{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;overflow:visible;color:var(--muted)}.historyTaskIcon[data-state=running]:after,.historyTaskIcon[data-state=waiting]:after,.historyTaskIcon[data-state=failed]:after,.historyTaskIcon[data-unread]:after{content:"";position:absolute;right:-2px;bottom:0;width:5px;height:5px;border:2px solid var(--side);box-sizing:content-box;border-radius:50%;background:var(--muted)}.historyTaskIcon[data-state=running]:after{background:var(--success)}.historyTaskIcon[data-state=waiting]:after{background:var(--warning,#b26a00)}.historyTaskIcon[data-state=failed]:after{background:var(--error)}
+
+.demoBoundary{color:var(--muted);font-size:11px;line-height:18px;margin:0 0 8px}.demoBoundary summary{cursor:pointer;width:fit-content;padding:2px 0}.demoBoundary p{margin:4px 0;font-size:12px}.controlWait{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;color:var(--secondary);font-size:13px}.controlWait button{color:var(--text)}

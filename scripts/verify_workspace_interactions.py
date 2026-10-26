@@ -6,7 +6,108 @@ from pathlib import Path
 from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context
 
 
+def verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+    """Recorded fixture data, then real steps, tabs and history controls on both clients."""
+    click = role_clicker(command)
+    for client in ('desktop', 'mobile'):
+        command('set', 'viewport', '1440' if client == 'desktop' else '390', '900' if client == 'desktop' else '844')
+        reset_desktop(desktop, click, wait)
+        evaluate("""(()=>{const d=JSON.parse(localStorage.getItem('team-harness.demo.v1')),t=d.tasks.find(t=>t.id==='task-demo');
+        const oldTrace={schema:1,groups:[{id:'old-records',title:'历史构建',items:[{id:'record-terminal',type:'tool',tool:'terminal',title:'历史构建',status:'failed',output:{kind:'terminal',command:'npm run build',output:'旧记录不会被新尝试覆盖'}}]}]};
+        t.attempt=2;t.status='succeeded';t.step=4;t.failFirst=false;delete t.pausedAt;delete t.question;
+        t.attemptHistory=[{attempt:1,status:'failed',started:t.started,step:2,answer:'保留的第一次尝试',workTrace:oldTrace}];
+        const artifact={id:'workspace-artifact',taskId:t.id,title:'资源工作区说明',version:1,approved:false,kind:'document',content:'# 资源工作区说明\\n\\n'+('这是保留阅读位置的长文档。\\n\\n'.repeat(100)),created:t.started};d.artifacts.push(artifact);t.artifactId=artifact.id;
+        t.workTrace={schema:1,groups:[{id:'workspace-records',title:'核对与生成',items:[
+        {id:'record-search',type:'tool',tool:'browser',title:'检索工作区交互参考',status:'succeeded',output:{kind:'browser',title:'工作区交互参考',query:'资源页签与阅读位置',summary:'以下为本地验收保存的示例结果。',results:[{title:'资源身份与固定版本',url:'https://example.org/resources',summary:'同一资源复用页签，不同版本独立保存。'},{title:'历史记录与阅读位置',url:'https://example.org/history',summary:'回看历史时保留当前执行状态。'}]}},
+        {id:'record-file',type:'tool',tool:'file',title:'更新工作区说明',status:'succeeded',output:{kind:'file',operation:'write',before:'# 修改前\\n\\n原始说明。',content:'# 修改后\\n\\n已补充资源切换和历史定位。'},resources:{artifactIds:[artifact.id]}},
+        {id:'record-terminal',type:'tool',tool:'terminal',title:'检查生成结果',status:'succeeded',output:{kind:'terminal',command:'npm run build',output:'当前尝试的构建通过'}}]}]};
+        localStorage.setItem('team-harness.demo.v1',JSON.stringify(d))})()""")
+        if client == 'desktop':
+            desktop('task?id=task-demo')
+            command('reload')
+            wait('window.__TEAM_APP__?.ready === true')
+        else:
+            mobile('task', '?id=task-demo')
+        wait("!!document.querySelector('[data-turn-id=task-demo] [data-testid=progress-toggle]')")
+        progress='[data-turn-id=task-demo] [data-testid=progress-toggle]'
+        def expand_progress():
+            wait("document.querySelector('[data-turn-id=task-demo] [data-testid=ai-answer]')?.getAttribute('data-display-settled')==='true'")
+            if evaluate('document.querySelector('+json.dumps(progress)+').getAttribute("aria-expanded")!=="true"'):
+                command('scrollintoview',progress)
+                wait("(()=>{const button=document.querySelector("+json.dumps(progress)+");const rect=button.getBoundingClientRect();return button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))})()")
+                command('click',progress)
+        expand_progress()
+        group='[data-turn-id=task-demo] [data-step-group-id=workspace-records]'
+        wait('!!document.querySelector('+json.dumps(group)+')')
+        if evaluate('document.querySelector('+json.dumps(group+' [data-testid=step-group-toggle]')+')?.getAttribute("aria-expanded")!=="true"'):
+            command('click',group+' [data-testid=step-group-toggle]')
+        command('scrollintoview',group+' [data-step-item-id=record-search]')
+        command('click',group+' [data-step-item-id=record-search]')
+        wait("document.querySelectorAll('[data-testid=tool-detail] .th-search-results article').length===2")
+        assert evaluate("document.querySelector('[data-testid=tool-history]').textContent.includes('记录 2 / 4')")
+        no_overflow()
+        screenshot('resource-workspace/'+client+'-search.png')
+        click('上一条记录')
+        wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('旧记录不会被新尝试覆盖')")
+        assert evaluate("document.querySelector('[data-testid=tool-history]').textContent.includes('第 1 次尝试')")
+        click('下一条记录')
+        click('下一条记录')
+        wait("document.querySelector('[data-testid=tool-detail]')?.dataset.toolKind==='file'")
+        command('click','[data-testid=tool-detail] [role=button][aria-pressed=false]' if client=='mobile' else '[data-testid=tool-detail] button[aria-pressed=false]')
+        wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('原始说明')")
+        screenshot('resource-workspace/'+client+'-file-before.png')
+        command('click','[data-testid=tool-detail] [role=button][aria-pressed=false]' if client=='mobile' else '[data-testid=tool-detail] button[aria-pressed=false]')
+        wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('已补充资源切换')")
+        command('click','[data-testid=tool-detail] [data-resource-artifact=workspace-artifact]')
+        wait("Array.from(document.querySelectorAll('[data-testid=resource-tabs] [role=tab]')).filter(node=>!node.closest('[inert],[aria-hidden=true]')).length===2")
+        screenshot('resource-workspace/'+client+'-document-tabs.png')
+        reader="[data-resource-scroll^='workspace-artifact:']"
+        scroll="(()=>{const root=document.querySelector("+json.dumps(reader)+");return [...(root?.querySelectorAll('.uni-scroll-view')??[])].find(node=>['auto','scroll'].includes(getComputedStyle(node).overflowY))??root})()"
+        wait(scroll+'.scrollHeight>'+scroll+'.clientHeight+500')
+        evaluate(scroll+'.scrollTop=420')
+        wait(scroll+'.scrollTop>400')
+        command('click','[data-resource-tab=tool]')
+        wait("document.querySelector('[data-testid=tool-detail]')?.dataset.toolKind==='file'")
+        command('click','[data-testid=tool-detail] [data-resource-artifact=workspace-artifact]')
+        assert evaluate("Array.from(document.querySelectorAll('[data-testid=resource-tabs] [role=tab]')).filter(node=>!node.closest('[inert],[aria-hidden=true]')).length===2"), 'reopening a fixed resource deduplicates its tab'
+        wait(scroll+'.scrollTop>400')
+        command('focus','[data-resource-tab=tool]')
+        command('press','Home')
+        wait("document.querySelector('[data-resource-tab=tool]')?.getAttribute('aria-selected')==='true'&&document.activeElement?.getAttribute('data-resource-tab')==='tool'")
+        click('返回最新记录')
+        wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('当前尝试的构建通过')")
+        assert evaluate(f"{STORE}.tasks.find(t=>t.id==='task-demo').status==='succeeded'")
+        if client == 'mobile':
+            command('set','viewport','320','568')
+        no_overflow()
+        screenshot('resource-workspace/'+client+'-latest.png')
+        command('focus','[data-resource-tab=tool]')
+        command('press','End')
+        wait("document.querySelector('[data-resource-tab^=artifact]')?.getAttribute('aria-selected')==='true'&&document.activeElement?.getAttribute('data-resource-tab')?.startsWith('artifact:')")
+        click('关闭资源 · 资源工作区说明')
+        wait("Array.from(document.querySelectorAll('[data-testid=resource-tabs] [role=tab]')).filter(node=>!node.closest('[inert],[aria-hidden=true]')).length===1&&document.activeElement?.getAttribute('data-resource-tab')==='tool'")
+        evaluate("(()=>{const data="+STORE+";data.theme='dark';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload')
+        wait("!!document.querySelector('[data-turn-id=task-demo] [data-testid=progress-toggle]')")
+        expand_progress()
+        wait('!!document.querySelector('+json.dumps(group)+')')
+        if evaluate('document.querySelector('+json.dumps(group+' [data-testid=step-group-toggle]')+')?.getAttribute("aria-expanded")!=="true"'):
+            command('click',group+' [data-testid=step-group-toggle]')
+        command('scrollintoview',group+' [data-step-item-id=record-search]')
+        command('click',group+' [data-step-item-id=record-search]')
+        wait("document.querySelectorAll('[data-testid=tool-detail] .th-search-results article').length===2")
+        no_overflow()
+        screenshot('resource-workspace/'+client+'-dark-search.png')
+        if client=='mobile':
+            command('set','viewport','1180','820')
+            wait("document.querySelector('.mobile-preview')?.getAttribute('data-docked')==='true'")
+            no_overflow()
+            screenshot('resource-workspace/mobile-tablet-dark.png')
+        check(client+' resource readers: saved search results, exact old attempt, before/after content, fixed document tabs, scroll restoration, deduplication, keyboard switch, close focus and latest record without execution changes; dark theme and mobile tablet')
+
+
 def verify_workspace_interactions(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+    verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     click = role_clicker(command)
     for client in ('desktop', 'mobile'):
         command('set', 'viewport', '1440' if client == 'desktop' else '390', '900' if client == 'desktop' else '844')

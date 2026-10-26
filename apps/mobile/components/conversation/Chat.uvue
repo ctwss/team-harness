@@ -1,14 +1,15 @@
 <template>
  <view :id="transcriptId" class="transcript" role="region" :aria-label="t('chat')" data-testid="chat-transcript" :data-reading-scope="scope+':'+(turns[turns.length-1]?.task.id??'messages')">
+  <view data-conversation-tools/>
   <ConversationOutline v-if="chapters.length" :chapters="chapters" :active-id="activeId" @navigate="id=>controller?.navigateToTurn(id)"/>
   <TurnNavigator ref="turnNavigatorRef" :items="timelineSummaries(timeline)" :active-id="activeId" @navigate="id=>controller?.navigateToTurn(id)" @latest="controller?.jump()"/>
   <button v-if="range.start>0" class="history-load" data-history-load="earlier" role="button" tabindex="0" @keydown="activate" @click="controller?.load('earlier')">{{t('chatEarlier')}}</button>
   <template v-for="entry in entries.slice(range.start,range.end)" :key="entry.id">
    <view v-if="entry.kind==='group'" class="contribution-group" data-testid="collaboration-group" :data-owner-id="entry.ownerId">
     <view class="contribution-links"><strong>{{t('collaborationResult')}}</strong><button role="button" tabindex="0" @keydown="activate" v-for="item in entry.members" :key="item.id" @click="controller?.navigateToTurn(item.id)">{{item.turn.bot?.name}} · {{item.turn.task.title}}</button></view>
-    <details data-chat-group :open="entry.expanded||undefined"><summary data-chat-disclosure>{{t('collaborationProcess')}} · {{entry.members.length}}</summary><ConversationTurn :answer-question="answerQuestion" @tool="(taskId,itemId,trigger)=>emit('tool',taskId,itemId,trigger)" v-for="item in entry.members" :key="item.id" :item="item" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @details="(id,trigger)=>emit('details',id,trigger)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)" @continue="emit('continue')"/></details>
+    <details data-chat-group :open="entry.expanded||undefined"><summary data-chat-disclosure>{{t('collaborationProcess')}} · {{entry.members.length}}</summary><ConversationTurn @branch="id=>emit('branch',id)" :answer-question="answerQuestion" @tool="(taskId,itemId,trigger)=>emit('tool',taskId,itemId,trigger)" v-for="item in entry.members" :key="item.id" :item="item" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @details="(id,trigger)=>emit('details',id,trigger)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)" @continue="emit('continue')"/></details>
    </view>
-   <ConversationTurn :answer-question="answerQuestion" @tool="(taskId,itemId,trigger)=>emit('tool',taskId,itemId,trigger)" v-else :item="entry" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @details="(id,trigger)=>emit('details',id,trigger)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)" @continue="emit('continue')"/>
+   <ConversationTurn @branch="id=>emit('branch',id)" :answer-question="answerQuestion" @tool="(taskId,itemId,trigger)=>emit('tool',taskId,itemId,trigger)" v-else :item="entry" :dark="dark" :copied="copied" @intent="value=>emit('intent',value)" @edit="value=>emit('edit',value)" @notice="value=>emit('notice',value)" @plan="value=>emit('plan',value)" @details="(id,trigger)=>emit('details',id,trigger)" @plugin="(id,trigger)=>emit('plugin',id,trigger)" @retry="value=>emit('retry',value)" @navigate="id=>controller?.navigateToTurn(id)" @copy="copy" @attachment="file=>attachment=file" @followup="value=>emit('followup',value)" @fork="(id,response)=>emit('fork',id,response)" @react="(id,reaction)=>emit('react',id,reaction)" @start-agent="(id,response)=>emit('startAgent',id,response)" @continue="emit('continue')"/>
   </template>
 
   <button v-if="range.end<entries.length" class="history-load" data-history-load="later" role="button" tabindex="0" @keydown="activate" @click="controller?.load('later')">{{t('chatLater')}}</button>
@@ -17,6 +18,10 @@
  </view>
 </template>
 <script setup>
+import {bindConversationTools,replayConversationLocate} from '../../../../packages/demo/browser/conversation-tools'
+import {conversationSearchDocuments} from '../../../../packages/demo/conversation/search'
+import {taskAtAttempt} from '../../../../packages/demo/conversation/attempts'
+import {messageReference} from '../../../../packages/demo/conversation/context'
 import {computed,ref,onUnmounted,onMounted,getCurrentInstance,watch,nextTick} from 'vue'
 import Icon from '../Icon.uvue'
 import ConversationTurn from './ConversationTurn.uvue'
@@ -32,7 +37,7 @@ import {copyBrowserText,followChatTranscript,chatReadingAnchor} from '../../../.
 import {historyEntries,historyForTurn,type ChatHistoryWindow} from '../../../../packages/demo/conversation/history'
 import {text as t} from '../../../../packages/demo/i18n'
 const props=defineProps<{answerQuestion:(taskId:string,questionId:string,selected:string[],note:string)=>Promise<boolean|undefined>;turns:ReturnType<typeof presentConversation>['turns'];timeline:ConversationTimeline;scope:string;dark:boolean}>()
-const emit=defineEmits<{tool:[taskId:string,itemId:string,trigger:EventTarget|null];details:[taskId:string,trigger:EventTarget|null];intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];followup:[value:string];fork:[taskId:string,response:string];react:[taskId:string,reaction:'up'|'down'];startAgent:[taskId:string,response:string];continue:[]}>()
+const emit=defineEmits<{branch:[id:string];tool:[taskId:string,itemId:string,trigger:EventTarget|null];details:[taskId:string,trigger:EventTarget|null];intent:[intent:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[taskId:string,trigger:EventTarget|null];retry:[id:string];followup:[value:string];fork:[taskId:string,response:string];react:[taskId:string,reaction:'up'|'down'];startAgent:[taskId:string,response:string];continue:[]}>()
 const turnNavigatorRef=ref<{show:(trigger:HTMLElement|null)=>void}>()
 defineExpose({showTurns:(trigger:HTMLElement|null)=>turnNavigatorRef.value?.show(trigger)})
 const entries=computed(()=>conversationEntries(props.timeline))
@@ -43,10 +48,11 @@ const copied=ref(''),activeId=ref(''),attachment=ref<ChatAttachment|null>(null)
 const transcriptId='transcript-'+getCurrentInstance()?.uid,showLatest=ref(false)
 let controller:ReturnType<typeof followChatTranscript>|undefined
 function jumpLatest(){controller?.jump()}
-onMounted(()=>{const root=document.getElementById(transcriptId);if(root)controller=followChatTranscript(root,following=>showLatest.value=!following,state=>activeId.value=state.activeId,history)})
+let releaseTools:(()=>void)|undefined
+onMounted(()=>{const root=document.getElementById(transcriptId);if(root){controller=followChatTranscript(root,following=>showLatest.value=!following,state=>activeId.value=state.activeId,history);releaseTools=bindConversationTools(root,{scope:props.scope,controller,documents:()=>conversationSearchDocuments(props.timeline),notice:message=>emit('notice',message),quote:(document,range)=>{const item=props.timeline.find(item=>item.id===document.turnId);if(item?.kind!=='turn')return;const task=taskAtAttempt(item.turn.task,document.attempt);if(task)emit('intent',{kind:'reference',reference:messageReference(props.scope,task,document.role,range)})}})}})
 let timer:ReturnType<typeof setTimeout>|undefined,alive=true
-watch(()=>props.timeline.map(item=>item.id).join('|'),()=>nextTick(()=>controller?.refresh()))
-onUnmounted(()=>{alive=false;clearTimeout(timer);controller?.dispose()})
+watch(()=>props.timeline.map(item=>item.id).join('|'),()=>nextTick(()=>{controller?.refresh();replayConversationLocate(props.scope)}))
+onUnmounted(()=>{alive=false;clearTimeout(timer);releaseTools?.();controller?.dispose()})
 async function copy(value:string,id:string){const ok=await copyBrowserText(value);if(!alive)return;if(ok){clearTimeout(timer);copied.value=id;timer=setTimeout(()=>copied.value='',1200)}else emit('notice',t('copyFailed'))}
 function activate(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){event.preventDefault();(event.currentTarget as HTMLElement).click()}}
 </script>

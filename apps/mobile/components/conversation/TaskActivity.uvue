@@ -1,9 +1,8 @@
 <template>
  <view class="task-activity" :data-testid="detailed?'execution-activity':'turn-activity'" :data-detailed="detailed||undefined" :data-state="activity.state">
-  <button v-if="!detailed" role="button" tabindex="0" class="progress-toggle" data-chat-disclosure data-testid="progress-toggle" :aria-expanded="open?'true':'false'" :aria-label="t(activity.summary)+' · '+(activity.currentAction??t(activity.heading))" :aria-controls="panelId" @click="setChoice(!open)" @keydown="activate">
-   <Icon :name="activity.state==='completed'?'check':activity.state==='running'?'sparkles':'info'" :size="16"/>
-   <text>{{activity.currentAction??t(activity.heading)}}</text>
-   <text v-if="activity.durationSeconds!==undefined" class="duration">{{activity.durationSeconds}}s</text><Icon :name="open?'down':'chevron'" :size="14"/>
+  <button v-if="!detailed" role="button" tabindex="0" class="progress-toggle" data-chat-disclosure data-testid="progress-toggle" :aria-expanded="open?'true':'false'" :aria-label="activity.title+(activity.statistics?' · '+activity.statistics:'')" :aria-controls="panelId" @click="setChoice(!open)" @keydown="activate">
+   <Icon :name="activity.state==='completed'?'check':activity.state==='running'?'sparkles':'info'" :tone="activity.state==='completed'?'success':activity.state==='failed'?'error':activity.state==='waiting'||activity.state==='stopped'?'warning':'tertiary'" :size="16"/>
+   <view class="summary-copy"><text>{{activity.title}}</text><text v-if="activity.statistics" class="summary-statistics" data-testid="process-summary">{{activity.statistics}}</text></view><Icon :name="open?'down':'chevron'" :size="14"/>
   </button>
   <view :id="panelId" class="th-disclosure" :data-open="detailed||open" :aria-hidden="!detailed&&!open" :inert="!detailed&&!open"><view class="progress-body">
    <WorkTrace @tool="(id,trigger)=>emit('tool',id,trigger)" :cache-key="cacheKey" :groups="groups??[]" @inspect="setChoice(true)"/>
@@ -14,7 +13,7 @@
    <view v-if="detailed&&contributions?.length" class="dependencies" data-testid="collaboration-results"><text>{{t('collaborationResult')}}</text><button v-for="item in contributions" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.owner}} · {{item.title}}</text><text>{{t(item.status)}}</text><Icon name="forward" :size="14"/></button></view>
    <view v-if="detailed&&dependencies?.length" class="dependencies" data-testid="task-dependencies"><text>{{t('projectDependencies')}}</text><button v-for="item in dependencies" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.title}}</text><text>{{item.owner}} · {{t(item.status)}}</text><Icon name="forward" :size="14"/></button></view>
    <details v-if="detailed" class="technical-details" @toggle="event=>{if(event.target.open)setChoice(true)}"><summary data-chat-disclosure data-testid="execution-records">{{t('assistantProcessDetails')}}</summary><view class="process-events" data-testid="execution-events"><view v-for="event in activity.events" :key="event.status+':'+event.at" class="process-event" data-testid="execution-event" :data-status="event.status"><text>{{t(activityEventLabel(event.status))}}</text><text>{{time(event.at)}}</text></view></view><view v-if="machine" class="execution-location"><text>{{machine.name}} · {{provider}}</text><text>{{machine.host}}{{machine.path?' · '+machine.path:''}}</text></view></details>
-   <button v-if="!detailed" role="button" tabindex="0" class="full-details" data-testid="execution-details" @keydown="activate" @click="emit('details',$event.currentTarget)">{{t('executionFullDetails')}}<Icon name="external" :size="13"/></button>
+   <button v-if="!detailed" role="button" tabindex="0" class="full-details" data-testid="execution-details" @keydown="activate" @click="emit('details',$event.currentTarget)">{{t('processDetails')}}<Icon name="external" :size="13"/></button>
   </view></view>
  </view>
 </template>
@@ -45,3 +44,5 @@ function time(value:number){return timeFormat.format(value)}
 </style>
 
 <style scoped>.collaboration{padding:4px 12px}.collaboration-header{min-height:44px;margin:0;list-style:none;cursor:pointer}.collaboration-header::-webkit-details-marker{display:none}.collaboration-header>text:first-of-type{flex:1}.collaboration:not([open]) .collaboration-header>svg:last-child{transform:rotate(-90deg)}</style>
+
+<style scoped>.summary-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.summary-copy>text{font-size:13px;line-height:20px;overflow-wrap:anywhere}.summary-copy>.summary-statistics{font-size:12px;color:var(--muted)}.progress-toggle{align-items:flex-start}.progress-toggle>svg{margin-top:2px;flex:none}</style>

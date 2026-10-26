@@ -61,7 +61,7 @@ UI 等待具体状态或元素，不用固定延时判断成功。浏览器回�
 | 组件族与主要 owner | 必须按改动考虑的状态 | 现有验证入口 |
 | --- | --- | --- |
 | 共享视觉变量、icons；双端 Select、WorkspaceNavigation / Workspace | 透明默认面、hover/focus、按下/选中/展开、折叠导航、长标题 | ui-states、workspace-navigation；视觉规格变化加 visual |
-| Composer / Chat、共享 conversation 与 browser 状态 | 草稿、附件、首次等待、流式、工具、决策、完成、失败、停止/恢复 | assistant-ui、chat、work-trace；富文本加 message-content |
+| Composer / Chat、共享 conversation 与 browser 状态 | 草稿、附件、首次等待、流式、工具、决策、完成、失败、停止/恢复 | assistant-ui、chat、work-trace；分支/引用/查找加 conversation-tools，富文本加 message-content |
 | Settings / Capabilities 与导航 controller | 单层弹窗、搜索/空态、栏目切换、关闭、焦点返回、滚动容器 | settings、connectors、workspace-navigation |
 | TurnNavigator / ConversationParticipants、SheetTransition | 打开、退出、打断、inert、焦点、短视口、平板横竖屏、减少动效 | ui-states、motion；阅读位置加 navigation / flow-polish |
 | ArtifactWorkspace 与 preview hooks | 打开、切换、调整宽度、批注、关闭返回、未保存内容 | assistant-ui、workspace-interactions、flow-polish、reading |

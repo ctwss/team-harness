@@ -3,6 +3,7 @@ from verify_helpers import conversation_tool, reset_desktop, role_clicker
 import json
 
 def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+    first_prompt_visible="""(()=>{const transcript=document.querySelector('[data-testid=chat-transcript]'),prompt=document.querySelector('[data-turn-id=nav-0] [data-user-message]');if(!transcript||!prompt)return false;let port=transcript.parentElement;while(port&&!['auto','scroll'].includes(getComputedStyle(port).overflowY))port=port.parentElement;if(!port)return false;const viewport=port.getBoundingClientRect(),target=prompt.getBoundingClientRect();return target.top>=viewport.top-1&&target.bottom<=viewport.bottom})()"""
     def manual_reading():
         for control in ['keyboard','touch']:
             # Deliver input before the next streaming layout; synthetic events avoid browser scroll timing.
@@ -29,7 +30,7 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
     evaluate("document.querySelector('nav[aria-label=轮次] > div').scrollTop=0")
     wait("!!document.querySelector('nav[aria-label=轮次] button[tabindex=\"0\"]')")
     command('focus','nav[aria-label=轮次] [aria-current=true]');command('press','Home');command('press','Enter')
-    wait("document.querySelector('[data-chat-scroll]').scrollTop<30")
+    wait(first_prompt_visible)
     wait("document.querySelector('nav[aria-label=轮次] [aria-current=true]')?.getAttribute('aria-label').includes(' 1 ')")
     command('hover','nav[aria-label=轮次] button:first-of-type')
     wait("!!document.querySelector('[role=tooltip]')")
@@ -41,15 +42,16 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
     evaluate("(()=>{const turns=[...document.querySelectorAll('[data-turn-id]')],last=turns.at(-1);last.querySelector('[data-testid=ai-answer]').append(document.createTextNode('追加输出'.repeat(100)));return true})()")
     evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))")
     assert abs(evaluate("document.querySelector('[data-chat-scroll]').scrollTop")-before)<=2
-    command('find','role','button','click','--name','查看全部','--exact')
+    command('find','role','button','click','--name','全部任务','--exact')
     wait("location.hash==='#/tasks' && document.querySelectorAll('[data-conversation-id]').length===1")
     command('click','[data-conversation-id=nav-0]')
-    wait("document.querySelector('[data-chat-scroll]')?.scrollTop<30 && document.querySelector('nav[aria-label=轮次] [aria-current=true]')?.getAttribute('aria-label').includes(' 1 ')")
+    wait(first_prompt_visible)
+    wait("document.querySelector('nav[aria-label=轮次] [aria-current=true]')?.getAttribute('aria-label').includes(' 1 ')")
     command('find','role','button','click','--name','回到最新消息','--exact')
     wait("document.querySelector('nav[aria-label=轮次] [aria-current=true]')?.getAttribute('aria-label').includes('1000')")
     command('set','media','light','reduced-motion')
     command('focus','nav[aria-label=轮次] [aria-current=true]');command('press','Home');command('press','Enter')
-    wait("document.querySelector('[data-chat-scroll]').scrollTop<30")
+    wait(first_prompt_visible)
     command('set','media','light')
     fixture(50);desktop('task/nav-49');command('reload');wait("!!document.querySelector('nav[aria-label=轮次]')")
     no_overflow();screenshot('conversation/desktop-navigation.png')
@@ -72,14 +74,14 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
     conversation_tool(command,evaluate,wait,'轮次')
     command('click','.turn-list [role=button]:first-child')
     wait("!document.querySelector('.turn-sheet')")
-    wait("document.querySelector('[data-turn-id=nav-0]').getBoundingClientRect().top<100")
+    wait(first_prompt_visible)
     assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='导航保留草稿'")
     command('find','role','button','click','--name','主导航','--exact')
     wait("!!document.querySelector('.mask.is-open .drawer') && document.querySelector('.drawer').getAnimations({subtree:true}).every(a=>a.playState==='finished')")
-    command('find','role','button','click','--name','查看全部','--exact')
+    command('find','role','button','click','--name','全部任务','--exact')
     wait("document.querySelectorAll('[data-conversation-id]').length===1")
     command('click','[data-conversation-id=nav-0]')
-    wait("document.querySelector('[data-turn-id=nav-0]')?.getBoundingClientRect().top<100")
+    wait(first_prompt_visible)
     assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='导航保留草稿'")
     conversation_tool(command,evaluate,wait,'轮次');command('press','Escape')
     wait("!document.querySelector('.turn-sheet')")

@@ -6,7 +6,7 @@ import {lockLayout} from '../../../../../packages/demo/browser/layout-lock'
 import {motionTiming,processEase,seconds} from '../../../../../packages/demo/visual/motion'
 import {useId,useState,useRef,useLayoutEffect} from 'react'
 import type {WorkTraceItem} from '../../../../../packages/demo/model'
-import {visibleTraceItems,type WorkTraceGroupView} from '../../../../../packages/demo/conversation/work-trace'
+import {toolIcon,visibleTraceItems,type WorkTraceGroupView} from '../../../../../packages/demo/conversation/work-trace'
 import {Icon} from '../../ui/Icon'
 import css from './Chat.module.css'
 
@@ -29,7 +29,7 @@ function TerminalIcon(){const uid=useId().replace(/:/g,'');const filter=`r04-fil
 </svg>}
 function TraceItem({item,state,onOpen}:{item:WorkTraceItem;state:WorkTraceGroupView['state'];onOpen:()=>void}){
  if(item.type==='chat')return <p className={css.traceChat} data-step-item-id={item.id}>{item.text}</p>
- return <button type="button" onClick={onOpen} title={t('openTool')} className={css.traceTool} data-step-item-id={item.id} data-tool-status={item.status==='running'?state:item.status} aria-busy={state==='running'&&item.status==='running'?'true':'false'}>{item.tool==='terminal'?<TerminalIcon/>:<span className={css.traceToolIcon} data-testid="step-tool-icon"><Icon name={item.tool==='file'?'tasks':item.tool==='team'?'team':'browser'} size={18}/></span>}<span className={css.traceToolTitle} data-testid="step-tool-title">{item.title}</span><Icon name="chevron" size={13}/></button>
+ return <button type="button" onClick={onOpen} title={t('openTool')} className={css.traceTool} data-step-item-id={item.id} data-tool-status={item.status==='running'?state:item.status} aria-busy={state==='running'&&item.status==='running'?'true':'false'}>{item.tool==='terminal'?<TerminalIcon/>:<span className={css.traceToolIcon} data-testid="step-tool-icon"><Icon name={toolIcon(item)} size={18}/></span>}<span className={css.traceToolTitle} data-testid="step-tool-title">{item.title}</span><Icon name="chevron" size={13}/></button>
 }
 export function WorkTrace({groups,onInspect,cacheKey,onTool}:{onTool?:(id:string)=>void;cacheKey?:string;groups:WorkTraceGroupView[];onInspect?:()=>void}){
  const [expanded,setExpanded]=useState(()=>readDisclosure(cacheKey).groups)

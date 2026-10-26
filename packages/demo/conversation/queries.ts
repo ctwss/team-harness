@@ -1,5 +1,5 @@
 import {text} from '../i18n'
-import type {ContextReference} from './context'
+import {availableReferences,type ContextReference} from './context'
 import type {Snapshot,Task,Artifact,ConversationWork} from '../model'
 import type {ChatAttachment} from '../attachments'
 import {conversationTask,conversationScope,conversationMessages} from '../collaboration'
@@ -41,7 +41,7 @@ export function relatedContent(data:Snapshot,id:string,panels:readonly ContextPa
 export function artifactSources(data:Snapshot,artifact:Artifact):ContextReference[]{
  const source=data.tasks.find(task=>task.id===artifact.taskId)
  const scope=conversationKey(data,artifact.taskId)
- return (artifact.references??source?.references??[]).filter(reference=>reference.artifactId!==artifact.id&&reference.conversationId===scope&&data.artifacts.some(item=>item.id===reference.artifactId&&item.version===reference.version&&item.taskId===reference.taskId&&reference.contentId===item.taskId+':artifact:'+item.id&&conversationKey(data,item.taskId)===scope))
+ return availableReferences(data,scope,artifact.references??source?.references??[]).filter(reference=>reference.artifactId!==artifact.id)
 }
 export function conversationFileOrigin(data:Snapshot,id:string,fileId:string):string|undefined {
  const sources=[...conversationTasks(data,id).filter(task=>task.attachments?.some(file=>file.id===fileId)).map(task=>({id:task.id,created:task.started})),...conversationMessages(data,id).filter(message=>message.attachments?.some(file=>file.id===fileId)).map(message=>({id:message.id,created:message.created}))]

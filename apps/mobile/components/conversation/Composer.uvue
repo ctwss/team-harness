@@ -21,12 +21,12 @@
           <text class="queue-paused-reason">{{t('queuePausedReason')}}</text>
           <button class="queue-resume" role="button" tabindex="0" @keydown="activate" :aria-label="t('resumeQueue')" @click="emit('sendQueued',queued[0].id)"><text>{{t('resumeQueue')}}</text></button>
         </view>
-        <details class="queue-disclosure" :open="queuePaused||undefined"><summary data-chat-disclosure>{{t('queueSummary').replace('{count}',String(queued.length))}}<Icon name="down" :size="13"/></summary><scroll-view class="queued-list" :class="{ 'queued-list-paused': queuePaused }" scroll-y>
+        <text class="th-execution-hint">{{t('queueDeliveryHint')}}</text><details class="queue-disclosure" :open="queuePaused||undefined"><summary data-chat-disclosure>{{t('queueSummary').replace('{count}',String(queued.length))}}<Icon name="down" :size="13"/></summary><scroll-view class="queued-list" :class="{ 'queued-list-paused': queuePaused }" scroll-y>
           <view v-for="(item,index) in queued" :key="item.id" class="queued-item">
           <view class="queued-compact-row" :class="{ 'queue-row-open': queueMenu===item.id, 'queue-row-last': index===queued.length-1 }" :data-testid="index===0?'queue-first-row':undefined">
             <text class="queued-prompt" data-testid="queue-prompt" @click="selectQueued(item)">{{item.prompt}}</text>
             <view class="queued-actions">
-              <button class="queue-send" role="button" tabindex="0" @keydown="activate" :aria-label="t('sendNow')" @click="emit('sendQueued',item.id)"><text>{{t('sendNow')}}</text></button>
+              <button class="queue-send" role="button" tabindex="0" @keydown="activate" :aria-label="t('stopAndSend')" @click="emit('sendQueued',item.id)"><text>{{t('stopAndSend')}}</text></button>
               <view class="queue-more">
                 <button class="queue-more-button" role="button" tabindex="0" @keydown="activate" :aria-label="t('moreActions')" :aria-expanded="queueMenu===item.id" @click.stop="queueMenu=queueMenu===item.id?null:item.id"><Icon name="more" :size="14"/></button>
               </view>
@@ -39,6 +39,7 @@
           </view>
         </scroll-view></details>
       </view>
+      <view v-if="branch" class="th-branch-context" data-testid="branch-context"><strong>{{t('branchContext')}} · {{t('branchCount').replace('{count}',String(branch.turns.length))}}</strong><text>{{branch.title}}</text><text>{{t('branchHint')}}</text><view><button role="button" tabindex="0" @keydown="activate" @click="emit('branchSource',branch.taskId)">{{t('branchSource')}}</button><button role="button" tabindex="0" @keydown="activate" @click="emit('removeBranch')">{{t('branchRemove')}}</button></view></view>
       <details v-if="contextSummary" class="context-summary" data-testid="composer-context-details" :open="connectorError||undefined"><summary data-chat-disclosure :aria-label="t('composerContextExpand')"><Icon name="paperclip" :size="14"/><span :title="contextSummary">{{contextSummary}}</span><Icon name="down" :size="13"/></summary><view class="context-items">
       <view v-if="attachments.length" class="attachments" data-chat-attachments>
         <view v-for="file in attachments" :key="file.id" class="attachment" :data-kind="fileMark(file).kind">
@@ -71,6 +72,7 @@
           <button role="button" tabindex="0" :aria-label="t('connectorRemove')+' '+connection.name" @click="emit('connectors',props.connectorIds.filter(id=>id!==connection.id))" @keydown="activate"><Icon name="close" :size="13"/></button>
         </view>
       </view>
+
       <view v-if="references?.length" class="composer-references"><ReferenceList :references="references" interactive removable @change="refs=>emit('references',refs)" @open="reference=>emit('openReference',reference)" @remove="id=>emit('references',(references??[]).filter(item=>item.id!==id))"/></view>
       </view></details>
       <view v-if="fileIssues.length" class="file-issues" data-testid="attachment-errors" role="status">
@@ -198,8 +200,8 @@ import type {ConversationMode,QueuedTurn} from '../../../../packages/demo/model'
 import {type AppConnection} from '../../../../packages/demo/connectors'
 import {type BuildType} from '../../../../packages/demo/build-types'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{answering?:boolean;canAnswer?:boolean;dark?:boolean;queued:QueuedTurn[];queuePaused?:boolean;mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;latestPrompt?:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;busyState?:'queued'|'running'|'paused'|'waitingAnswer';busyBotId?:string;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
-const emit=defineEmits<{feature:[active:boolean];references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string,id?:string];draft:[value:string];machine:[id:string];submit:[];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
+const props=defineProps<{branch?:BranchContext;answering?:boolean;canAnswer?:boolean;dark?:boolean;queued:QueuedTurn[];queuePaused?:boolean;mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;latestPrompt?:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;busyState?:'queued'|'running'|'paused'|'waitingAnswer';busyBotId?:string;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
+const emit=defineEmits<{removeBranch:[];branchSource:[id:string];feature:[active:boolean];references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string,id?:string];draft:[value:string];machine:[id:string];submit:[];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
 const buildType=ref<BuildType|null>(null),buildCatalog=ref(false),fileInput=ref(),addMenu=ref(),editor=ref<{focus:()=>void}>(),reading=ref(false),selectedFile=ref<ChatAttachment>(),sourceKind=ref<'tasks'|'artifacts'|null>(null),sourceQuery=ref(''),fileIssues=ref<ChatFileIssue[]>([]),failedFiles=ref<File[]>([]),fileProgress=ref<ChatFileProgress>(),queueMenu=ref<string|null>(null)
 watch(()=>buildCatalog.value||buildType.value==='website',active=>emit('feature',active))
 watch(buildCatalog,async active=>{if(active){await nextTick();const node=document.querySelector('[data-testid="build-type-website"]');if(node instanceof HTMLElement)node.focus()}})

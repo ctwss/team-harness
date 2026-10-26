@@ -69,7 +69,7 @@ def composer_tool(command, evaluate, wait, name):
 
 def message_tool(command, evaluate, wait, name):
     """Open the latest answer's secondary actions before choosing one."""
-    role_clicker(command)('更多消息操作')
+    command('click','[data-turn-id][data-latest=true] [aria-label=更多消息操作]')
     wait("!!document.querySelector('[role=menu],.ms-sheet[role=dialog]')")
     desktop=evaluate("!!document.querySelector('[role=menu]')")
     command('find','role','menuitem' if desktop else 'button','click','--name',name,'--exact')

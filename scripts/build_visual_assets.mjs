@@ -33,7 +33,7 @@ for (const directory of ['apps/desktop/public/visual', 'apps/mobile/static/visua
  await fs.writeFile(path.join(root,directory,'visual.css'),css)
 }
 for (const [theme, values] of Object.entries(design.themes)) {
- const tones={primary:values.text,secondary:values.secondary,tertiary:values.muted,'on-accent':values['on-accent'],success:values.success,error:values.error}
+ const tones={primary:values.text,secondary:values.secondary,tertiary:values.muted,'on-accent':values['on-accent'],success:values.success,error:values.error,warning:values.warning}
  for(const [tone,color] of Object.entries(tones)) {
   const directory=path.join(root,'apps/mobile/static/icons',theme,tone)
   await fs.mkdir(directory,{recursive:true})

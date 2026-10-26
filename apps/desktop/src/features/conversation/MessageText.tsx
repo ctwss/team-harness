@@ -6,7 +6,7 @@ import {resolveMarkdownResource,type MarkdownResource as Resource,type MarkdownR
 import {MarkdownResource} from './MarkdownResource'
 import '../../../../../packages/demo/visual/message-content.css'
 
-export function MessageText({text,resources={},onResource}:{text:string;resources?:MarkdownResources;onResource?:(resource:Resource,trigger:HTMLElement)=>void}){
+export function MessageText({text,role,attempt,resources={},onResource}:{text:string;role?:'user'|'assistant';attempt?:number;resources?:MarkdownResources;onResource?:(resource:Resource,trigger:HTMLElement)=>void}){
  const root=useRef<HTMLDivElement>(null),id=useId(),nodes=useMemo(()=>markdownDocument(text),[text])
  useLayoutEffect(()=>{if(root.current)return observeMessageCollapse(root.current)},[])
  function render(node:MarkdownNode):ReactNode{
@@ -23,5 +23,5 @@ export function MessageText({text,resources={},onResource}:{text:string;resource
   if(node.tag==='li'&&node.checked!==undefined)return <li key={node.key}><input type="checkbox" checked={node.checked} disabled aria-label={t('todo')}/>{children}</li>
   return createElement(node.tag,{key:node.key,...(node.tag==='ol'?{start:node.start}:{})},node.tag==='br'||node.tag==='hr'?undefined:children)
  }
- return <div ref={root} className="th-message-text" data-message-expanded="false"><div className="th-message-viewport" id={id}><div className="th-message-content" data-message-content>{nodes.map(render)}</div></div><button type="button" className="th-message-toggle" data-message-toggle data-chat-disclosure aria-expanded="false" aria-controls={id}><span className="expand-label">{t('expandMessage')}</span><span className="collapse-label">{t('collapseMessage')}</span></button></div>
+ return <div ref={root} className="th-message-text" data-message-expanded="false"><div className="th-message-viewport" id={id}><div className="th-message-content" data-message-content data-message-role={role} data-message-attempt={attempt}>{nodes.map(render)}</div></div><button type="button" className="th-message-toggle" data-message-toggle data-chat-disclosure aria-expanded="false" aria-controls={id}><span className="expand-label">{t('expandMessage')}</span><span className="collapse-label">{t('collapseMessage')}</span></button></div>
 }

@@ -47,7 +47,7 @@ assert plan("packages/demo/workspace-navigation.ts")["suites"] == ["ui-detail", 
 assert plan("packages/demo/showcases/business.ts")["suites"] == ["complete-project", "showcase"]
 assert plan("packages/demo/artifacts/family-game.ts")["suites"] == ["complete-project", "development"]
 assert plan("packages/demo/artifacts/content.ts")["suites"] == ["content", "reading", "refinement"]
-assert plan("packages/demo/conversation/context.ts")["suites"] == ["chat", "context"]
+assert plan("packages/demo/conversation/context.ts")["suites"] == ["chat", "context", "conversation-tools"]
 assert plan("packages/demo/attachments.ts")["suites"] == ["chat", "content"]
 assert plan("packages/demo/markdown.ts")["suites"] == ["content", "message-content"]
 assert plan("apps/mobile/components/web/ChatEditor.vue")["suites"] == ["chat", "polish", "ui-detail"]

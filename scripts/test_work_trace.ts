@@ -2,7 +2,7 @@ import {toolDetail} from '../packages/demo/conversation/tool-detail'
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,type StoragePort,type Task} from '../packages/demo/model'
 import {presentChatTurn,presentConversation} from '../packages/demo/conversation/presentation'
-import {projectWorkTrace} from '../packages/demo/conversation/work-trace'
+import {projectWorkTrace,toolIcon,workTraceSummary} from '../packages/demo/conversation/work-trace'
 
 let now=10000
 const values=new Map<string,string>()
@@ -107,3 +107,17 @@ const failureBeforeLatest:Task={...base,status:'running',workTrace:{schema:1,gro
  {id:'latest',title:'Latest',items:[{id:'next',type:'chat',text:'Waiting for recovery'}]},
 ]}}
 assert.deepEqual(projectWorkTrace(failureBeforeLatest)[0].defaultVisibleIds,['narration','error'],'an earlier failed tool remains reachable while later work exists')
+
+const operations:Task={...base,workTrace:{schema:1,groups:[{id:'counts',title:'Operations',items:[
+ {id:'search',type:'tool',tool:'browser',title:'Not inferred from this title',status:'succeeded',output:{kind:'browser',query:'reference',results:[]}},
+ {id:'page',type:'tool',tool:'browser',title:'Page',status:'succeeded',output:{kind:'browser',url:'https://example.com'}},
+ {id:'read',type:'tool',tool:'file',title:'Input',status:'succeeded',output:{kind:'file',path:'input.md',operation:'read',content:'input'}},
+ {id:'write',type:'tool',tool:'file',title:'Output',status:'succeeded',output:{kind:'file',path:'output.md',operation:'write',content:'output'}},
+ {id:'legacy',type:'tool',tool:'file',title:'Unknown operation',status:'succeeded'},
+ {id:'failed',type:'tool',tool:'terminal',title:'Failure',status:'failed'},
+ {id:'running',type:'tool',tool:'terminal',title:'Pending',status:'running'},
+]}]}}
+assert.equal(workTraceSummary(operations),'搜索 1 次 · 浏览页面 1 次 · 读取 1 次 · 修改 1 次 · 文件操作 1 次','only completed operations with saved semantics are counted')
+assert.equal(workTraceSummary({...base,workTrace:undefined}),'','legacy tasks do not invent counts')
+const operationItems=operations.workTrace!.groups[0].items.filter(item=>item.type==='tool')
+assert.deepEqual(operationItems.slice(0,5).map(toolIcon),['search','browser','tasks','edit','tasks'])

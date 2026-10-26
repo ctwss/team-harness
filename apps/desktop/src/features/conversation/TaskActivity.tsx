@@ -24,15 +24,14 @@ export function TaskActivity(props:ActivityProps) {
  const open=detailed||(choice??activity.defaultExpanded)
  const panelId=useId()
  return <section className={css.process} data-testid={detailed?'execution-activity':'turn-activity'} data-state={activity.state} data-detailed={detailed||undefined}>
-  {!detailed&&<button type="button" className={css.summary} data-chat-disclosure data-testid="progress-toggle" aria-expanded={open} aria-label={t(activity.summary)+' · '+(activity.currentAction??t(activity.heading))} aria-controls={panelId} onClick={()=>setChoice(!open)}>
+  {!detailed&&<button type="button" className={css.summary} data-chat-disclosure data-testid="progress-toggle" aria-expanded={open} aria-label={activity.title+(activity.statistics?' · '+activity.statistics:'')} aria-controls={panelId} onClick={()=>setChoice(!open)}>
    <span className={css.stateIcon} aria-hidden="true"><Icon name={activity.state==='completed'?'check':activity.state==='running'?'sparkles':'info'} size={16}/></span>
-   <span>{activity.currentAction??t(activity.heading)}</span>
-   {activity.durationSeconds!==undefined&&<small>{activity.durationSeconds}s</small>}
+   <span className={css.summaryCopy}><span>{activity.title}</span>{activity.statistics&&<small data-testid="process-summary">{activity.statistics}</small>}</span>
    <Icon name={open?'down':'chevron'} size={14}/>
   </button>}
   <div id={panelId} className="th-disclosure" data-open={open} aria-hidden={!open} {...(open?{}:{inert:''})}><div className={css.progressBody}>
    <WorkTrace onTool={props.onTool} cacheKey={props.cacheKey} groups={groups} onInspect={()=>setChoice(true)}/>
-   {detailed?<ExecutionDetails {...props}/>:onDetails&&<button type="button" className={css.fullDetails} data-testid="execution-details" onClick={onDetails}>{t('executionFullDetails')}<Icon name="external" size={13}/></button>}
+   {detailed?<ExecutionDetails {...props}/>:onDetails&&<button type="button" className={css.fullDetails} data-testid="execution-details" onClick={onDetails}>{t('processDetails')}<Icon name="external" size={13}/></button>}
   </div></div>
  </section>
 }

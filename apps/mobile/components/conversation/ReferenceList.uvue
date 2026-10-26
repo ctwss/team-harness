@@ -2,20 +2,20 @@
  <view v-if="references.length" class="references" :data-presentation="presentation" :aria-label="t('referenceContext')" data-testid="context-references"><text v-if="removable&&references.some(ref=>ref.request!==undefined)" class="pending-heading">{{t('pendingChanges')}} · {{references.filter(ref=>ref.request!==undefined).length}}</text>
   <view v-for="reference in visible" :key="reference.id" class="reference" :data-reference-id="reference.id" :data-expanded="expanded===reference.id||undefined">
    <view class="reference-row">
-    <button v-if="interactive" role="button" tabindex="0" @keydown="activateWebButton" class="reference-source" :aria-label="referenceLabel(reference)" :title="reference.summary" @click="emit('open',reference)"><Icon v-if="presentation==='message'" name="tasks" :size="14"/><view v-if="presentation==='message'" class="reference-label"><text class="reference-name">{{reference.title}}</text><text class="reference-version">v{{reference.version}}</text></view><text v-else>{{referenceLabel(reference)}}</text></button><text v-else class="reference-source">{{referenceLabel(reference)}}</text>
+    <button v-if="interactive" role="button" tabindex="0" @keydown="activateWebButton" class="reference-source" :aria-label="referenceLabel(reference)" :title="reference.summary" @click="emit('open',reference)"><Icon v-if="presentation==='message'" name="tasks" :size="14"/><view v-if="presentation==='message'" class="reference-label"><text class="reference-name">{{reference.title}}</text><text class="reference-version">{{referenceBadge(reference)}}</text></view><text v-else>{{referenceLabel(reference)}}</text></button><text v-else class="reference-source">{{referenceLabel(reference)}}</text>
     <button v-if="interactive" role="button" tabindex="0" @keydown="activateWebButton" class="reference-toggle" :aria-label="t('referenceSummary')+' · '+referenceLabel(reference)" :aria-expanded="expanded===reference.id" :aria-controls="prefix+'-'+reference.id" @click="expanded=expanded===reference.id?'':reference.id"><Icon :name="expanded===reference.id?'down':'chevron'" :size="14"/></button>
     <button v-if="removable" role="button" tabindex="0" @keydown="activateWebButton" :aria-label="t('referenceRemove')+' · '+referenceLabel(reference)" class="remove" @click="emit('remove',reference.id)"><Icon name="close" :size="14"/></button>
    </view>
    <view v-if="!interactive||expanded===reference.id" :id="prefix+'-'+reference.id" class="reference-summary" data-testid="reference-summary"><text v-if="presentation==='message'" class="reference-caption">{{referenceLabel(reference)}}</text><text>{{reference.summary}}</text><button v-if="interactive" role="button" tabindex="0" @keydown="activateWebButton" @click="emit('open',reference)">{{t('referenceSource')}}<Icon name="external" :size="14"/></button></view>
    <view v-if="reference.request!==undefined" class="request"><text>{{t(removable?'pendingChanges':'changeRequest')}}</text><TextArea v-if="removable" compact :maxlength="1000" :label="t('changeRequest')+' · '+referenceLabel(reference)" :placeholder="t('changeRequest')" :model-value="reference.request" @update:model-value="value=>emit('change',references.map(item=>item.id===reference.id?{...item,request:value}:item))"/><text v-else>{{reference.request}}</text></view>
-   <button role="button" tabindex="0" @keydown="activateWebButton" v-else-if="removable" class="request-button" @click="emit('change',references.map(item=>item.id===reference.id?{...item,request:''}:item))">{{t('requestChange')}}</button>
+   <button role="button" tabindex="0" @keydown="activateWebButton" v-else-if="removable&&reference.kind!=='message'" class="request-button" @click="emit('change',references.map(item=>item.id===reference.id?{...item,request:''}:item))">{{t('requestChange')}}</button>
   </view>
   <button v-if="!removable&&references.length>2" role="button" tabindex="0" @keydown="activateWebButton" :aria-label="t(all?'lessReferences':'moreReferences')+' · '+(references.length-2)" :aria-expanded="all" class="more" @click="all=!all">{{presentation==='message'?(all?t('lessReferences'):'+'+(references.length-2)):t(all?'lessReferences':'moreReferences')+' · '+(references.length-2)}}</button>
  </view>
 </template>
 <script setup>
 import {computed,ref,getCurrentInstance} from 'vue'
-import {referenceLabel,type ContextReference} from '../../../../packages/demo/conversation/context'
+import {referenceBadge,referenceLabel,type ContextReference} from '../../../../packages/demo/conversation/context'
 import {activateWebButton} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
 import Icon from '../Icon.uvue'

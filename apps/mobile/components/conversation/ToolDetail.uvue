@@ -1,7 +1,7 @@
 <template>
  <view v-if="detail" class="th-tool-detail" data-testid="tool-detail" :data-tool-id="detail.item.id" :data-tool-kind="detail.item.tool">
   <view class="th-tool-heading"><view class="th-tool-glyph"><Icon :name="detail.item.tool==='terminal'?'terminal':detail.item.tool==='team'?'team':detail.item.tool==='browser'?'browser':'tasks'" :size="20"/></view><view><text class="th-tool-title">{{detail.item.title}}</text><text class="th-tool-status">{{detail.statusLabel}} · {{detail.group.title}}</text></view></view>
-  <div v-if="detail.item.output" class="th-tool-output" data-testid="tool-output" :data-kind="detail.item.output.kind"><template v-if="detail.item.output.kind==='terminal'"><code class="th-terminal-command">$ {{detail.item.output.command}}</code><pre>{{detail.item.output.output}}</pre></template><template v-else-if="detail.item.output.kind==='file'"><small>{{t(detail.item.output.operation==='read'?'toolRead':'toolWrite')}}</small><MarkdownBody :source="detail.item.output.content"/></template><template v-else-if="detail.item.output.kind==='browser'"><div class="th-browser-bar"><Icon name="browser" :size="16"/><span>{{detail.item.output.title}}</span></div><p>{{detail.item.output.summary}}</p></template></div>
+  <div v-if="detail.item.output" class="th-tool-output" data-testid="tool-output" :data-kind="detail.item.output.kind"><template v-if="detail.item.output.kind==='terminal'"><code class="th-terminal-command">$ {{detail.item.output.command}}</code><pre>{{detail.item.output.output}}</pre></template><template v-else-if="detail.item.output.kind==='file'"><view class="th-output-toolbar"><small>{{t(detail.item.output.operation==='read'?'toolRead':'toolWrite')}}</small><view v-if="detail.item.output.before!==undefined" role="group" :aria-label="t('toolWrite')"><button role="button" tabindex="0" @keydown="activateButton" :aria-pressed="before" @click="before=true">{{t('beforeChange')}}</button><button role="button" tabindex="0" @keydown="activateButton" :aria-pressed="!before" @click="before=false">{{t('afterChange')}}</button></view></view><MarkdownBody :source="before&&detail.item.output.before!==undefined?detail.item.output.before:detail.item.output.content"/></template><template v-else-if="detail.item.output.kind==='browser'"><div class="th-browser-bar"><Icon name="browser" :size="16"/><span>{{detail.item.output.query??detail.item.output.title}}</span></div><a v-if="detail.item.output.url" class="th-browser-location" :href="detail.item.output.url" target="_blank" rel="noopener noreferrer">{{detail.item.output.url}}</a><p>{{detail.item.output.summary}}</p><div v-if="detail.item.output.results" class="th-search-results" :aria-label="t('recordedResults')"><article v-for="(result,index) in detail.item.output.results" :key="result.url+':'+index"><small>{{host(result.url)}}</small><a :href="result.url" target="_blank" rel="noopener noreferrer">{{result.title}}</a><p>{{result.summary}}</p></article></div></template></div>
   <view v-if="detail.item.tool==='team'&&detail.members.length" class="th-tool-members"><view v-for="member in detail.members" :key="member.botId" class="th-tool-member"><text class="th-tool-member-name">{{member.name}}</text><text>{{member.assignment}}</text></view></view>
   <ConversationFiles :key="detail.item.id" :scope="detail.item.id" compact v-if="detail.artifacts.length+detail.attachments.length" :uploads="detail.attachments" :families="families" @use-file="emit('useFile',$event)" @file-origin="emit('fileOrigin',$event)" @open-artifact="emit('openArtifact',$event)" @reference-artifact="emit('referenceArtifact',$event)"/>
   <text v-else-if="!detail.item.output" class="th-resource-empty">{{t(detail.group.state==='running'?'toolPreparing':'toolNoOutput')}}</text>
@@ -10,7 +10,8 @@
 </template>
 <script setup>
 import MarkdownBody from '../web/MarkdownBody.vue'
-import {computed} from 'vue'
+import {computed,ref,watch} from 'vue'
+import {activateWebButton as activateButton} from '../../../../packages/demo/web-ui'
 import type {toolDetail} from '../../../../packages/demo/conversation/tool-detail'
 import type {Artifact} from '../../../../packages/demo/model'
 import type {ChatAttachment} from '../../../../packages/demo/attachments'
@@ -20,5 +21,8 @@ import ConversationFiles from './ConversationFiles.uvue'
 import Icon from '../Icon.uvue'
 const props=defineProps<{detail:ReturnType<typeof toolDetail>}>()
 const emit=defineEmits<{useFile:[file:ChatAttachment];fileOrigin:[file:ChatAttachment];openArtifact:[artifact:Artifact];referenceArtifact:[artifact:Artifact]}>()
+const before=ref(false)
+watch(()=>props.detail?.task.id+':'+props.detail?.task.attempt+':'+props.detail?.item.id,()=>{before.value=false})
+function host(url:string){return new URL(url).hostname}
 const families=computed(()=>latestArtifactFamilies(props.detail?.artifacts??[]))
 </script>

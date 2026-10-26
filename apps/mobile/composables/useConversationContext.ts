@@ -1,4 +1,4 @@
-import {toolDetail,conversationResources,type ToolSelection} from '../../../packages/demo/conversation/tool-detail'
+import {toolDetail,toolNavigation,conversationResources,type ToolSelection} from '../../../packages/demo/conversation/tool-detail'
 import {computed,nextTick,onUnmounted,ref,watch,type Ref} from 'vue'
 import type {Snapshot,Task,ConversationWork,DemoModel} from '../../../packages/demo/model'
 import type {createConversationPanels,ConversationDraftAction} from '../../../packages/demo/conversation-panels'
@@ -44,6 +44,7 @@ export function useConversationContext({modal,covered,data,task,work,files,panel
  })
  watch(()=>conversationKey(data.value,scope.value),()=>{panel.value='';panelTaskId.value='';toolSelection.value=undefined;returnFocus=null},{flush:'sync'})
  onUnmounted(()=>{release?.();release=undefined})
- function openTool(taskId:string,itemId:string,trigger:EventTarget|null){toolSelection.value={taskId,itemId};open('tool',trigger,taskId)}
- return {selectedTool,resources,openTool,selectedTask,panel,tabs,pluginPanels,open,close,insert,toggleGoal,toggleTodo}
+ function selectTool(selection:ToolSelection){toolSelection.value=selection;open('tool',null,selection.taskId)}
+ function openTool(taskId:string,itemId:string,trigger:EventTarget|null){toolSelection.value={taskId,itemId,attempt:data.value.tasks.find(task=>task.id===taskId)?.attempt};open('tool',trigger,taskId)}
+ return {selectedTool,history:computed(()=>toolNavigation(data.value,scope.value,toolSelection.value)),selectTool,resources,openTool,selectedTask,panel,tabs,pluginPanels,open,close,insert,toggleGoal,toggleTodo}
 }

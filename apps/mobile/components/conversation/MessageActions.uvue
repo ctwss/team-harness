@@ -7,6 +7,6 @@ import Select from '../Select.uvue'
 import {text as t} from '../../../../packages/demo/i18n'
 const props=defineProps<{reaction?:'up'|'down';canFork:boolean;canStartAgent:boolean}>()
 const emit=defineEmits<{react:[value:'up'|'down'];fork:[];startAgent:[]}>()
-const options=computed(()=>[{id:'up',label:t('helpful')},{id:'down',label:t('notHelpful')},...(props.canFork?[{id:'fork',label:t('continueInNewTask')}]:[]),...(props.canStartAgent?[{id:'agent',label:t('startAgentAction')}]:[])])
+const options=computed(()=>[{id:'up',label:t('helpful'),icon:'thumbUp' as const},{id:'down',label:t('notHelpful'),icon:'thumbDown' as const},...(props.canFork?[{id:'fork',label:t('continueInNewTask'),icon:'squarePlus' as const}]:[]),...(props.canStartAgent?[{id:'agent',label:t('startAgentAction'),icon:'sparkles' as const}]:[])])
 function choose(id:string){if(id==='up'||id==='down')emit('react',id);else if(id==='fork')emit('fork');else if(id==='agent')emit('startAgent')}
 </script>

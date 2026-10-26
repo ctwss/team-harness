@@ -155,6 +155,9 @@ def load_suite(name, visual_scope="full"):
     if name == "work-trace":
         from verify_work_trace import verify_work_trace
         return lambda: verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "conversation-tools":
+        from verify_conversation_tools import verify_conversation_tools
+        return lambda: verify_conversation_tools(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "chat":
         from verify_chat import verify_chat
         return lambda: verify_chat(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)

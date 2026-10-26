@@ -37,3 +37,22 @@ export function projectWorkTrace(task:Task,delivery:TurnDelivery=projectTurnDeli
 export type {WorkTraceGroup,WorkTraceItem}
 
 export function visibleTraceItems(group:WorkTraceGroupView,expanded:boolean){return expanded?group.items:group.items.filter(item=>group.defaultVisibleIds.includes(item.id))}
+
+/** Use saved operation semantics, rather than guessing from a tool title. */
+export function toolIcon(item:Extract<WorkTraceItem,{type:'tool'}>):'terminal'|'team'|'tasks'|'edit'|'browser'|'search' {
+ if(item.tool==='terminal'||item.tool==='team')return item.tool
+ if(item.tool==='file')return item.output?.kind==='file'&&item.output.operation==='write'?'edit':'tasks'
+ return item.output?.kind==='browser'&&item.output.query?'search':'browser'
+}
+export function workTraceSummary(task:Task):string {
+ const counts={search:0,browse:0,browser:0,read:0,write:0,file:0,terminal:0,team:0}
+ for(const group of task.workTrace?.groups??[])for(const item of group.items){
+  if(item.type!=='tool'||item.status!=='succeeded')continue
+  const output=item.output
+  if(item.tool==='browser')counts[output?.kind==='browser'&&output.query?'search':output?.kind==='browser'&&output.url?'browse':'browser']++
+  else if(item.tool==='file')counts[output?.kind==='file'?output.operation==='write'?'write':'read':'file']++
+  else counts[item.tool]++
+ }
+ const labels={search:'processSearchCount',browse:'processBrowseCount',browser:'processBrowserCount',read:'processReadCount',write:'processWriteCount',file:'processFileCount',terminal:'processTerminalCount',team:'processTeamCount'} as const
+ return (Object.keys(counts) as (keyof typeof counts)[]).filter(key=>counts[key]>0).map(key=>text(labels[key]).replace('{count}',String(counts[key]))).join(' · ')
+}

@@ -11,9 +11,14 @@ export function appendExamples(data:Snapshot,now:number,entries:readonly {key:st
  for(const [index,example] of entries.entries()){
   const root='example-'+example.key,body=bodies[example.key]
   if(existing.has(root)){
-   for(const [turnIndex,turn] of body.turns.entries())if(turn.recoveryOf){
+   for(const [turnIndex,turn] of body.turns.entries()){
+    const target=data.tasks.find(item=>item.id===(turnIndex?root+'-'+(turnIndex+1):root))
+    // Catalog 6 replaces only the exact obsolete default commands, preserving edits.
+    const legacy={schema:1,id:'r04b-provided-suggestions',commands:[{content:'将访谈整理为清晰的行动清单',commandType:'followup_requirement'},{content:'对比方案中的风险与约束'},{content:'为下次讨论准备材料'}]}
+    if((data.showcaseCatalogVersion??0)<6&&example.key==='project'&&turn.key==='close'&&target?.prompt===turn.prompt&&JSON.stringify(target.suggestion)===JSON.stringify(legacy))target.suggestion=structuredClone(turn.suggestion)
+    if(!turn.recoveryOf)continue
     const sourceIndex=body.turns.findIndex(item=>item.key===turn.recoveryOf),sourceId=sourceIndex?root+'-'+(sourceIndex+1):root
-    const target=data.tasks.find(item=>item.id===(turnIndex?root+'-'+(turnIndex+1):root)),source=data.tasks.find(item=>item.id===sourceId)
+    const source=data.tasks.find(item=>item.id===sourceId)
     if(sourceIndex>=0&&target&&!target.recoveryOf&&source&&target.prompt===turn.prompt&&source.prompt===body.turns[sourceIndex].prompt)target.recoveryOf=sourceId
    }
    continue

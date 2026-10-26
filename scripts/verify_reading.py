@@ -72,6 +72,7 @@ def verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         wait("!document.querySelector('[data-testid=turn-sources]').open")
         command('focus','[data-preview-open=artifact-example-project-29]');command('press','Enter')
         wait("!!document.querySelector('[data-testid=document-preview] h1')")
+        assert evaluate("!!document.querySelector('[data-resource-tab^=artifact][aria-selected=true]')"),'fixed delivery from a multi-turn chain has an active reader tab'
         assert evaluate("!document.querySelector('[data-testid=artifact-sources]').open"),'sources start collapsed'
         assert evaluate("document.querySelectorAll('[data-artifact-source]').length===5"),'all fixed sources remain available'
         command('click','[data-testid=artifact-sources]>summary')

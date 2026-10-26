@@ -208,3 +208,6 @@ await import('./test_refinement')
 await import('./test_long_details')
 
 await import('./test_history')
+
+await import('./test_conversation_tools')
+await import('./test_workspace_resources')

@@ -1,7 +1,8 @@
+import {attemptViews} from './attempts'
 import {waitingForAnswer} from './question'
 import {plainSummary} from '../turn-navigation'
 import {conversationData,type ConversationData} from './data-view'
-import {fixedArtifactReference,type ContextReference} from './context'
+import {availableReferences,fixedArtifactReference,type ArtifactReference,type ContextReference} from './context'
 import { isCurrentArtifact,developmentDecisionTask } from '../artifacts/queries'
 import { conversationInfo,conversationMessages,delegationStatus,messageAuthor,recoverySuccessor } from '../collaboration'
 import type { ConversationPanelView,createConversationPanels } from '../conversation-panels'
@@ -9,7 +10,7 @@ import { directions,stageLabel } from '../development'
 import { text,type Word } from '../i18n'
 import { answerFor } from '../mock/replies'
 import { answerContentsText,type AnswerContents } from '../model'
-import { projectWorkTrace } from './work-trace'
+import { projectWorkTrace,workTraceSummary } from './work-trace'
 import {projectTurnDelivery,type TurnDelivery} from './delivery'
 import type { Artifact,ChatEventStatus,ConversationWork,Snapshot,Task } from '../model'
 import { artifactSources,conversationArtifact,conversationFiles,conversationKey,conversationTasks,conversationWork } from './queries'
@@ -24,7 +25,7 @@ export function taskStatusLabel(task:Task):Word {
 
 
 export type TurnActivityState='running'|'waiting'|'stopped'|'failed'|'completed'
-export interface TaskActivityView {heading:Word;currentAction?:string;visible:boolean;label:string;state:TurnActivityState;busy:boolean;paused:boolean;generating:boolean;defaultExpanded:boolean;summary:Word;events:NonNullable<Task['events']>;processEvents:NonNullable<Task['events']>;durationSeconds?:number;completedAt?:number}
+export interface TaskActivityView {title:string;statistics:string;heading:Word;currentAction?:string;visible:boolean;label:string;state:TurnActivityState;busy:boolean;paused:boolean;generating:boolean;defaultExpanded:boolean;summary:Word;events:NonNullable<Task['events']>;processEvents:NonNullable<Task['events']>;durationSeconds?:number;completedAt?:number}
 /** A read-only projection of the current turn, without a fabricated workflow. */
 export function taskActivity(task:Task,delivery:TurnDelivery=projectTurnDelivery(task)):TaskActivityView {
  const busy=task.status==='queued'||task.status==='running'
@@ -47,8 +48,10 @@ export function taskActivity(task:Task,delivery:TurnDelivery=projectTurnDelivery
  const settled=task.status==='succeeded'||task.status==='approved'
  const label=state!=='completed'?text(summary):task.delegations?.length?text('collaboration')+' · '+task.delegations.length:task.dependsOn?.length?text('projectDependencies')+' · '+task.dependsOn.length:settled?text('chatExecutionDetails')+(durationSeconds!==undefined?' · '+durationSeconds+'s':''):text('attempt')+' '+task.attempt
  const processEvents=events.filter(event=>['queued','running','waitingControl','failed','cancelled','succeeded','approved','waitingAnswer'].includes(event.status))
- const currentAction=state==='running'?projectWorkTrace(task).slice().reverse().find(group=>group.state==='running')?.title:undefined
- return {currentAction,heading:state==='completed'?'chatExecutionDetails':state==='running'?'assistantProgress':summary,visible,label,state,busy,paused,generating,defaultExpanded,summary,events,processEvents,durationSeconds,completedAt}
+ const currentAction=task.status==='running'&&!paused?projectWorkTrace(task).slice().reverse().find(group=>group.state==='running')?.title:undefined
+ const duration=durationSeconds===undefined?'':durationSeconds<60?text('durationSeconds').replace('{count}',String(durationSeconds)):text('durationMinutes').replace('{minutes}',String(Math.floor(durationSeconds/60))).replace('{seconds}',String(durationSeconds%60))
+ const title=state==='completed'?(duration?text('processWorked').replace('{duration}',duration):text('processFinished')):currentAction??text(summary)
+ return {title,statistics:workTraceSummary(task),currentAction,heading:state==='completed'?'chatExecutionDetails':state==='running'?'assistantProgress':summary,visible,label,state,busy,paused,generating,defaultExpanded,summary,events,processEvents,durationSeconds,completedAt}
 }
 export function activityEventLabel(status:ChatEventStatus):Word {return status==='succeeded'?'chatSettled':status}
 
@@ -60,20 +63,20 @@ export function answerActionsAllowed(task:Task):boolean {return task.answerDeliv
 export function presentChatTurn(data:Snapshot,task:Task) {
  const contents:AnswerContents|undefined=task.answerContents?.blocks.length?task.answerContents:undefined
  const response=waitingForAnswer(task)?'':contents?answerContentsText(contents):answerFor(data,task),artifact=data.artifacts.find(item=>item.id===task.artifactId&&item.taskId===task.id)
- const sources=artifact?artifactSources(data,artifact):[]
+ const sources=artifact?artifactSources(data,artifact):availableReferences(data,conversationKey(data,task.id),task.references??[])
  const delivery=projectTurnDelivery(task,response),activity=taskActivity(task,delivery)
  const statusLabel:Word=waitingForAnswer(task)?'waitingAnswer':activity.paused?'waitingControl':activity.busy?'chatStreaming':task.status==='failed'?'chatFailed':task.status==='cancelled'?'chatInterrupted':'chatSettled'
  const bot=data.bots.find(bot=>bot.id===task.botId)
  const dependencies=(task.dependsOn??[]).flatMap(id=>{const source=data.tasks.find(item=>item.id===id);return source?[{id:source.id,title:source.title,owner:data.bots.find(bot=>bot.id===source.botId)?.name??source.botId,status:taskStatusLabel(source)}]:[]})
  const contributions=data.tasks.filter(source=>!!task.delegations?.length&&source.dependsOn?.includes(task.id)).map(source=>({id:source.id,title:source.title,owner:data.bots.find(bot=>bot.id===source.botId)?.name??source.botId,status:taskStatusLabel(source)}))
- return {task,bot,response,delivery,answerContents:contents,workTrace:projectWorkTrace(task,delivery),artifact,sources,followups:followUpSuggestions(task),contributions,recovery:recoverySuccessor(data,task.id),dependencies,collaboration:(task.delegations??[]).map(item=>({...item,bot:data.bots.find(bot=>bot.id===item.botId)})),collaborationStatus:delegationStatus(task),resultActions:answerActionsAllowed(task),busy:activity.busy,generating:activity.generating,statusLabel,activity,machine:data.machines.find(machine=>machine.id===task.machineId),provider:data.runtimes.find(runtime=>runtime.id===task.runtimeId)?.provider??bot?.provider}
+ return {attempts:attemptViews(task).map(attempt=>{const artifact=data.artifacts.find(item=>item.id===attempt.artifactId);return {...attempt,artifact,reference:artifact?fixedArtifactReference(conversationKey(data,task.id),artifact):undefined}}),task,bot,response,delivery,answerContents:contents,workTrace:projectWorkTrace(task,delivery),artifact,sources,followups:followUpSuggestions(task),contributions,recovery:recoverySuccessor(data,task.id),dependencies,collaboration:(task.delegations??[]).map(item=>({...item,bot:data.bots.find(bot=>bot.id===item.botId)})),collaborationStatus:delegationStatus(task),resultActions:answerActionsAllowed(task),busy:activity.busy,generating:activity.generating,statusLabel,activity,machine:data.machines.find(machine=>machine.id===task.machineId),provider:data.runtimes.find(runtime=>runtime.id===task.runtimeId)?.provider??bot?.provider}
 }
 
 export type ConversationObject =
  | {kind:'question';question:NonNullable<Task['question']>;active:boolean}
  | {kind:'data';data:ConversationData}
  | {kind:'plan';plan:NonNullable<ConversationWork['plan']>}
- | {kind:'artifact';artifact:Artifact;reference:ContextReference;current:boolean;decision?:string}
+ | {kind:'artifact';artifact:Artifact;reference:ArtifactReference;current:boolean;decision?:string;previousVersion?:number}
  | {kind:'plugin';view:ConversationPanelView}
  | {kind:'retry';taskId:string;failed:boolean}
 
@@ -93,7 +96,7 @@ export function presentConversation(data:Snapshot,id:string,panels?:ReturnType<t
    if(artifact){
     const next=developmentDecisionTask(data,artifact)?.development
     const choice=artifact.development?.stage==='design'?directions.find(direction=>direction.id===next?.direction)?.title:next?stageLabel(next.stage):undefined
-    objects.push({kind:'artifact',artifact,reference:fixedArtifactReference(key,artifact),current:isCurrentArtifact(data,artifact)&&!choice,decision:choice?text('devChosen')+' · '+text(choice):undefined})
+    objects.push({kind:'artifact',artifact,previousVersion:data.artifacts.find(item=>item.id===artifact.previousArtifactId)?.version,reference:fixedArtifactReference(key,artifact),current:isCurrentArtifact(data,artifact)&&!choice,decision:choice?text('devChosen')+' · '+text(choice):undefined})
    }
    for(const view of panels?.resolve(task,artifact??(/检查|审查|审核|review/i.test(task.prompt)?conversationArtifact(data,task.id):undefined),key)??[])if(view.surfaces.includes('inline'))objects.push({kind:'plugin',view})
    if(task.question)objects.unshift({kind:'question',question:task.question,active:waitingForAnswer(task)})

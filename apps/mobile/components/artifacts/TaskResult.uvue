@@ -1,14 +1,14 @@
-<template><view class="compact-result-shell" data-task-result><button role="button" tabindex="0" @keydown="activateWebButton" class="compact-result" data-testid="task-result" :aria-label="t('open')+' '+artifact.title" :data-preview-open="artifact.id" @click="emit('preview')"><Icon name="artifacts" :size="20"/><view><text class="result-name">{{artifact.title}}</text><text class="result-label">{{t(artifactKind(artifact))}} · v{{artifact.version}}{{artifact.approved?' · '+t('approved'):artifact.reviewRequired?' · '+t('chatResultReady'):''}}</text></view><Icon name="chevron" :size="14"/></button><Select icon-only icon="more" :label="t('resultMore')" value="" :options="[{id:'copy',label:t('copyContent')},{id:'download',label:t('download')}]" @change="key=>key==='copy'?copyContent():downloadContent()"/><text class="action-status" role="status" aria-live="polite">{{action==='copied'?t('contentCopied'):action==='copyFailed'?t('copyFailed'):action==='downloaded'?t('downloadStarted'):''}}</text></view></template>
+<template><view class="compact-result-shell" data-task-result><button role="button" tabindex="0" @keydown="activateWebButton" class="compact-result" data-testid="task-result" :aria-label="t('open')+' '+artifact.title" :data-preview-open="artifact.id" @click="emit('preview')"><Icon :name="artifactIcon(artifact)" :size="20"/><view><text class="result-name">{{artifact.title}}</text><text class="result-label">{{t(artifactKind(artifact))}} · v{{artifact.version}}{{previousVersion?' · '+t('deliveryChanges').replace('{previous}',String(previousVersion)).replace('{current}',String(artifact.version)):''}}{{artifact.approved?' · '+t('approved'):artifact.reviewRequired?' · '+t('chatResultReady'):''}}</text></view><Icon name="chevron" :size="14"/></button><Select icon-only icon="more" :label="t('resultMore')" value="" :options="[{id:'copy',label:t('copyContent'),icon:'copy'},{id:'download',label:t('download'),icon:'download'}]" @change="key=>key==='copy'?copyContent():downloadContent()"/><text class="action-status" role="status" aria-live="polite">{{action==='copied'?t('contentCopied'):action==='copyFailed'?t('copyFailed'):action==='downloaded'?t('downloadStarted'):''}}</text></view></template>
 <script setup>
 import {activateWebButton,copyBrowserText} from '../../../../packages/demo/web-ui'
 import {downloadArtifact} from '../../../../packages/demo/browser/download'
 import {ref,onUnmounted} from 'vue'
 import Icon from '../Icon.uvue'
 import Select from '../Select.uvue'
-import {artifactKind} from '../../../../packages/demo/artifacts/presentation'
+import {artifactKind,artifactIcon} from '../../../../packages/demo/artifacts/presentation'
 import type {Artifact} from '../../../../packages/demo/model'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=withDefaults(defineProps<{artifact:Artifact;current?:boolean}>(),{current:true})
+const props=withDefaults(defineProps<{artifact:Artifact;previousVersion?:number;current?:boolean}>(),{current:true})
 const emit=defineEmits<{preview:[]}>()
 const action=ref<'copied'|'copyFailed'|'downloaded'|''>('')
 let timer:ReturnType<typeof setTimeout>|undefined

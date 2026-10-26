@@ -73,6 +73,7 @@ def verify_context(command, evaluate, wait, desktop, mobile, screenshot, no_over
     desktop('task/' + revised_task)
     check('context feedback: fixed v1 selection, linked v2 result, historical source opening, stale rejection and refresh-safe failed draft')
     # Escape cancels a pointer resize without closing the active preview.
+    evaluate("document.querySelector('[data-preview-open=\""+revised+"\"]').scrollIntoView({block:'center',behavior:'instant'})")
     command('click', '[data-preview-open="' + revised + '"]');settled()
     before = evaluate("Number(document.querySelector('[role=separator]').getAttribute('aria-valuenow'))")
     bounds = evaluate("(()=>{const r=document.querySelector('[role=separator]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()")
@@ -88,6 +89,7 @@ def verify_context(command, evaluate, wait, desktop, mobile, screenshot, no_over
     command('set', 'viewport', '390', '844')
     mobile('task', '?id=' + revised_task)
     command('fill', '[data-primary-editor=true]', '解释一下这个按钮？')
+    evaluate("document.querySelector('[data-preview-open=\""+revised+"\"]').scrollIntoView({block:'center',behavior:'instant'})")
     command('click', '[data-preview-open="' + revised + '"]')
     wait("!!document.querySelector('.mobile-preview')")
     click('选择引用')
@@ -109,6 +111,7 @@ def verify_context(command, evaluate, wait, desktop, mobile, screenshot, no_over
     command('fill', '[data-testid=development-comment] textarea', '手机未提交的批注')
     wait("document.querySelector('[data-testid=development-comment] .primary')?.getAttribute('disabled')!=='true'")
     command('click', '.mobile-preview .preview-head [role=button][aria-label=关闭]')
+    evaluate("document.querySelector('[data-preview-open=\""+revised+"\"]').scrollIntoView({block:'center',behavior:'instant'})")
     command('click', '[data-preview-open="' + revised + '"]')
     # uni-textarea restores its native value after the surrounding view mounts.
     wait("document.querySelector('[data-testid=development-comment] textarea')?.value==='手机未提交的批注'")
@@ -341,9 +344,11 @@ def verify_message_references(command, evaluate, wait, desktop, mobile, screensh
         assert evaluate('getComputedStyle('+js(name)+').textOverflow==="ellipsis" && '+js(name)+'.scrollWidth>'+js(name)+'.clientWidth'), 'long names truncate within the chip'
         version=root+' :is(small,.reference-version)'
         assert evaluate('(()=>{const a='+js(source)+'.getBoundingClientRect(),b='+js(version)+'.getBoundingClientRect();return b.left>=a.left&&b.right<=a.right+.5})()'), 'fixed version must remain visible beside a truncated title'
+        evaluate(js(toggle)+".scrollIntoView({block:'center',behavior:'instant'})")
         command('click',toggle);wait('!!'+summary())
         assert evaluate(summary()+'.textContent.includes('+json.dumps(title)+')')
         no_overflow();screenshot(f'message-references/{client}-long-title-summary.png')
+        evaluate(js(toggle)+".scrollIntoView({block:'center',behavior:'instant'})")
         command('click',toggle);wait('!'+summary())
         file='[data-turn-id="example-project-32"] :is([data-chat-attachments] button[title],.file)'
         wait('!!'+js(file))

@@ -139,7 +139,7 @@ def verify_showcase(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,
         # Failed turns retry; stopped turns prepare a continuation without sending or replacing a draft.
         last='[data-turn-id=example-login-project-17]'
         command('scrollintoview',last)
-        click('重试')
+        click('重新执行本轮')
         wait(store+".tasks.find(t=>t.id==='example-login-project-17').attempt===2")
         click('停止')
         wait(store+".tasks.find(t=>t.id==='example-login-project-17').status==='cancelled'")

@@ -5,6 +5,7 @@ import type {Word} from '../i18n'
 import {plainSummary} from '../turn-navigation'
 
 export function artifactKind(artifact:Artifact):'document'|'website' {return artifact.kind??(artifact.development||artifact.presentation?'website':'document')}
+export function artifactIcon(artifact:Artifact):'tasks'|'browser'|'build' {return artifact.development?'build':artifactKind(artifact)==='document'?'tasks':'browser'}
 /** Readable cover copy for the library, independent of the full document preview. */
 export function artifactLibrarySummary(artifact:Artifact):string {
  const lines=artifact.content.replace(/```[\s\S]*?(?:```|$)/g,'').split('\n').map(line=>line.trim()).filter(line=>line&&!/^#{1,6}\s|^[-*_]{3,}$/.test(line))

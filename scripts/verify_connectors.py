@@ -36,9 +36,9 @@ def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
             wait("!!document.querySelector('[data-capabilities] h2,[data-capabilities] [role=heading][aria-level=\"2\"]')")
         def home():
             if evaluate("!!document.querySelector('[data-settings-dialog]')"):close()
-            if client=='desktop':click('新对话')
+            if client=='desktop':click('新任务')
             else:
-                click('主导航');wait("document.querySelector('.drawer').getAnimations({subtree:true}).every(a=>a.playState==='finished')");click('新对话')
+                click('主导航');wait("document.querySelector('.drawer').getAnimations({subtree:true}).every(a=>a.playState==='finished')");click('新任务')
             wait("!!document.querySelector('[data-testid=task-composer-editor] [data-primary-editor=true]')")
         def simulate_app_failure():
             close()
@@ -49,7 +49,7 @@ def verify_connectors(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
             wait(STORE+".appConnections[0].status==='error'")
             if client=='desktop':command('click','[role=dialog][aria-label=设置] button[aria-label=关闭]')
             else:
-                close();click('主导航');wait("document.querySelector('.drawer').getAnimations({subtree:true}).every(a=>a.playState==='finished')");click('新对话')
+                close();click('主导航');wait("document.querySelector('.drawer').getAnimations({subtree:true}).every(a=>a.playState==='finished')");click('新任务')
             wait("!!document.querySelector('[data-testid=task-composer-editor] [data-primary-editor=true]')")
         home();command('fill','[data-primary-editor=true]','请使用 GitHub 汇总最近议题')
         wait("!!document.querySelector('[data-capability-suggestion]')")

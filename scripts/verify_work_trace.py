@@ -44,6 +44,10 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         command('click', groups + ' [data-testid=step-group-toggle][aria-expanded=false]')
         assert evaluate('document.querySelector(' + json.dumps(turn + ' [data-testid=ai-answer]') + ')?.textContent.length>0'), 'process disclosure must not hide the final answer'
         command('click', groups + ' [data-testid=step-group-toggle][aria-expanded=true]')
+        if client == 'mobile':
+            assert evaluate('document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle] [data-icon=check] img') + ')?.src.includes(' + json.dumps('/success/check.svg') + ')'),'mobile state color comes from the icon resource tone'
+        wait('!!document.querySelector(' + json.dumps(turn + ' [data-testid=turn-completion]') + ')')
+        assert evaluate("(()=>{const label=document.querySelector("+json.dumps(turn+' [data-testid=turn-completion]')+");const probe=document.createElement('span');probe.style.color='var(--success)';label.appendChild(probe);const expected=getComputedStyle(probe).color;probe.remove();return getComputedStyle(label).color===expected})()"),'completed text uses the same success color on both clients'
         screenshot('assistant-ui-20261022/trace-' + client + '-completed.png')
         if client == 'desktop':
             command('click',turn+' [data-preview-open]')
@@ -96,10 +100,16 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         wait('document.querySelector(' + json.dumps(failed + ' [data-step-group-id][data-state=failed]') + ')!==null')
         assert evaluate('document.querySelector(' + json.dumps(failed + ' [data-testid=progress-toggle]') + ')?.getAttribute(\'aria-expanded\')===\'true\''), 'failure keeps the public progress open unless the user chose otherwise'
         assert evaluate('!document.querySelector(' + json.dumps(failed + ' [data-step-group-id][data-state=failed] [data-testid=step-status-glyph]') + ')')
+        assert evaluate('!document.querySelector(' + json.dumps(failed + ' [data-testid=turn-completion]') + ')')
+        assert evaluate('!document.querySelector(' + json.dumps(failed + ' [data-testid=turn-failure-hint]') + ')'),'retry block is the single failure notice'
+        evaluate("(()=>{const data="+STORE+";data.tasks[0].answer='**中断内容';delete data.tasks[0].answerContents;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload')
+        wait('document.querySelector(' + json.dumps(failed + ' [data-testid=ai-answer] strong') + ')?.textContent===' + json.dumps('中断内容'))
+        assert evaluate(STORE+".tasks[0].answer==='**中断内容'"),'display repair preserves original interrupted content'
         screenshot('assistant-ui-20261022/trace-' + client + '-failed.png')
         command('fill', '[data-primary-editor=true]', '重试后保留的草稿')
         evaluate("""(()=>{window.__traceFrames=[];window.__traceCapture=true;const frame=()=>{if(!window.__traceCapture)return;window.__traceFrames.push([...document.querySelectorAll('[data-trace-slice]')].map(node=>({motion:node.dataset.traceMotion,inert:node.inert,ids:[...node.querySelectorAll('[data-step-item-id]')].map(item=>item.dataset.stepItemId)})));requestAnimationFrame(frame)};requestAnimationFrame(frame)})()""")
-        click('重试')
+        click('重新执行本轮')
         wait(f"{STORE}.tasks[0].attempt===2 && ['queued','running'].includes({STORE}.tasks[0].status)")
         wait('document.querySelector(' + json.dumps(failed + ' [data-step-group-id]') + ')?.dataset.state===\'running\'')
         assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='重试后保留的草稿'")

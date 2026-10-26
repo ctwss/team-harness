@@ -386,3 +386,5 @@
 
 .materialDialog{width:680px!important}
 .materialDialog :global(.th-material-body) p{font-size:15px;line-height:1.75;color:var(--text);margin:0 0 14px}
+
+.composerContext:has(>:global(.th-branch-context)){max-height:min(240px,30dvh)}

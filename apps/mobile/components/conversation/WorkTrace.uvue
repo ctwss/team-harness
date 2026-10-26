@@ -21,7 +21,7 @@
     <TraceTransition class="trace-items" :identity="visible(group).map(item=>item.id).join(':')" :count="visible(group).length">
      <template v-for="item in visible(group)" :key="item.id">
       <text v-if="item.type==='chat'" class="trace-chat" :data-step-item-id="item.id">{{item.text}}</text>
-      <button v-else role="button" tabindex="0" @keydown="activate" @click="emit('tool',item.id,$event.currentTarget)" :title="t('openTool')" class="trace-tool" :data-step-item-id="item.id" :data-tool-status="item.status==='running'?group.state:item.status" :aria-busy="group.state==='running'&&item.status==='running'?'true':'false'"><image v-if="item.tool==='terminal'" class="tool-icon" data-testid="step-tool-icon" :src="terminalSvg"/><view v-else class="tool-icon" data-testid="step-tool-icon"><Icon :name="item.tool==='file'?'tasks':item.tool==='team'?'team':'browser'" :size="18"/></view><text class="tool-title" data-testid="step-tool-title">{{item.title}}</text><Icon name="chevron" :size="13"/></button>
+      <button v-else role="button" tabindex="0" @keydown="activate" @click="emit('tool',item.id,$event.currentTarget)" :title="t('openTool')" class="trace-tool" :data-step-item-id="item.id" :data-tool-status="item.status==='running'?group.state:item.status" :aria-busy="group.state==='running'&&item.status==='running'?'true':'false'"><image v-if="item.tool==='terminal'" class="tool-icon" data-testid="step-tool-icon" :src="terminalSvg"/><view v-else class="tool-icon" data-testid="step-tool-icon"><Icon :name="toolIcon(item)" :size="18"/></view><text class="tool-title" data-testid="step-tool-title">{{item.title}}</text><Icon name="chevron" :size="13"/></button>
      </template>
     </TraceTransition>
   </view>
@@ -33,7 +33,7 @@ import {text as t} from '../../../../packages/demo/i18n'
 import {ref} from 'vue'
 import Icon from '../Icon.uvue'
 import TraceTransition from '../web/TraceTransition.vue'
-import {visibleTraceItems,type WorkTraceGroupView} from '../../../../packages/demo/conversation/work-trace'
+import {toolIcon,visibleTraceItems,type WorkTraceGroupView} from '../../../../packages/demo/conversation/work-trace'
 import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
 const props=defineProps<{cacheKey?:string;groups:WorkTraceGroupView[]}>()
 const emit=defineEmits<{inspect:[];tool:[itemId:string,trigger:EventTarget|null]}>()

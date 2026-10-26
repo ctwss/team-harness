@@ -24,8 +24,8 @@ export function ConversationContentView({item,onPlan,onRetry,onIntent,onAnswer,r
    case 'question':content=<QuestionCard key={item.question.id} question={item.question} active={item.active} onAnswer={(selected,note)=>onAnswer(item.question.id,selected,note)}/>;break
    case 'data':content=<DataPreview data={item.data}/>;break
    case 'plan':content= <button key="plan" className={css.planLink} data-testid="conversation-plan" aria-label={t('workDetails')} onClick={onPlan}><Icon name="tasks" size={16}/><span><strong>{t('plan')} · v{item.plan.revision}</strong><small>{item.plan.summary}</small></span><span>{t('workDetails')}</span><Icon name="chevron" size={14}/></button>;break
-   case 'retry':content= <div key="retry" className={css.retry}>{item.failed&&<p>{t('failure')}</p>}<Button data-testid="turn-retry" variant="outline" onClick={()=>onRetry(item.taskId)}>{t('retry')}</Button></div>;break
-   case 'artifact':content= item.artifact.development?<DevelopmentCard key={item.artifact.id} artifact={item.artifact} current={item.current} decision={item.decision} onOpen={()=>onIntent({kind:'view',reference:item.reference})} onDevelop={command=>onIntent({kind:'submit',reference:item.reference,command})}/>:<TaskResult key={item.artifact.id} artifact={item.artifact} onOpen={()=>onIntent({kind:'view',reference:item.reference})}/>;break
+   case 'retry':content= <div key="retry" className={css.retry} role="status"><p>{t('retrySummary')}</p><Button data-testid="turn-retry" variant="outline" onClick={()=>onRetry(item.taskId)}>{t('retryWholeTurn')}</Button></div>;break
+   case 'artifact':content= item.artifact.development?<DevelopmentCard key={item.artifact.id} artifact={item.artifact} current={item.current} decision={item.decision} onOpen={()=>onIntent({kind:'view',reference:item.reference})} onDevelop={command=>onIntent({kind:'submit',reference:item.reference,command})}/>:<TaskResult previousVersion={item.previousVersion} key={item.artifact.id} artifact={item.artifact} onOpen={()=>onIntent({kind:'view',reference:item.reference})}/>;break
    case 'plugin':content=renderExtension(item.view);break
    default:return null
  }

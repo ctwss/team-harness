@@ -1,11 +1,12 @@
 import {text} from '../i18n'
 import {validateAttachments,type ChatAttachment} from '../attachments'
-import {appendReference,fixedArtifactReference,referenceLabel,validReferences,type ContextReference} from '../conversation/context'
+import {appendReference,fixedArtifactReference,referenceLabel,cloneReference,validReferences,type ContextReference} from '../conversation/context'
 import {artifactText} from '../artifacts/content'
 import type {Artifact,Task,StoragePort} from '../model'
+import {validBranch,type BranchContext} from '../conversation/branch'
 
-export interface ComposerDraft {draft:string;attachments:ChatAttachment[];connectorIds?:string[];references?:ContextReference[];failed?:SubmittedDraft}
-export interface SubmittedDraft {draft:string;attachments:ChatAttachment[];connectorIds?:string[];references?:ContextReference[]}
+export interface ComposerDraft {draft:string;attachments:ChatAttachment[];connectorIds?:string[];references?:ContextReference[];branch?:BranchContext;failed?:SubmittedDraft}
+export interface SubmittedDraft {draft:string;attachments:ChatAttachment[];connectorIds?:string[];references?:ContextReference[];branch?:BranchContext}
 export function hasComposerContent(current:Pick<ComposerDraft,'draft'|'attachments'|'references'>):boolean{return !!(current.draft.trim()||current.attachments.length||current.references?.some(ref=>ref.request?.trim()))}
 export const emptyComposer=():ComposerDraft=>({draft:'',attachments:[]})
 export function composerFor(composers:Record<string,ComposerDraft>,key:string):ComposerDraft{return composers[key]??emptyComposer()}
@@ -28,10 +29,10 @@ export function addArtifactSource(current:ComposerDraft,artifact:Artifact,source
 }
 /** Consume only unchanged submitted fields; later edits belong to the next message. */
 export function consumeSubmission(current:ComposerDraft,submitted:SubmittedDraft):ComposerDraft{
- return {...current,draft:current.draft===submitted.draft?'':current.draft,attachments:current.attachments.filter(item=>!submitted.attachments.some(sent=>same(item,sent))),references:(current.references??[]).filter(item=>!(submitted.references??[]).some(sent=>same(item,sent))),failed:undefined}
+ return {...current,draft:current.draft===submitted.draft?'':current.draft,attachments:current.attachments.filter(item=>!submitted.attachments.some(sent=>same(item,sent))),references:(current.references??[]).filter(item=>!(submitted.references??[]).some(sent=>same(item,sent))),branch:same(current.branch,submitted.branch)?undefined:current.branch,failed:undefined}
 }
 export function submissionSnapshot(draft:ComposerDraft):SubmittedDraft{
- return {draft:draft.draft,attachments:draft.attachments.map(item=>({...item})),connectorIds:draft.connectorIds?.slice(),references:(draft.references??[]).map(item=>({...item,...(item.anchor?{anchor:{...item.anchor}}:{}),...(item.range?{range:{...item.range}}:{}),...(item.codeRange?{codeRange:{...item.codeRange}}:{})}))}
+ return {draft:draft.draft,attachments:draft.attachments.map(item=>({...item})),connectorIds:draft.connectorIds?.slice(),branch:draft.branch?{...draft.branch,messageIds:draft.branch.messageIds?.slice(),turns:draft.branch.turns.map(turn=>({...turn}))}:undefined,references:(draft.references??[]).map(cloneReference)}
 }
 export function restoreSubmission(current:ComposerDraft):ComposerDraft{
  const failed=current.failed
@@ -41,7 +42,8 @@ export function restoreSubmission(current:ComposerDraft):ComposerDraft{
  const references=[...(failed.references??[]).filter(item=>!(current.references??[]).some(ref=>ref.id===item.id)),...(current.references??[])]
  if(draft.length>2000||!validReferences(references))throw new Error(text('restoreDraftLimit'))
  validateAttachments(attachments)
- return {...current,draft,attachments,references,failed:undefined}
+ if(current.branch&&failed.branch&&!same(current.branch,failed.branch))throw new Error(text('restoreDraftLimit'))
+ return {...current,draft,attachments,references,branch:current.branch??failed.branch,failed:undefined}
 }
 export function readComposers(storage:StoragePort,key:string):Record<string,ComposerDraft>{
  const raw=storage.getItem(key)
@@ -51,18 +53,20 @@ export function readComposers(storage:StoragePort,key:string):Record<string,Comp
  for(const entry of Object.values(value)){
   if(!entry||typeof entry!=='object'||typeof entry.draft!=='string'||entry.draft.length>2000||entry.references!==undefined&&!validReferences(entry.references)||entry.connectorIds!==undefined&&(!Array.isArray(entry.connectorIds)||entry.connectorIds.some((id:unknown)=>typeof id!=='string')))throw new Error('Invalid composer draft')
   validateAttachments(entry.attachments)
+  if(entry.branch!==undefined&&!validBranch(entry.branch))throw new Error(text('branchUnavailable'))
+  if(entry.failed?.branch!==undefined&&!validBranch(entry.failed.branch))throw new Error(text('branchUnavailable'))
   if(entry.failed!==undefined){const failed=entry.failed;if(!failed||typeof failed.draft!=='string'||failed.draft.length>2000||failed.connectorIds!==undefined&&(!Array.isArray(failed.connectorIds)||failed.connectorIds.some((id:unknown)=>typeof id!=='string'))||failed.references!==undefined&&!validReferences(failed.references))throw new Error('Invalid submitted draft');validateAttachments(failed.attachments)}
  }
  return value as Record<string,ComposerDraft>
 }
 
 export interface ForkTurn {task:Task;response:string}
-export function forkComposer(turns:ForkTurn[]):ComposerDraft {
+export function forkComposer(turns:ForkTurn[],current:ComposerDraft=emptyComposer(),messageIds:string[]=[]):ComposerDraft {
  const latest=turns.at(-1)?.task
  if(!latest)return emptyComposer()
- const history=turns.slice(-4).map(turn=>text('historyRequest')+'\n'+turn.task.prompt+(turn.response.trim()?'\n'+text('assistantReply')+': '+turn.response.trim().slice(0,320):'')+(turn.task.references?.length?'\n'+turn.task.references.map(ref=>referenceLabel(ref)+'\n'+ref.summary).join('\n').slice(0,600):'')).join('\n\n')
- const draft=(text('forkRequest')+'\n\n'+history+'\n\n'+text('forkInstruction')).slice(0,2000)
- return {draft,attachments:(latest.attachments??[]).map(file=>({...file})),references:[],connectorIds:latest.connectors?.map(item=>item.id)??[]}
+ const branch:BranchContext={schema:1,conversationId:turns[0].task.conversationId??turns[0].task.id,taskId:latest.id,title:turns[0].task.title.slice(0,120),messageIds:messageIds.slice(),turns:turns.map(({task})=>({taskId:task.id,attempt:task.attempt}))}
+ if(!validBranch(branch))throw new Error(text('branchUnavailable'))
+ return {...current,branch,connectorIds:current.connectorIds??latest.connectors?.map(item=>item.id)??[]}
 }
 
 export function continueFromHistory(current:ComposerDraft,task:Task,targetScope?:string):ComposerDraft {

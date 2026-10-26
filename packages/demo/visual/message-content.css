@@ -1,4 +1,5 @@
 .th-message-text{min-width:0;max-width:100%;font:14px/22px var(--th-font);color:var(--text)}
+[data-message-role]{-webkit-user-select:text;user-select:text}
 .th-message-viewport{overflow:hidden;max-height:var(--message-expanded-height,none);transition:max-height 300ms cubic-bezier(.22,1,.36,1)}
 .th-message-text[data-message-long]:not([data-message-expanded=true]) .th-message-viewport{max-height:var(--message-collapsed-height);overflow:hidden;mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
 .th-message-content{font:inherit;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -18,3 +19,29 @@
 .th-resource-unavailable{color:var(--muted);font-size:inherit}
 @media(pointer:coarse){.th-message-toggle{min-height:44px}.th-inline-resource{min-height:32px}}
 @media(prefers-reduced-motion:reduce){.th-message-viewport{transition:none}}
+
+.th-conversation-tools{display:flex;justify-content:flex-end;min-height:36px;margin:0 0 12px;color:var(--secondary);font:12px/20px var(--th-font)}
+.th-conversation-tools .th-find-trigger,.th-conversation-tools .th-find-action,.th-branch-context button,.th-branch-origin button,.th-attempt-history button{min-height:36px;padding:6px 10px;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.th-conversation-tools .th-find-trigger:hover,.th-conversation-tools .th-find-action:hover,.th-branch-context button:hover{background:var(--surface2)}
+.th-conversation-tools [hidden],.th-message-quote[hidden]{display:none!important}
+.th-conversation-find{display:flex;align-items:center;gap:4px;flex:1;min-width:0;padding:4px 6px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.th-conversation-find .th-find-input{flex:1;min-width:60px;width:100%;padding:4px 6px;border:0;background:transparent;color:var(--text);font:13px/20px var(--th-font);outline-offset:2px}
+.th-find-count{flex:none;font:11px/18px var(--th-font);color:var(--muted)}
+.th-conversation-find .th-find-action{flex:none;min-width:36px;text-align:center}
+.th-message-quote{position:fixed;z-index:1500;box-sizing:border-box;min-height:44px;border:1px solid var(--border);border-radius:9px;background:var(--surface);box-shadow:0 4px 18px #0002;color:var(--text);font:13px/20px var(--th-font);padding:9px 12px;cursor:pointer}
+::highlight(team-chat-find){background:#ffdc6890;color:inherit}
+[data-search-match]{outline:2px solid #d8aa4770;outline-offset:6px;border-radius:4px}
+.th-branch-context{display:flex;flex-direction:column;gap:6px;padding:12px 14px;margin:8px 12px 12px;border:1px solid var(--border);border-radius:10px;color:var(--secondary);background:var(--surface);font:13px/21px var(--th-font);overflow-wrap:anywhere}
+.th-branch-context small{display:block;color:var(--muted);font-size:12px;line-height:20px}
+.th-branch-context strong{color:var(--text);font-weight:500}
+.th-branch-context>div{display:flex;flex-direction:column;gap:2px}
+
+.th-branch-origin{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:12px/20px var(--th-font);color:var(--muted);margin:8px 0}
+.th-attempt-history{margin:12px 0;padding:8px 12px;border:1px solid var(--border);border-radius:10px;color:var(--secondary);font:13px/22px var(--th-font)}
+.th-attempt-history summary{cursor:pointer;min-height:36px;line-height:36px}.th-attempt-history pre{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.th-attempt-history>details{border-top:1px solid var(--border);padding:4px 0}
+.th-execution-hint{display:block;margin:6px 0;color:var(--muted);font:12px/19px var(--th-font);white-space:normal}
+@media(max-width:600px){.th-conversation-tools .th-find-trigger,.th-conversation-tools .th-find-action,.th-conversation-find .th-find-action,.th-branch-context button,.th-branch-origin button,.th-attempt-history button{min-height:44px;min-width:44px}.th-conversation-tools{margin-bottom:8px}.th-find-count{max-width:72px;font-size:10px}.th-attempt-history summary{min-height:44px;line-height:24px;padding:10px 0}}
+
+.th-conversation-tools{position:sticky;top:0;z-index:20;background:var(--main)}
+
+.th-branch-context>div{flex-direction:row;flex-wrap:wrap;gap:8px}

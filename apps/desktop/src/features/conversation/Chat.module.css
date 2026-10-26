@@ -78,7 +78,7 @@
 .planLink > span:last-of-type,.extension button { font-size:12px; white-space:nowrap; }
 .extension p { font-size:12px; line-height:20px; color:var(--muted); margin:2px 0 0; }
 .extension button { display:flex; gap:4px; align-items:center; }
-.retry { margin:12px 0; color:var(--error); font-size:13px; }
+.retry{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--secondary);font-size:13px;line-height:22px}
 .thinking {
   color: var(--muted);
 }
@@ -92,7 +92,7 @@
 .assistant > .messageActions {
   margin-left: 32px;
 }
-.messageActions > span {
+.messageActions > span:not(.completion) {
   font-size: 12px;
   line-height: 18px;
   color: var(--muted);
@@ -186,8 +186,8 @@
 
 .contributionGroup{margin:8px 0 28px;border-left:2px solid var(--line);padding-left:16px}.contributionLinks{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;color:var(--secondary)}.contributionLinks strong{font-weight:500}.contributionLinks button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:32px;border:0;background:none;color:var(--secondary);text-align:left;font:inherit;padding:4px 0}.contributionGroup>details>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:8px 0}.contributionGroup>details>.turn:last-child{padding-bottom:0}
 
-.completion{display:flex;align-items:center;gap:5px;margin-right:auto;color:var(--muted);font-size:12px;line-height:18px}
-.completion>svg{color:var(--success)}
+.completion{display:inline-flex;align-items:center;gap:6px;margin-right:12px;color:var(--success);font-size:12px;line-height:20px}
+.completion>svg{color:var(--success);flex:none}
 .turnSources{margin:8px 0 0 32px;max-width:620px;color:var(--muted);font-size:12px;line-height:18px}
 .turnSources>summary{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;min-height:32px;padding:4px 8px;border-radius:7px;cursor:pointer;color:var(--secondary);outline-offset:2px;list-style:none;font:12px/20px var(--th-font)}
 .turnSources>summary:focus-visible{outline:2px solid var(--input-focus);outline-offset:-2px}
@@ -288,11 +288,11 @@
 .traceGroup[data-state=running] .traceStatusActive{animation:traceSpin 1.2s linear infinite}
 @keyframes traceSpin{to{transform:rotate(360deg)}}
 
-.actionMenu{min-width:190px!important;padding:4px!important}.actionMenu>button{display:flex;align-items:center;gap:8px;min-height:36px;width:100%;padding:6px 9px;border:0;border-radius:6px;background:transparent;color:var(--text);font:13px/20px var(--th-font);text-align:left}.actionMenu>button:hover,.actionMenu>button:focus-visible{background:var(--surface3)}.actionMenu>button[data-active=true]{color:var(--text);background:var(--surface2)}
+.actionMenu{min-width:190px!important;padding:4px!important}
 .messageActions[data-latest=true] .iconButton,.messageActions:has([aria-expanded=true]) .iconButton{opacity:1}
-.moreSuggestions>summary{width:fit-content;min-height:36px;display:flex;align-items:center;color:var(--muted);cursor:pointer;font:12px/20px var(--th-font)}
-.moreSuggestions>button{display:flex;align-items:center;gap:12px;width:100%;min-height:38px;padding:9px 0;border:0;background:transparent;color:var(--secondary);text-align:left;font:14px/20px var(--th-font)}.moreSuggestions>button>span{flex:1;min-width:0}.moreSuggestions>button:hover{color:var(--text)}
-@media(pointer:coarse){.messageActions .iconButton{opacity:1;width:44px!important;min-width:44px!important;height:44px!important}.messageTime{opacity:1}.actionMenu>button,.moreSuggestions>summary,.moreSuggestions>button,.followups>button,.turnSources>summary,.turnSources li>button{min-height:44px}.traceHeaderButton{height:auto;min-height:44px}.traceHeader{min-height:44px}}
+
+
+@media(pointer:coarse){.messageActions .iconButton{opacity:1;width:44px!important;min-width:44px!important;height:44px!important}.messageTime{opacity:1}.traceHeaderButton{height:auto;min-height:44px}.traceHeader{min-height:44px}}
 
 .historyLoad{display:block;margin:12px auto;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--secondary);font:12px/20px var(--th-font);cursor:pointer}.historyLoad:hover{background:var(--surface2)}.historyLoad:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 
@@ -301,3 +301,8 @@
 @media(prefers-reduced-motion:reduce){.traceTool{transition:none}}
 
 .iconButton:hover{background:var(--hover)!important}.iconButton:focus-visible{outline:2px solid var(--input-focus);outline-offset:1px}
+
+.followups{margin-left:0}.followups>button>svg{flex:none;color:var(--muted)}
+@media(pointer:coarse){.followups>button,.turnSources>summary,.turnSources li>button{min-height:44px}}
+
+.retry p{margin:0 0 10px}

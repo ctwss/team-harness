@@ -37,7 +37,8 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
  const forkFrom=(taskId:string,response:string)=>{
   const index=conversation.turns.findIndex(turn=>turn.task.id===taskId)
   const turns=conversation.turns.slice(0,index<0?conversation.turns.length:index+1).map(turn=>({task:turn.task,response:turn.task.id===taskId?response:turn.response}))
-  actions.forkHistory(turns)
+  const cutoff=conversation.turns[index+1]?.task.started??Infinity
+  actions.forkHistory(turns,conversation.timeline.filter(item=>item.kind==='message'&&item.created<cutoff).map(item=>item.id))
   props.notify(t('forkReady'))
   go({page:'overview'})
   requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-primary-editor=true]')?.focus())
@@ -45,7 +46,8 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
  return <div className={css.taskPage} aria-label={info?.title}>
   <span id={'turn-navigation-entry-'+conversation.key}/>
   <div className={css.taskScroll} data-chat-scroll><div className={css.conversationPage} data-testid="conversation-page">
-   {task?.pausedAt!==undefined&&<div className={css.error}>{t('waitingControl')} <Button onClick={()=>go({page:'machines',id:task?.machineId})}>{t('machineWorkspace')}</Button></div>}
+   <details className={css.demoBoundary} data-testid="demo-boundary"><summary>{t('demoLabel')}</summary><p>{t('deliveryBoundary')}</p></details>
+   {task?.pausedAt!==undefined&&<div className={css.controlWait} role="status">{t('waitingControl')} <Button onClick={()=>go({page:'machines',id:task?.machineId})}>{t('machineWorkspace')}</Button></div>}
    <ChatTranscript
     key={conversation.key}
     turns={conversation.turns}
@@ -53,10 +55,12 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
     scope={conversation.key}
     dark={data.theme==='dark'}
     notify={props.notify}
+    onQuote={addReference}
+    onBranch={id=>go({page:'task',id})}
     onReference={reference=>props.openReference(reference,task?.id)}
     onFollowup={prompt=>{try{actions.draft(appendComposerPrompt(composerFor(view.composers,conversation.key).draft,prompt),conversation.key)}catch(error){props.notify(error instanceof Error?error.message:String(error));return}requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}}
     onContinue={()=>{try{actions.draft(appendComposerPrompt(composerFor(view.composers,conversation.key).draft,t('turnContinuePrompt')),conversation.key)}catch(error){props.notify(error instanceof Error?error.message:String(error));return}requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}}
-    onTool={(taskId,itemId)=>actions.tool({taskId,itemId})}
+    onTool={(taskId,itemId)=>actions.tool({taskId,itemId,attempt:data.tasks.find(task=>task.id===taskId)?.attempt})}
     onDetails={taskId=>actions.workPanel('details',taskId)}
     onFork={forkFrom}
     onReact={(taskId,reaction)=>void props.reactTask(taskId,reaction)}

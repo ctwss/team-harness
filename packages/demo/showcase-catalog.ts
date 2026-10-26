@@ -14,7 +14,7 @@ export const showcaseCapabilities=[
  {id:'recovery',label:'capRecovery'},{id:'review',label:'capReview'},{id:'long',label:'capLong'},
 ] as const satisfies readonly {id:string;label:Word}[]
 export type ShowcaseCapability=typeof showcaseCapabilities[number]['id']
-export const SHOWCASE_CATALOG_VERSION=5
+export const SHOWCASE_CATALOG_VERSION=6
 export const showcaseCatalog=[
  {key:'knowledge-project',title:'团队知识库选型：从资料对比到试点决定',category:'research',capabilities:['conversation','sources','data','document','team','long']},
  {key:'business-review',title:'经营复盘：从原始数据到改进建议',category:'data',capabilities:['sources','data','code','document','versions','long']},

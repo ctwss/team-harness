@@ -6,6 +6,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 FULL_SUITES = (
     "chat",
+    "conversation-tools",
     "work-trace",
     "workspace-interactions",
     "assistant-ui",
@@ -65,6 +66,10 @@ FILE_SUITES = {
     "apps/desktop/src/framework/Modal.tsx": {"settings", "ui-detail", "motion"},
     "apps/mobile/components/web/TraceTransition.vue": {"work-trace", "reading", "motion"},
     **{path: {"workspace-interactions"} for path in (
+        "packages/demo/conversation/workspace-resources.ts", "packages/demo/browser/workspace-tabs.ts",
+        "apps/desktop/src/features/conversation/WorkspaceResources.tsx", "apps/mobile/components/conversation/ResourceTabs.uvue",
+        "apps/desktop/src/features/conversation/ToolHistory.tsx", "apps/mobile/components/conversation/ToolHistory.uvue",
+        "scripts/test_workspace_resources.ts",
         "packages/demo/browser/question-drafts.ts", "packages/demo/browser/file-library.ts", "packages/demo/browser/download.ts",
         "apps/desktop/src/features/conversation/question-drafts.ts", "apps/mobile/composables/useQuestionDraft.ts", "apps/mobile/composables/usePreviewLayout.ts",
         "packages/demo/conversation/question.ts", "packages/demo/mock/question.ts", "packages/demo/conversation/tool-detail.ts",
@@ -178,14 +183,22 @@ for path in (
 ):
     FILE_SUITES.setdefault(path, set()).add("ui-states")
 
+for path in ("packages/demo/browser/conversation-tools.ts", "packages/demo/conversation/branch.ts", "packages/demo/conversation/attempts.ts", "packages/demo/conversation/context.ts", "packages/demo/conversation/search.ts", "packages/demo/conversation/message-text.ts", "apps/desktop/src/ui/GlobalSearch.tsx", "apps/mobile/components/GlobalSearch.uvue"):
+    FILE_SUITES.setdefault(path,set()).add("conversation-tools")
+
 MODEL_FILES = {"packages/demo/model.ts", "packages/demo/seed.ts"}
-MODEL_SUITES = {"workspace-interactions", "message-content", "chat", "work-trace", "polish", "collaboration", "context", "content", "reading", "development", "navigation", "workspace-navigation", "showcase", "complete-project", "connectors", "refinement", "long-details"}
+# Conversation polish shares rendering and lifecycle contracts across both clients.
+for path in ("packages/demo/artifacts/presentation.ts", "apps/desktop/src/features/artifacts/TaskResult.tsx", "apps/mobile/components/artifacts/TaskResult.uvue", "apps/desktop/src/features/conversation/MessageActions.tsx", "apps/mobile/components/conversation/MessageActions.uvue", "apps/desktop/src/features/conversation/TurnContent.tsx"):
+    FILE_SUITES.setdefault(path,set()).update({"chat","work-trace","conversation-tools"})
+
+MODEL_SUITES = {"conversation-tools","workspace-interactions", "message-content", "chat", "work-trace", "polish", "collaboration", "context", "content", "reading", "development", "navigation", "workspace-navigation", "showcase", "complete-project", "connectors", "refinement", "long-details"}
 SUITE_BY_FILE = {
     "verify_message_content.py": "message-content",
     "verify_history.py": "history",
     "verify_assistant_ui.py": "assistant-ui",
     "verify_ui_states.py": "ui-states",
     "verify_chat.py": "chat",
+    "verify_conversation_tools.py": "conversation-tools",
     "verify_work_trace.py": "work-trace",
     "verify_workspace_interactions.py": "workspace-interactions",
     "verify_polish.py": "polish",

@@ -1,3 +1,6 @@
+import {conversationSearchDocuments,findConversationMatches} from '../../../../packages/demo/conversation/search'
+import {presentConversation} from '../../../../packages/demo/conversation/presentation'
+import {requestConversationLocate} from '../../../../packages/demo/browser/conversation-tools'
 import {Fragment,useEffect,useRef,useState} from 'react'
 import {Modal,Button} from '@deepseek-ai/dsh-client-ui-primitives'
 import type {UIProps} from '../framework/ui-face'
@@ -19,7 +22,7 @@ export function GlobalSearch(props:UIProps&{open:boolean;onClose:()=>void}){
  const conversations=recentConversations(conversationList(data,preserved),includeArchived)
  const artifacts=latestArtifactFamilies(visibleArtifacts(data,preserved))
  const q=query.trim().toLocaleLowerCase()
- const taskResults=conversations.filter(item=>[item.title,item.summary,item.search].join(' ').toLocaleLowerCase().includes(q)).slice(0,q?6:3).map((item):SearchResult=>({id:'task:'+item.id,kind:'task',title:item.title,summary:item.summary,icon:'tasks',archived:item.archived,run:()=>props.go({page:'task',id:item.latestId})}))
+ const taskResults=conversations.map(item=>({item,match:q?findConversationMatches(conversationSearchDocuments(presentConversation(data,item.latestId).timeline),query)[0]:undefined})).filter(({item,match})=>!!match||[item.title,item.summary,item.search].join(' ').toLocaleLowerCase().includes(q)).slice(0,q?6:3).map(({item,match}):SearchResult=>({id:'task:'+item.id,kind:'task',title:item.title,summary:match?match.document.text.slice(Math.max(0,match.start-35),match.end+80):item.summary,icon:'tasks',archived:item.archived,run:()=>{if(match)requestConversationLocate({scope:item.id,turnId:match.document.turnId,role:match.document.role,attempt:match.document.attempt,start:match.start,end:match.end});props.go({page:'task',id:item.latestId})}}))
  const artifactResults=artifacts.filter(({artifact:item})=>[item.title,item.content].join(' ').toLocaleLowerCase().includes(q)).slice(0,6).map(({artifact:item,versions}):SearchResult=>({id:'artifact:'+item.id,kind:'artifact',title:item.title,summary:'v'+item.version+' · '+versions.length+' '+props.t('versions')+' · '+props.t(item.kind==='website'?'website':'document'),icon:'artifacts',run:()=>{props.go({page:'task',id:item.taskId});requestAnimationFrame(()=>props.actions.selected(item.id,item.taskId))}}))
  const botResults=data.bots.filter(bot=>[bot.name,bot.role,bot.provider,bot.responsibility].join(' ').toLocaleLowerCase().includes(q)).slice(0,4).map((bot):SearchResult=>({id:'bot:'+bot.id,kind:'bot',title:bot.name,summary:bot.role+' · '+bot.provider,icon:'team',run:()=>props.go({page:'team',id:bot.id})}))
  const machineResults=data.machines.filter(machine=>[machine.name,machine.host,machine.path,machine.system].join(' ').toLocaleLowerCase().includes(q)).slice(0,4).map((machine):SearchResult=>({id:'machine:'+machine.id,kind:'machine',title:machine.name,summary:machine.host+' · '+machine.path,icon:'machines',run:()=>props.go({page:'machines',id:machine.id})}))

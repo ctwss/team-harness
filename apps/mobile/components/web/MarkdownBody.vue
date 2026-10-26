@@ -5,10 +5,10 @@ import {markdownDocument} from '../../../../packages/demo/markdown'
 import {markdownChunks} from '../../../../packages/demo/conversation/markdown-stream'
 import type {MarkdownResources,MarkdownResource} from '../../../../packages/demo/conversation/markdown-resources'
 import MarkdownNodes from './MarkdownNodes.vue'
-const props=withDefaults(defineProps<{source:string;variant?:'document'|'chat';streaming?:boolean;resources?:MarkdownResources}>(),{variant:'document'}),emit=defineEmits<{notice:[value:string];resource:[value:MarkdownResource]}>()
+const props=withDefaults(defineProps<{source:string;variant?:'document'|'chat';streaming?:boolean;incomplete?:boolean;resources?:MarkdownResources}>(),{variant:'document'}),emit=defineEmits<{notice:[value:string];resource:[value:MarkdownResource]}>()
 const cache=new Map<string,{source:string;nodes:ReturnType<typeof markdownDocument>}>()
 const chunks=computed(()=>{
- const blocks=props.variant==='chat'?markdownChunks(props.source,props.streaming):[{id:'document',source:props.source}]
+ const blocks=props.variant==='chat'?markdownChunks(props.source,props.streaming||props.incomplete):[{id:'document',source:props.source}]
  const result=blocks.map(block=>{const previous=cache.get(block.id),entry=previous&&previous.source===block.source?previous:{source:block.source,nodes:markdownDocument(block.source,true)};cache.set(block.id,entry);return {id:block.id,nodes:entry.nodes}})
  for(const id of cache.keys())if(!blocks.some(block=>block.id===id))cache.delete(id)
  return result

@@ -136,7 +136,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
         # The independent failure state exposes retry; stopped tasks continue via draft.
         evaluate("(()=>{const data="+store+";data.tasks[0].status='failed';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');wait("!!document.querySelector('[data-testid=turn-retry]')")
-        click('重试');wait(f"{store}.tasks[0].status==='succeeded'")
+        click('重新执行本轮');wait(f"{store}.tasks[0].status==='succeeded'")
         wait("!!document.querySelector('[data-testid=task-result]')")
         click('成果操作')
         command('find','role','menuitem' if client=='desktop' else 'button','click','--name','复制成果内容','--exact')
@@ -149,12 +149,15 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
         turn='[data-turn-id="'+first+'"]'
         composer=':is([data-testid=task-composer-editor],.task-composer) [data-primary-editor=true]'
         wait("!!document.querySelector('"+turn+" [data-testid=turn-activity]')")
-        assert evaluate("!document.querySelector('"+turn+" [data-testid=turn-completion]')"),'execution summary owns completion; no duplicate footer badge'
-        assert evaluate("document.querySelector('"+turn+" [data-testid=progress-toggle]').textContent.includes('执行详情')")
+        wait("document.querySelector('"+turn+" [data-testid=turn-completion]')?.textContent.includes('任务已完成')")
+        assert evaluate("document.querySelector('"+turn+" [data-testid=ai-answer]').getAttribute('data-display-settled')==='true'")
+        assert evaluate("document.querySelector('"+turn+" [data-testid=progress-toggle]').textContent.includes('工作了')")
         assert evaluate("!document.querySelector('"+turn+" [data-testid=turn-followups]')"), 'no supplied suggestions means no fixed fallback'
         evaluate("(()=>{const data="+store+";data.tasks[0].suggestion={schema:1,id:'chat-followups',commands:[{content:'补充验收条件'},{content:'整理交付清单'},{content:'检查风险与依赖'}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');wait("!!document.querySelector('"+turn+" [data-testid=turn-followups]')")
         assert evaluate("document.querySelectorAll('"+turn+" [data-testid=turn-followups] :is(button,[role=button])').length===3")
+        assert evaluate("!document.querySelector('"+turn+" [data-testid=turn-followups] details')"),'three follow-ups are directly available'
+        assert evaluate("[...document.querySelectorAll('"+turn+" [data-testid=turn-followups] :is(button,[role=button])')].every(button=>button.querySelectorAll('svg,.team-svg-icon').length===2)")
         assert evaluate("document.querySelector('"+turn+" [data-testid=turn-followups]').getAttribute('role')==='group'")
         suggestion=evaluate("document.querySelector('"+turn+" [data-testid=turn-followups] :is(button,[role=button])').getAttribute('data-followup-prompt')")
         command('fill',composer,'保留的草稿')
@@ -168,7 +171,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
         command('fill',composer,'')
         command('click','[data-preview-open]')
         wait("!!document.querySelector('aside[data-open=true],.mobile-preview')")
-        assert evaluate("document.querySelectorAll('aside[data-open=true] [role=tablist],.mobile-preview [role=tablist]').length===0")
+        assert evaluate("document.querySelectorAll('[data-testid=resource-tabs] [role=tablist]').length===1"),'resource tabs remain available alongside document reading modes'
         assert evaluate("document.querySelector('aside[data-open=true],.mobile-preview').textContent.includes('生成需求文档')")
         command('click','aside header [aria-label=关闭]' if client=='desktop' else '.mobile-preview .preview-head [aria-label=关闭]')
         command('fill','[data-primary-editor=true]','解释一下刚才的文档？');command('press','Enter')
@@ -207,6 +210,15 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     assert evaluate(store+".tasks[0].chatOnly===true")
     desktop('task/'+chat_id)
     wait("!!document.querySelector('[aria-label=更多消息操作]')")
+    command('click','[data-turn-id][data-latest=true] [aria-label=更多消息操作]')
+    wait("!!document.querySelector('[role=menu]')")
+    wait("[...document.querySelectorAll('[role=menu] [role=menuitem]')].every(row=>Math.abs(row.getBoundingClientRect().height-row.offsetHeight)<0.01)")
+    assert evaluate("[...document.querySelectorAll('[role=menu] [role=menuitem]')].every(row=>row.querySelector('svg')&&getComputedStyle(row).display==='flex'&&getComputedStyle(row).textAlign==='left'&&row.offsetHeight>=34)"),'message menu has aligned icon rows'
+    command('press','End')
+    assert evaluate("document.activeElement===document.querySelector('[role=menu] [role=menuitem]:last-child')")
+    screenshot('chat-ui/desktop-message-menu.png')
+    command('press','Escape')
+    wait("!document.querySelector('[role=menu]') && document.activeElement?.getAttribute('aria-label')==='更多消息操作'")
     message_tool(command,evaluate,wait,'有帮助');wait(store+".tasks.find(task=>task.id==='"+chat_id+"').reaction==='up'")
     message_tool(command,evaluate,wait,'有帮助');wait(store+".tasks.find(task=>task.id==='"+chat_id+"').reaction===undefined")
     chat_tasks=evaluate(f"{store}.tasks.length")
@@ -220,6 +232,12 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     command('fill','[data-primary-editor=true]','现在几点？');command('press','Enter');wait(f"{store}.tasks[0].status==='succeeded'")
     wait("!!document.querySelector('[aria-label=更多消息操作]')")
     mobile_chat=evaluate(f"{store}.tasks[0].id")
+    command('click','[data-turn-id][data-latest=true] [aria-label=更多消息操作]')
+    wait("!!document.querySelector('.ms-sheet[role=dialog]')")
+    assert evaluate("[...document.querySelectorAll('.ms-option')].every(row=>row.querySelector('.team-svg-icon')&&row.getBoundingClientRect().height>=44)"),'mobile message menu preserves icons and touch targets'
+    screenshot('chat-ui/mobile-message-menu.png')
+    command('press','Escape')
+    wait("!document.querySelector('.ms-sheet[role=dialog]')")
     message_tool(command,evaluate,wait,'有帮助');wait(store+".tasks.find(task=>task.id==='"+mobile_chat+"').reaction==='up'")
     mobile_tasks=evaluate(f"{store}.tasks.length")
     message_tool(command,evaluate,wait,'开始 Agent 执行')
@@ -317,8 +335,8 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     message_tool(command,evaluate,wait,'在新任务中继续')
     wait("location.hash==='#/overview' && !!document.querySelector('[data-primary-editor=true]')")
     assert evaluate(f"{store}.tasks.length==="+str(original_tasks)),'fork draft must not mutate the original task'
-    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('从以下对话继续') && document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('助手回复')")
-    assert evaluate("!!document.querySelector('[data-testid=task-composer][class*=homeLong]')")
+    assert evaluate("!!document.querySelector('[data-testid=branch-context]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource===''")
+    assert evaluate("document.querySelector('[data-testid=branch-context]').textContent.includes('共 1 轮')")
     screenshot('chat-ui/desktop-fork.png')
     command('set','viewport','390','844');reset_desktop(desktop, click, wait);mobile('task','?id=task-demo')
     wait("!!document.querySelector('[aria-label=更多消息操作]')")
@@ -326,7 +344,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     message_tool(command,evaluate,wait,'在新任务中继续')
     wait("location.hash.includes('/pages/index/index') && !!document.querySelector('[data-primary-editor=true]')")
     assert evaluate(f"{store}.tasks.length==="+str(mobile_tasks))
-    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('助手回复')")
+    assert evaluate("!!document.querySelector('[data-testid=branch-context]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource===''")
     screenshot('chat-ui/mobile-fork.png')
     command('set','viewport','1440','900');reset_desktop(desktop, click, wait);desktop('task/example-project-32')
     wait("!!document.querySelector('[aria-label=任务操作]')")

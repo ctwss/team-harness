@@ -1,11 +1,12 @@
+import {requestConversationLocate} from '../../../packages/demo/browser/conversation-tools'
 import type {DocumentRange} from '../../../packages/demo/artifacts/content'
-import type {ContextReference} from '../../../packages/demo/conversation/context'
+import {resolveReferences,type ContextReference} from '../../../packages/demo/conversation/context'
 import {text} from '../../../packages/demo/i18n'
 import {developmentViewState,revealDevelopment,type DevelopmentViewState} from '../../../packages/demo/artifacts/view-state'
 import {computed,nextTick,onUnmounted,ref,watch,type Ref} from 'vue'
 import type {Snapshot,Task,DemoModel} from '../../../packages/demo/model'
 import {developmentArtifact,type DevelopmentAction} from '../../../packages/demo/development'
-import {conversationKey} from '../../../packages/demo/conversation/queries'
+import {conversationKey,conversationTasks} from '../../../packages/demo/conversation/queries'
 import {trapDialog} from '../../../packages/demo/web-ui'
 interface Options {
  data:Ref<Snapshot>;scope:Ref<string|undefined>;task:Ref<Task|undefined>;dialogId:Ref<string>;model:()=>DemoModel
@@ -37,7 +38,7 @@ export function useArtifactPreview({data,scope,task,dialogId,model,run,navigate,
   else if(!value){const focus=afterClose;afterClose=undefined;if(focus)focus();else if(trigger?.isConnected)trigger.focus({preventScroll:true});trigger=null}
  })
  onUnmounted(()=>{afterClose=undefined;release?.()})
- function openReference(reference:ContextReference,remember=false){const a=data.value.artifacts.find(item=>item.id===reference.artifactId&&item.version===reference.version);if(!a){model().notify(text('referenceUnavailable'));return}if(remember&&artifact.value&&artifact.value.id!==a.id)trail.value.push({id:artifact.value.id});else if(!remember)trail.value=[];documentSource.value=(reference.range??reference.codeRange)?{artifactId:a.id,range:(reference.range??reference.codeRange)!,request:(documentSource.value?.request??0)+1}:undefined;if(a.development&&reference.codeRange)views.value[a.id]={...(views.value[a.id]??developmentViewState(a.development)),mode:'code'};if(a.development&&reference.anchor)views.value[a.id]=revealDevelopment(views.value[a.id]??developmentViewState(a.development),reference.anchor);selectedId.value=a.id}
+ function openReference(reference:ContextReference,remember=false){if(reference.kind==='message'){try{resolveReferences(data.value,reference.conversationId,[reference])}catch{model().notify(text('referenceUnavailable'));return}close();requestConversationLocate({scope:reference.conversationId,turnId:reference.taskId,role:reference.role,attempt:reference.version,start:reference.range.start,end:reference.range.end});if(!scope.value||!conversationTasks(data.value,scope.value).some(task=>task.id===reference.taskId))navigate(reference.taskId);return}const a=data.value.artifacts.find(item=>item.id===reference.artifactId&&item.version===reference.version);if(!a){model().notify(text('referenceUnavailable'));return}if(remember&&artifact.value&&artifact.value.id!==a.id)trail.value.push({id:artifact.value.id});else if(!remember)trail.value=[];documentSource.value=(reference.range??reference.codeRange)?{artifactId:a.id,range:(reference.range??reference.codeRange)!,request:(documentSource.value?.request??0)+1}:undefined;if(a.development&&reference.codeRange)views.value[a.id]={...(views.value[a.id]??developmentViewState(a.development)),mode:'code'};if(a.development&&reference.anchor)views.value[a.id]=revealDevelopment(views.value[a.id]??developmentViewState(a.development),reference.anchor);selectedId.value=a.id}
  function previousResource(){const previous=trail.value.pop();if(previous){documentSource.value=undefined;selectedId.value=previous.id}}
  function close(focus?:()=>void){trail.value=[];afterClose=focus;selectedId.value=''}
  async function develop(action:DevelopmentAction):Promise<boolean>{

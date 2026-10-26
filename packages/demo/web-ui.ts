@@ -51,14 +51,14 @@ export async function copyBrowserText(value:string):Promise<boolean>{
 }
 
 export interface ChatNavigationState {activeId:string;overflow:boolean;top:number;right:number;width:number;height:number}
-interface ReadingPosition {following:boolean;reading?:{id:string;offset:number}}
+export interface ReadingPosition {following:boolean;reading?:{id:string;offset:number}}
 const readingPositions=new Map<string,ReadingPosition>()
 export function chatReadingAnchor(scope:string){const saved=readingPositions.get(scope);return saved?.following?undefined:saved?.reading?.id}
 export function clearChatReadingPositions(){readingPositions.clear();clearDisclosures()}
 /** One owner for tail following, explicit navigation and semantic reading anchors. */
 export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean)=>void,onNavigation?:(value:ChatNavigationState)=>void,history?:ChatHistoryWindow){
  const viewport=scrollingAncestor(root)
- const noop={load:(_direction:'earlier'|'later')=>{},jump:()=>{},navigateToTurn:(_id:string)=>{},refresh:()=>{},dispose:()=>{}}
+ const noop={load:(_direction:'earlier'|'later')=>{},jump:()=>{},navigateToTurn:(_id:string,_focus=false,_signal?:AbortSignal)=>{},bookmark:():ReadingPosition=>({following:true}),restore:async(_position:ReadingPosition)=>{},revealElement:(_element:HTMLElement,_range?:Range)=>{},refresh:()=>{},dispose:()=>{}}
  if(!viewport)return noop
  const scrollport=viewport
  const layoutLocks=new Set<symbol>()
@@ -76,7 +76,7 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)')?.matches===true
  const pause=()=>{if(following){following=false;onFollowing(false)}}
  const distance=()=>root.getBoundingClientRect().bottom-scrollport.getBoundingClientRect().bottom
- const inset=()=>16+(root.querySelector<HTMLElement>('[data-chat-sticky]')?.offsetHeight??0)
+ const inset=()=>16+Array.from(root.querySelectorAll<HTMLElement>('[data-chat-sticky]')).reduce((height,node)=>height+node.offsetHeight,0)
  const sample=()=>{
   frame=0;if(disposed||pendingWindows)return
   const top=scrollport.scrollTop,rect=scrollport.getBoundingClientRect()
@@ -107,12 +107,12 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
   sample()
  }
  const refresh=()=>{if(!layoutFrame)layoutFrame=requestAnimationFrame(measure)}
- const navigateToTurn=async(id:string,focus=false)=>{
-  if(disposed)return
+ const navigateToTurn=async(id:string,focus=false,signal?:AbortSignal)=>{
+  if(disposed||signal?.aborted)return
   const request=++intent;pause();navigating=true
   if(history&&!history.entries().some(entry=>entry.turnIds.includes(id))){navigating=false;return}
   if(history&&!history.entries().slice(history.range().start,history.range().end).some(entry=>entry.turnIds.includes(id)))await changeWindow(historyForTurn(history.entries(),id))
-  if(disposed||request!==intent)return
+  if(disposed||request!==intent||signal?.aborted){if(request===intent)navigating=false;return}
   const target=Array.from(root.querySelectorAll<HTMLElement>('[data-turn-id]')).find(node=>node.dataset.turnId===id);if(!target){navigating=false;return}
   pause();navigating=true
   for(let parent=target.parentElement;parent&&parent!==root;parent=parent.parentElement)if(parent instanceof HTMLDetailsElement&&parent.hasAttribute('data-chat-group')&&!parent.open){parent.open=true}
@@ -148,7 +148,10 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
  root.addEventListener('click',disclose,true)
  scrollport.addEventListener('wheel',wheel,{passive:true});scrollport.addEventListener('touchstart',touchstart,{passive:true});scrollport.addEventListener('touchmove',touchmove,{passive:true});scrollport.addEventListener('keydown',keydown);scrollport.addEventListener('pointerdown',pointerdown);scrollport.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',refresh)
  refresh()
- return {load,jump,navigateToTurn,refresh,dispose:()=>{const scope=root.dataset.readingScope;if(scope){readingPositions.delete(scope);readingPositions.set(scope,{following,reading});if(readingPositions.size>100)readingPositions.delete(readingPositions.keys().next().value!)}disposed=true;intent++;releaseMotion();releaseProcessMotion();releaseLayoutOwner();if(navigating)scrollport.scrollTo({top:scrollport.scrollTop,behavior:'instant'});cancelAnimationFrame(frame);cancelAnimationFrame(layoutFrame);observer.disconnect();root.removeEventListener('team-chat-reveal',reveal);root.removeEventListener('click',disclose,true);scrollport.removeEventListener('wheel',wheel);scrollport.removeEventListener('touchstart',touchstart);scrollport.removeEventListener('touchmove',touchmove);scrollport.removeEventListener('keydown',keydown);scrollport.removeEventListener('pointerdown',pointerdown);scrollport.removeEventListener('scroll',scroll);window.removeEventListener('resize',refresh)}}
+ const bookmark=():ReadingPosition=>({following,reading:reading?{...reading}:undefined})
+ const restore=async(position:ReadingPosition)=>{if(position.following){await jump();return}if(!position.reading)return;await navigateToTurn(position.reading.id);if(disposed)return;reading={...position.reading};navigating=false;measure()}
+ const revealElement=(element:HTMLElement,range?:Range)=>{pause();navigating=false;const target=element.closest<HTMLElement>('[data-turn-id]');if(!target)return;const bounds=range?.getBoundingClientRect(),top=bounds&&bounds.height>0?bounds.top:element.getBoundingClientRect().top,offset=inset();reading={id:target.dataset.turnId!,offset:target.getBoundingClientRect().top-top+offset};scrollport.scrollTo({top:Math.max(0,scrollport.scrollTop+top-scrollport.getBoundingClientRect().top-offset),behavior:'instant'});schedule()}
+ return {load,jump,navigateToTurn,bookmark,restore,revealElement,refresh,dispose:()=>{const scope=root.dataset.readingScope;if(scope){readingPositions.delete(scope);readingPositions.set(scope,{following,reading});if(readingPositions.size>100)readingPositions.delete(readingPositions.keys().next().value!)}disposed=true;intent++;releaseMotion();releaseProcessMotion();releaseLayoutOwner();if(navigating)scrollport.scrollTo({top:scrollport.scrollTop,behavior:'instant'});cancelAnimationFrame(frame);cancelAnimationFrame(layoutFrame);observer.disconnect();root.removeEventListener('team-chat-reveal',reveal);root.removeEventListener('click',disclose,true);scrollport.removeEventListener('wheel',wheel);scrollport.removeEventListener('touchstart',touchstart);scrollport.removeEventListener('touchmove',touchmove);scrollport.removeEventListener('keydown',keydown);scrollport.removeEventListener('pointerdown',pointerdown);scrollport.removeEventListener('scroll',scroll);window.removeEventListener('resize',refresh)}}
 }
 
 /** uni-app Web buttons need native keyboard activation on their role host. */

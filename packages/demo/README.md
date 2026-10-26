@@ -52,17 +52,27 @@ conversationKey 将同一任务父链映射到稳定的草稿作用域，未开�
 
 Task.question 是 schema 1 的可选记录，包含稳定问题身份、单选或多选选项、可选自由文本及已提交答案。当前 mock 仅在请求明确包含“先确认”“先询问”或“让我选择”时生成提问；包含“多选”或“自由回答”可体验对应样例。等待回答时调度器不推进、不生成成果，刷新保留等待；answerQuestion 校验选项和最长 1000 字的文本，相同回答重放不重复恢复，不同回答、旧身份及已停止问题被拒绝。提交后记录 executionStartedAt 恢复执行，不改变原始消息时间；机器接管与问题等待独立，停止终止提问，重试创建新身份。
 
-conversation/tool-detail.ts 只在当前会话与当前尝试的实际 workTrace 中解析工具记录，详情显示单条工具的状态、本轮关联材料与成果；不存在的输出不会生成模拟终端日志。conversationResources 聚合会话上传材料与成果版本家族，客户端复用原附件阅读器和固定版本引用，搜索与分类只改变视图。conversationActionOptions 拥有顶栏和侧栏共用的动作定义，操作限定目标会话，不改变当前草稿。已完成协作贡献默认收拢；待选择、待审核、运行或失败贡献仍默认可见，技术记录按需展开。
+conversation/tool-detail.ts 只在当前会话的实际 workTrace 中按 taskId、attempt 与 itemId 解析工具记录（含已保存的历史尝试），详情显示单条工具的状态、本轮关联材料与成果；不存在的输出不会生成模拟终端日志。conversationResources 聚合会话上传材料与成果版本家族，客户端复用原附件阅读器和固定版本引用，搜索与分类只改变视图。conversationActionOptions 拥有顶栏和侧栏共用的动作定义，操作限定目标会话，不改变当前草稿。已完成协作贡献默认收拢；待选择、待审核、运行或失败贡献仍默认可见，技术记录按需展开。
+
+资源页签由 conversation/workspace-resources.ts 提供固定身份与开关顺序；客户端只保存打开的阅读器历史，现有 preview/context 选择仍是唯一当前视图。相同成果版本复用页签，不同版本独立；工具页签在当前会话内复用，通过上一条、下一条和返回最新记录查看已保存步骤。followLatest 只跟随新的可见记录，不恢复或重新运行任务；刷新恢复沿用原有视图规则，不持久化打开页签。工具滚动位置按任务、尝试与步骤隔离，成果按固定版本隔离。
+
+ToolOutput.browser 可带 query、url 和至多 50 条保存的搜索结果，链接只接受无凭据的 http/https URL；file 写入记录可带 before，通过修改前/后阅读实际保存内容。缺少记录时不推造网页、搜索内容或文件差异。双端复用同一记录导航、资源身份与 Web 键盘处理，移动原生端未验证。
 
 ## 固定引用与发送
 
-conversation/context.ts 拥有 ContextReference、view/reference/submit 意图和来源校验。引用携带 schema、会话、来源轮次及内容 ID、成果 ID、固定版本、有界摘要和可选页面元素锚点；单条摘要最多 600 字、一次最多 8 项。不保存组件、任意 props 或执行函数。提交时重新验证对象存在、实际产出轮次、版本、锚点和会话归属；插件建议引用实际成果内容，不将自由插件 ID 视为已存在的来源；失效或只读目标修改失败，不改投最新版本。Task、Message、Artifact 的 references 为可选字段，旧数据保持可读；分享冻结已发送引用及其摘要，不复制整个来源资源。独立分享缺少原对话时只读展示摘要，不能执行引用动作。
+conversation/context.ts 拥有 ContextReference、view/reference/submit 意图和来源校验。引用携带 schema、会话、来源轮次及内容 ID、固定版本与有界摘要。成果引用继续携带成果 ID 与可选页面元素锚点（旧数据缺省 kind 仍表示成果）；kind=message 保存 user/assistant、attempt 与规范纯文本的 UTF-16 范围。消息摘要必须与该尝试原文精确一致，运行中的助手回答不可冻结；单条摘要最多 600 字、一次最多 8 项。不保存组件、任意 props 或执行函数。提交时重新验证对象存在、实际产出轮次、版本、锚点和会话归属；插件建议引用实际成果内容，不将自由插件 ID 视为已存在的来源；失效或只读目标修改失败，不改投最新版本。Task、Message、Artifact 的 references 为可选字段，旧数据保持可读；分享冻结已发送引用及其摘要，不复制整个来源资源。独立分享缺少原对话时只读展示摘要，不能执行引用动作。
 
 引用可选 request 保存最多 1000 字的逐处修改要求；它复用原引用数组，不建立第二套提交队列。主输入区可编辑、移除并发送这些要求，正文可以为空；发送前编译为可重建的提示，总长度仍受 2000 字限制。一次修改针对同一固定成果的多处元素，不能混合修改多个成果或将过期引用自动迁移到最新版。已保存批注由用户主动加入输入区；加入并不等于提交或处理完批注。
 
 当前 mock 用确定性规则区分引用问答和修改：带引用的解释、讨论只生成回复；明确修改绑定一个成果，支持开发元素修改并创建 previousArtifactId 版本链。历史成果可查看和讨论，过期或已通过版本的修改被拒绝。没有真实模型意图识别或跨服务并发保证。
 
-添加内容来源只从现有 conversationList/recentConversations 与 visibleArtifacts 投影选择；任务来源复用 continueFromHistory；同会话成果生成 fixedArtifactReference，其他会话成果由 addArtifactSource 导入带标题和版本的 Markdown 摘要附件，最多 4000 字，沿用上传附件的数量、大小及持久化边界，不改写来源成果。跨会话历史中的引用转成可读文字，不携带旧作用域操作。browser/chat-editor.ts 拥有双端 Web 共用的 Tiptap/ProseMirror 编辑器，使用 Markdown 扩展统一解析和序列化，事务过滤校验 2000 字上限；React/Vue 包装只负责生命周期、焦点和事件。格式工具条随真实非空选区浮动出现，快捷键直接操作结构化选区；定位跟随滚动与可视窗口，卸载释放 DOM、监听和待处理帧，手机按钮保持 44px。链接在原生模态对话框中编辑；原生输入法组合期间不提交。普通批注与逐处修改要求仍为纯文本字段。composer-suggestion.ts 通过 ProseMirror 事务映射记录建议插入范围，再次选择同一建议只选中其原插入位置，命中范围的编辑使该身份失效。browser/composers.ts 拥有草稿快照、引用加入、条件消费、失败恢复、新任务分支草稿和读取校验；forkComposer 取最近四轮的用户输入与助手回复摘要，保留末轮附件和连接器选择；引用名称与摘要进入历史文字，不把原会话的固定引用绑定到新会话。提交成功仅移除仍与提交一致的文字、附件、引用；后续新编辑保留。失败快照与新草稿并存，恢复合并时超出输入或附件上限会报错并保留两份内容。双端沿各自原 UI owner 保存会话草稿，分别持久化到 team-harness.composers.desktop.v1 和 team-harness.composers.mobile.v1；这些键只存文本、附件元数据/有界摘录、连接器 ID 与引用，不存原始文件或预览展开状态。存储失败提示用户保留输入，重置清除草稿。artifacts/view-state.ts 只定义按固定成果保存的页面、模式、设备、选区和按元素隔离的未提交批注等轻量状态；切换选区保留各自草稿，异步保存仅消费对应元素且内容仍相同的草稿。显式查看来源切回实际页面，由 browser/artifact-focus.ts 在挂载后滚动并短暂高亮原元素；调用端在来源或组件变化时释放定位资源。当前只在客户端内存恢复，不持久化活页面或 iframe。
+添加内容来源只从现有 conversationList/recentConversations 与 visibleArtifacts 投影选择；任务来源复用 continueFromHistory；同会话成果生成 fixedArtifactReference，其他会话成果由 addArtifactSource 导入带标题和版本的 Markdown 摘要附件，最多 4000 字，沿用上传附件的数量、大小及持久化边界，不改写来源成果。跨会话历史中的引用转成可读文字，不携带旧作用域操作。browser/chat-editor.ts 拥有双端 Web 共用的 Tiptap/ProseMirror 编辑器，使用 Markdown 扩展统一解析和序列化，事务过滤校验 2000 字上限；React/Vue 包装只负责生命周期、焦点和事件。格式工具条随真实非空选区浮动出现，快捷键直接操作结构化选区；定位跟随滚动与可视窗口，卸载释放 DOM、监听和待处理帧，手机按钮保持 44px。链接在原生模态对话框中编辑；原生输入法组合期间不提交。普通批注与逐处修改要求仍为纯文本字段。composer-suggestion.ts 通过 ProseMirror 事务映射记录建议插入范围，再次选择同一建议只选中其原插入位置，命中范围的编辑使该身份失效。browser/composers.ts 拥有草稿快照、引用加入、条件消费、失败恢复、新任务分支草稿和读取校验；forkComposer 将截至选中轮次的全部 Task/attempt 与人工消息身份保存为独立 BranchContext，原轮次记录拥有完整回答、附件和固定成果；不截断历史、不占用 2000 字的新指令预算、不覆盖已有新任务草稿。conversation/branch.ts 在提交时核对顺序、作用域、来源存在及终态，断链明确失败；仅新任务允许 branch，发送成功后按快照条件消费，失败保留。当前 mock 回答可回读继承目标；真实原生 Session fork 仍待 Backend 接入。提交成功仅移除仍与提交一致的文字、附件、引用；后续新编辑保留。失败快照与新草稿并存，恢复合并时超出输入或附件上限会报错并保留两份内容。手机缓存页面重新激活时从所属草稿 owner 回读，避免在其他页面发起分支后显示旧输入。双端沿各自原 UI owner 保存会话草稿，分别持久化到 team-harness.composers.desktop.v1 和 team-harness.composers.mobile.v1；这些键只存文本、附件元数据/有界摘录、连接器 ID、引用与分支身份，不存原始文件或预览展开状态。存储失败提示用户保留输入，重置清除草稿。artifacts/view-state.ts 只定义按固定成果保存的页面、模式、设备、选区和按元素隔离的未提交批注等轻量状态；切换选区保留各自草稿，异步保存仅消费对应元素且内容仍相同的草稿。显式查看来源切回实际页面，由 browser/artifact-focus.ts 在挂载后滚动并短暂高亮原元素；调用端在来源或组件变化时释放定位资源。当前只在客户端内存恢复，不持久化活页面或 iframe。
+
+conversation/search.ts 对全部已保存的用户/助手正文、人工留言及历史尝试建立规范纯文本匹配，返回原始 UTF-16 范围；不搜索工具输出或隐藏推理。browser/conversation-tools.ts 由双端挂载到专属 DOM 容器，拥有查找、上一/下一处、精确高亮与消息选段入口；范围限于当前已加载快照，历史窗口由现有 followChatTranscript 按需挂载。滚动、阅读书签和退出查找后的恢复仍只有 web-ui.ts 一个 owner；命中按实际文本范围滚入可见区域，查询变更、清空、无匹配、退出或卸载会取消待处理定位，避免旧异步结果覆盖当前查找。全局搜索和来源跳转携带准确的消息/attempt/范围，缺失来源明确提示。选段最多 600 字，只在同一正文内定位；重复或格式内容无法无歧义映射时不创建引用。消息正文显式启用文字选择，覆盖移动 Web 的全局禁选；引用按钮挂到所属主题容器，避免手机深色主题失去颜色变量。监听、悬浮按钮和高亮在卸载时释放；缓存页或同作用域消息链更新后重放待定位请求，只有成功定位到可见目标后才消费；会话目录从自身样式消费查找栏高度，避免移动 scoped 样式覆盖偏移。
+
+conversation/attempts.ts 在重试前冻结旧 attempt 的状态、事件、完整回答块、公开过程及成果 ID，新尝试保持原轮次身份并独立结算。旧存储不带 attemptHistory 时按空历史读取；新历史经过相同的回答/过程/事件校验，关联成果必须由该轮次产出。双端显示可展开历史，明确“重新执行本轮”，不声明断点恢复；草稿保留。队列动作明确为“停止当前执行并发送”，不表示向当前执行注入指令。长交付的 completion 投影链接实际成果与 previousArtifactId 版本变化，标明静态演示验证边界；普通问答保持轻量，建议仍由真实保存的 suggestion.commands 提供。目录版本 6 仅替换完整项目最后一轮逐项完全匹配的旧默认建议，保留用户修改及其他历史内容。
+
+scripts/test_conversation_tools.ts 与 conversation-tools 浏览器专项覆盖完整分支身份、历史尝试、消息引用、字面匹配及双端实际入口；不会调用真实 Agent、外部 fork/steer/resume 服务。
 
 scripts/test_context.ts 覆盖引用校验、固定版本修改、重复请求、旧版与跨会话拒绝、读取和分享、内容顺序、草稿条件消费及失败合并；scripts/verify_context.py 通过现有浏览器入口验证双端实际操作。模型运行时不导入 browser/composers 或展示投影。
 
@@ -86,7 +96,7 @@ Task.output 与 Artifact.kind 为可选的 document/website 标记，reviewRequi
 
 ## 工作空间导航投影
 
-`workspace-navigation.ts` 拥有完整页面集合、主导航、自定义栏目归属和只读会话列表投影。会话按根轮次聚合，最近分支作为默认入口，旧轮次引用保持有效；搜索投影包含标题与输入文本，不进入持久化快照。当前空间为单空间展示，不新增项目实体；schema 1 的可选协作字段采用追加读取兼容。
+`workspace-navigation.ts` 拥有完整页面集合、主导航、自定义栏目归属和只读会话列表投影。会话按根轮次聚合，最近分支作为默认入口，旧轮次引用保持有效；搜索投影包含会话标题及已保存消息的纯文本命中，不进入持久化快照。当前空间为单空间展示，不新增项目实体；schema 1 的可选协作字段采用追加读取兼容。
 
 ## 外部连接器
 
@@ -157,7 +167,7 @@ settings.ts 统一双端设置的栏目分组、图标、能力入口和可检�
 
 `settings.ts` 拥有有限设置视图、父级关系和搜索目标；端内宿主只协调弹窗、焦点与能力会话缓存。`artifacts/workspace.ts` 统一固定成果的内容类型、阅读/比较/审核模式、版本导航及允许操作；执行仍由现有命令验证，未知或不可用操作不会触发审核。两端的审核面板在模式切换时保持挂载，未提交草稿由既有 owner 保留。
 
-conversation/markdown-resources.ts 定义正文内部地址：attachment: 加编码文件 ID，以及 artifact: 加编码成果 ID 与 ?version=N。解析只匹配调用方提供的当前消息附件和固定版本引用；缺失、无效或版本不符时显示文字，不查全局最新版本。mock/replies.ts 在附件摘要和问答引用中输出这些地址。markdown.ts 默认保留有限用户 Markdown，AI/文档按需启用公式；远程图片与原始 HTML 均不执行。browser/message-collapse.ts 由消息组件挂载并释放，按实际行高的 12 倍测量、维护过渡高度与裁切内容的键盘顺序；browser/code-highlight.ts 为移动 Web 按需载入受支持语法，库生成的转义 HTML 以外不进入 v-html。移动代码块生成期间保持源码连续显示，当前块稳定后再加载高亮，避免逐帧重新解析。
+conversation/markdown-resources.ts 定义正文内部地址：attachment: 加编码文件 ID，以及 artifact: 加编码成果 ID 与 ?version=N；message: 加编码引用 ID 与 ?version=N 指向固定消息尝试。解析只匹配调用方提供的当前消息附件和固定版本引用；缺失、无效或版本不符时显示文字，不查全局最新版本。mock/replies.ts 在附件摘要和问答引用中输出这些地址。markdown.ts 默认保留有限用户 Markdown，AI/文档按需启用公式；远程图片与原始 HTML 均不执行。browser/message-collapse.ts 由消息组件挂载并释放，按实际行高的 12 倍测量、维护过渡高度与裁切内容的键盘顺序；browser/code-highlight.ts 为移动 Web 按需载入受支持语法，库生成的转义 HTML 以外不进入 v-html。移动代码块生成期间保持源码连续显示，当前块稳定后再加载高亮，避免逐帧重新解析。
 
 `browser/question-drafts.ts` 只管理客户端回答草稿与同页提交锁，按包含 attempt 的问题身份隔离，成功或结束后清理；业务恢复、幂等与校验仍由 DemoModel.answerQuestion 拥有。`browser/file-library.ts` 为卸载后的会话文件列表保留查询、类型与展开状态（最多 80 个视图）；不写入业务快照。`browser/download.ts` 从固定生成成果导出 Markdown，批量导出使用 UTF-8、CRC32、中央目录的 ZIP 存储格式；不从摘要重建上传原件。
 
@@ -165,3 +175,5 @@ WorkTrace 工具记录可追加类型匹配的 `output` 和明确的材料／成
 
 
 公共 Web 浮层的定位策略由 `browser/floating.ts` 拥有，供桌面 Menu、移动平板 Select 和编辑器选区工具栏使用；打开期间自动观察锚点与内容，关闭、断点改变和卸载时释放。手机 Select 保留底部面板。`visual/design.json` 是动效数值的权威来源，生成器输出 CSS 变量，`visual/motion.ts` 向 JS 提供同源参数。`browser/layout-lock.ts` 只把组内动效接到现有 transcript 阅读锁，不拥有滚动状态；整轮收束仍由 process-motion 管理。失败工具即使处于较早组也保持默认可见，完整历史继续由展开入口访问。
+
+`workTraceSummary` 仅汇总当前尝试成功的实际工具操作，无语义的旧记录使用通用计数；`toolIcon`、`artifactIcon` 和 `taskListIcon` 统一双端图标。taskActivity 提供阶段标题及真实时长，呈现完成仍由 Web 展示结算控制。新成果与输入来源分别投影，previousVersion 只来自真实前版本关联。详见[对话流约束](../../docs/conversation-ui-design.md#本轮实现约束)。

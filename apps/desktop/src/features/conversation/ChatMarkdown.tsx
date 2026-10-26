@@ -36,7 +36,7 @@ const Block=memo(function MarkdownBlock({source,streaming,resources,onResource}:
  const scope=useMemo(()=>({resources,onResource,streaming}),[resources,onResource,streaming])
  return <ResourceContext.Provider value={scope}><ReactMarkdown remarkPlugins={plugins} rehypePlugins={rehype} components={components} urlTransform={url=>resourceAddress(url)?url:markdownHref(url)??''}>{source}</ReactMarkdown></ResourceContext.Provider>
 })
-export function ChatMarkdown({text,streaming=false,resources,onResource}:{text:string;streaming?:boolean;resources?:MarkdownResources;onResource?:(resource:Resource,trigger:HTMLElement)=>void}){
- const chunks=useMemo(()=>markdownChunks(text,streaming),[text,streaming])
+export function ChatMarkdown({text,streaming=false,incomplete=false,resources,onResource}:{text:string;streaming?:boolean;incomplete?:boolean;resources?:MarkdownResources;onResource?:(resource:Resource,trigger:HTMLElement)=>void}){
+ const chunks=useMemo(()=>markdownChunks(text,streaming||incomplete),[text,streaming,incomplete])
  return <div className="th-chat-markdown" dir="auto">{chunks.map((chunk,index)=><Block key={chunk.id} source={chunk.source} streaming={streaming&&index===chunks.length-1} resources={resources} onResource={onResource}/>)}</div>
 }

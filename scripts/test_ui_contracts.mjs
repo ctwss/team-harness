@@ -11,7 +11,7 @@ const match=(file,pattern,message)=>assert.ok(pattern.test(read(file)),message||
 const turn='apps/mobile/components/conversation/ConversationTurn.uvue'
 contain(turn,["followup:[value:string]","applySuggestion(suggestion.id,suggestion.prompt)",':data-followup-id="suggestion.id"','item.turn.showSources','item.turn.showFollowups'])
 match(turn,/<view[^>]*class="followups"[^>]*role="group"/,'mobile follow-up suggestions need a labelled group')
-match(turn,/:role="item\.turn\.isLatest\?'status':undefined"/,'latest mobile completion needs status semantics')
+match(turn,/<view[^>]*role="status"[^>]*data-testid="turn-completion"/,'latest mobile completion needs status semantics')
 
 const chat='apps/mobile/components/conversation/Chat.uvue'
 match(chat,/@followup="value\s*=>\s*emit\('followup',value\)"/g,'both mobile conversation entry paths must forward follow-up events')
@@ -23,7 +23,7 @@ const workspace='apps/mobile/components/Workspace.uvue'
 contain(workspace,['@followup="insertPrompt"','function insertPrompt(value:string)','appendComposerPrompt(draft.value,value)','[data-testid=task-composer-editor] [data-primary-editor=true]'])
 
 const desktopChat='apps/desktop/src/features/conversation/Chat.tsx'
-contain(desktopChat,['data-followup-id={followups[0]?.id}','data-followup-prompt={followups[0]?.prompt}','item.turn.showSources','item.turn.showFollowups'])
+contain(desktopChat,['data-followup-id={suggestion.id}','data-followup-prompt={suggestion.prompt}','item.turn.showSources','item.turn.showFollowups'])
 const desktopPage='apps/desktop/src/features/conversation/ConversationPage.tsx'
 contain(desktopPage,['onFollowup={prompt=>','appendComposerPrompt(composerFor(view.composers,conversation.key).draft,prompt)','[data-testid=task-composer-editor] [data-primary-editor=true]'])
 contain('apps/desktop/src/features/conversation/Composer.tsx',['data-testid="task-composer-editor"'])
