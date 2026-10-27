@@ -60,6 +60,9 @@ def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no
         command('scrollintoview', turn + ' [data-testid=progress-toggle]')
         assert evaluate('document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle]') + ')?.getAttribute(\'aria-expanded\')===\'true\'')
         assert evaluate('!document.querySelector(' + json.dumps(turn + ' [data-testid=collaboration-activity]') + ')'), 'collaboration lives in full details'
+        if client=='desktop':
+            assert evaluate("Array.from(document.querySelectorAll('[data-status] i')).every(dot=>{const q=dot.getBoundingClientRect();return q.width>0&&q.width<=12&&q.height>0&&q.height<=12})"), 'task status dots must not inherit dialog padding'
+
         command('click',turn+' [data-testid=execution-details]')
         assert evaluate("document.querySelector('[data-testid=execution-activity] [data-testid=collaboration-activity]')?.open===true")
         no_overflow()
@@ -81,9 +84,22 @@ def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no
         screenshot('assistant-ui-20261022/' + client + '-expanded.png')
         command('click', turn + ' [data-testid=progress-toggle]')
         wait("document.getAnimations().every(a=>a.effect?.getTiming().iterations===Infinity||a.playState==='finished')")
-        command('click', '[data-preview-open="' + artifact + '"]')
+        preview_trigger='[data-preview-open="'+artifact+'"]'
+        command('scrollintoview',preview_trigger)
+        wait("(()=>{const b=document.querySelector("+json.dumps(preview_trigger)+");const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()")
+        command('click',preview_trigger)
         wait("!!document.querySelector('aside[data-open=true],.mobile-preview')")
         wait("!!document.querySelector('[data-testid=development-app]')")
+        if client=='desktop':
+            command('fill','[data-primary-editor=true]','查看成果时保留的草稿')
+            for width,compact in [(1416,False),(1180,True)]:
+                command('set','viewport',str(width),'827')
+                wait("(document.querySelector('aside[aria-label=主导航]').getBoundingClientRect().width<100)==="+str(compact).lower())
+                assert evaluate("!!document.querySelector('[data-testid=development-app]')&&document.querySelector('[data-primary-editor=true]').dataset.editorSource==='查看成果时保留的草稿'"), 'responsive preview keeps the result and conversation draft'
+                no_overflow()
+                screenshot('assistant-ui-20261022/desktop-preview-'+str(width)+'.png')
+            command('set','viewport','1440','900')
+            command('fill','[data-primary-editor=true]','')
         screenshot('assistant-ui-20261022/' + client + '-preview.png')
         click('添加批注')
         command('click', '[data-testid=development-app] [data-element="home.title"]')

@@ -117,7 +117,7 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
    <span className={css.visuallyHidden}>{t('noBackend')}</span>
    <div className={css.windowControls} aria-hidden="true"><span><Icon name="menu" size={16}/></span><span><i className={css.windowMinus}/></span><span><i className={css.windowSquare}/></span><span><Icon name="close" size={16}/></span></div>
   </div>
-  <div className={css.shell} data-compact={!state.nav||viewportWidth<1100||panelOpen&&viewportWidth<1480||undefined}>
+  <div className={css.shell} data-compact={!state.nav||viewportWidth<1100||panelOpen&&viewportWidth<1280||undefined}>
   {renderSlot('team.sidebar',{})}
   <div className={css.content}><header className={css.topbar} data-task={route.page==='task'||undefined}>
    <div className={css.row}>{route.page==='overview'||route.page==='task'?<span className={css.workspaceTitle}>{pageLabel}</span>:<button className={css.modelSwitch} aria-label={pageLabel} title={pageLabel} onClick={()=>go({page:'overview'})}><span>{pageLabel}</span><Icon name="down" size={16}/></button>}</div>
