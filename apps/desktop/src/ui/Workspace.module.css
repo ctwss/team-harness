@@ -90,7 +90,6 @@
 .meter span{transition:width var(--th-duration) var(--th-ease)}
 .taskRow:hover,.navItem:hover,.history button:hover{background:var(--hover)}
 .taskRow:active,.navItem:active,.newTask:active{background:var(--pressed)}
-.status i,
 .confirmation{background:var(--surface)!important;padding:24px!important;gap:16px!important}
 .confirmation header{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .confirmation h2{margin:0;font-size:18px}
@@ -401,6 +400,10 @@
 
 .history::-webkit-scrollbar{display:none}
 
-.history .historyTaskIcon{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;overflow:visible;color:var(--muted)}.historyTaskIcon[data-state=running]:after,.historyTaskIcon[data-state=waiting]:after,.historyTaskIcon[data-state=failed]:after,.historyTaskIcon[data-unread]:after{content:"";position:absolute;right:-2px;bottom:0;width:5px;height:5px;border:2px solid var(--side);box-sizing:content-box;border-radius:50%;background:var(--muted)}.historyTaskIcon[data-state=running]:after{background:var(--success)}.historyTaskIcon[data-state=waiting]:after{background:var(--warning,#b26a00)}.historyTaskIcon[data-state=failed]:after{background:var(--error)}
+.history .historyTaskIcon{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;overflow:visible;color:var(--muted)}
+.historyTaskIcon[data-state=failed]:after,.historyTaskIcon[data-unread]:after{content:"";position:absolute;right:-2px;bottom:0;width:5px;height:5px;border:2px solid var(--side);box-sizing:content-box;border-radius:50%;background:var(--muted)}.historyTaskIcon[data-state=failed]:after{background:var(--error)}
+.historyTaskIcon[data-state=running]>:first-child,.historyTaskIcon[data-state=waiting]>:first-child{opacity:0}.historyTaskIcon[data-state=running]:after,.historyTaskIcon[data-state=waiting]:after{content:"";position:absolute;inset:2px;width:auto;height:auto;box-sizing:border-box;border:2px solid var(--line);border-top-color:var(--accent,#4b86e8);border-radius:50%;background:transparent;animation:task-status-spin 1s linear infinite}.historyTaskIcon[data-state=waiting]:after{border:2px dotted var(--warning);animation:none}
+@keyframes task-status-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.historyTaskIcon[data-state=running]:after{animation:none}}
 
-.demoBoundary{color:var(--muted);font-size:11px;line-height:18px;margin:0 0 8px}.demoBoundary summary{cursor:pointer;width:fit-content;padding:2px 0}.demoBoundary p{margin:4px 0;font-size:12px}.controlWait{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;color:var(--secondary);font-size:13px}.controlWait button{color:var(--text)}
+.demoBoundary{color:var(--muted);font-size:11px;line-height:18px;margin:0 0 8px}.demoBoundary summary{cursor:pointer;width:fit-content;padding:2px 0}.demoBoundary p{margin:4px 0;font-size:12px}

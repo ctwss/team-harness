@@ -187,7 +187,7 @@ export function ChatTranscript({
               </div>}
               {item.turn.recovery&&<button className={css.recoveryLink} onClick={()=>controller.current?.navigateToTurn(item.turn.recovery!.id)}>{t('recoveryContinued')} →</button>}
               <div className={css.messageActions} data-response-actions data-latest={item.turn.isLatest||undefined}>
-                {complete&&settled&&item.turn.isLatest&&item.turn.delivery.hasFinalMessage&&<span className={css.completion} role="status" data-testid="turn-completion"><Icon name="check" size={14}/>{t(activity.visible?'taskExecutionComplete':'answerComplete')}</span>}
+                {complete&&settled&&item.turn.delivery.hasFinalMessage&&<span className={css.completion} role="status" data-testid="turn-completion"><Icon name="check" size={14}/>{t(activity.visible?'taskExecutionComplete':'answerComplete')}</span>}
                 {response&&item.turn.resultActions&&<CopyButton value={response} label={t('copyAnswer')} notify={notify}/>}
                 {complete&&settled&&response&&<MessageActions reaction={task.reaction} onReact={reaction=>onReact(task.id,reaction)} onFork={item.turn.resultActions?()=>onFork(task.id,response):undefined} onStartAgent={task.chatOnly&&item.turn.isLatest&&item.turn.resultActions?()=>onStartAgent(task.id,response):undefined}/>}
                 {complete&&settled&&completedAt&&<time className={css.messageTime} dateTime={new Date(activity.completedAt!).toISOString()}>{completedAt}</time>}

@@ -249,21 +249,18 @@
 .answerBlock{min-width:0}
 .answerTag{color:#0081f2;font-size:14px;line-height:22px;width:max-content;max-width:100%}
 .answerAttachment{min-width:0}
-.workTrace{display:flex;flex-direction:column;gap:10px;margin:8px 0}
-.traceGroup{position:relative;min-width:0}
-.traceHeaderButton{display:block;width:100%;height:28px;margin:0;padding:0;border:0;background:transparent;color:var(--secondary);text-align:left}
-.traceHeader{position:relative;display:flex;align-items:center;width:100%;height:28px;padding-left:24px;font-size:14px;line-height:20px;font-weight:400;color:var(--secondary);white-space:nowrap;overflow:hidden;box-sizing:border-box}
-.traceTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:var(--secondary)}
-.traceStatusDone{position:absolute;left:1.5px;top:5.5px;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:100px;background:#37352f14;color:#737373;flex:none}
-.traceStatusActive{position:absolute;left:2px;top:6px;display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:var(--text-tertiary);flex:none}
-.traceChevron{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;flex:none;visibility:hidden;color:var(--text-secondary)}
-.traceHeaderButton:focus .traceChevron,.traceHeaderButton:hover .traceChevron{visibility:visible}
-.traceRail{position:absolute;left:0;top:28px;bottom:0;width:20px;pointer-events:none}
-.traceRail span{position:absolute;left:9.5px;top:0;bottom:0;width:1px;background:var(--line)}
-.traceItems{display:flex;flex-direction:column;padding-left:24px;min-width:0}
-.traceChat{box-sizing:border-box;margin:0;padding:4px 0;font-size:14px;line-height:22px;color:var(--text)}
-.traceTool{box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:4px 0;min-height:0;min-width:0;font-size:14px;line-height:20px;color:var(--text-secondary)}
-.traceToolTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:var(--secondary)}
+.workTrace{display:flex;flex-direction:column;gap:16px;margin:8px 0}
+.traceGroup,.traceBatch{min-width:0}
+.traceChat{margin:0 0 10px;font-size:15px;line-height:25px;color:var(--text);overflow-wrap:anywhere}
+.traceBatch{margin:0 0 8px}.traceBatch:last-child{margin-bottom:0}
+.traceHeaderButton{display:block;max-width:100%;min-height:28px;margin:0;padding:2px 3px 2px 0;border:0;border-radius:5px;background:transparent;color:var(--muted);text-align:left;cursor:pointer}
+.traceHeader{display:flex;align-items:center;gap:5px;min-width:0;font-size:13px;line-height:20px}
+.traceTitle{min-width:0;white-space:normal;overflow-wrap:anywhere}.traceHeader>svg{flex:none}
+.traceHeaderButton:hover{color:var(--text)}.traceHeaderButton:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.traceItems{display:flex;flex-direction:column;min-width:0}
+.traceTool{box-sizing:border-box;display:flex;align-items:center;gap:7px;min-width:0;font-size:14px;line-height:20px;color:var(--secondary)}
+.traceToolTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:inherit}
+.traceTool[data-tool-status=failed]{color:var(--error)}.traceTool[data-tool-status=waiting],.traceTool[data-tool-status=stopped]{color:var(--warning)}
 
 /* Normal conversation code follows the static source; document preview keeps its own typography. */
 .answer :global(.md-code-block){border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -284,9 +281,6 @@
 .answer :global(ul.contains-task-list li input){vertical-align:middle;margin:0 2px 2px 0!important;width:16px;height:16px}
 
 .traceToolIcon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:var(--muted)}
-.traceTool{gap:7px}.traceToolTitle{white-space:normal;overflow-wrap:anywhere}.traceChevron{opacity:1}.traceHeader{height:auto;min-height:28px;overflow:visible}.traceTitle{white-space:normal;overflow-wrap:anywhere}
-.traceGroup[data-state=running] .traceStatusActive{animation:traceSpin 1.2s linear infinite}
-@keyframes traceSpin{to{transform:rotate(360deg)}}
 
 .actionMenu{min-width:190px!important;padding:4px!important}
 .messageActions[data-latest=true] .iconButton,.messageActions:has([aria-expanded=true]) .iconButton{opacity:1}

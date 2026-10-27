@@ -1,6 +1,7 @@
 <template>
   <view class="composer-stack" @keydown="closeBuildFromKeyboard">
   <BuildPanel v-if="buildCatalog||buildType==='website'" :dark="dark" :kind="buildCatalog?'catalog':'website'" @pick="chooseBuild" @close="closeBuild" @idea="applyIdea"/>
+  <ComposerActivity :activity="activity" @open="trigger=>emit('activity',trigger)"/>
 
   <view class="task-composer" :data-mode="mode" data-testid="task-composer-editor" :class="{ 'followup-composer': locked, 'keyboard-open': keyboardOpen }" :data-keyboard-open="keyboardOpen">
     <view
@@ -155,9 +156,6 @@
     <text v-if="blocked || reading || connectorError" class="blocked" role="status"
       >{{ reading ? t('fileReading')+(fileProgress?' '+fileProgress.current+'/'+fileProgress.total:'') : connectorError ? t('connectorErrorHint') : blocked }}
     </text>
-    <text v-if="locked && busy && !answering" class="chat-hint" role="status"
-      >{{ busyBotName }} · {{ busyHint }}
-    </text>
     <SheetTransition><view v-if="sourceKind" :id="sourceId" class="context-mask" role="dialog" aria-modal="true" :aria-label="sourceKind==='tasks'?t('recentTasks'):t('recentArtifacts')" @click.self="sourceKind=null">
       <view class="context-panel source-panel">
         <view class="context-head"><text>{{sourceKind==='tasks'?t('recentTasks'):t('recentArtifacts')}}</text><button role="button" tabindex="0" :aria-label="t('close')" @click="sourceKind=null" @keydown="activate"><Icon name="close" :size="18"/></button></view>
@@ -178,7 +176,8 @@
   </view>
 </template>
 <script setup>
-import {composerContextSummary} from '../../../../packages/demo/composer'
+import {composerContextSummary,type composerActivity} from '../../../../packages/demo/composer'
+import ComposerActivity from './ComposerActivity.uvue'
 import {suggestedConnector} from '../../../../packages/demo/capabilities'
 import {hasComposerContent} from '../../../../packages/demo/browser/composers'
 import {computed,ref,watch,nextTick,onMounted,onUnmounted,getCurrentInstance} from 'vue'
@@ -200,8 +199,8 @@ import type {ConversationMode,QueuedTurn} from '../../../../packages/demo/model'
 import {type AppConnection} from '../../../../packages/demo/connectors'
 import {type BuildType} from '../../../../packages/demo/build-types'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{branch?:BranchContext;answering?:boolean;canAnswer?:boolean;dark?:boolean;queued:QueuedTurn[];queuePaused?:boolean;mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;latestPrompt?:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;busyState?:'queued'|'running'|'paused'|'waitingAnswer';busyBotId?:string;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
-const emit=defineEmits<{removeBranch:[];branchSource:[id:string];feature:[active:boolean];references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string,id?:string];draft:[value:string];machine:[id:string];submit:[];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
+const props=defineProps<{activity?:ReturnType<typeof composerActivity>;branch?:BranchContext;answering?:boolean;canAnswer?:boolean;dark?:boolean;queued:QueuedTurn[];queuePaused?:boolean;mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;latestPrompt?:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
+const emit=defineEmits<{activity:[trigger:EventTarget|null];removeBranch:[];branchSource:[id:string];feature:[active:boolean];references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string,id?:string];draft:[value:string];machine:[id:string];submit:[];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
 const buildType=ref<BuildType|null>(null),buildCatalog=ref(false),fileInput=ref(),addMenu=ref(),editor=ref<{focus:()=>void}>(),reading=ref(false),selectedFile=ref<ChatAttachment>(),sourceKind=ref<'tasks'|'artifacts'|null>(null),sourceQuery=ref(''),fileIssues=ref<ChatFileIssue[]>([]),failedFiles=ref<File[]>([]),fileProgress=ref<ChatFileProgress>(),queueMenu=ref<string|null>(null)
 watch(()=>buildCatalog.value||buildType.value==='website',active=>emit('feature',active))
 watch(buildCatalog,async active=>{if(active){await nextTick();const node=document.querySelector('[data-testid="build-type-website"]');if(node instanceof HTMLElement)node.focus()}})
@@ -245,9 +244,6 @@ const capabilitySuggestion=computed(()=>suggestedConnector(props.draft||props.la
 const connectorError=computed(()=>selectedConnections.value.some(connection=>connection.status==='error'))
 const visibleSources=computed(()=>{const query=sourceQuery.value.toLocaleLowerCase();return sourceKind.value==='tasks'?props.recentTasks.filter(item=>[item.title,item.summary].join(' ').toLocaleLowerCase().includes(query)):props.recentArtifacts.filter(item=>[item.title,String(item.version)].join(' ').toLocaleLowerCase().includes(query))})
 function fileMark(file:ChatAttachment){if(file.type.startsWith('image/'))return {label:'IMG',kind:'image',meta:t('attachmentImage')};if(file.type==='application/pdf'||file.name.toLocaleLowerCase().endsWith('.pdf'))return {label:'PDF',kind:'pdf',meta:'PDF'};const extension=file.name.split('.').pop()?.toLocaleUpperCase().slice(0,4);return {label:extension||'FILE',kind:'text',meta:t('attachmentFile')}}
-const composerBotName=computed(()=>props.bots.find(bot=>bot.id===props.botId)?.label.split(' · ')[0]??'Bot')
-const busyBotName=computed(()=>props.bots.find(bot=>bot.id===props.busyBotId)?.label.split(' · ')[0]??composerBotName.value)
-const busyHint=computed(()=>t(props.busyState==='waitingAnswer'?'chatAnswerHint':props.busyState==='paused'?'chatPausedHint':props.busyState==='queued'?'chatQueuedHint':'chatRunningHint'))
 const composerPlaceholder=computed(()=>props.answering?t('questionOptional'):props.locked?t('assistantFollowup'):buildType.value==='website'?t('buildWebsitePlaceholder'):t('assignTask'))
 function chooseBuild(key:string){buildType.value=key as BuildType;buildCatalog.value=false}
 function closeBuild(){if(buildCatalog.value)buildCatalog.value=false;else buildType.value=null;focusBuild()}

@@ -1,6 +1,6 @@
 """Public activity and final delivery through both compiled clients."""
 import json
-from verify_helpers import STORE, reset_desktop, role_clicker
+from verify_helpers import STORE, reset_desktop, role_clicker, composer_tool
 
 
 def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
@@ -26,6 +26,7 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         assert evaluate('!document.querySelector(' + json.dumps(turn + ' [data-testid=step-status-glyph]') + ')')
         assert evaluate('document.querySelector(' + json.dumps(turn + ' [data-step-item-id]') + ')?.textContent.length>0')
         screenshot('assistant-ui-20261022/trace-' + client + '-waiting.png')
+        assert evaluate("document.querySelector('[data-testid=composer-activity]')?.dataset.state==='waiting'"), 'waiting is reflected above the editor'
         check(client + ' waiting preserves public activity without a completion glyph')
 
         evaluate("(()=>{const data=" + STORE + ";const task=data.tasks.find(item=>item.id===" + json.dumps(task_id) + ");task.started=Date.now()-4300;delete task.pausedAt;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
@@ -44,15 +45,28 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         command('click', groups + ' [data-testid=step-group-toggle][aria-expanded=false]')
         assert evaluate('document.querySelector(' + json.dumps(turn + ' [data-testid=ai-answer]') + ')?.textContent.length>0'), 'process disclosure must not hide the final answer'
         command('click', groups + ' [data-testid=step-group-toggle][aria-expanded=true]')
+        wait("document.querySelector('[data-testid=composer-activity]')?.dataset.state==='completed'")
+        assert evaluate("document.querySelector('[data-testid=composer-activity]').dataset.taskId==="+json.dumps(task_id)), 'status band targets the current turn'
+        assert evaluate("(()=>{const b=document.querySelector('[data-testid=composer-activity]'),e=document.querySelector('[data-testid=task-composer-editor]');const h=e.getBoundingClientRect().top-b.getBoundingClientRect().top;return h>=44&&h<=48})()"), 'compact status band keeps a full touch target above the editor'
+        assert evaluate("(()=>{const e=document.querySelector('[data-testid=task-composer-editor]'),r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+8))})()"), 'status band must not cover the top of the editor'
+
+        assert evaluate("(()=>{const b=document.querySelector('[data-testid=composer-activity]');const e=document.querySelector('[data-primary-editor=true]');const r=b.getBoundingClientRect();return r.top<e.getBoundingClientRect().top&&r.top>=0&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+20))})()"), 'status band is visible and clickable above the editor'
         if client == 'mobile':
-            assert evaluate('document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle] [data-icon=check] img') + ')?.src.includes(' + json.dumps('/success/check.svg') + ')'),'mobile state color comes from the icon resource tone'
+            assert evaluate("document.querySelector('[data-testid=composer-activity] [data-icon=check] img')?.src.includes('/success/check.svg')"), 'mobile completion icon uses the success resource tone'
+        assert evaluate('Array.from(document.querySelectorAll(' + json.dumps(groups) + ')).every(group=>Array.from(group.querySelectorAll("[data-step-item-id]")).some(item=>!item.querySelector("[data-testid=step-tool-title]")))'), 'folding tools preserves narration in every stage'
         wait('!!document.querySelector(' + json.dumps(turn + ' [data-testid=turn-completion]') + ')')
         assert evaluate("(()=>{const label=document.querySelector("+json.dumps(turn+' [data-testid=turn-completion]')+");const probe=document.createElement('span');probe.style.color='var(--success)';label.appendChild(probe);const expected=getComputedStyle(probe).color;probe.remove();return getComputedStyle(label).color===expected})()"),'completed text uses the same success color on both clients'
         screenshot('assistant-ui-20261022/trace-' + client + '-completed.png')
-        if client == 'desktop':
-            command('click',turn+' [data-preview-open]')
-        else:
-            command('click', turn + ' [data-testid=task-result]')
+        command('click', '[data-testid=composer-activity]')
+        wait('!!document.querySelector(' + json.dumps('[data-detail-task="'+task_id+'"]') + ')')
+        assert evaluate(f"{STORE}.tasks[0].id==={json.dumps(task_id)} && {STORE}.tasks[0].status==='succeeded'"), 'opening the band reads the same completed turn without executing again'
+        command('click', 'aside[data-open=true] header [aria-label=关闭]' if client == 'desktop' else '.mobile-preview .preview-head [aria-label=关闭]')
+        wait("!document.querySelector('aside[data-open=true],.mobile-preview')")
+        wait("document.getAnimations().every(a=>a.effect?.getTiming().iterations===Infinity||a.playState==='finished')")
+        result_trigger=turn+(' [data-preview-open]' if client=='desktop' else ' [data-testid=task-result]')
+        command('scrollintoview',result_trigger)
+        wait("(()=>{const b=document.querySelector("+json.dumps(result_trigger)+");const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()")
+        command('click',result_trigger)
         wait("!!document.querySelector('aside[data-open=true],.mobile-preview')")
         command('click', 'aside header [aria-label=关闭]' if client == 'desktop' else '.mobile-preview .preview-head [aria-label=关闭]')
         wait("!document.querySelector('aside[data-open=true],.mobile-preview')")
@@ -62,6 +76,8 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         command('press', 'Enter')
         wait(f'{STORE}.tasks[0].id!=={json.dumps(task_id)}')
         stopped_id = evaluate(f'{STORE}.tasks[0].id')
+        assert evaluate('!!document.querySelector(' + json.dumps(turn+' [data-testid=turn-completion]') + ')'), 'previous turn completion stays visible during the new turn'
+        assert evaluate("document.querySelector('[data-testid=composer-activity]')?.dataset.taskId==="+json.dumps(stopped_id)), 'only the new execution owns the composer band'
         command('fill', '[data-primary-editor=true]', '停止后保留的草稿')
         if client == 'mobile':
             command('set', 'viewport', '320', '568')
@@ -75,6 +91,7 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         wait('document.querySelector(' + json.dumps(stopped + ' [data-step-group-id][data-state=stopped]') + ')!==null')
         assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='停止后保留的草稿'")
         assert evaluate('!document.querySelector(' + json.dumps(stopped + ' [data-testid=step-status-glyph]') + ')')
+        assert evaluate("document.querySelector('[data-testid=composer-activity]')?.dataset.state==='stopped'")
         count = evaluate(f'{STORE}.tasks.length')
         wait("document.querySelector(" + json.dumps(stopped + " [data-testid=ai-answer]") + ")?.getAttribute('data-display-settled')==='true'")
         wait("document.getAnimations().every(a=>a.effect?.getTiming().iterations===Infinity||a.playState==='finished')")
@@ -101,6 +118,7 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         assert evaluate('document.querySelector(' + json.dumps(failed + ' [data-testid=progress-toggle]') + ')?.getAttribute(\'aria-expanded\')===\'true\''), 'failure keeps the public progress open unless the user chose otherwise'
         assert evaluate('!document.querySelector(' + json.dumps(failed + ' [data-step-group-id][data-state=failed] [data-testid=step-status-glyph]') + ')')
         assert evaluate('!document.querySelector(' + json.dumps(failed + ' [data-testid=turn-completion]') + ')')
+        assert evaluate("document.querySelector('[data-testid=composer-activity]')?.dataset.state==='failed'")
         assert evaluate('!document.querySelector(' + json.dumps(failed + ' [data-testid=turn-failure-hint]') + ')'),'retry block is the single failure notice'
         evaluate("(()=>{const data="+STORE+";data.tasks[0].answer='**中断内容';delete data.tasks[0].answerContents;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
@@ -123,8 +141,68 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         check(client + ' failure retry resets activity, preserves draft and delivers one artifact')
         evaluate("(()=>{const data=" + STORE + ";data.theme='dark';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
-        wait('getComputedStyle(document.querySelector(' + json.dumps(failed + ' [data-testid=step-group-title]') + ')).color===\'rgb(179, 179, 179)\'')
+        command('mouse','move','0','0')
+        wait("(()=>{const label=document.querySelector("+json.dumps(failed+' [data-testid=step-group-title]')+");if(!label)return false;const probe=document.createElement('span');probe.style.color='var(--muted)';label.appendChild(probe);const expected=getComputedStyle(probe).color;probe.remove();return getComputedStyle(label).color===expected})()")
         assert evaluate("getComputedStyle(document.querySelector('.screen')||document.documentElement).filter==='none'"), 'icon colors must not invert the entire dark page'
         no_overflow()
         screenshot('assistant-ui-20261022/trace-' + client + '-dark.png')
         check(client + ' public process follows the dark theme palette')
+        # A terminal run can arrive before its final answer; preserve its last operation.
+        evaluate("(()=>{const data="+STORE+";data.tasks[0].answerDeliveryKind='progress';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload')
+        wait('document.querySelector(' + json.dumps(failed + ' [data-testid=progress-toggle]') + ')?.getAttribute(\'aria-expanded\')===\'true\'')
+        assert evaluate('!!document.querySelector(' + json.dumps(failed + ' [data-step-group-id]:last-child [data-tool-status=succeeded]') + ')'), 'terminal progress retains the last completed tool without manual expansion'
+        assert evaluate('!document.querySelector(' + json.dumps(failed + ' [data-testid=turn-completion]') + ')')
+        assert evaluate("document.querySelector('[data-testid=composer-activity]')?.textContent.includes('执行记录')"), 'terminal progress does not claim final delivery'
+        no_overflow()
+        screenshot('assistant-ui-20261022/trace-' + client + '-terminal-progress.png')
+        check(client + ' terminal run without final delivery keeps its last operation visible')
+        evaluate("(()=>{const data="+STORE+";const task=data.tasks[0];task.answerDeliveryKind='result';delete task.answer;delete task.answerContents;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload')
+        wait("document.querySelector('[data-testid=composer-activity]')?.textContent.includes('任务已完成')")
+        wait('!!document.querySelector(' + json.dumps(failed + ' [data-testid=turn-completion]') + ')')
+        check(client + ' legacy final reply and activity band agree on delivery')
+        verify_chat_takeover(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,client)
+
+
+def verify_chat_takeover(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,client):
+    click=role_clicker(command)
+    reset_desktop(desktop,click,wait)
+    if client=='mobile':mobile()
+    command('fill','[data-primary-editor=true]','你好')
+    command('press','Enter')
+    wait(f"{STORE}.tasks[0].chatOnly===true")
+    task_id=evaluate(f'{STORE}.tasks[0].id')
+    machine_id=evaluate(f'{STORE}.tasks[0].machineId')
+    machine_name=evaluate(f'{STORE}.machines.find(m=>m.id==={json.dumps(machine_id)}).name')
+    # Keep the queued chat available while navigating real control actions.
+    evaluate("(()=>{const data="+STORE+";data.tasks[0].started=Date.now()+60000;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+    command('reload')
+    wait("!!document.querySelector('[data-primary-editor=true]')")
+    conversation_route=evaluate('location.hash')
+    assert evaluate("!document.querySelector('[data-testid=composer-activity]')"), 'ordinary chat stays quiet'
+    command('fill','[data-primary-editor=true]','接管后保留的草稿')
+    composer_tool(command,evaluate,wait,'执行位置')
+    command('find','role','menuitem' if client=='desktop' else 'button','click','--name','管理运行环境','--exact')
+    wait('!!document.querySelector('+json.dumps('[data-capability-object="'+machine_id+'"]')+')')
+    command('click','[data-capability-object="'+machine_id+'"]')
+    command('find','role','tab','click','--name','屏幕','--exact')
+    click('体验等待接管')
+    wait(f"{STORE}.tasks[0].pausedAt!==undefined")
+    command('click','[data-settings-dialog] [aria-label=关闭]')
+    wait("document.querySelector('[data-testid=composer-activity]')?.dataset.state==='waiting'")
+    assert evaluate("document.querySelector('[data-testid=composer-activity]').dataset.taskId==="+json.dumps(task_id)), 'takeover band belongs to the paused chat'
+    no_overflow();screenshot('assistant-ui-20261022/trace-'+client+'-chat-takeover.png')
+    command('click','[data-testid=composer-activity]')
+    wait("Array.from(document.querySelectorAll('[data-settings-dialog] h2,[data-settings-dialog] [role=heading]')).some(n=>n.textContent==="+json.dumps(machine_name)+")")
+    command('find','role','tab','click','--name','屏幕','--exact')
+    click('接管屏幕');click('交还 Bot')
+    wait(f"{STORE}.tasks[0].pausedAt===undefined")
+    command('click','[data-settings-dialog] [aria-label=关闭]')
+    wait("!document.querySelector('[data-settings-dialog]')&&!document.querySelector('[data-testid=composer-activity]')")
+    assert evaluate('location.hash')==conversation_route, 'control round trip preserves the conversation route'
+    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='接管后保留的草稿'"), 'control round trip preserves the chat draft'
+    evaluate("(()=>{const data="+STORE+";data.tasks[0].started=Date.now()-9000;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+    command('reload');wait(f"{STORE}.tasks[0].status==='succeeded'")
+    assert evaluate(f"!{STORE}.tasks[0].artifactId&&!document.querySelector('[data-testid=composer-activity]')"), 'released chat completes without manufacturing an artifact or work card'
+    check(client+' queued chat takeover: native request, original-machine recovery, release, draft preservation and quiet completion')

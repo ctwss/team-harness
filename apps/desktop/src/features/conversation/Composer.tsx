@@ -7,7 +7,8 @@ import {retainedComposerScopes} from '../../../../../packages/demo/browser/showc
 import {conversationList,recentConversations} from '../../../../../packages/demo/workspace-navigation'
 import {visibleArtifacts} from '../../../../../packages/demo/showcase-visibility'
 import {ReferenceList} from './ReferenceList'
-import {composerContextSummary,conversationComposer} from '../../../../../packages/demo/composer'
+import {composerActivity,composerContextSummary,conversationComposer} from '../../../../../packages/demo/composer'
+import {ComposerActivity} from './ComposerActivity'
 import {enabledConnections} from '../../../../../packages/demo/connectors'
 import {buildTypes,websiteTemplates,type BuildType} from '../../../../../packages/demo/build-types'
 import {
@@ -75,13 +76,12 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
     if(previousSourcePicker.current!==null&&sourcePicker===null)editor.current?.focus()
     previousSourcePicker.current=sourcePicker
   },[sourcePicker])
-  const {parent,botId,machineId,busy,busyState,busyBotId,blocked,recipient,recipientHint}=conversationComposer(data,props.followupId,composer.draft,view.bot,view.machine)
+  const {parent,botId,machineId,busy,blocked,recipient,recipientHint}=conversationComposer(data,props.followupId,composer.draft,view.bot,view.machine)
   const question=parent&&waitingForAnswer(parent)?parent.question:undefined
   const answerDraft=useQuestionDraft(question)
   const editorDraft=question?answerDraft.note:composer.draft
   const hasAnswer=!!answerDraft.selected.length||!!answerDraft.note.trim()
-  const botName=data.bots.find(bot=>bot.id===botId)?.name??'Bot'
-  const busyBotName=data.bots.find(bot=>bot.id===busyBotId)?.name??botName
+  const activity=props.followupId?composerActivity(data,parent):undefined
   /* Source selects the composer placeholder by mode: webpage has its own copy. */
   const composerPlaceholder=question?t('questionOptional'):props.followupId
     ? t('assistantFollowup')
@@ -208,6 +208,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
       {/* Source renders the build catalog and the website feature panel inline above the composer, 12px away. */}
       {buildTypeOpen&&<BuildCatalogPanel dark={data.theme==='dark'} onPick={id=>{setBuildType(id);setBuildTypeOpen(false)}} onClose={closeCatalog}/>}
       {buildType==='website'&&!buildTypeOpen&&<WebsiteFeaturePanel onDraft={prompt=>{actions.draft(prompt,draftKey);requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}} onClose={closeFeature}/>}
+      <ComposerActivity activity={activity} onOpen={()=>{if(activity?.machineId)actions.capabilities('environments',activity.machineId);else if(activity)actions.workPanel('details',activity.taskId)}}/>
       <div className={css.composer} data-testid="task-composer-editor">
         <div className={css.composerContext} data-testid="composer-context">
         {capabilitySuggestion&&<div className={css.capabilitySuggestion} data-capability-suggestion><Icon name="cable" size={16}/><span><strong>{t('capabilitySuggested')} · {capabilitySuggestion.name}</strong><small>{t('capabilitySuggestHint').replace('{name}',capabilitySuggestion.name)}</small></span><Button variant="outline" onClick={()=>actions.capabilities('connectors',capabilitySuggestion.id)}>{t('capabilityReviewConnect')}</Button></div>}
@@ -278,7 +279,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
       {dragging&&<div className={css.dropOverlay}><span className={css.dropOverlayIcon}><Icon name="paperclip" size={24}/></span><strong>{t('composerDropFiles')}</strong><small>{t('composerFileHint')}</small></div>}
       {question&&answerDraft.storageError&&<p className={css.chatHint} role="status">{t('composerStorageError')}</p>}
       {recipientHint&&<p className={css.chatHint} role="status">{recipientHint}</p>}
-      <ComposerNotice reading={reading} fileProgress={fileProgress} blocked={blocked} connectorError={connectorError} busy={busy&&!question} busyState={busyState} botName={busyBotName} />
+      <ComposerNotice reading={reading} fileProgress={fileProgress} blocked={blocked} connectorError={connectorError}/>
       <AttachmentPreview file={file} onClose={()=>setFile(null)}/>
       <ComposerSourceDialog kind={sourcePicker} tasks={recentTaskSources} artifacts={recentArtifactSources} onClose={()=>setSourcePicker(null)} onTask={reuseTaskSource} onArtifact={referenceArtifactSource}/>
     </div>
@@ -310,20 +311,13 @@ function ComposerNotice({
   fileProgress,
   blocked,
   connectorError,
-  busy,
-  busyState,
-  botName,
 }: {
   reading: boolean
   fileProgress?: {current:number;total:number;name:string}
   blocked: ReturnType<typeof executionBlock>
   connectorError: boolean
-  busy: boolean
-  busyState?: 'queued' | 'running' | 'paused' | 'waitingAnswer'
-  botName: string
 }) {
   const notice = reading ? 'fileReading' : connectorError ? 'connectorErrorHint' : blocked
-  const hint = busyState === 'waitingAnswer' ? 'chatAnswerHint' : busyState === 'paused' ? 'chatPausedHint' : busyState === 'queued' ? 'chatQueuedHint' : 'chatRunningHint'
   return (
     <>
       {notice && (
@@ -331,7 +325,6 @@ function ComposerNotice({
           {t(notice)}{notice==='fileReading'&&fileProgress?' '+fileProgress.current+'/'+fileProgress.total:''}
         </p>
       )}
-      {busy && <p className={css.chatHint} role="status">{botName} · {t(hint)}</p>}
     </>
   )
 }

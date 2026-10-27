@@ -1,61 +1,40 @@
 <template>
  <view v-if="groups.length" class="work-trace">
-  <view v-for="group in groups" :key="group.id" class="trace-group" :data-step-group-id="group.id" :data-state="group.state" :aria-label="group.title+' · '+group.statusLabel">
-   <button v-if="group.canToggle" class="trace-toggle" role="button" tabindex="0" data-chat-disclosure data-testid="step-group-toggle" :aria-label="group.title+' · '+group.statusLabel" :aria-expanded="expanded[group.id]===true?'true':'false'" @click="toggle(group.id)" @keydown="activate">
-    <view class="trace-header" data-testid="step-group-header">
-     <view v-if="group.state==='running'" class="status-active" data-testid="step-status-indicator" aria-hidden="true"><image class="loading" :src="loadingSvg"/></view>
-     <view v-else-if="group.state==='completed'" class="status-done" data-testid="step-status-indicator" aria-hidden="true"><image class="glyph" data-testid="step-status-glyph" :src="checkSvg"/></view>
-     <view v-if="group.state!=='running'&&group.state!=='completed'" class="status-active" data-testid="step-status-indicator" aria-hidden="true"><Icon name="info" :size="16"/></view>
-     <text class="trace-title" data-testid="step-group-title">{{group.title}}</text>
-     <image class="chevron" data-testid="step-toggle-icon" :src="expanded[group.id]===true?chevronDown:chevronRight"/>
+  <view v-for="group in projected" :key="group.id" class="trace-group" :data-step-group-id="group.id" :data-state="group.state" :aria-label="group.title+' · '+group.statusLabel">
+   <template v-for="block in group.blocks" :key="block.id">
+    <text v-if="block.type==='chat'" class="trace-chat" :data-step-item-id="block.id">{{block.text}}</text>
+    <view v-else class="trace-batch" :data-tool-batch="block.id">
+     <button v-if="block.canToggle" class="trace-toggle" role="button" tabindex="0" data-chat-disclosure data-testid="step-group-toggle" :aria-label="(block.summary||group.title)+' · '+group.statusLabel" :aria-expanded="expanded[block.id]===true?'true':'false'" @click="toggle(block.id)" @keydown="activate">
+      <view class="trace-header" data-testid="step-group-header"><text class="trace-title" data-testid="step-group-title">{{block.summary||group.title}}</text><Icon :name="expanded[block.id]===true?'down':'chevron'" :size="14"/></view>
+     </button>
+     <TraceTransition class="trace-items" :identity="visible(block).map(item=>item.id).join(':')" :count="visible(block).length">
+      <button v-for="item in visible(block)" :key="item.id" role="button" tabindex="0" class="trace-tool" :data-step-item-id="item.id" :data-tool-status="item.status==='running'?group.state:item.status" :aria-busy="group.state==='running'&&item.status==='running'?'true':'false'" @keydown="activate" @click="emit('inspect');emit('tool',item.id,$event.currentTarget)">
+       <image v-if="item.tool==='terminal'" class="tool-icon" data-testid="step-tool-icon" :src="terminalSvg"/>
+       <view v-else class="tool-icon" data-testid="step-tool-icon"><Icon :name="toolIcon(item)" :size="16"/></view>
+       <text class="tool-title" data-testid="step-tool-title">{{item.title}}</text><Icon name="chevron" :size="13"/>
+      </button>
+     </TraceTransition>
     </view>
-   </button>
-   <view v-else class="trace-header" data-testid="step-group-header">
-    <view v-if="group.state==='running'" class="status-active" data-testid="step-status-indicator" aria-hidden="true"><image class="loading" :src="loadingSvg"/></view>
-    <view v-else-if="group.state==='completed'" class="status-done" data-testid="step-status-indicator" aria-hidden="true"><image class="glyph" data-testid="step-status-glyph" :src="checkSvg"/></view>
-    <view v-if="group.state!=='running'&&group.state!=='completed'" class="status-active" data-testid="step-status-indicator" aria-hidden="true"><Icon name="info" :size="16"/></view>
-     <text class="trace-title">{{group.title}}</text>
-   </view>
-
-    <view class="rail" data-testid="step-timeline-rail"><view class="line" data-testid="step-timeline-line"/></view>
-    <TraceTransition class="trace-items" :identity="visible(group).map(item=>item.id).join(':')" :count="visible(group).length">
-     <template v-for="item in visible(group)" :key="item.id">
-      <text v-if="item.type==='chat'" class="trace-chat" :data-step-item-id="item.id">{{item.text}}</text>
-      <button v-else role="button" tabindex="0" @keydown="activate" @click="emit('tool',item.id,$event.currentTarget)" :title="t('openTool')" class="trace-tool" :data-step-item-id="item.id" :data-tool-status="item.status==='running'?group.state:item.status" :aria-busy="group.state==='running'&&item.status==='running'?'true':'false'"><image v-if="item.tool==='terminal'" class="tool-icon" data-testid="step-tool-icon" :src="terminalSvg"/><view v-else class="tool-icon" data-testid="step-tool-icon"><Icon :name="toolIcon(item)" :size="18"/></view><text class="tool-title" data-testid="step-tool-title">{{item.title}}</text><Icon name="chevron" :size="13"/></button>
-     </template>
-    </TraceTransition>
+   </template>
   </view>
  </view>
 </template>
 <script setup lang="ts">
 import {readDisclosure,writeDisclosure} from '../../../../packages/demo/conversation/disclosure'
-import {text as t} from '../../../../packages/demo/i18n'
-import {ref} from 'vue'
+import {computed,ref} from 'vue'
 import Icon from '../Icon.uvue'
 import TraceTransition from '../web/TraceTransition.vue'
-import {toolIcon,visibleTraceItems,type WorkTraceGroupView} from '../../../../packages/demo/conversation/work-trace'
+import {toolIcon,workTraceBlocks,type WorkTraceBlock,type WorkTraceGroupView} from '../../../../packages/demo/conversation/work-trace'
 import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
 const props=defineProps<{cacheKey?:string;groups:WorkTraceGroupView[]}>()
 const emit=defineEmits<{inspect:[];tool:[itemId:string,trigger:EventTarget|null]}>()
 const expanded=ref<Record<string,boolean>>(readDisclosure(props.cacheKey).groups)
 function toggle(id:string){emit('inspect');expanded.value={...expanded.value,[id]:expanded.value[id]!==true};writeDisclosure(props.cacheKey,{groups:expanded.value})}
-function visible(group:WorkTraceGroupView){return visibleTraceItems(group,expanded.value[group.id]===true)}
+const projected=computed(()=>props.groups.map(group=>({...group,blocks:workTraceBlocks(group)})))
+function visible(block:Extract<WorkTraceBlock,{type:'tools'}>){return expanded.value[block.id]===true?block.items:block.items.filter(item=>block.visibleIds.includes(item.id))}
 const dataSvg=(markup:string)=>'data:image/svg+xml,'+encodeURIComponent(markup)
-const checkSvg=dataSvg('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 7 5" fill="none"><path d="M5.83333 0.5L2.16667 4.16667L0.5 2.5" stroke="#737373" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-const chevronRight=dataSvg('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8L6 12.5" fill="none" stroke="#4d4d4d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-const chevronDown=dataSvg('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 6L8 10.5L12.5 6" fill="none" stroke="#4d4d4d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 const terminalSvg=dataSvg('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 18 18" fill="none"><g filter="url(#f)"><path d="M2 4.7C2 3.20883 3.20883 2 4.7 2H13.3C14.7912 2 16 3.20883 16 4.7V13.3C16 14.7912 14.7912 16 13.3 16H4.7C3.20883 16 2 14.7912 2 13.3V4.7Z" fill="url(#p)"/></g><path d="M2.42857 4.7C2.42857 3.44552 3.44552 2.42857 4.7 2.42857H13.3C14.5545 2.42857 15.5714 3.44552 15.5714 4.7V13.3C15.5714 14.5545 14.5545 15.5714 13.3 15.5714H4.7C3.44552 15.5714 2.42857 14.5545 2.42857 13.3V4.7Z" stroke="#B9B9B7" stroke-width=".857143"/><path d="M5.25 7L7 9L5.25 11" stroke="#535350" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.625 11H12" stroke="#535350" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><defs><filter id="f" x="1.5" y="1.5" width="15" height="15" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dx="1" dy="1"/><feGaussianBlur stdDeviation=".25"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_1527_83555"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dx="-1" dy="-1"/><feGaussianBlur stdDeviation=".25"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0"/><feBlend mode="normal" in2="effect1_innerShadow_1527_83555" result="effect2_innerShadow_1527_83555"/></filter><linearGradient id="p" x1="9" y1="2" x2="9" y2="16" gradientUnits="userSpaceOnUse"><stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-opacity="0.16"/></linearGradient></defs></svg>')
-const loadingSvg=dataSvg('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#737373" stroke-opacity=".25" stroke-width="2"/><path d="M8 2.5A5.5 5.5 0 0 1 13.5 8" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round"/></svg>')
 </script>
 <style scoped>
-.work-trace{display:flex;flex-direction:column;gap:10px;margin:8px 0}.trace-group{position:relative;min-width:0}.trace-toggle{display:flex;align-items:center;width:100%;min-height:44px;margin:0;padding:0;border:0;background:transparent;text-align:left}.trace-header{position:relative;display:flex;flex-direction:row;align-items:center;width:100%;height:28px;padding-left:24px;box-sizing:border-box;font-size:14px;line-height:20px;font-weight:400;color:var(--secondary);overflow:hidden}.trace-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:var(--secondary)}.status-done{position:absolute;left:1.5px;top:5.5px;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:100px;background:#37352f14}.status-active{position:absolute;left:2px;top:6px;display:flex;align-items:center;justify-content:center;width:16px;height:16px}.glyph{width:9px;height:9px}.loading{width:16px;height:16px}.chevron{width:16px;height:16px;margin-left:4px;flex:none;opacity:0}.trace-toggle:focus .chevron,.trace-toggle:hover .chevron{opacity:1}.rail{position:absolute;left:0;top:44px;bottom:0;width:20px;pointer-events:none}.line{position:absolute;left:9.5px;top:0;bottom:0;width:1px;background:var(--line)}.trace-items{display:flex;flex-direction:column;padding-left:24px;min-width:0}.trace-chat{box-sizing:border-box;margin:0;padding:4px 0;font-size:14px;line-height:22px;color:var(--text)}.trace-tool{box-sizing:border-box;display:flex;flex-direction:row;align-items:center;gap:4px;padding:4px 0;min-width:0;font-size:14px;line-height:20px;color:var(--secondary)}.tool-icon{width:20px;height:20px;flex:none}.tool-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:var(--secondary)}
+.work-trace{min-width:0}.trace-group{min-width:0;margin:0 0 16px}.trace-group:last-child{margin-bottom:0}.trace-chat{display:block;margin:0 0 10px;font-size:15px;line-height:25px;color:var(--text);overflow-wrap:anywhere}.trace-batch{min-width:0;margin:0 0 8px}.trace-batch:last-child{margin-bottom:0}.trace-toggle{display:block;max-width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--muted)}.trace-header{display:flex;flex-direction:row;align-items:center;gap:6px;min-height:44px;max-width:100%}.trace-title{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:20px}.trace-header>svg{flex:none}.trace-items{min-width:0}.trace-tool{box-sizing:border-box;display:flex;flex-direction:row;align-items:center;gap:6px;width:100%;min-height:44px;margin:0;padding:4px 3px;border:0;border-radius:7px;background:transparent;color:var(--secondary);text-align:left}.tool-icon{display:flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px}.tool-title{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px}.trace-tool>svg:last-child{flex:none;color:var(--muted)}.trace-tool[data-tool-status=failed]{color:var(--error)}.trace-tool[data-tool-status=waiting],.trace-tool[data-tool-status=stopped]{color:var(--warning)}.trace-tool:focus-visible,.trace-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.trace-tool:active,.trace-toggle:active{background:var(--surface2)}
 </style>
-
-<style>
-/* Keep the complete descendant selector together: the Web scoped compiler drops
-   descendants after a partial :global() selector and would invert the screen. */
-.screen.dark .work-trace .chevron,.screen.dark .work-trace .glyph,.screen.dark .work-trace .loading{filter:invert(1)}
-</style>
-
-<style scoped>.tool-icon{display:flex;align-items:center;justify-content:center}.chevron{opacity:1}.trace-title{white-space:normal;height:auto}.trace-header{height:auto;min-height:28px;overflow:visible}.trace-tool{gap:7px}.tool-title{white-space:normal;overflow-wrap:anywhere}.trace-group[data-state=running] .loading{animation:trace-spin 1.2s linear infinite}@keyframes trace-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.trace-group[data-state=running] .loading{animation:none}}</style>
-<style scoped>.trace-tool{width:100%;min-height:44px;margin:0;border:0;border-radius:7px;background:transparent;text-align:left}.trace-tool:focus-visible{outline:2px solid var(--focus);outline-offset:1px}.trace-tool:active{background:var(--surface2)}.trace-tool>svg:last-child{flex:none;color:var(--muted)}</style>

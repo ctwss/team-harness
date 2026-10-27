@@ -4,7 +4,7 @@ import {text,type Word} from '../i18n'
 import {projectTurnDelivery,type TurnDelivery} from './delivery'
 
 export type WorkTraceState='running'|'waiting'|'stopped'|'failed'|'completed'
-export interface WorkTraceGroupView {id:string;title:string;items:WorkTraceItem[];state:WorkTraceState;statusLabel:string;defaultVisibleIds:string[];canToggle:boolean}
+export interface WorkTraceGroupView {id:string;title:string;items:WorkTraceItem[];state:WorkTraceState;statusLabel:string;defaultVisibleIds:string[]}
 const stateLabels:Record<WorkTraceState,Word>={running:'running',waiting:'waitingControl',stopped:'cancelled',failed:'failed',completed:'chatSettled'}
 function groupState(task:Task,group:WorkTraceGroup,latest:boolean):WorkTraceState {
  const tools=group.items.filter((item):item is Extract<WorkTraceItem,{type:'tool'}>=>item.type==='tool')
@@ -31,12 +31,33 @@ export function projectWorkTrace(task:Task,delivery:TurnDelivery=projectTurnDeli
    const failed=group.items.findIndex(item=>item.type==='tool'&&item.status==='failed')
    if(failed>=0)visible=group.items.slice(Math.max(0,failed-1))
   }
-  return {id:group.id,title:group.title,items:group.items,state,statusLabel:text(stateLabels[state]),defaultVisibleIds:visible.map(item=>item.id),canToggle:visible.length<group.items.length}
+  return {id:group.id,title:group.title,items:group.items,state,statusLabel:text(stateLabels[state]),defaultVisibleIds:visible.map(item=>item.id)}
  })
 }
 export type {WorkTraceGroup,WorkTraceItem}
 
-export function visibleTraceItems(group:WorkTraceGroupView,expanded:boolean){return expanded?group.items:group.items.filter(item=>group.defaultVisibleIds.includes(item.id))}
+type ToolItem=Extract<WorkTraceItem,{type:'tool'}>
+export type WorkTraceBlock=Extract<WorkTraceItem,{type:'chat'}>|{id:string;type:'tools';items:ToolItem[];summary:string;visibleIds:string[];canToggle:boolean}
+
+/** Narration stays in reading order; only consecutive tool records share a disclosure. */
+export function workTraceBlocks(group:WorkTraceGroupView):WorkTraceBlock[] {
+ const blocks:WorkTraceBlock[]=[]
+ let batches=0
+ for(const item of group.items){
+  if(item.type==='chat'){blocks.push(item);continue}
+  const previous=blocks.at(-1)
+  if(previous?.type==='tools')previous.items.push(item)
+  else blocks.push({id:batches++===0?group.id:group.id+':'+item.id,type:'tools',items:[item],summary:'',visibleIds:[],canToggle:false})
+ }
+ for(const block of blocks){
+  if(block.type!=='tools')continue
+  block.summary=completedToolSummary(block.items)
+  // Keep the last completed tool tail until final delivery or a newer narration.
+  block.visibleIds=block.items.filter(item=>group.defaultVisibleIds.includes(item.id)&&(group.state==='completed'||item.status!=='succeeded')).map(item=>item.id)
+  block.canToggle=block.visibleIds.length<block.items.length
+ }
+ return blocks
+}
 
 /** Use saved operation semantics, rather than guessing from a tool title. */
 export function toolIcon(item:Extract<WorkTraceItem,{type:'tool'}>):'terminal'|'team'|'tasks'|'edit'|'browser'|'search' {
@@ -45,8 +66,11 @@ export function toolIcon(item:Extract<WorkTraceItem,{type:'tool'}>):'terminal'|'
  return item.output?.kind==='browser'&&item.output.query?'search':'browser'
 }
 export function workTraceSummary(task:Task):string {
+ return completedToolSummary(task.workTrace?.groups.flatMap(group=>group.items)??[])
+}
+function completedToolSummary(items:readonly WorkTraceItem[]):string {
  const counts={search:0,browse:0,browser:0,read:0,write:0,file:0,terminal:0,team:0}
- for(const group of task.workTrace?.groups??[])for(const item of group.items){
+ for(const item of items){
   if(item.type!=='tool'||item.status!=='succeeded')continue
   const output=item.output
   if(item.tool==='browser')counts[output?.kind==='browser'&&output.query?'search':output?.kind==='browser'&&output.url?'browse':'browser']++

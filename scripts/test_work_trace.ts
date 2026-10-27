@@ -2,7 +2,7 @@ import {toolDetail} from '../packages/demo/conversation/tool-detail'
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,type StoragePort,type Task} from '../packages/demo/model'
 import {presentChatTurn,presentConversation} from '../packages/demo/conversation/presentation'
-import {projectWorkTrace,toolIcon,workTraceSummary} from '../packages/demo/conversation/work-trace'
+import {projectWorkTrace,toolIcon,workTraceBlocks,workTraceSummary} from '../packages/demo/conversation/work-trace'
 
 let now=10000
 const values=new Map<string,string>()
@@ -39,7 +39,7 @@ now+=8100;restored.advance()
 assert.equal(retry().status,'succeeded')
 assert.equal(retry().answerDeliveryKind,'result')
 assert.deepEqual(projectWorkTrace(retry()).map(group=>group.state),['completed','completed'])
-assert.ok(projectWorkTrace(retry()).every(group=>group.defaultVisibleIds.length===0&&group.canToggle),'settled process collapses only after a final answer')
+assert.ok(projectWorkTrace(retry()).every(group=>group.defaultVisibleIds.length===0&&workTraceBlocks(group).some(block=>block.type==='tools'&&block.canToggle)),'settled process collapses only after a final answer')
 assert.ok(retry().answer?.length)
 assert.equal(presentChatTurn(restored.getSnapshot(),retry()).resultActions,true)
 restored.advance()
@@ -66,6 +66,7 @@ assert.equal(restored.getSnapshot().tasks.find(item=>item.id===chatId)!.artifact
 
 const base:Task={...retry(),answerDeliveryKind:'progress'}
 assert.ok(projectWorkTrace(base).at(-1)!.defaultVisibleIds.length,'ending without a final delivery must not hide the last activity')
+assert.ok(workTraceBlocks(projectWorkTrace(base).at(-1)!).some(block=>block.type==='tools'&&block.visibleIds.length),'terminal progress snapshots retain the last completed tool as well as narration')
 assert.ok(projectWorkTrace({...base,answerDeliveryKind:'result',answer:''}).at(-1)!.defaultVisibleIds.length)
 assert.deepEqual(projectWorkTrace({...base,workTrace:undefined}),[],'old snapshots need no trace field')
 // Plan and process have one ordered live presentation; settled results stay readable.
@@ -121,3 +122,18 @@ assert.equal(workTraceSummary(operations),'搜索 1 次 · 浏览页面 1 次 ·
 assert.equal(workTraceSummary({...base,workTrace:undefined}),'','legacy tasks do not invent counts')
 const operationItems=operations.workTrace!.groups[0].items.filter(item=>item.type==='tool')
 assert.deepEqual(operationItems.slice(0,5).map(toolIcon),['search','browser','tasks','edit','tasks'])
+
+// Narration separates tool batches and is never folded into their records.
+const interleaved:Task={...operations,status:'running',workTrace:{schema:1,groups:[{id:'flow',title:'Reading',items:[
+ {id:'intro',type:'chat',text:'先读取输入'},operationItems[0],operationItems[2],
+ {id:'next-narration',type:'chat',text:'继续验证'},operationItems[5],operationItems[6],
+]}]}}
+const beforeProjection=JSON.stringify(interleaved)
+const blocks=workTraceBlocks(projectWorkTrace(interleaved)[0])
+assert.deepEqual(blocks.map(block=>block.type),['chat','tools','chat','tools'])
+assert.deepEqual(blocks.map(block=>block.id),['intro','flow','next-narration','flow:failed'])
+assert.deepEqual(blocks.filter(block=>block.type==='tools').map(block=>[block.summary,block.visibleIds,block.canToggle]),[
+ ['搜索 1 次 · 读取 1 次',[],true],['',['failed','running'],false],
+],'finished operations fold together while error and current operation remain visible')
+assert.equal(JSON.stringify(interleaved),beforeProjection,'reading projections must never rewrite saved execution records')
+assert.deepEqual(workTraceBlocks(projectWorkTrace({...base,workTrace:{schema:1,groups:[{id:'narration-only',title:'Thinking',items:[{id:'only',type:'chat',text:'正在整理'}]}]}})[0]),[{id:'only',type:'chat',text:'正在整理'}],'narration alone does not invent a tool disclosure')

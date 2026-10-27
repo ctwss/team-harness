@@ -1,4 +1,5 @@
 export const words = {
+  "processWorking":"工作中",
   "processWorked":"工作了 {duration}", "processFinished":"执行记录", "durationSeconds":"{count} 秒", "durationMinutes":"{minutes} 分 {seconds} 秒", "processSearchCount":"搜索 {count} 次", "processBrowseCount":"浏览页面 {count} 次", "processBrowserCount":"浏览器操作 {count} 次", "processFileCount":"文件操作 {count} 次", "processReadCount":"读取 {count} 次", "processWriteCount":"修改 {count} 次", "processTerminalCount":"执行 {count} 条命令", "processTeamCount":"协作 {count} 次", "processDetails":"查看记录", "taskExecutionComplete":"任务已完成", "answerComplete":"回答已完成", "demoLabel":"本地演示", "retrySummary":"本轮执行失败。重新执行会保留原记录，并从本轮开始重试。",
 
   "resourceTabs":"已打开的资源", "closeResource":"关闭资源", "executionRecord":"执行记录", "previousRecord":"上一条记录", "nextRecord":"下一条记录", "latestRecord":"最新记录", "returnLatest":"返回最新记录", "recordPosition":"记录 {current} / {total}", "followingLatest":"跟随最新", "recordedResults":"已记录的搜索结果", "beforeChange":"修改前", "afterChange":"修改后",

@@ -90,7 +90,7 @@ node scripts/test_model.mjs
 
 ## 成果与导航投影
 
-`mock/work-trace.ts` 根据现有 Task 调度器的阶段生成成果任务的公开过程，不启动工具或第二套执行循环；`conversation/work-trace.ts` 统一投影逐组状态和默认可见内容，双端只持有用户展开选择。完成且最终回答就绪时默认折叠，主动展开的选择不被完成事件覆盖；等待、中断和失败保留最后活动，未完成的工具不会被标为成功。重试更换过程身份，并清除上一轮结构化回答、建议和结果门禁；旧 schema 1 可省略过程与结果类型。相关模型检查见 `scripts/test_work_trace.ts`，双端浏览器回归见 `scripts/verify_work_trace.py`。
+`mock/work-trace.ts` 根据现有 Task 调度器的阶段生成成果任务的公开过程，不启动工具或第二套执行循环；`conversation/work-trace.ts` 统一投影逐组状态、正文与连续工具批次：阶段正文保持阅读顺序，已完成操作按真实类型计数并默认收起，当前或失败操作独立保留；双端只持有用户展开选择。完成且最终回答就绪时默认折叠；执行已结束却尚无最终答复时，末尾操作保持可见。主动展开的选择不被完成事件覆盖；等待、中断和失败保留最后活动，未完成的工具不会被标为成功。重试更换过程身份，并清除上一轮结构化回答、建议和结果门禁；旧 schema 1 可省略过程与结果类型。相关模型检查见 `scripts/test_work_trace.ts`，双端浏览器回归见 `scripts/verify_work_trace.py`。
 
 Task.output 与 Artifact.kind 为可选的 document/website 标记，reviewRequired 为可选审核要求；未标记审核要求的历史成果不自动进入待审核。规划与成果判断独立，简单输入和分析讨论不因为回复完成而生成成果。共享读取器校验新增字段并保留旧数据，分享快照携带这些可选标记。turn-navigation.ts 提供纯文本轮次摘要和固定间距窗口计算；web-ui.ts 的 followChatTranscript 统一拥有尾部跟随、navigateToTurn、refresh、当前轮次通知与 dispose，不将阅读位置写入业务快照。
 
@@ -106,7 +106,7 @@ connectors.ts 拥有目录定义、展示投影、演示地址校验和有效选
 
 collaboration.ts 拥有任务到会话的稳定归属、作者、参与者、收件人解析和演示分工；workspace-navigation.ts 复用该归属投影统一列表。旧根任务 ID 保持不变，conversations 只保存独立留言会话及覆盖默认推导的协调者配置；Task.conversationId 将执行关联到独立对话，Message 的可选 conversationId、authorRef、recipient 和 attachments 保存产品消息。旧 taskId 消息归入原链，未关联记录归入 workspace-discussion，不根据时间推断。审核提交已同时生成 Task.prompt 的记录仍保存源消息，时间线避免重复展示。原生 Backend 历史不复制到产品存储。
 
-DemoModel.converse 是两端主输入框的发送入口；开头的精确提及决定收件人，普通文本交给对话协调者。人的消息不创建 Task，Bot 的消息复用 create/followup；未知或停用的响应者报错。composer.ts 统一两端的响应提示、运行位置、阻塞和忙碌状态，定向给人的留言可以在 Bot 运行时发送。协调者只影响后续默认路由，不修改历史 Task。显式协作请求的 Task.delegations 保存演示分工，展示状态由该 Task 推导，没有真实子智能体执行或成员消息投递。
+DemoModel.converse 是两端主输入框的发送入口；开头的精确提及决定收件人，普通文本交给对话协调者。人的消息不创建 Task，Bot 的消息复用 create/followup；未知或停用的响应者报错。composer.ts 统一两端的响应提示、运行位置、阻塞和忙碌状态；其 composerActivity 从当前快照与任务只读投影输入框上沿状态，独立于草稿收件人，并与正文共用 answerFor 的旧答复补全和交付判定。等待接管时定位原机器，其余状态查看对应轮次记录；普通问答仅在接管或待回答时显示恢复状态，正常运行与完成不虚构执行卡。定向给人的留言可以在 Bot 运行时发送。协调者只影响后续默认路由，不修改历史 Task。显式协作请求的 Task.delegations 保存演示分工，展示状态由该 Task 推导，没有真实子智能体执行或成员消息投递。
 
 ## 展示对话样例
 

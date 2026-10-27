@@ -210,7 +210,7 @@
 
 /* Task follow-up keeps the same compact 115px Manus editor without the home context shelf. */
 .followupShell{width:100%;border:0!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important}
-.followupShell>.composer{display:flex;flex-direction:column;justify-content:space-between;min-height:115px;height:auto;margin:0;padding:10px 0 8px;border-radius:22px;background:var(--surface);border:1px solid var(--composer-border);box-shadow:var(--composer-shadow)}
+.followupShell>.composer{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:115px;height:auto;margin:0;padding:10px 0 8px;border-radius:22px;background:var(--surface);border:1px solid var(--composer-border);box-shadow:var(--composer-shadow)}
 .followupShell>.composer:focus-within{border-color:var(--composer-active)}
 .followupShell textarea{padding:1px 16px 6px;font-size:14px;line-height:22px;min-height:44px;color:var(--text)}
 .followupShell .composerFooter{padding:0 10px;min-height:32px;gap:8px}

@@ -1,4 +1,3 @@
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
 import { useEffect,useRef,useSyncExternalStore } from 'react'
 import type {ContextReference} from '../../../../../packages/demo/conversation/context'
@@ -47,7 +46,6 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
   <span id={'turn-navigation-entry-'+conversation.key}/>
   <div className={css.taskScroll} data-chat-scroll><div className={css.conversationPage} data-testid="conversation-page">
    <details className={css.demoBoundary} data-testid="demo-boundary"><summary>{t('demoLabel')}</summary><p>{t('deliveryBoundary')}</p></details>
-   {task?.pausedAt!==undefined&&<div className={css.controlWait} role="status">{t('waitingControl')} <Button onClick={()=>go({page:'machines',id:task?.machineId})}>{t('machineWorkspace')}</Button></div>}
    <ChatTranscript
     key={conversation.key}
     turns={conversation.turns}

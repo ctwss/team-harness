@@ -25,8 +25,8 @@ export function TaskActivity(props:ActivityProps) {
  const panelId=useId()
  return <section className={css.process} data-testid={detailed?'execution-activity':'turn-activity'} data-state={activity.state} data-detailed={detailed||undefined}>
   {!detailed&&<button type="button" className={css.summary} data-chat-disclosure data-testid="progress-toggle" aria-expanded={open} aria-label={activity.title+(activity.statistics?' · '+activity.statistics:'')} aria-controls={panelId} onClick={()=>setChoice(!open)}>
-   <span className={css.stateIcon} aria-hidden="true"><Icon name={activity.state==='completed'?'check':activity.state==='running'?'sparkles':'info'} size={16}/></span>
-   <span className={css.summaryCopy}><span>{activity.title}</span>{activity.statistics&&<small data-testid="process-summary">{activity.statistics}</small>}</span>
+   {activity.state!=='completed'&&<span className={css.stateIcon} aria-hidden="true"><Icon name={activity.state==='running'?'sparkles':'info'} size={16}/></span>}
+   <span className={css.summaryTitle}>{activity.title}</span>
    <Icon name={open?'down':'chevron'} size={14}/>
   </button>}
   <div id={panelId} className="th-disclosure" data-open={open} aria-hidden={!open} {...(open?{}:{inert:''})}><div className={css.progressBody}>

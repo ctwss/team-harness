@@ -5,7 +5,7 @@ import {presentConversation,presentChatTurn,taskActivity,followUpSuggestions} fr
 import {conversationTasks,conversationWork,conversationFiles,conversationKey} from '../packages/demo/conversation/queries'
 import {readChatFiles} from '../packages/demo/browser/files'
 import {appendComposerPrompt} from '../packages/demo/browser/composers'
-import {composerContextSummary,conversationComposer} from '../packages/demo/composer'
+import {composerActivity,composerContextSummary,conversationComposer} from '../packages/demo/composer'
 import {validateAttachments} from '../packages/demo/attachments'
 import {createConversationPanels,reviewConversationPanel} from '../packages/demo/conversation-panels'
 import {markdownDocument,markdownHref} from '../packages/demo/markdown'
@@ -118,10 +118,13 @@ assert.equal(restored.getSnapshot().artifacts.length,artifactCount,'analysis fol
 const routingBase=restored.getSnapshot(),coordinator=routingBase.bots[0].id,executor=routingBase.bots[1].id
 const routedTask={...routingBase.tasks[0],id:'routing-task',conversationId:'routing-conversation',botId:executor,status:'running' as const,pausedAt:undefined}
 const routedData={...routingBase,conversations:[...routingBase.conversations,{id:'routing-conversation',title:'routing',coordinatorId:coordinator}],tasks:[routedTask,...routingBase.tasks]}
-assert.equal(conversationComposer(routedData,'routing-task','',coordinator,'workstation').busyBotId,executor,'busy hint names the executing Bot, not the coordinator')
-assert.equal(conversationComposer(routedData,'routing-task','',coordinator,'workstation').busyState,'running')
-assert.equal(conversationComposer({...routedData,tasks:[{...routedTask,status:'queued'},...routingBase.tasks]},'routing-task','',coordinator,'workstation').busyState,'queued')
-assert.equal(conversationComposer({...routedData,tasks:[{...routedTask,pausedAt:now},...routingBase.tasks]},'routing-task','',coordinator,'workstation').busyState,'paused')
+const routedParent=conversationComposer(routedData,'routing-task','',coordinator,'workstation').parent!
+assert.equal(routedParent.botId,executor,'status uses the executing turn instead of the draft coordinator')
+assert.equal(composerActivity(routedData,routedParent)?.taskId,routedTask.id)
+assert.equal(composerActivity(routedData,routedParent)?.state,'running')
+assert.equal(composerActivity(routedData,{...routedParent,status:'queued'})?.label,'等待执行')
+assert.equal(composerActivity(routedData,{...routedParent,pausedAt:now})?.state,'waiting')
+assert.equal(composerActivity(routedData,{...routedParent,pausedAt:now})?.machineId,routedParent.machineId)
 const next=await restored.followup(id,'请继续优化导航')
 assert.equal(conversationWork(restored.getSnapshot(),next)?.plan?.revision,2)
 assert.equal(conversationWork(restored.getSnapshot(),next)?.goal?.status,'active')
@@ -152,6 +155,10 @@ delete legacy.conversationWork
 values.set(STORAGE_KEY,JSON.stringify(legacy))
 const upgrade=new DemoModel(storage,()=>now,false,false)
 assert.ok(answerFor(upgrade.getSnapshot(),upgrade.getSnapshot().tasks.find(task=>task.status==='succeeded')!))
+const legacyDelivery=upgrade.getSnapshot().tasks.find(task=>task.status==='succeeded'&&!!task.artifactId)!
+assert.equal(presentChatTurn(upgrade.getSnapshot(),legacyDelivery).delivery.hasFinalMessage,true)
+assert.equal(composerActivity(upgrade.getSnapshot(),legacyDelivery)?.label,'任务已完成','legacy reply fallback is shared by the transcript and activity band')
+assert.equal(composerActivity(upgrade.getSnapshot(),{...legacyDelivery,answer:'',answerContents:undefined})?.label,'执行记录','an explicitly empty reply is not a final delivery')
 assert.equal(upgrade.getSnapshot().tasks.length,legacy.tasks.length)
 const upgradedQuestion=upgrade.getSnapshot().tasks.find(task=>task.id===question)!
 assert.equal(upgradedQuestion.chatOnly,undefined,'legacy data stays additive without rewriting chatOnly')
@@ -417,4 +424,34 @@ assert.equal(todoModel.getSnapshot().conversationWork.find(work=>work.rootTaskId
 todoModel.dispose()
 modeModel.dispose();queueModel.dispose()
 model.dispose();restored.dispose();upgrade.dispose()
-console.log('PASS mock conversation streaming, optional goals/plans, question-only replies, plan revision, pause/stop, attachment boundaries and legacy recovery')
+
+assert.equal(composerActivity(routedData),undefined)
+assert.equal(composerActivity(routedData,{...done,chatOnly:true,output:undefined,artifactId:undefined,development:undefined,dependsOn:undefined,delegations:undefined}),undefined,'ordinary chat has no fabricated execution band')
+assert.equal(composerActivity(routedData,done)?.label,'任务已完成')
+assert.equal(composerActivity(routedData,{...done,answerDeliveryKind:'progress'})?.label,'执行记录','a terminal progress snapshot must not claim final delivery')
+assert.equal(composerActivity(routedData,{...routedTask,status:'failed'})?.state,'failed')
+assert.equal(composerActivity(routedData,{...routedTask,status:'cancelled'})?.state,'stopped')
+
+let controlNow=1000
+const controlModel=new DemoModel({getItem:()=>null,setItem:()=>{}},()=>controlNow,false,false)
+try{
+ const chatId=await controlModel.converse(undefined,'你好','developer','workstation')
+ for(const status of ['queued','running'] as const){
+  const current=()=>controlModel.getSnapshot().tasks.find(task=>task.id===chatId)!
+  assert.equal(current().status,status)
+  assert.equal(current().chatOnly,true)
+  assert.equal(composerActivity(controlModel.getSnapshot(),current()),undefined,'ordinary chat has no execution band')
+  await controlModel.control('workstation','request')
+  assert.equal(composerActivity(controlModel.getSnapshot(),current())?.state,'waiting','chat takeover retains a recovery band')
+  assert.equal(composerActivity(controlModel.getSnapshot(),current())?.machineId,'workstation','recovery targets the original machine')
+  const partial=current().answer
+  controlNow+=1000;controlModel.advance()
+  assert.equal(current().answer,partial,'takeover freezes the current reply')
+  await controlModel.control('workstation','release')
+  assert.equal(composerActivity(controlModel.getSnapshot(),current()),undefined,'released chat returns to its quiet layout')
+  controlNow+=2200;controlModel.advance()
+ }
+ controlNow+=8100;controlModel.advance()
+ assert.equal(controlModel.getSnapshot().tasks.find(task=>task.id===chatId)?.status,'succeeded')
+}finally{controlModel.dispose()}
+console.log('PASS mock conversation streaming, optional goals/plans, question-only replies, plan revision, pause/stop, attachment boundaries, legacy recovery and chat takeover')

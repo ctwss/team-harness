@@ -1,6 +1,10 @@
 import {waitingForAnswer} from './conversation/question'
 /** Shared recipient and execution binding for the only conversation composer. */
-import {executionBlock,preferredMachine,type Snapshot} from './model'
+import {executionBlock,preferredMachine,type Snapshot,type Task} from './model'
+import {projectTurnDelivery} from './conversation/delivery'
+import {taskActivity} from './conversation/presentation'
+import {toolIcon} from './conversation/work-trace'
+import {answerFor} from './mock/replies'
 import {conversationInfo,conversationTask,resolveRecipient} from './collaboration'
 import {text} from './i18n'
 import type {ContextReference} from './conversation/context'
@@ -12,13 +16,23 @@ export function conversationComposer(data:Snapshot,scope:string|undefined,prompt
  const responder=recipient.kind==='bot'?recipient.id:botId
  const blocked=recipient.kind==='human'?undefined:executionBlock(data,responder,responder===botId?machineId:preferredMachine(data,responder))
  const busy=!!parent&&['queued','running'].includes(parent.status)&&recipient.kind!=='human'
- const busyState:( 'paused'|'queued'|'running'|'waitingAnswer'|undefined)=!busy?undefined:parent&&waitingForAnswer(parent)?'waitingAnswer':parent?.pausedAt!==undefined?'paused':parent?.status==='queued'?'queued':'running'
- const busyBotId=busy?parent?.botId:undefined
  const recipientHint=!prompt.trim().startsWith('@')?'':recipient.kind==='unknown'?text('recipientUnknown'):recipient.name+' · '+text(recipient.kind==='human'?'humanMessageHint':'botResponseHint')
- return {info,parent,botId,machineId,recipient,blocked,busy,busyState,busyBotId,recipientHint}
+ return {info,parent,botId,machineId,recipient,blocked,busy,recipientHint}
 }
 
 /** The same compact context label is used by both editors; details retain every item. */
 export function composerContextSummary(files:readonly {name:string}[],references:readonly ContextReference[],connectors:readonly {name:string}[]):string {
  return [files.length===1?files[0].name:files.length?text('files')+' '+files.length:'',references.length?text('contextReferences')+' '+references.length:'',connectors.length===1?connectors[0].name:connectors.length?text('connectors')+' '+connectors.length:''].filter(Boolean).join(' · ')
+}
+
+/** The dock reflects the latest execution, independently of the recipient being drafted. */
+export function composerActivity(data:Snapshot,task?:Task){
+ if(!task)return undefined
+ const delivery=projectTurnDelivery(task,answerFor(data,task)),activity=taskActivity(task,delivery)
+ if(!activity.visible&&!activity.paused&&!waitingForAnswer(task))return undefined
+ const tools=task.workTrace?.groups.flatMap(group=>group.items).filter(item=>item.type==='tool')??[]
+ const current=activity.generating?tools.slice().reverse().find(item=>item.status==='running'):undefined
+ const label=text(activity.state==='completed'?delivery.hasFinalMessage?'taskExecutionComplete':'processFinished':activity.state==='running'?task.status==='queued'?'queued':'processWorking':activity.state==='waiting'?waitingForAnswer(task)?'waitingAnswer':'waitingControl':activity.state==='failed'?'failed':'cancelled')
+ const icon=current?toolIcon(current):task.output==='website'?'browser' as const:task.output==='document'?'tasks' as const:'activity' as const
+ return {taskId:task.id,machineId:activity.paused&&task.pausedAt!==undefined?task.machineId:undefined,state:activity.state,label,title:task.title,detail:current?.title,icon}
 }

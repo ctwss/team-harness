@@ -1,6 +1,6 @@
 .process{margin:12px 0 18px;min-width:0;color:var(--secondary)}
 .summary{display:flex;align-items:center;gap:8px;min-height:36px;max-width:100%;padding:4px 8px 4px 0;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:20px;color:var(--secondary)}
-.summary>span:nth-child(2){min-width:0;overflow-wrap:anywhere}.summary>svg{flex:none;color:var(--muted)}.summary small{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;white-space:nowrap}.stateIcon{display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none}
+.summary>svg{flex:none;color:var(--muted)}.summary small{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;white-space:nowrap}.stateIcon{display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none}
 .summary:hover{color:var(--text);background:var(--surface3)}.process[data-state=completed] .stateIcon{color:var(--success)}.process[data-state=failed] .stateIcon{color:var(--error)}
 .progressBody{padding:0;min-height:0;overflow:hidden}
 .collaboration{margin:8px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -19,6 +19,6 @@
 .process[data-detailed]{margin:0}.process[data-detailed] .progressBody{overflow:visible}
 @media(pointer:coarse){.summary,.fullDetails,.collaboration summary,.details summary,.dependencies button{min-height:44px}}
 
-.summaryCopy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.summaryCopy>span{font-size:13px;line-height:20px}.summaryCopy>small{display:block;white-space:normal;font-size:12px;line-height:20px;color:var(--muted)}.summary{align-items:flex-start}.summary>.stateIcon,.summary>svg{margin-top:2px}
+.summaryTitle{min-width:0;overflow-wrap:anywhere}
 
-.process[data-state=waiting] .stateIcon,.process[data-state=stopped] .stateIcon{color:var(--warning)}.summaryCopy small{white-space:normal}
+.process[data-state=waiting] .stateIcon,.process[data-state=stopped] .stateIcon{color:var(--warning)}
