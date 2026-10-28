@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 
 export const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-export const reference = path.resolve(project, '../../../forma/deepseek-harness')
+export const reference = path.resolve(project, '../../../../../references/upstream/deepseek-ai/deepseek-harness')
 export const revision = '22ddee3792402c3e70ec5f86a63c3e3e895a2f60'
 export const requireProject = createRequire(path.join(project, 'package.json'))
 export const markdownDependencies=Object.keys(JSON.parse(fs.readFileSync(path.resolve(project,'../../package.json'),'utf8')).dependencies)

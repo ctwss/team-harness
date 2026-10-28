@@ -11,7 +11,7 @@ status: docs-only
 ## 证据边界
 
 - 当前项目：HEAD `246a2e74fbf53bba1dd810ea6f3ff09cdc4c1eee` 加已有未提交改动；阅读当前源码，在已有 3004 静态服务中检查桌面 1440×1000 和手机 390×844。未重新构建，也没有把既有服务当作未构建源码的逐字证明；关键行为另与源码交叉核对。
-- 本地参考：`/data/code/personal/forma/open-claude-ui`，HEAD `ddf3aea1711db62fd6d24343bbab500a5ae69f64`，工作树无修改。运行其 HTML 组件展示页，没有安装依赖。它是第三方组件复刻，不是 Claude 官方前端源码；其展示页的 Open in Artifacts 按钮本身没有绑定打开回调，不能拿此页证明完整产品的分栏交互。
+- 本地参考：`/data/code/references/upstream/Caho1/open-claude-ui`，HEAD `ddf3aea1711db62fd6d24343bbab500a5ae69f64`，工作树无修改。运行其 HTML 组件展示页，没有安装依赖。它是第三方组件复刻，不是 Claude 官方前端源码；其展示页的 Open in Artifacts 按钮本身没有绑定打开回调，不能拿此页证明完整产品的分栏交互。
 - Claude 产品能力：查阅 [Artifacts 官方帮助](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them)、[交互式可视化官方说明](https://claude.com/resources/articles/claude-builds-visuals)、[面板键盘交互](https://support.claude.com/en/articles/17457950-use-artifacts-with-a-keyboard-or-screen-reader)、[Claude Design](https://support.claude.com/en/articles/14604416-get-started-with-claude-design)。没有登录实际 Claude 账户执行完整产品对照，不能给出像素级一致性结论。
 - 旧引用会话的 read_thread 请求未返回并已停止；本次结论基于当前文件、页面与公开资料，不依赖该会话未读内容。
 

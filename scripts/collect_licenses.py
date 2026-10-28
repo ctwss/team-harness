@@ -6,7 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-DSH = ROOT.parent / "forma/deepseek-harness"
+DSH = ROOT.parents[2] / "references/upstream/deepseek-ai/deepseek-harness"
 HBUILDER = Path(os.environ.get("HBUILDER_DIR", "/opt/HBuilderX")) / "plugins/uniapp-cli-vite/node_modules"
 rows, texts = [], []
 # These monorepo npm tarballs omit the release's root MIT license.

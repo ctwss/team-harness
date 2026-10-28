@@ -8,7 +8,7 @@ status: design
 
 ## 已确定方向
 
-- 新项目名为 Team Harness，目录为 /data/code/personal/team-harness。
+- 新项目名为 Team Harness，目录为 /data/code/personal/agents/team-harness。
 - DSH 是智能体与插件基础，支持远程机器及基础设施功能。远程入口采用运行环境管理体验，按机器提供独立运行时，参考 Multica；CPU 和内存监控不作为该入口重点。
 - 不同 Agent 可以作为团队 Bot；参考 Multica 与 DeepSeek-Bot。
 - 对话统一承载人与 Bot 协作，不按 AI 和团队分类；协调者按需组织分工，内部过程折叠，成果主动打开。DSH Agent Teams 用于参考执行内协作，长期 Bot 身份仍由产品服务拥有。

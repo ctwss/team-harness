@@ -185,7 +185,7 @@
       "format": "Extracted Manus project SVG, normalized from 18 to 24",
       "grid": 24,
       "stroke": 2,
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/project-default.3f_snijw_pqsl.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/project-default.3f_snijw_pqsl.svg",
       "source_sha256": "8821b85c8806ccdbb97fb73f9c90465c09346a919ac4806cf476ce66ea1a17cb",
       "license": "Private demo only; no redistribution permission claimed"
     },
@@ -197,199 +197,199 @@
   },
   "assets": [
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-static/src/vendor/lottie_svg.min.js",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-static/src/vendor/lottie_svg.min.js",
       "file": "lottie_svg.min.js",
       "sha256": "ac64292815e1d96628a5c412f0b6f71a5134846e43b5b972ab85687bd7b53508",
       "license": "MIT"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-static/src/vendor/LICENSE-lottie-web.md",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-static/src/vendor/LICENSE-lottie-web.md",
       "file": "licenses/LICENSE-lottie-web.txt",
       "sha256": "9d8d4d8b4bb99572ee8b51025a30b8493d949798cac465c6c15b1b29420bcb06",
       "license": "MIT"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-static/assets/lottie/typing_loading_light.json",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-static/assets/lottie/typing_loading_light.json",
       "file": "animations/typing_loading_light.json",
       "sha256": "aa1b5b4818490941b4da0f57a6de5cfe3bf2592d67b072b7e8c70f98ee27767e",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-static/assets/lottie/typing_loading_dark.json",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-static/assets/lottie/typing_loading_dark.json",
       "file": "animations/typing_loading_dark.json",
       "sha256": "598a7acf741de7597b56194b6b1f978e3e7861537a0d49a11fddc8962e04e7f8",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildVerticalLight.16-b1c20q622r.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildVerticalLight.16-b1c20q622r.svg",
       "file": "art/buildVerticalLight.svg",
       "sha256": "46b8ee74fd3331438a257c25fec1f5bc802c54995552b8e686478df0e243a739",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDotDark.1jouvqbnkh5pl.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDotDark.1jouvqbnkh5pl.svg",
       "file": "art/buildDotDark.svg",
       "sha256": "82a01c3215d053dfc4aae99e381568e67b9e56b898a2dc96ca3b76dfc593550b",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildMarkLight.2z0ja7_v50qvr.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildMarkLight.2z0ja7_v50qvr.svg",
       "file": "art/buildMarkLight.svg",
       "sha256": "ff05522fe8dfff9557f5195cbbab05c1567ac532b32238ad85c0f8d0803a5df6",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderEdgeLight.21ltl1k982903.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderEdgeLight.21ltl1k982903.svg",
       "file": "art/folderEdgeLight.svg",
       "sha256": "e2ccd3aa1a07684bd17e5ce919d4068ab9a283c6987059dcd0ad035fa88ea837",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderBackDark.3710z5ugof8ov.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderBackDark.3710z5ugof8ov.svg",
       "file": "art/folderBackDark.svg",
       "sha256": "0fbea607bd03f8ba8d5a80d2f5b453d99d7aecc424085188aee5382da76129bc",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildInnerCircleLight.0kxby_l_7fz3n.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildInnerCircleLight.0kxby_l_7fz3n.svg",
       "file": "art/buildInnerCircleLight.svg",
       "sha256": "92e698f81e8f6ac723f7021d4250cc051f473fcb841cc7628262e428d5acbcf8",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildMarkDark.02b4gj671pa-x.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildMarkDark.02b4gj671pa-x.svg",
       "file": "art/buildMarkDark.svg",
       "sha256": "675a948ddde594d5b4cbdcc19c3a9ec2dd1c9c038e9bc996caa5d823b988a9f9",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildCircleDark.0by4yenixlegt.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildCircleDark.0by4yenixlegt.svg",
       "file": "art/buildCircleDark.svg",
       "sha256": "adfda6db4a1e75001d6d6999b47e596526f230bf71a42ec8012b578aacd91805",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDiagonalBDark.0v7avb9sphtl4.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDiagonalBDark.0v7avb9sphtl4.svg",
       "file": "art/buildDiagonalBDark.svg",
       "sha256": "96b97659ecd52dad0a5bee08ea4548823f1776abfefe9c3a86cb18a54fa8ee88",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDotLight.2zalqtd5xe292.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDotLight.2zalqtd5xe292.svg",
       "file": "art/buildDotLight.svg",
       "sha256": "ffc9ae7cd63f8ffb2df6e8eedc574e67f5cd048d71e69db19f29911244621c25",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildCenterLight.293p1z7yifpdt.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildCenterLight.293p1z7yifpdt.svg",
       "file": "art/buildCenterLight.svg",
       "sha256": "2de6d5dec0717bffd139e93b02382fea7120d6a8f04dbf7864f3158a209a2eec",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildInnerCircleDark.0kt6ha9_7wejm.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildInnerCircleDark.0kt6ha9_7wejm.svg",
       "file": "art/buildInnerCircleDark.svg",
       "sha256": "e16b664719bb8fee6b136c6b5a1f0ef96642da09fc600069b88ca1831b431d89",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderEdgeDark.24ebpz58ghv81.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderEdgeDark.24ebpz58ghv81.svg",
       "file": "art/folderEdgeDark.svg",
       "sha256": "81fbefac622824977eaea1c11718af0f1ef7bfd59cc631194a649045de34ba92",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildCircleLight.3ib2dgmyx5aji.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildCircleLight.3ib2dgmyx5aji.svg",
       "file": "art/buildCircleLight.svg",
       "sha256": "d8f8f411b4fa4ec133d5bb77f9fc3f206434e601ecf9c35fad5785c8dc1e7b91",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildHorizontalLight.0oh-dnmexaqu3.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildHorizontalLight.0oh-dnmexaqu3.svg",
       "file": "art/buildHorizontalLight.svg",
       "sha256": "f8a55f60dc8b227354fc8537dcae979261c1e43394010760e6531e6199a75a04",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildCenterDark.3a52h-m0434d9.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildCenterDark.3a52h-m0434d9.svg",
       "file": "art/buildCenterDark.svg",
       "sha256": "44cd550b0d4d94c8e9ed665610903ff395957908a0bed24956954e7e1c221c16",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderBackLight.0jrx0bg1a7yth.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderBackLight.0jrx0bg1a7yth.svg",
       "file": "art/folderBackLight.svg",
       "sha256": "6a34daf63f18db5b77a80e65ea4399192b47c7e5c11b719e5632b220fa0f70e1",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildHorizontalDark.1mdvtkh1f8vf3.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildHorizontalDark.1mdvtkh1f8vf3.svg",
       "file": "art/buildHorizontalDark.svg",
       "sha256": "8c4ac06e97341148f6439a9024a65a146abec65a103e3c5b12ffedc4050dc745",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDiagonalBLight.2prqhsqyx_6xc.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDiagonalBLight.2prqhsqyx_6xc.svg",
       "file": "art/buildDiagonalBLight.svg",
       "sha256": "d7a6d7d4c05c3316611c9117951bef24534e0231c811e3c8c89ec9a4c7c8da2c",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDiagonalADark.2mmuxv43yseji.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDiagonalADark.2mmuxv43yseji.svg",
       "file": "art/buildDiagonalADark.svg",
       "sha256": "7ff39ce5656b0613e8b7cd0fdcdd3fce495c380e3152594a4bae7b98e1a07a14",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderFrontLight.1v2qaq5rb6xjm.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderFrontLight.1v2qaq5rb6xjm.svg",
       "file": "art/folderFrontLight.svg",
       "sha256": "5a8964a24b7133ff0325644fd0f0d76793c537db4aeddeacb1608144468b3cf3",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderFrontDark.1ap8d1nva_hfz.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/folderFrontDark.1ap8d1nva_hfz.svg",
       "file": "art/folderFrontDark.svg",
       "sha256": "9430ce6211d31e825fa5541868d2b153ff9616d5c67a481ca5d104cad07f633a",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDiagonalALight.3sqx_v5b4mspf.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildDiagonalALight.3sqx_v5b4mspf.svg",
       "file": "art/buildDiagonalALight.svg",
       "sha256": "5bf5339240f80267b20ba3f5558d180792ae43e5c1c586ca8be961238d344a1f",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/createMark.2y7usm-v4leny.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/createMark.2y7usm-v4leny.svg",
       "file": "art/createMark.svg",
       "sha256": "71f0fea7f56ef026a5b1a3e07a2445ced1cfc980056c5d85285404919d58e762",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildVerticalDark.3pfp73fl1_80o.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/buildVerticalDark.3pfp73fl1_80o.svg",
       "file": "art/buildVerticalDark.svg",
       "sha256": "3ac379d095f85126030385a9c583f6495088cae0fe6b4739caa20e245f9ca440",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-desktop-harness/public/assets/manus-logo.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-desktop-harness/public/assets/manus-logo.svg",
       "file": "assets/manus-logo.svg",
       "sha256": "3cdc7244c03556edd6e3aead366353d260d58137d41f6c9d785ea37a2532c0af",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-edge.23x7yx6znjxkv.webp",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-edge.23x7yx6znjxkv.webp",
       "file": "assets/promo-edge.webp",
       "sha256": "884e1ee8eee7a3f70223f650a1515cacc228b21b20099b08dc6b93f460f8bf20",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-dots.04p85h7q7ybta.svg",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-dots.04p85h7q7ybta.svg",
       "file": "assets/promo-dots.svg",
       "sha256": "02112c3bd8a85e3a9c5ed50246b66e7a8a055677130987c6f22d59042fef04b2",
       "license": "Extracted reference; private demonstration only"
     },
     {
-      "source": "/data/code/personal/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-preview.42frgxq-wrag9.webp",
+      "source": "/data/code/personal/research/forma/deliveries/manus-web-demo/frontend/_next/static/media/game-promo-preview.42frgxq-wrag9.webp",
       "file": "assets/promo-preview.webp",
       "sha256": "ef0ad74caf1b21afd1206724991c68e5314efb89e0f9cff2c44878b77ad6258c",
       "license": "Extracted reference; private demonstration only"

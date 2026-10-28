@@ -1207,3 +1207,15 @@ visual 包含 16 个视口／主题组合。四张会话页基线关闭设置后
 同日第二轮 UI 对照进一步修正顶栏状态点的弹窗样式污染、桌面状态带遮挡输入框顶部、完成过程重复计数和网页成果卡过大；双端状态带统一为 44px，构建成果复用紧凑 TaskResult，预览导航在 1280px 以下自动压缩。最终构建通过 check-fast、严格类型与双端构建；work-trace、assistant-ui、development、reading 四专项通过 26 条检查、73 张截图，另有固定前后采集的最终 3 条检查和 12 图。该轮自动检查无外联、资源失败或控制台错误，人工已打开前后图及 320px、平板、深色与预览图复核，未更新像素基线。React Doctor 增量仍为 0 条新增诊断。详细构建归属、原始失败、截图与资源回读继续记录在[同一报告的第二轮记录](../reports/ui-manus-flow-20261027/report.md#第二轮-ui-对照与打磨)，该轮源码/产物校验见 reports/ui-manus-flow-20261027/polish/delivery-proof.json；未提交或推送。
 
 同日对全部 36 个未提交文件（基准 40aaa9d，无领先远程提交）执行只读审查并修复三处回归：纯聊天接管时缺少原机器恢复入口；从桌面状态带打开机器再关闭时误回首页；旧任务通过 answerFor 补全最终答复后，状态带仍显示执行记录。共享状态投影与正文统一交付判断，双端复用环境设置面板并保留对话路由和草稿；普通聊天释放接管后恢复简洁布局。官方 codex review 以 gpt-6.1-sol / medium 只读复审，无新增可确认问题，审查期间源码哈希不变。修复后的 check-fast（含 170 个交付源码严格类型）、双端构建与 React Doctor 增量（0 条新增诊断）通过；最终构建 work-trace 专项通过 17 条检查、16 图，包含双端原生接管恢复链路与旧答复一致性。workspace-interactions 另通过 15 条检查、31 图，归属本次审查的前一构建（状态带入口修复前），不算入最终构建的重跑数量。失败原始记录、复审、人工截图复核、资源收尾和最新源码/产物证明见[同一报告的审查修复记录](../reports/ui-manus-flow-20261027/report.md#代码审查与修复)。仍限本地 mock 与 Chromium Web，未提交或推送。
+
+## 2026-10-28 参考路径归位验证
+
+参考工作树已统一迁至 `/data/code/references/upstream/<owner>/<repo>`；当前 DSH 输入仍为 `22ddee3792402c3e70ec5f86a63c3e3e895a2f60`，源码解析与许可采集路径已更新。直接调用 `checkReference()`、解析 renderer 源码成功，发现 372 个 package；`make docs-check` 通过。没有修改上游源码或安装依赖。
+
+当次 `make build-demo` 未通过：许可收集读取桌面 React 依赖时发现 `apps/desktop/node_modules` 指向已不存在的 `/data/code/personal/research/forma/deliveries/manus-desktop-harness/node_modules`。该位置不属于参考迁移/删除目标，当次未更改链接或安装依赖。迁移的精确来源、文件/权限/引用校验和旧副本退出由 `/data/code/personal/devbox-ops/docs/DISK_OPTIMIZATION_TASK.md` 的 `reference-unification-20261028` 节维护；依赖的后续恢复见下一节。
+
+## 2026-10-28 桌面依赖入口恢复
+
+按三机准备工作的继续执行要求，将失效的 Forma 依赖链接切换为本维护检出专属的资源盘依赖树，恢复步骤由[开发指南](development.md#前置条件)拥有。固定原有三个安装输入，先尝试离线安装，缺包后以 prefer-offline 完成 frozen-lockfile 安装；没有更改包声明、锁文件、pnpm 配置或上游源码。安装忽略生命周期脚本，16 项直接依赖版本及 esbuild 0.25.12 原生 transform 均通过，输入字节摘要前后一致；本项目生成依赖实际分配 83,238,912 字节，不作为磁盘清理收益。
+
+`make build-demo` 退出 0，耗时 99.26 秒；许可收集 235 项、170 个交付源码严格类型、5 个真实 Cordis 插件和桌面/移动静态构建通过，输出为 `dist/desktop`、`dist/mobile`。上游 54 条类型诊断单独保留，移动编译仍有既有类型/rootDir 提示；没有重跑浏览器、Safari、原生或真实 Agent 验收。任务专属 TMPDIR 已回收，没有启动预览服务。输入、版本、链接切换、构建及恢复证据在本机维护目录 `/data/code/reports/workspace-preparation-20261027/delegated-preflight-20261028T023158Z/coordinator/README.md`，项目既有改动保持，未提交或推送。
