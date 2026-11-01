@@ -36,6 +36,7 @@ export function trapDialog(dialog:HTMLElement,close:()=>void,options:{focus?:boo
  document.addEventListener('keydown',handler);if(options.focus!==false)controls()[0]?.focus()
  return()=>{const top=dialogStack.at(-1)===dialog,index=dialogStack.lastIndexOf(dialog);if(index>=0)dialogStack.splice(index,1);document.removeEventListener('keydown',handler);if(top&&options.restoreFocus?.()!==false&&previous instanceof HTMLElement&&previous.isConnected&&(!dialogStack.length||dialogStack.at(-1)!.contains(previous)))previous.focus({preventScroll:true})}
 }
+
 export function observeWebRoute(page:string,changed:(query:{id:string;bot:string;machine:string;snapshot:string;section:string;search:boolean})=>void,left:()=>void=()=>{}){
  const sync=()=>{const [path,search='']=location.hash.slice(1).split('?');const expected='/pages/'+(page==='overview'?'index':page)+'/index';if(path!==expected&&!(page==='overview'&&path==='/')){left();return;}const query=new URLSearchParams(search);changed({id:query.get('id')??'',bot:query.get('bot')??'developer',machine:query.get('machine')??'workstation',snapshot:query.get('snapshot')??'',section:query.get('section')??'',search:query.get('search')==='1'})}
  window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)

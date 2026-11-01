@@ -1,0 +1,7 @@
+<template><view v-if="detail" class="th-question-document" data-testid="question-document"><text class="th-question-document-title">{{detail.preview.title}}</text><text class="th-question-document-hint">{{t('questionPreviewExcerpt')}}</text><MarkdownBody :source="detail.preview.excerpt" variant="chat"/></view></template>
+<script setup>
+import type {questionPreview} from '../../../../packages/demo/conversation/question-preview'
+import {text as t} from '../../../../packages/demo/i18n'
+import MarkdownBody from '../web/MarkdownBody.vue'
+defineProps<{detail:ReturnType<typeof questionPreview>}>()
+</script>

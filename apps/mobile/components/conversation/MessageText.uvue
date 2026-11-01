@@ -1,15 +1,22 @@
-<template><view :id="id" class="th-message-text" data-message-expanded="false"><view class="th-message-viewport" :id="id+'-content'"><view class="th-message-content" data-message-content :data-message-role="role" :data-message-attempt="attempt"><MarkdownNodes :nodes="nodes" :resources="resources" :user="true" @resource="emit('resource',$event)"/></view></view><button class="th-message-toggle" role="button" tabindex="0" data-message-toggle data-chat-disclosure aria-expanded="false" :aria-controls="id+'-content'" @keydown="activateWebButton"><span class="expand-label">{{t('expandMessage')}}</span><span class="collapse-label">{{t('collapseMessage')}}</span></button></view></template>
+<template><view :id="id" class="th-message-text" data-message-expanded="false"><ExecutionTargetRequest v-if="targetRequest" :request="targetRequest"/><view class="th-message-viewport" :id="id+'-content'"><view class="th-message-content" data-message-content :data-message-role="role" :data-message-attempt="attempt" :data-inline-template="leadingTemplate?'true':undefined"><GameTemplateReference v-if="leadingTemplate" :template="leadingTemplate"/><MarkdownNodes :nodes="projection.nodes" :inline-tags="projection.tags" :resources="resources" :user="true" @resource="emit('resource',$event)" @session="emit('session',$event)"/></view></view><button class="th-message-toggle" role="button" tabindex="0" data-message-toggle data-chat-disclosure aria-expanded="false" :aria-controls="id+'-content'" @keydown="activateWebButton"><span class="expand-label">{{t('expandMessage')}}</span><span class="collapse-label">{{t('collapseMessage')}}</span></button><VideoSettings v-if="videoSettings" :settings="videoSettings"/></view></template>
 <script setup>
 import {computed,getCurrentInstance,onMounted,onUnmounted} from 'vue'
 import {activateWebButton} from '../../../../packages/demo/web-ui'
-import {markdownDocument} from '../../../../packages/demo/markdown'
+import {inlineMessageNodes} from '../../../../packages/demo/conversation/message-inline-render'
+import type {MessageInlineContents} from '../../../../packages/demo/conversation/message-inline'
+import type {VideoSettings as VideoSettingsData} from '../../../../packages/demo/conversation/video-settings'
 import {observeMessageCollapse} from '../../../../packages/demo/browser/message-collapse'
 import type {MarkdownResource,MarkdownResources} from '../../../../packages/demo/conversation/markdown-resources'
+import type {GameTemplateReference as Template} from '../../../../packages/demo/conversation/game-template'
+import type {ExecutionTargetRequest as TargetRequest} from '../../../../packages/demo/conversation/execution-target'
 import {text as t} from '../../../../packages/demo/i18n'
 import MarkdownNodes from '../web/MarkdownNodes.vue'
+import GameTemplateReference from './GameTemplateReference.vue'
+import ExecutionTargetRequest from './ExecutionTargetRequest.vue'
+import VideoSettings from './VideoSettings.vue'
 import '../../../../packages/demo/visual/message-content.css'
-const props=defineProps<{text:string;role?:'user'|'assistant';attempt?:number;resources?:MarkdownResources}>(),emit=defineEmits<{resource:[value:MarkdownResource]}>()
-const id='message-text-'+getCurrentInstance()!.uid,nodes=computed(()=>markdownDocument(props.text))
+const props=defineProps<{text:string;role?:'user'|'assistant';attempt?:number;resources?:MarkdownResources;gameTemplate?:Template;targetRequest?:TargetRequest;inlineContents?:MessageInlineContents;videoSettings?:VideoSettingsData}>(),emit=defineEmits<{resource:[value:MarkdownResource];session:[id:string]}>()
+const id='message-text-'+getCurrentInstance()!.uid,projection=computed(()=>inlineMessageNodes(props.text,props.inlineContents)),leadingTemplate=computed(()=>props.gameTemplate&&!props.inlineContents?.parts.some(part=>part.kind==='game')?props.gameTemplate:undefined)
 let release:undefined|(()=>void)
 onMounted(()=>{const root=document.getElementById(id);if(root)release=observeMessageCollapse(root)})
 onUnmounted(()=>release?.())

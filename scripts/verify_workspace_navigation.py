@@ -1,12 +1,15 @@
 """Workspace navigation, aliases and draft ownership through actual product controls."""
-from verify_helpers import composer_tool
+import json
+from verify_helpers import STORE, composer_tool, reset_desktop
 
 def verify_menu_loading(command,evaluate,wait,mobile,screenshot,check):
     """Sample first-use menu transitions, including with later JS unavailable."""
     import json
     from pathlib import Path
+    import os
+    import time
     evidence=[]
-    path=Path(__file__).resolve().parents[1]/'reports/menu-loading/frames.json'
+    path=Path(__file__).resolve().parents[1]/'reports/menu-loading'/f'frames-{os.getpid()}-{time.time_ns()}.json'
     path.parent.mkdir(parents=True,exist_ok=True)
     def click(name):
         command('find','role','button','click','--name',name,'--exact')
@@ -63,7 +66,7 @@ def verify_menu_loading(command,evaluate,wait,mobile,screenshot,check):
             assert {'overview','inbox','artifacts','tasks','settings'}<=set(f.get('page') for f in frames)
     command('set','media','light')
     mobile('settings');click('外观');click('浅色');command('press','Escape')
-    check('cold menu navigation at 390/834/1180px in both themes: no blank frame or page script request; draft, history and reduced motion preserved (reports/menu-loading/frames.json)')
+    check('cold menu navigation at 390/834/1180px in both themes: no blank frame or page script request; draft, history and reduced motion preserved ('+str(path)+')')
 
 def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
     verify_menu_loading(command,evaluate,wait,mobile,screenshot,check)
@@ -78,6 +81,52 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     assert evaluate("document.querySelector('aside [data-testid=nav-tasks]').textContent==='全部任务' && document.querySelector('aside').textContent.includes('任务')")
     assert evaluate("Array.from(document.querySelector('aside nav').querySelectorAll('button')).map(e=>e.textContent.trim()).join('|')==='成果'")
     assert evaluate("document.querySelectorAll('aside [aria-label=设置]').length===1 && !document.querySelector('#workspace-launcher') && !document.querySelector('[aria-label=选择项目]')")
+    # Rebuild only known examples and keep the user's task and the unsent draft.
+    command('set','viewport','1416','827')
+    command('fill','[data-primary-editor=true]','111')
+    command('click','[data-testid=composer-send]')
+    wait(f"{STORE}.tasks.some(t=>t.prompt==='111')")
+    task_id=evaluate(f"{STORE}.tasks.find(t=>t.prompt==='111').id")
+    click('新任务')
+    command('fill','[data-primary-editor=true]','待保留的首页草稿')
+    evaluate("sessionStorage.setItem('verification-pre-rebuild',localStorage.getItem('team-harness.demo.v1'));true")
+    command('click','[data-testid=reference-rebuild]')
+    wait(f"{STORE}.recordedCatalog==='manus-long-v1'")
+    assert evaluate(f"{STORE}.tasks.some(t=>t.id==="+json.dumps(task_id)+")"), 'ordinary user history remains'
+    assert evaluate(f"!{STORE}.tasks.some(t=>t.id==='example-project') && {STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-')).length===18")
+    assert evaluate("!document.querySelector('[data-testid=reference-rebuild]') && !document.querySelector('[data-testid=reference-tasks]')")
+    selector='[data-testid="conversation-example-manus-long-knowledge-4"]'
+    command('click',selector)
+    wait('!!document.querySelector('+json.dumps(selector+'[aria-current=page]')+')')
+    assert evaluate('document.querySelector('+json.dumps(selector)+').textContent')=='梳理需求并为20人产品团队选择知识库'
+    command('hover','aside [data-testid=nav-tasks]')
+    command('focus','aside [data-testid=nav-tasks]')
+    assert evaluate('''(()=>{const row=document.querySelector('''+json.dumps(selector)+''').parentElement,button=row.firstElementChild,icon=button.querySelector('svg');return row.getBoundingClientRect().height===36&&row.getBoundingClientRect().width===284&&getComputedStyle(button).fontSize==='14px'&&icon.getBoundingClientRect().width===18&&row.lastElementChild.getBoundingClientRect().width===0})()'''), 'unhovered task rows match the reference geometry and give the title the full width'
+    screenshot('manus-sidebar-20261030/desktop-recorded-selected.png')
+    command('hover',selector)
+    wait('document.querySelector('+json.dumps(selector)+').parentElement.lastElementChild.getBoundingClientRect().width===32')
+    command('focus',selector+' + div button');command('press','Enter')
+    wait("!!document.querySelector('[role=menuitem]')")
+    command('find','role','menuitem','click','--name','重命名任务','--exact')
+    wait("!!document.querySelector('[role=dialog] input')")
+    assert evaluate("document.querySelector('[role=dialog] input').value")=='梳理需求并为20人产品团队选择知识库'
+    command('fill','[role=dialog] input','我的对照任务')
+    click('保存')
+    wait('document.querySelector('+json.dumps(selector)+').textContent.includes("我的对照任务")')
+    command('reload');wait('window.__TEAM_APP__?.ready === true')
+    wait('document.querySelector('+json.dumps(selector)+')?.textContent.includes("我的对照任务")')
+    click('新任务');wait("document.querySelector('[data-primary-editor=true]')?.dataset.editorSource==='待保留的首页草稿'")
+    command('click',selector)
+    wait("!!document.querySelector('[data-turn-id=example-manus-long-knowledge-4]')")
+    assert evaluate(f"{STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-knowledge')).length===4")
+    assert evaluate(f"{STORE}.tasks.find(t=>t.id==='example-manus-long-knowledge').answer.includes('先不急着比较产品')")
+    command('reload');wait("!!document.querySelector('[data-turn-id=example-manus-long-knowledge-4]')")
+    assert evaluate(f"{STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-knowledge')).length===4")
+    check('desktop rebuild replaces old examples with recorded histories and preserves ordinary history, keyboard actions, rename, reload and draft')
+    # Restore this isolated test's pre-migration fixture for the remaining legacy navigation checks.
+    evaluate("localStorage.setItem('team-harness.demo.v1',sessionStorage.getItem('verification-pre-rebuild'));sessionStorage.removeItem('verification-pre-rebuild');true")
+    command('reload');wait('window.__TEAM_APP__?.ready === true')
+    reset_desktop(desktop,click,wait)
     command('set','viewport','1440','400')
     assert evaluate("(()=>{const h=document.querySelector('aside [class*=history]');return h.scrollHeight>h.clientHeight&&h.scrollWidth<=h.clientWidth})()"), 'short desktop history has one vertical scroll region'
     footer_top=evaluate("document.querySelector('aside footer').getBoundingClientRect().top")
@@ -150,10 +199,12 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     for width,height in [(1180,600),(834,600),(390,568)]:
         command('set','viewport',str(width),str(height))
         mobile()
-        wait("!!document.querySelector('.workspace-main')")
-        command('scroll','down','900','--selector','.workspace-main')
-        wait("document.querySelector('.workspace-main').scrollTop>0")
-        assert evaluate("document.querySelector('.workspace-main').scrollTop>0 && document.querySelector('.screen').scrollTop===0"), 'home scroll belongs to content, not the workspace shell'
+        wait("!!document.querySelector('.screen.home .body')")
+        dock_top=evaluate("document.querySelector('.input-dock').getBoundingClientRect().top")
+        command('scroll','down','900','--selector','.screen.home .body')
+        wait("document.querySelector('.screen.home .body').scrollTop>0")
+        assert evaluate("document.querySelector('.screen.home .body').scrollTop>0 && document.querySelector('.workspace-main').scrollTop===0 && document.querySelector('.screen').scrollTop===0"), 'home scroll belongs to content, not the workspace shell'
+        assert evaluate("Math.abs(document.querySelector('.input-dock').getBoundingClientRect().top-"+str(dock_top)+")<1"), 'home scrolling keeps the composer dock stable'
         assert evaluate("Math.abs(document.querySelector('.topbar').getBoundingClientRect().top)<1 && window.scrollY===0"), 'home scrolling keeps the topbar and document stable'
         if width<1180:
             click('主导航')

@@ -30,6 +30,8 @@ App 持有一个 DemoModel，model.ts 提供同一实例；Workspace 挂载时�
 
 `vite.config.mjs` 复用当前 HBuilderX 的 uni 插件，将 Web 分块统一为安全的文件名，避免共享模块位于工程外时生成 `..-` 开头的裸动态导入。十二个轻量页面声明与应用入口归入同一 `workspace-entry` 分块，首次切换菜单不再等待页面入口脚本，避免 uni-app 异步页替换整个 Workspace 时露出空画布。页面声明应继续只组合现有 Workspace 与路由参数；Shiki、语言语法和 KaTeX 等重功能仍按需加载。此处没有改变 uni-app 路由、历史缓存或深链接协议，也没有实现全站共用同一个 Workspace DOM 节点。此配置与源码一起进入构建缓存摘要；没有另装编译器或修改共享工具链。
 
+当前 uni-app x Web 编译器曾将同一函数内不同作用域的重名变量与对象属性简写错误绑定，导致移动端建站示例提交时访问尚未初始化的变量；桌面和共享模型测试没有暴露该问题。共享代码应避免这种重名并明确属性绑定，涉及相关路径时以构建后的移动 Web 实际旅程验证。
+
 Web 宿主在首帧前读取主题提示，由 App 持有的模型继续同步根节点主题；新 Workspace 直接使用同一模型快照，避免先渲染默认浅色再切到深色。画布消费共享 `main` 色，不使用固定白色。冷菜单切换、后续脚本不可用、深浅主题和手机／平板的逐帧回归归属 `workspace-navigation` 专项。
 
 根目录 make build-demo 构建并组合两端。单独编译：
@@ -84,6 +86,8 @@ ConversationParticipants.uvue 以安全区底部面板显示参与者、协调�
 components/Workspace.uvue 保留页面路由、唯一模型订阅、导航抽屉与全局操作；components/conversation/ConversationPage.uvue 仅组合消息和执行提示，ConversationContext.uvue 展示上下文，components/artifacts/ArtifactWorkspace.uvue 组合版本操作与成果内容。消息、输入、执行活动和轮次导航归 conversation，成果卡及开发预览归 artifacts；各自保持 uni-app x 组件和样式，不导入 React。
 
 composables/useConversationController.ts 拥有会话投影、输入路由、草稿恢复及发送锁；useConversationContext.ts 拥有上下文选择、插入草稿和焦点约束；useArtifactPreview.ts 拥有主动打开、固定/生成版本选择及预览焦点约束。它们复用 App 的唯一 DemoModel 和原草稿 owner 与独立客户端草稿本地键，不建立后台服务；组件卸载释放监听，路由适配器继续关闭离开的成果预览。审核及开发能力由共享 artifacts/presentation.ts 计算，组件只保存展示与尚未提交的交互状态。页面布局由 Workspace 拥有；按钮与文字工具样式来自 web/workspace-controls.css，成果和上下文布局来自 web/workspace-overlay.css。相关组件显式导入，适配 HBuilderX 对 .uvue 样式的组件隔离，不依赖父组件样式穿透。
+
+会话阅读控制器继续判断用户是否跟随最新消息；移动端将返回最新消息的按钮放在任务顶栏，通过会话页面委托原控制器跳转，避免悬浮按钮覆盖对话正文。会话卸载时清除该入口状态。
 
 ## 固定上下文与视图恢复
 

@@ -224,7 +224,7 @@
 .footerRoundButton{position:relative;display:grid!important;place-items:center!important;width:28px!important;min-width:28px!important;height:28px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;background:transparent!important;color:var(--secondary)!important}
 .footerRoundButton:hover{background:var(--hover)!important;color:var(--text)!important}
 .toolBadge{position:absolute;top:-4px;right:-4px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--text);color:var(--main);font:600 9px/15px var(--th-font)}
-.environmentChip{display:flex!important;align-items:center;gap:5px!important;height:28px!important;min-height:28px!important;max-width:150px;padding:0 9px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--secondary)!important;font-size:12px!important;white-space:nowrap}
+.environmentChip{display:flex!important;align-items:center;gap:5px!important;height:28px!important;min-height:28px!important;max-width:150px;padding:0 9px!important;border:1px solid var(--line)!important;border-radius:100px!important;background:transparent!important;color:var(--secondary)!important;font-size:12px!important;white-space:nowrap}
 .environmentChip:hover{background:var(--hover)!important;color:var(--text)!important}
 .environmentChip>span{overflow:hidden;text-overflow:ellipsis}
 .composerAddMenu{width:252px;max-width:calc(100vw - 24px);padding:5px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:var(--menu-shadow)!important;color:var(--text)!important;font-size:13px!important}

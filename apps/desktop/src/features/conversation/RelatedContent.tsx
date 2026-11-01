@@ -1,5 +1,6 @@
 import type {UIProps} from '../../framework/ui-face'
 import {conversationArtifact,relatedContent} from '../../../../../packages/demo/conversation/queries'
+import {conversationResources} from '../../../../../packages/demo/conversation/tool-detail'
 import {presentConversation} from '../../../../../packages/demo/conversation/presentation'
 import {conversationTask} from '../../../../../packages/demo/collaboration'
 import {useState} from 'react'
@@ -33,8 +34,9 @@ export function RelatedContent(props:UIProps){
  const task=conversationTask(data,route.id??'')
  if(!task)return null
  const conversation=presentConversation(data,task.id,props.panels)
+ const resources=conversationResources(data,task.id)
  const pluginTask=conversation.turns.slice().reverse().find(turn=>props.panels.resolve(turn.task,conversationArtifact(data,turn.task.id),conversation.key).some(panel=>panel.surfaces.includes('panel')))?.task
- const options=relatedContent(data,task.id,[...(conversation.work?.plan||conversation.work?.goal?['plan' as const]:[]),...(conversation.files.length||conversation.turns.some(turn=>turn.artifact)?['files' as const]:[]),...(pluginTask?['plugin' as const]:[]),'details'])
+ const options=relatedContent(data,task.id,[...(conversation.work?.plan||conversation.work?.goal?['plan' as const]:[]),...(resources.uploads.length||resources.families.length||resources.replies.length||resources.links.length?['files' as const]:[]),...(pluginTask?['plugin' as const]:[]),'details'])
  const items=resourceMenuItems(options,data.artifacts,props.t)
  return <div className="conversation-resources"><Menu open={open} onClose={()=>setOpen(false)} portal side="bottom" align="end" autoFocus selectedId={view.contextOpen?'context:'+view.workPanel:'artifact:'+view.selected} items={items} listClassName={css.menu} onSelect={id=>{setOpen(false);const item=options.find(option=>option.id===id);if(item?.artifactId)props.actions.selected(item.artifactId,task.id);else if(item?.panel)props.actions.workPanel(item.panel,item.panel==='plugin'?pluginTask?.id:task.id)}} anchor={<Button className={css.trigger} aria-label={props.t('relatedContent')} title={props.t('relatedContent')} aria-haspopup="menu" aria-expanded={open} onClick={()=>setOpen(value=>!value)}><Icon name="artifacts" size={16}/><span>{props.t('relatedContent')}</span><Icon name="down" size={12}/></Button>}/></div>
 }

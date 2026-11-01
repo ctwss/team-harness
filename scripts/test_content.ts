@@ -7,7 +7,11 @@ import {submissionSnapshot} from '../packages/demo/browser/composers'
 import {conversationData,dataRows} from '../packages/demo/conversation/data-view'
 import {presentConversation} from '../packages/demo/conversation/presentation'
 import {readChatFiles,readChatFilesPartial} from '../packages/demo/browser/files'
-import {imageFile} from '../packages/demo/browser/image-files'
+import {localFile} from '../packages/demo/browser/local-files'
+import {localPdfBlob,pdfPaginationForFile} from '../packages/demo/browser/pdf-preview'
+import {attachmentReaderKind,CHAT_FILE_ACCEPT,fileCardPresentation,fileTypeIcon,sameAttachment,validateAttachments,type ChatAttachment} from '../packages/demo/attachments'
+import {agentEmailDate,validAgentEmail} from '../packages/demo/conversation/agent-email'
+import {htmlPreviewDocument} from '../packages/demo/conversation/html-preview'
 import {File} from 'node:buffer'
 
 const source='# Heading\n\nFirst paragraph\n\n```ts\nconst x=1\n\nconst y=2\n```\n\nLast paragraph'
@@ -68,13 +72,54 @@ now+=8100;model.advance()
 assert.equal(presentConversation(model.getSnapshot(),csvTask).turns[0].contents.filter(content=>content.kind==='data').length,1)
 const image=new File(['image bytes'],'image.png',{type:'image/png',lastModified:123}) as unknown as globalThis.File
 const files=await readChatFiles([image])
-assert.equal(imageFile(files[0]),image)
-assert.equal(imageFile({...files[0]}),image, 'metadata refresh retains the original file handle')
+assert.equal(localFile(files[0]),image)
+assert.equal(localFile({...files[0]}),image, 'metadata refresh retains the original file handle')
 const duplicate=new File(['other bytes'],'image.png',{type:'image/png',lastModified:123}) as unknown as globalThis.File
 assert.equal(duplicate.size,image.size)
 assert.deepEqual(await readChatFiles([duplicate],files),files,'the duplicate file is skipped by the attachment reader')
-assert.equal(imageFile(files[0]),image,'a skipped duplicate must not replace the accepted image bytes')
+assert.equal(localFile(files[0]),image,'a skipped duplicate must not replace the accepted image bytes')
 assert.equal(files[0].excerpt,undefined,'original image bytes are not persisted')
+const audio=new File(['audio bytes'],'voice.wav',{type:'audio/wav',lastModified:124}) as unknown as globalThis.File
+const video=new File(['video bytes'],'clip.webm',{type:'video/webm',lastModified:125}) as unknown as globalThis.File
+const media=await readChatFiles([audio,video])
+assert.equal(attachmentReaderKind(media[0]),'audio')
+assert.equal(attachmentReaderKind(media[1]),'video')
+assert.equal(fileCardPresentation(media[0]).kind,'audio')
+assert.equal(fileCardPresentation(media[1]).kind,'video')
+for(const [name,type,kind] of [['budget.xlsx','application/octet-stream','spreadsheet'],['plan.pptx','application/octet-stream','slides'],['brief.docx','application/octet-stream','document'],['report.pdf','application/pdf','pdf'],['archive.zip','application/zip','archive'],['main.py','text/plain','code'],['image.png','image/png','image'],['recording.mp3','audio/mpeg','audio'],['clip.mp4','video/mp4','video'],['missing.bin','application/octet-stream','file']] as const){
+ assert.equal(fileTypeIcon({id:name,name,type,size:0}).kind,kind,'file icon uses the recorded extension or media type')
+}
+assert.equal(fileTypeIcon({id:'query',name:'预算.CSV?version=1',type:'application/octet-stream',size:0}).kind,'spreadsheet','query suffixes do not change the recorded file type')
+const conflictingMedia={id:'media-kind',name:'record.xlsx',type:'audio/wav',size:0}
+assert.equal(fileTypeIcon(conflictingMedia).kind,'audio');assert.equal(fileCardPresentation(conflictingMedia).kind,'audio','the card label and icon use the same media-first type decision')
+const pdf=new File(['%PDF-1.4\nlocal data'],'local.pdf',{type:'application/pdf',lastModified:126}) as unknown as globalThis.File
+const [pdfRecord]=await readChatFiles([pdf]);assert.equal(attachmentReaderKind(pdfRecord),'pdf');assert.equal(localFile(pdfRecord),pdf)
+assert.equal((await localPdfBlob(pdf))?.type,'application/pdf');assert.equal(await localPdfBlob(new File(['not pdf'],'broken.pdf',{type:'application/pdf'}) as unknown as globalThis.File),undefined)
+const pdfControls={file:pdf,page:1,total:2,goTo:(_page:number)=>{}}
+assert.equal(pdfPaginationForFile(pdf,pdfControls),pdfControls)
+assert.equal(pdfPaginationForFile(new File(['other'],'other.pdf') as unknown as globalThis.File,pdfControls),undefined,'pagination is not shared with a different file')
+const office=new File(['local office'],'sample.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',lastModified:127}) as unknown as globalThis.File
+const [officeRecord]=await readChatFiles([office]);assert.equal(attachmentReaderKind(officeRecord),'office');assert.equal(localFile(officeRecord),office)
+const mail:ChatAttachment={id:'mail',name:'模拟邮件.email',type:'application/vnd.team-harness.agent-email+json',size:120,agentEmail:{subject:'团队记录',from:'示例发件人',to:['示例收件人'],sentAt:1700000000,bodyText:'已记录的邮件正文',files:[{id:'mail-file',name:'摘要.txt',size:12}]}}
+validateAttachments([mail]);assert.equal(attachmentReaderKind(mail),'agent-email')
+assert.equal(agentEmailDate(1700000000),agentEmailDate(1700000000000),'seconds and milliseconds describe the same recorded send time')
+assert.equal(sameAttachment(mail,structuredClone(mail)),true)
+assert.equal(sameAttachment(mail,{...mail,agentEmail:{to:['示例收件人'],subject:'团队记录',from:'示例发件人',sentAt:1700000000,bodyText:'已记录的邮件正文',files:[{size:12,name:'摘要.txt',id:'mail-file'}]}}),true,'metadata property order does not change file identity')
+assert.equal(sameAttachment(mail,{...mail,agentEmail:{...mail.agentEmail!,bodyText:'另一封内容'}}),false,'same file ID cannot substitute different recorded mail content')
+assert.equal(validAgentEmail({...mail.agentEmail,files:[{id:'x',name:'远程文件',size:1,url:'https://example.invalid'}]}),false,'mail attachments cannot introduce an unrecorded download URL')
+assert.throws(()=>validateAttachments([{...mail,type:'text/plain'}]),'mail data requires an explicit reader type')
+assert.equal(localFile(media[0]),audio)
+assert.equal(localFile(media[1]),video)
+assert.ok(media.every(item=>item.excerpt===undefined),'original media bytes do not enter attachment metadata')
+const code=await readChatFiles([new File(["print('hello')\n"],'example.PY',{type:'text/x-python'}),new File(['<script>bad()</script>'],'page.html',{type:'text/html'})])
+assert.ok(CHAT_FILE_ACCEPT.includes('.py')&&CHAT_FILE_ACCEPT.includes('.html'),'file picker exposes the formats accepted by the reader')
+assert.equal(attachmentReaderKind(code[0]),'code')
+assert.equal(attachmentReaderKind(code[1]),'html')
+assert.equal(code[0].excerpt,"print('hello')\n")
+assert.equal(code[1].excerpt,'<script>bad()</script>','HTML source remains available independently of the isolated preview')
+assert.equal(await localFile(code[1])?.text(),code[1].excerpt,'the full local HTML handle is available in the current tab')
+assert.ok(htmlPreviewDocument('<h1>示例</h1>').includes("default-src 'none'"),'the preview does not fetch remote resources')
+assert.ok(htmlPreviewDocument('<!doctype html><h1>示例</h1>').startsWith('<!doctype html>'),'document mode is preserved before injecting the preview policy')
 const progress:number[]=[]
 const mixed=await readChatFilesPartial([new File(['valid'],'mixed-note.md',{type:'text/markdown'}),new File(['bad'],'mixed-script.exe',{type:'application/octet-stream'})],[],value=>progress.push(value.current))
 assert.equal(mixed.files.length,1,'valid files survive a rejected sibling')
@@ -83,4 +128,4 @@ assert.equal(mixed.errors.length,1,'the rejected file is reported individually')
 assert.equal(mixed.errors[0].name,'mixed-script.exe')
 assert.deepEqual(progress,[1,2],'reading reports one-based progress for every selected file')
 model.dispose()
-console.log('PASS document ranges, exact fixed-version sources, bounded content diff, CSV projection and ephemeral image handles')
+console.log('PASS document ranges, exact fixed-version sources, bounded content diff, CSV projection and ephemeral media handles')

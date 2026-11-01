@@ -54,10 +54,11 @@ def verify_polish(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,ch
         selector="[data-context-file-open=\""+file+"\"]"
         command('click',selector)
         wait("!!document.querySelector('[data-testid=attachment-reader-body]')")
+        assert evaluate("!!document.querySelector('[data-testid=workspace-attachment]')"),'the identified upload opens in the workspace'
         no_overflow();screenshot('conversation-polish/'+client+'-file.png')
-        command('press','Escape')
+        command('click','[data-testid=resource-tabs] [data-active] .th-resource-tab-close')
         wait("!document.querySelector('[data-testid=attachment-reader-body]') && !!document.querySelector('[data-context-file-open]')")
-        if phone:assert evaluate("!!document.querySelector('[role=dialog][aria-label=会话上下文]')"),'only the nested reader closes'
+        if phone:assert evaluate("!!document.querySelector('[role=dialog][aria-label=会话上下文]')"),'closing the reader tab preserves the file workspace'
         command('click',selector+' ~ [aria-label="用于下一轮"]')
         wait("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='保留我的精修草稿' && !!document.querySelector('[aria-label^=\"移除附件\"]')")
         wait("document.querySelector('[data-primary-editor=true]')===document.activeElement")

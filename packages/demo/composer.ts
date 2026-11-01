@@ -3,8 +3,9 @@ import {waitingForAnswer} from './conversation/question'
 import {executionBlock,preferredMachine,type Snapshot,type Task} from './model'
 import {projectTurnDelivery} from './conversation/delivery'
 import {taskActivity} from './conversation/presentation'
-import {toolIcon} from './conversation/work-trace'
+import {taskWorkGroups,toolIcon} from './conversation/work-trace'
 import {answerFor} from './mock/replies'
+import {recordedAnswerView} from './conversation/answer-text'
 import {conversationInfo,conversationTask,resolveRecipient} from './collaboration'
 import {text} from './i18n'
 import type {ContextReference} from './conversation/context'
@@ -28,11 +29,12 @@ export function composerContextSummary(files:readonly {name:string}[],references
 /** The dock reflects the latest execution, independently of the recipient being drafted. */
 export function composerActivity(data:Snapshot,task?:Task){
  if(!task)return undefined
- const delivery=projectTurnDelivery(task,answerFor(data,task)),activity=taskActivity(task,delivery)
- if(!activity.visible&&!activity.paused&&!waitingForAnswer(task))return undefined
- const tools=task.workTrace?.groups.flatMap(group=>group.items).filter(item=>item.type==='tool')??[]
+ const delivery=projectTurnDelivery(task,recordedAnswerView(task,answerFor(data,task)).text),activity=taskActivity(task,delivery)
+ const openable=activity.visible||activity.paused||waitingForAnswer(task)
+ if(!openable&&(activity.state!=='completed'||!delivery.hasFinalMessage))return undefined
+ const tools=taskWorkGroups(task).flatMap(group=>group.items).filter(item=>item.type==='tool')
  const current=activity.generating?tools.slice().reverse().find(item=>item.status==='running'):undefined
  const label=text(activity.state==='completed'?delivery.hasFinalMessage?'taskExecutionComplete':'processFinished':activity.state==='running'?task.status==='queued'?'queued':'processWorking':activity.state==='waiting'?waitingForAnswer(task)?'waitingAnswer':'waitingControl':activity.state==='failed'?'failed':'cancelled')
  const icon=current?toolIcon(current):task.output==='website'?'browser' as const:task.output==='document'?'tasks' as const:'activity' as const
- return {taskId:task.id,machineId:activity.paused&&task.pausedAt!==undefined?task.machineId:undefined,state:activity.state,label,title:task.title,detail:current?.title,icon}
+ return {taskId:task.id,machineId:activity.paused&&task.pausedAt!==undefined?task.machineId:undefined,state:activity.state,label,title:task.title,detail:current?.title,icon,openable}
 }

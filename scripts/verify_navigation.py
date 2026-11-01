@@ -11,13 +11,13 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
                 if("""+json.dumps(control)+"""==='keyboard')port.dispatchEvent(new KeyboardEvent('keydown',{key:'PageDown',bubbles:true}));
                 else for(const [type,y] of [['touchstart',200],['touchmove',60]]){const event=new Event(type);Object.defineProperty(event,'touches',{value:[{clientY:y}]});port.dispatchEvent(event)}
                 return port.scrollTop})()""")
-            wait("Array.from(document.querySelectorAll('[data-testid=chat-transcript] button,[data-testid=chat-transcript] [role=button]')).some(e=>e.textContent.trim()==='回到最新消息')")
+            wait("!!document.querySelector('[data-testid=chat-latest][aria-label=回到最新消息]')")
             evaluate("document.querySelector('[data-turn-id=nav-49] [data-testid=ai-answer]').append(document.createTextNode('追加流式内容。'.repeat(1000)))")
             # Wait for ResizeObserver and its animation frame without a fixed delay.
             after=evaluate("""new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const root=document.querySelector('[data-testid=chat-transcript]');let port=root.parentElement;while(port&&!['auto','scroll'].includes(getComputedStyle(port).overflowY))port=port.parentElement;resolve(port.scrollTop)})))""")
             assert abs(after-before)<=2, control+' input lost reading position on streaming growth'
             command('find','role','button','click','--name','回到最新消息','--exact')
-            wait("!Array.from(document.querySelectorAll('[data-testid=chat-transcript] button,[data-testid=chat-transcript] [role=button]')).some(e=>e.textContent.trim()==='回到最新消息')")
+            wait("!document.querySelector('[data-testid=chat-latest][aria-label=回到最新消息]')")
     def fixture(count):
         evaluate("""(()=>{const s=JSON.parse(localStorage.getItem('team-harness.demo.v1'));s.tasks=Array.from({length:"""+str(count)+"""},(_,i)=>({id:'nav-'+i,title:'历史定位 '+(i+1),prompt:'第 '+(i+1)+' 轮：检查界面布局',answer:('定位阅读内容 '+(i+1)+'。\\n\\n').repeat(20),botId:'developer',machineId:'workstation',runtimeId:'runtime-workstation-codex',status:'succeeded',started:0,step:4,attempt:1,failFirst:false,chatOnly:true,parentTaskId:i?'nav-'+(i-1):undefined}));s.artifacts=[];s.messages=[];s.conversations=[];s.conversationWork=[];s.revision++;localStorage.setItem('team-harness.demo.v1',JSON.stringify(s));return true})()""")
     click = role_clicker(command)
@@ -32,9 +32,24 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
     command('focus','nav[aria-label=轮次] [aria-current=true]');command('press','Home');command('press','Enter')
     wait(first_prompt_visible)
     wait("document.querySelector('nav[aria-label=轮次] [aria-current=true]')?.getAttribute('aria-label').includes(' 1 ')")
+    # Focus opens the list; close it before separately exercising pointer hover.
+    command('press','Escape')
+    wait("!document.querySelector('[data-testid=turn-rail-list]')")
     command('hover','nav[aria-label=轮次] button:first-of-type')
-    wait("!!document.querySelector('[role=tooltip]')")
-    assert evaluate("document.querySelector('[role=tooltip]').textContent.includes('检查界面布局')")
+    wait("!!document.querySelector('[data-testid=turn-rail-list] [data-turn-rail-id=nav-0]')")
+    assert evaluate("document.querySelector('[data-testid=turn-rail-list]').textContent.includes('第 1 轮：检查界面布局')")
+    assert evaluate("document.querySelectorAll('[data-testid=turn-rail-list] button').length<20"), 'the hover list stays windowed for a thousand turns'
+    command('click','[data-turn-rail-id=nav-1]')
+    wait("document.querySelector('nav[aria-label=轮次] [aria-current=true]')?.getAttribute('aria-label').includes(' 2 ')")
+    assert evaluate("!document.querySelector('[data-testid=turn-rail-list]') && document.activeElement?.matches('nav[aria-label=轮次]')"), 'selection closes the flyout without losing keyboard focus'
+    command('focus','nav[aria-label=轮次] [aria-current=true]')
+    wait("!!document.querySelector('[data-testid=turn-rail-list]')")
+    command('click','[data-turn-rail-id=nav-0]')
+    wait(first_prompt_visible)
+    command('focus','nav[aria-label=轮次] [aria-current=true]')
+    wait("!!document.querySelector('[data-testid=turn-rail-list]')")
+    command('focus','[data-turn-rail-id=nav-0]');command('press','Escape')
+    assert evaluate("!document.querySelector('[data-testid=turn-rail-list]') && document.activeElement?.getAttribute('aria-label').includes(' 1 ')") , 'Escape closes the history list and restores focus to its active marker'
     # The transcript is windowed: resize the rendered tail below the reader,
     # rather than a distant turn that is intentionally absent from the DOM.
     before=evaluate("document.querySelector('[data-chat-scroll]').scrollTop")

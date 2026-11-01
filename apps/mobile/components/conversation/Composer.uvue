@@ -40,7 +40,7 @@
           </view>
         </scroll-view></details>
       </view>
-      <view v-if="branch" class="th-branch-context" data-testid="branch-context"><strong>{{t('branchContext')}} · {{t('branchCount').replace('{count}',String(branch.turns.length))}}</strong><text>{{branch.title}}</text><text>{{t('branchHint')}}</text><view><button role="button" tabindex="0" @keydown="activate" @click="emit('branchSource',branch.taskId)">{{t('branchSource')}}</button><button role="button" tabindex="0" @keydown="activate" @click="emit('removeBranch')">{{t('branchRemove')}}</button></view></view>
+      <view v-if="branch" class="th-branch-context" data-testid="branch-context"><strong>{{t('branchContext')}} · {{t('branchCount').replace('{count}',String(branch.turns.length))}}</strong><text>{{branch.title}}</text><text>{{t('branchHint')}}</text><text v-if="branch.workspace">{{t(branch.workspace.strategy==='reuse'?'branchWorkspaceSelectedReuse':'branchWorkspaceSelectedNew')}}</text><view><button role="button" tabindex="0" @keydown="activate" @click="emit('branchSource',branch.taskId)">{{t('branchSource')}}</button><button role="button" tabindex="0" @keydown="activate" @click="emit('removeBranch')">{{t('branchRemove')}}</button></view></view>
       <details v-if="contextSummary" class="context-summary" data-testid="composer-context-details" :open="connectorError||undefined"><summary data-chat-disclosure :aria-label="t('composerContextExpand')"><Icon name="paperclip" :size="14"/><span :title="contextSummary">{{contextSummary}}</span><Icon name="down" :size="13"/></summary><view class="context-items">
       <view v-if="attachments.length" class="attachments" data-chat-attachments>
         <view v-for="file in attachments" :key="file.id" class="attachment" :data-kind="fileMark(file).kind">
@@ -83,21 +83,23 @@
       </view>
       <view v-if="failed" class="chat-hint" role="status"><text>{{t('sendFailedDraft')}}</text><button role="button" tabindex="0" @keydown="activate" @click="emit('recover')">{{t('restoreSubmitted')}}</button></view>
       </view>
-      <view class="mobile-editor-wrap" data-testid="mobile-editor-wrap">
+      <view class="mobile-editor-wrap th-voice-editor" :hidden="voiceState.phase!=='idle'" data-testid="mobile-editor-wrap">
         <ChatEditor
           primary
           ref="editor"
           :draft="draft"
-          :max-length="answering?1000:2000"
+          :canvas-marks="answering?undefined:canvasMarks"
+          :max-length="answering&&!approvalPending?1000:2000"
           :compact="locked"
           :label="t('title')"
           :placeholder="composerPlaceholder"
           @draft="(value) => emit('draft', value)"
+          @canvas-marks-restored="(value,marks) => emit('canvasMarksRestored',value,marks)"
           @submit="submit"
           @context="addMenu?.show()"
         />
       </view>
-      <view class="editor-toolbar">
+      <view class="editor-toolbar th-voice-toolbar" :hidden="voiceState.phase!=='idle'">
         <view class="tools">
           <Select ref="addMenu" outlined icon-only icon="plus" :label="t('addContext')" value="" :options="addOptions" @change="chooseAdd"/>
           <Select outlined icon-only icon="cable" multiple :selected="connectorIds" :label="t('connectorChoose')" value="" :options="connectorOptions" :empty-hint="t('connectorEmpty')" :action="{id:'manage-connectors',label:t('connectorManage')}" @change="chooseConnector"/>
@@ -106,6 +108,7 @@
           <BuildTypePicker v-if="buildType" :build-type="buildType" :open="buildCatalog" @toggle="buildCatalog=!buildCatalog" @clear="clearBuild"/>
         </view>
         <view class="tools">
+          <button class="th-voice-start" role="button" tabindex="0" data-testid="voice-start" :aria-label="t('voiceStart')" :title="t('voiceStart')" :disabled="answering||reading||sending" @click="voiceMachine?.start()" @keydown="activate"><Icon name="microphone" :size="16"/></button>
           <text v-if="draft.length>=1600" class="char-count" data-testid="composer-count" role="status">{{draft.length}}/2000</text>
           <button
             v-if="busy"
@@ -134,7 +137,7 @@
               reading ||
               sending
             "
-            @click="emit('submit')"
+            @click="submit"
             @keydown="activate"
           >
             <view class="send-circle">
@@ -151,6 +154,7 @@
           </button>
         </view>
       </view>
+      <VoiceCapture v-if="voiceState.phase!=='idle'" :state="voiceState" @cancel="cancelVoice" @action="action=>voiceMachine?.transcribe(action)"/>
     </view>
     <text v-if="recipientHint" class="chat-hint" role="status">{{recipientHint}}</text>
     <text v-if="blocked || reading || connectorError" class="blocked" role="status"
@@ -185,6 +189,8 @@ import {observeSuggestionEditor} from '../../../../packages/demo/composer-sugges
 import AttachmentReader from '../web/AttachmentReader.vue'
 import ChatFileInput from '../web/ChatFileInput.vue'
 import ChatEditor from '../web/ChatEditor.vue'
+import VoiceCapture from '../web/VoiceCapture.vue'
+import {createVoiceSimulation,idleVoiceSimulation,type VoiceSimulationState} from '../../../../packages/demo/browser/voice-simulation'
 import SheetTransition from '../web/SheetTransition.vue'
 import {readChatFilesPartial,type ChatFileIssue,type ChatFileProgress} from '../../../../packages/demo/browser/files'
 import {fileSize,type ChatAttachment} from '../../../../packages/demo/attachments'
@@ -195,18 +201,24 @@ import Icon from '../Icon.uvue'
 import BuildTypePicker from '../web/BuildTypePicker.vue'
 import BuildPanel from '../web/BuildPanel.vue'
 import Select from '../Select.uvue'
-import type {ConversationMode,QueuedTurn} from '../../../../packages/demo/model'
+import type {ConversationMode,QueuedTurn,MessageFeature} from '../../../../packages/demo/model'
 import {type AppConnection} from '../../../../packages/demo/connectors'
 import {type BuildType} from '../../../../packages/demo/build-types'
+import type {CanvasDraftMark} from '../../../../packages/demo/conversation/canvas-mark'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{activity?:ReturnType<typeof composerActivity>;branch?:BranchContext;answering?:boolean;canAnswer?:boolean;dark?:boolean;queued:QueuedTurn[];queuePaused?:boolean;mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;latestPrompt?:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
-const emit=defineEmits<{activity:[trigger:EventTarget|null];removeBranch:[];branchSource:[id:string];feature:[active:boolean];references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string,id?:string];draft:[value:string];machine:[id:string];submit:[];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
+const props=defineProps<{voiceScope:string;activity?:ReturnType<typeof composerActivity>;branch?:BranchContext;answering?:boolean;approvalPending?:boolean;queuePending?:boolean;secretPending?:boolean;canAnswer?:boolean;dark?:boolean;queued:QueuedTurn[];queuePaused?:boolean;mode:ConversationMode;recentTasks:{id:string;title:string;summary:string;taskId:string}[];recentArtifacts:{id:string;title:string;version:number;kind?:'document'|'website'}[];references?:ContextReference[];canvasMarks?:CanvasDraftMark[];failed?:boolean;recipientHint?:string;connections:AppConnection[];connectorIds:string[];draft:string;latestPrompt?:string;botId:string;machineId:string;bots:{id:string;label:string;disabled?:boolean}[];machines:{id:string;label:string;disabled?:boolean}[];locked?:boolean;blocked?:string;busy?:boolean;sending?:boolean;attachments:ChatAttachment[];keyboardOpen?:boolean}>()
+const emit=defineEmits<{activity:[trigger:EventTarget|null];removeBranch:[];branchSource:[id:string];feature:[active:boolean];references:[value:ContextReference[]];openReference:[reference:ContextReference];recover:[];connectors:[ids:string[]];manage:[section:string,id?:string];draft:[value:string];canvasMarksRestored:[draft:string,marks:CanvasDraftMark[]];machine:[id:string];submit:[feature:MessageFeature|undefined];stop:[];sendQueued:[id:string];removeQueued:[id:string];editQueued:[item:QueuedTurn];attachments:[files:ChatAttachment[]];notice:[value:string];mode:[value:ConversationMode];referenceTask:[taskId:string];referenceArtifact:[artifactId:string]}>()
 const buildType=ref<BuildType|null>(null),buildCatalog=ref(false),fileInput=ref(),addMenu=ref(),editor=ref<{focus:()=>void}>(),reading=ref(false),selectedFile=ref<ChatAttachment>(),sourceKind=ref<'tasks'|'artifacts'|null>(null),sourceQuery=ref(''),fileIssues=ref<ChatFileIssue[]>([]),failedFiles=ref<File[]>([]),fileProgress=ref<ChatFileProgress>(),queueMenu=ref<string|null>(null)
+const voiceState=ref<VoiceSimulationState>({...idleVoiceSimulation})
+let voiceMachine:ReturnType<typeof createVoiceSimulation>|undefined
+onMounted(()=>{voiceMachine=createVoiceSimulation(window,state=>voiceState.value=state,()=>{emit('notice',t('voiceNoAudio'));nextTick(()=>editor.value?.focus())})})
+watch(()=>props.voiceScope,()=>{voiceMachine?.reset();voiceState.value={...idleVoiceSimulation}},{flush:'sync'})
+function cancelVoice(){voiceMachine?.cancel();nextTick(()=>editor.value?.focus())}
 watch(()=>buildCatalog.value||buildType.value==='website',active=>emit('feature',active))
 watch(buildCatalog,async active=>{if(active){await nextTick();const node=document.querySelector('[data-testid="build-type-website"]');if(node instanceof HTMLElement)node.focus()}})
 function focusBuild(){nextTick(()=>{const node=document.querySelector('[data-home-template-trigger="build"]')??document.querySelector('[data-testid="build-trigger"]');if(node instanceof HTMLElement)node.focus();else addMenu.value?.focus()})}
 function closeBuildFromKeyboard(event:KeyboardEvent){if(event.key!=='Escape'||event.defaultPrevented||!buildCatalog.value&&buildType.value!=='website')return;const target=event.target;if(target instanceof HTMLElement&&target.closest('[role="dialog"]'))return;event.preventDefault();event.stopPropagation();closeBuild()}
-defineExpose({openBuild:()=>{buildCatalog.value=true}})
+defineExpose({openBuild:()=>{buildCatalog.value=true},openFile:()=>addFile()})
 function selectQueued(item:QueuedTurn){queueMenu.value=null;emit('editQueued',item);nextTick(()=>document.querySelector<HTMLElement>('[data-testid="task-composer-editor"] [data-primary-editor=true]')?.focus())}
 const sourceId='chat-source-'+getCurrentInstance()?.uid
 let alive=true,release
@@ -231,7 +243,7 @@ try{onMounted(()=>{
  window.addEventListener('dsh-composer-error',onError)
  removeSuggestionError=()=>window.removeEventListener('dsh-composer-error',onError)
 })}catch(error){void error}
-onUnmounted(()=>{alive=false;release?.();releaseSuggestion?.();removeSuggestionError?.()})
+onUnmounted(()=>{alive=false;voiceMachine?.dispose();release?.();releaseSuggestion?.();removeSuggestionError?.()})
 const selectedConnections=computed(()=>props.connectorIds.map(id=>props.connections.find(connection=>connection.id===id)).filter((connection):connection is AppConnection=>!!connection))
 const contextSummary=computed(()=>composerContextSummary(props.attachments,props.references??[],selectedConnections.value))
 const addOptions=computed(()=>[{id:'file',label:t('attachFile'),icon:'paperclip'},{id:'recent-task',label:t('recentTasks'),icon:'tasks'},{id:'recent-artifact',label:t('recentArtifacts'),icon:'artifacts'},...(!props.locked?[{id:'build',label:t('buildTypeChoose'),icon:'sparkles'},{id:'chat',label:t('chatMode'),icon:'activity'}]:[])])
@@ -244,7 +256,7 @@ const capabilitySuggestion=computed(()=>suggestedConnector(props.draft||props.la
 const connectorError=computed(()=>selectedConnections.value.some(connection=>connection.status==='error'))
 const visibleSources=computed(()=>{const query=sourceQuery.value.toLocaleLowerCase();return sourceKind.value==='tasks'?props.recentTasks.filter(item=>[item.title,item.summary].join(' ').toLocaleLowerCase().includes(query)):props.recentArtifacts.filter(item=>[item.title,String(item.version)].join(' ').toLocaleLowerCase().includes(query))})
 function fileMark(file:ChatAttachment){if(file.type.startsWith('image/'))return {label:'IMG',kind:'image',meta:t('attachmentImage')};if(file.type==='application/pdf'||file.name.toLocaleLowerCase().endsWith('.pdf'))return {label:'PDF',kind:'pdf',meta:'PDF'};const extension=file.name.split('.').pop()?.toLocaleUpperCase().slice(0,4);return {label:extension||'FILE',kind:'text',meta:t('attachmentFile')}}
-const composerPlaceholder=computed(()=>props.answering?t('questionOptional'):props.locked?t('assistantFollowup'):buildType.value==='website'?t('buildWebsitePlaceholder'):t('assignTask'))
+const composerPlaceholder=computed(()=>props.queuePending?t('queueCardChoose'):props.secretPending?t('secretChoose'):props.approvalPending?t('approvalChoose'):props.answering?t('questionOptional'):props.locked?t('assistantFollowup'):buildType.value==='website'?t('buildWebsitePlaceholder'):t('assignTask'))
 function chooseBuild(key:string){buildType.value=key as BuildType;buildCatalog.value=false}
 function closeBuild(){if(buildCatalog.value)buildCatalog.value=false;else buildType.value=null;focusBuild()}
 function clearBuild(){buildType.value=null;buildCatalog.value=false;focusBuild()}
@@ -258,7 +270,7 @@ function dismissFileIssues(){fileIssues.value=[];failedFiles.value=[]}
 function dropFiles(event:DragEvent){void addFiles(Array.from(event.dataTransfer?.files??[]))}
 function pasteFiles(event:ClipboardEvent){if(event.clipboardData?.files.length){event.preventDefault();void addFiles(Array.from(event.clipboardData.files))}}
 function submit(){
- if(!reading.value&&!props.sending&&(props.answering?props.canAnswer:!props.blocked&&!connectorError.value&&hasComposerContent(props)))emit('submit')
+ if(!reading.value&&!props.sending&&(props.answering?props.canAnswer:!props.blocked&&!connectorError.value&&hasComposerContent(props)))emit('submit',!props.locked&&props.mode!=='chat'&&buildType.value==='website'?'website':undefined)
 }
 </script>
 <style scoped>

@@ -22,6 +22,18 @@ export const showcaseCatalog=[
  {key:'login-project',title:'登录问题：从原理理解到排障恢复',category:'development',capabilities:['conversation','sources','code','recovery','long']},
  {key:'project',title:'亲子猜猜：从需求访谈到第二版交付',category:'development',capabilities:['sources','document','preview','versions','team','review','long']},
 ] as const satisfies readonly {key:string;title:string;category:TaskCategory;capabilities:readonly ShowcaseCapability[]}[]
+/** Optional, locally replayed transcripts captured from the five Manus conversations. */
+export const recordedLongCatalog=[
+ {key:'manus-long-family',source:'family',title:'整理亲子猜猜应用需求与验收条件',category:'development',capabilities:['document','preview','long']},
+ {key:'manus-long-login',source:'login',title:'先理解 OAuth 再排查登录问题',category:'development',capabilities:['code','document','long']},
+ {key:'manus-long-release',source:'release',title:'撰写亲子猜猜体验发布文章初稿',category:'writing',capabilities:['document','long']},
+ {key:'manus-long-business',source:'business',title:'核对数据口径并复盘10月经营表现',category:'data',capabilities:['data','document','long']},
+ {key:'manus-long-knowledge',source:'knowledge',title:'梳理需求并为20人产品团队选择知识库',category:'research',capabilities:['document','long']},
+] as const satisfies readonly {key:string;source:string;title:string;category:TaskCategory;capabilities:readonly ShowcaseCapability[]}[]
+/** Additional recordings are opened individually and do not alter the existing rebuild. */
+export const additionalRecordedCatalog=[
+ {key:'manus-long-expense',source:'expense',title:'构建移动端报销审批与预算管理应用',category:'development',capabilities:['document','long']},
+] as const satisfies readonly {key:string;source:string;title:string;category:TaskCategory;capabilities:readonly ShowcaseCapability[]}[]
 export const legacyShowcaseCatalog=[
  {key:'oauth',title:'用生活例子解释 OAuth 登录',category:'learning',capabilities:['conversation']},
  {key:'sql',title:'理解 SQL 分组查询，继续练习',category:'learning',capabilities:['conversation','code']},
@@ -52,7 +64,7 @@ export const legacyShowcaseCatalog=[
 
 export type ShowcaseKey=typeof showcaseCatalog[number]['key']
 export const showcaseRoot=(key:string)=>'example-'+key
-const catalogById=new Map<string,{category:TaskCategory;capabilities:readonly ShowcaseCapability[]}>([...legacyShowcaseCatalog,...showcaseCatalog].map(item=>[showcaseRoot(item.key),item]))
+const catalogById=new Map<string,{category:TaskCategory;capabilities:readonly ShowcaseCapability[]}>([...legacyShowcaseCatalog,...showcaseCatalog,...recordedLongCatalog,...additionalRecordedCatalog].map(item=>[showcaseRoot(item.key),item]))
 // Old fixtures retain their original IDs, bodies, versions and shares during the additive upgrade.
 const legacyCategories:Record<string,TaskCategory>={hello:'learning',explain:'learning',table:'research',code:'development',brief:'development','design-clear':'development','design-warm':'development','design-night':'development',prototype:'development','family-app':'development',website:'development',workflow:'development',annotation:'development',revision:'development',document:'writing',review:'writing',approved:'writing',failure:'development',stopped:'research',recovery:'development',file:'writing',data:'data',team:'operations',long:'development'}
 export function showcaseMetadata(id:string):{category:TaskCategory;capabilities:readonly ShowcaseCapability[]}|undefined {

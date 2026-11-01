@@ -12,7 +12,10 @@ export default defineConfig({
       resolveId(id) {
         if (id.startsWith('@deepseek-ai/')) return sourcePath(id)
         if (id === 'node:module') return `${reference}/apps/web/src/node-module-stub.ts`
-        if(markdownDependencies.some(name=>id===name||id.startsWith(name+'/')))return requireProject.resolve(id)
+        if(markdownDependencies.some(name=>id===name||id.startsWith(name+'/'))){
+          const query=id.indexOf('?')
+          return query<0?requireProject.resolve(id):requireProject.resolve(id.slice(0,query))+id.slice(query)
+        }
         if (/^(react(?:\/.*)?|react-dom(?:\/.*)?|zustand(?:\/.*)?|immer|clsx)$/.test(id))
           return requireProject.resolve(id)
       },

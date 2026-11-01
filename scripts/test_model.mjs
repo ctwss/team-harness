@@ -12,7 +12,7 @@ try { await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles
 // Check the emitted runtime graph: type-only references do not count as dependencies.
 const graph=await build({absWorkingDir:root,entryPoints:['packages/demo/model.ts'],bundle:true,write:false,metafile:true,format:'esm',platform:'node'})
 const inputs=graph.metafile.inputs
-assert.ok(!Object.keys(inputs).some(file=>/packages\/demo\/(browser\/|conversation\/presentation|conversation-panels)/.test(file)), 'the business model must not depend on browser or conversation presentation')
+assert.ok(!Object.keys(inputs).some(file=>/packages\/demo\/(browser\/|conversation\/(presentation|slides-view|structured-slide-render|structured-chart)|conversation-panels)/.test(file) || /node_modules\/echarts\//.test(file)), 'the business model must not depend on browser, conversation presentation or chart rendering')
 const visiting=new Set(),visited=new Set()
 function visit(file){
  assert.ok(!visiting.has(file),'runtime dependency cycle at '+file)

@@ -8,6 +8,14 @@ export interface DevelopmentTurn {
  stage:DevelopmentStage
  /** Fixed behavior of this delivered family preview; absent on legacy fixtures. */
  familyRelease?:1|2|3
+ /** Versioned behavior for the local focus-list sample. */
+ focusRelease?:1|2
+ /** Local reconstruction of the recorded expense-app preview. */
+ expenseRelease?:1|2|3
+ /** Explicit platform for project cards; absent for legacy development records. */
+ projectPlatform?:'web'|'game'
+ /** The recorded example showed unbracketed counts before its revision. */
+ focusRecordedCounts?:true
  name:string
  direction:DirectionId
  changes:Partial<Record<DevelopmentElement,string>>
@@ -34,14 +42,14 @@ export const isDevelopmentAnchor=(value:unknown):value is DevelopmentAnchor=>!!v
 export function isDevelopmentTurn(value:unknown):value is DevelopmentTurn {
  if(!value||typeof value!=='object')return false
  const v=value as Partial<DevelopmentTurn>
- return (v.familyRelease===undefined||[1,2,3].includes(v.familyRelease))&&developmentStages.includes(v.stage as DevelopmentStage)&&typeof v.name==='string'&&v.name.length>0&&v.name.length<=60&&directions.some(d=>d.id===v.direction)&&!!v.changes&&typeof v.changes==='object'&&!Array.isArray(v.changes)&&Object.entries(v.changes).every(([key,text])=>elements.some(a=>a.element===key)&&typeof text==='string'&&text.length<=100)
+ return (v.familyRelease===undefined||[1,2,3].includes(v.familyRelease))&&(v.focusRelease===undefined||[1,2].includes(v.focusRelease))&&(v.expenseRelease===undefined||[1,2,3].includes(v.expenseRelease))&&(v.projectPlatform===undefined||['web','game'].includes(v.projectPlatform)&&!v.expenseRelease&&(!v.focusRelease||v.projectPlatform==='web'))&&(v.focusRecordedCounts===undefined||v.focusRecordedCounts===true&&v.focusRelease!==undefined)&&[v.familyRelease,v.focusRelease,v.expenseRelease].filter(Boolean).length<=1&&developmentStages.includes(v.stage as DevelopmentStage)&&typeof v.name==='string'&&v.name.length>0&&v.name.length<=60&&directions.some(d=>d.id===v.direction)&&!!v.changes&&typeof v.changes==='object'&&!Array.isArray(v.changes)&&Object.entries(v.changes).every(([key,text])=>elements.some(a=>a.element===key)&&typeof text==='string'&&text.length<=100)
 }
 
 /** Only software creation requests enter this scenario. Ordinary conversation keeps its existing route. */
-export function initialDevelopment(prompt:string):DevelopmentTurn|undefined {
- if(/^(?:请)?(?:解释|介绍|说明|为什么|如何|怎么|讨论|聊聊)/.test(prompt.trim()))return undefined
- if(!/(应用|app\b|官网|网页|网站|前端|小程序|软件|仪表盘|控制台)/i.test(prompt)||!/(做|创建|设计|开发|实现|制作|搭建|build|create|implement)/i.test(prompt))return undefined
- const name=/亲子|猜猜|猜谜|你画我猜/.test(prompt)?t('devFamilyName'):/官网|网站|网页/.test(prompt)?t('devSiteName'):t('devNotesName')
+export function initialDevelopment(prompt:string,feature?:'website'):DevelopmentTurn|undefined {
+ if(!feature&&/^(?:请)?(?:解释|介绍|说明|为什么|如何|怎么|讨论|聊聊)/.test(prompt.trim()))return undefined
+ if(!feature&&(!/(应用|app\b|官网|网页|网站|前端|小程序|软件|仪表盘|控制台)/i.test(prompt)||!/(做|创建|设计|开发|实现|制作|搭建|build|create|implement)/i.test(prompt)))return undefined
+ const name=/亲子|猜猜|猜谜|你画我猜/.test(prompt)?t('devFamilyName'):feature==='website'||/官网|网站|网页/.test(prompt)?t('devSiteName'):t('devNotesName')
  const stage:DevelopmentStage=/直接|立即.*开发/.test(prompt)?'build':/原型/.test(prompt)?'prototype':/设计方向|设计风格|套.{0,6}设计|个.{0,6}设计|先.{0,6}设计/.test(prompt)?'design':'brief'
  return {name,stage,direction:'clear',changes:{}}
 }
@@ -103,7 +111,7 @@ export function developmentTodos(stage:DevelopmentStage,complete:boolean){
  return developmentPlan().map((title,index)=>({title,status:(index<(stage==='brief'?0:stage==='design'?1:2)||index===2&&stage==='build'&&complete?'done':'active') as 'done'|'active'}))
 }
 export function developmentSource(dev:DevelopmentTurn):string {
- return '// '+t('devSourceNote')+'\nexport const app = '+JSON.stringify({name:dev.name,direction:dev.direction,pages:developmentPages.map(id=>({id,title:id==='home'?developmentValue(dev,'home.title'):t(pageLabel(id,dev))})),changes:dev.changes,...(dev.familyRelease?{familyRelease:dev.familyRelease}:{})},null,2)
+ return '// '+t('devSourceNote')+'\nexport const app = '+JSON.stringify({name:dev.name,direction:dev.direction,pages:developmentPages.map(id=>({id,title:id==='home'?developmentValue(dev,'home.title'):t(pageLabel(id,dev))})),changes:dev.changes,...(dev.familyRelease?{familyRelease:dev.familyRelease}:{}),...(dev.focusRelease?{focusRelease:dev.focusRelease}:{}),...(dev.expenseRelease?{expenseRelease:dev.expenseRelease}:{}),...(dev.projectPlatform?{projectPlatform:dev.projectPlatform}:{}),...(dev.focusRecordedCounts?{focusRecordedCounts:true}:{})},null,2)
 }
 
 export interface DemoItem {id:string;title:string;detail:string;symbol:string}

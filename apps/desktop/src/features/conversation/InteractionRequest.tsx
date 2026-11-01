@@ -1,0 +1,24 @@
+import {useEffect,useRef,useState} from 'react'
+import {Modal} from '@deepseek-ai/dsh-client-ui-primitives'
+import {observeDetailsMenu} from '../../../../../packages/demo/browser/details-menu'
+import {deployAllowChoices,type InteractionDecision,type InteractionRequestEvent} from '../../../../../packages/demo/conversation/interaction-request'
+import type {WorkCardHandler} from '../../../../../packages/demo/conversation/work-card-action'
+import {text as t} from '../../../../../packages/demo/i18n'
+import {Icon} from '../../ui/Icon'
+
+export function InteractionRequest({event,onAction}:{event:InteractionRequestEvent;onAction?:WorkCardHandler}){
+ const [dialog,setDialog]=useState(false),[busy,setBusy]=useState(false),menu=useRef<HTMLDetailsElement>(null),root=useRef<HTMLElement>(null)
+ const active=!!onAction&&!event.decision&&!event.readOnly,owner=active&&event.owner,[primaryAllow,otherAllow]=deployAllowChoices(event)
+ const allowLabel=(decision:InteractionDecision)=>t(decision==='allow-all'?'interactionAllowAll':'interactionAllowTask')
+ useEffect(()=>menu.current?observeDetailsMenu(menu.current):undefined,[active,event.decision])
+ async function decide(decision:InteractionDecision){if(!active||busy)return;setBusy(true);try{if(await onAction!(event.id,{kind:'interaction',childId:event.id,command:{kind:'decide',decision}})){setDialog(false);requestAnimationFrame(()=>{const target=event.kind==='public-deploy'?root.current:document.querySelector<HTMLElement>('[data-primary-editor=true]');target?.focus({preventScroll:true})})}}finally{setBusy(false)}}
+ return <><section ref={root} tabIndex={-1} className={'th-interaction th-interaction-'+event.kind} data-testid="interaction-request" data-interaction-id={event.id} data-interaction-kind={event.kind}>
+  <div className="th-interaction-heading"><Icon name={event.kind==='browser-takeover'||event.kind==='browser-confirm'?'browser':'artifacts'} size={18}/><strong>{t(event.kind==='public-deploy'?'interactionDeploy':event.kind==='hosting'?'interactionHosting':event.kind==='browser-takeover'?'interactionBrowserTake':'interactionBrowserConfirm')}</strong></div>
+  {event.subject&&<p>{event.subject}</p>}{event.kind==='hosting'&&<p>{t('interactionHostingHint')}</p>}
+  {event.kind==='public-deploy'&&event.decision?<div className="th-interaction-actions" role="status"><button type="button" className="th-interaction-result" disabled>{event.decision==='deny'?t('interactionDenied'):allowLabel(event.decision)}</button></div>:event.kind==='public-deploy'&&owner?<div className="th-interaction-actions"><button type="button" data-interaction="deny" disabled={busy} onClick={()=>void decide('deny')}>{t('interactionDeny')}</button><button type="button" data-interaction={primaryAllow} data-primary-allow disabled={busy} onClick={()=>void decide(primaryAllow)}>{allowLabel(primaryAllow)}</button><details ref={menu} className="th-interaction-menu"><summary data-interaction="more" aria-label={t('interactionAllowMore')}><Icon name="down" size={15}/></summary><div role="menu"><button type="button" role="menuitem" data-interaction={otherAllow} disabled={busy} onClick={()=>{if(menu.current)menu.current.open=false;void decide(otherAllow)}}>{allowLabel(otherAllow)}</button></div></details></div>:null}
+  {event.kind==='hosting'&&active&&<div className="th-interaction-actions"><button type="button" data-interaction="skip" disabled={busy} onClick={()=>void decide('skip')}>{t('interactionSkip')}</button>{event.owner&&<button type="button" data-interaction="switch" disabled={busy} onClick={()=>setDialog(true)}>{t('interactionSwitch')}</button>}</div>}
+  {event.kind==='browser-takeover'&&owner&&<div className="th-interaction-actions"><button type="button" data-interaction="later" disabled={busy} onClick={()=>void decide('later')}>{t('interactionBrowserLater')}</button><button type="button" data-interaction="take" disabled={busy} onClick={()=>void decide('take')}>{t('interactionTake')}</button></div>}
+  {event.kind==='browser-confirm'&&owner&&<div className="th-interaction-actions"><button type="button" data-interaction="confirm" disabled={busy} onClick={()=>void decide('confirm')}>{t('interactionConfirm')}</button></div>}
+  <small>{t('interactionMock')}</small>
+ </section><Modal open={dialog} title={t('interactionHostingConfirm')} onClose={()=>setDialog(false)} headless backdropBlur={false} className="th-interaction-dialog"><h2>{t('interactionHostingConfirm')}</h2><p>{t('interactionHostingHint')}</p><p>{t(event.published?'interactionHostingPublished':'interactionHostingFuture')}</p><div><button type="button" onClick={()=>setDialog(false)}>{t('interactionCancel')}</button><button type="button" data-interaction-confirm-switch disabled={busy} onClick={()=>void decide('switch')}>{t('interactionConfirm')}</button></div></Modal></>
+}

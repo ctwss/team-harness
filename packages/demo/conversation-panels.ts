@@ -52,10 +52,14 @@ export function createConversationPanels(){
  }
 }
 
+/** Offer an artifact review only when the prompt actually targets a deliverable. */
+export function reviewRequested(task:Pick<Task,'prompt'|'reviewRequired'>):boolean{
+ return task.reviewRequired===true||/(?:检查|审查|审核|review)\s*(?:(?:一下|这份|本轮|当前|上述|该|我的|the|this)\s*){0,2}(?:成果|文档|报告|页面|版本|代码|文件|项目|结果|artifact|document|code)/i.test(task.prompt)
+}
 export const reviewConversationPanel:ConversationPanelContribution={
  id:'review',
  resolve:({task,artifact,conversationId})=>{
-  if(!artifact||!/(检查|审查|审核|review)/i.test(task.prompt))return undefined
+  if(!artifact||!reviewRequested(task))return undefined
   const subject=artifact?.title??task.title
   return {id:'review',kind:'suggestion',surfaces:['inline','panel'],label:text('plugin'),title:text('pluginReview'),description:text('pluginHint'),subject,status:artifact.development?text(artifactStatusLabel(artifact)):text('chatResultReady'),actions:[{label:text('insertContext'),intent:{kind:'reference',reference:fixedArtifactReference(conversationId,artifact),prompt:'请检查这份成果，重点关注交互和交付说明。'}}]}
  },

@@ -1,0 +1,9 @@
+<template><article v-if="email" class="th-agent-email" data-testid="agent-email-preview"><h2>{{email.subject||t('agentEmailNoSubject')}}</h2><dl><div v-if="email.from"><dt>{{t('agentEmailFrom')}}</dt><dd>{{email.from}}</dd></div><div v-if="email.to.length"><dt>{{t('agentEmailTo')}}</dt><dd>{{email.to.join('，')}}</dd></div><div v-if="email.cc?.length"><dt>{{t('agentEmailCc')}}</dt><dd>{{email.cc.join('，')}}</dd></div><div v-if="date"><dt>{{t('agentEmailTime')}}</dt><dd><time :datetime="datetime">{{date}}</time></dd></div></dl><div class="th-agent-email-body"><p v-if="email.bodyText">{{email.bodyText}}</p><template v-else-if="email.bodyHtml"><small>{{t('agentEmailHtmlSource')}}</small><pre>{{email.bodyHtml}}</pre></template><template v-else-if="file.excerpt"><small>{{t('attachmentExcerptOnly')}}</small><p>{{file.excerpt}}</p></template><p v-else>{{t('agentEmailEmpty')}}</p></div><section v-if="email.files?.length" class="th-agent-email-files"><h3>{{t('agentEmailFiles')}}</h3><div v-for="attachment in email.files" :key="attachment.id"><Icon name="paperclip" :size="16"/><span>{{attachment.name}}</span><small>{{fileSize(attachment.size)}}</small></div><small>{{t('agentEmailFilesUnavailable')}}</small></section></article></template>
+<script setup lang="ts">
+import {computed} from 'vue'
+import {fileSize,type ChatAttachment} from '../../../../packages/demo/attachments'
+import {agentEmailDate,agentEmailTimestamp} from '../../../../packages/demo/conversation/agent-email'
+import {text as t} from '../../../../packages/demo/i18n'
+import Icon from '../Icon.uvue'
+const props=defineProps<{file:ChatAttachment}>(),email=computed(()=>props.file.agentEmail),date=computed(()=>agentEmailDate(email.value?.sentAt)),datetime=computed(()=>{const time=agentEmailTimestamp(email.value?.sentAt);return time===undefined?undefined:new Date(time).toISOString()})
+</script>

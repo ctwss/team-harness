@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {seed,type Task,type Artifact} from '../packages/demo/model'
-import {artifactLibrarySummary,artifactCapabilities,developmentWorkspaceView} from '../packages/demo/artifacts/presentation'
+import {artifactDocumentPreview,artifactResultMetadata,artifactLibrarySummary,artifactCapabilities,developmentWorkspaceView} from '../packages/demo/artifacts/presentation'
 
 const data=seed(),base=data.tasks[0]
 const artifact:Artifact={...data.artifacts[0],id:'view-v1',taskId:'view-task',approved:false,reviewRequired:true,development:{stage:'build',name:'应用',direction:'clear',changes:{}}}
@@ -41,6 +41,15 @@ const summarySource={...artifact,content:'# 交付说明\n\n| 成果 | 用途 |\
 assert.equal(artifactLibrarySummary(summarySource),'当前版本已修复记录累积。','cover prefers readable prose over table markup and implementation code')
 assert.equal(artifactLibrarySummary({...artifact,content:'| 候选 | 费用 |\n| --- | --- |\n| A | 800元 |'}),'候选 · 费用；A · 800元','table-only documents keep meaningful cells')
 assert.equal(artifactLibrarySummary({...artifact,content:''}),'')
+const documentArtifact={...artifact,kind:'document' as const,development:undefined,presentation:undefined,content:'文'.repeat(1599)+'😀尾部'}
+const documentPreview=artifactDocumentPreview(documentArtifact)!
+assert.equal(documentPreview.text,'文'.repeat(1599),'a bounded preview never splits a surrogate pair')
+assert.equal(documentPreview.truncated,true)
+assert.ok(documentArtifact.content.endsWith('😀尾部'),'previewing never rewrites the stored version')
+assert.equal(artifactDocumentPreview({...documentArtifact,content:'  '}),undefined,'empty documents keep the compact result')
+assert.equal(artifactDocumentPreview({...documentArtifact,kind:'website'}),undefined,'website artifacts keep their distinct preview')
+assert.equal(artifactResultMetadata({...documentArtifact,version:2},1),'文档 · v2 · 从 v1 更新至 v2 · 可预览 · 待审核','both clients retain version and review labels')
+assert.equal(artifactResultMetadata({...documentArtifact,version:2,approved:true},1),'文档 · v2 · 从 v1 更新至 v2 · 已审核')
 
 const {artifactWorkspace}=await import('../packages/demo/artifacts/workspace')
 const policy=artifactWorkspace(data,artifact)

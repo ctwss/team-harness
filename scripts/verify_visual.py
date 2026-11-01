@@ -47,14 +47,14 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                     wait("document.querySelector('main [data-page]')?.dataset.page === '"+page.split('/')[0]+"'")
                 no_overflow()
                 assert evaluate("getComputedStyle(document.body).fontSize === '14px' && getComputedStyle(document.body).lineHeight === '21px'")
-                assert evaluate("Math.abs(document.querySelector('header').getBoundingClientRect().height-"+('40' if page.startswith('task/') else '48')+")<=1 && Math.abs(document.querySelector('[class*=windowBar]').getBoundingClientRect().height-40)<=1")
-                wait("Math.abs(document.querySelector('aside').getBoundingClientRect().width-"+str(68 if width<1100 else 240)+")<=1")
+                assert evaluate("Math.abs(document.querySelector('header').getBoundingClientRect().height-48)<=1 && Math.abs(document.querySelector('[class*=windowBar]').getBoundingClientRect().height-"+str(40 if width<1100 else 48)+")<=1")
+                wait("Math.abs(document.querySelector('aside').getBoundingClientRect().width-"+str(68 if width<1100 else 300)+")<=1")
                 if page=='overview':
-                    assert evaluate("document.querySelectorAll('aside nav button').length===1 && document.querySelectorAll('[data-testid^=assistant-example-]').length===3 && document.querySelectorAll('[data-home-template-trigger]').length===2")
+                    assert evaluate("document.querySelectorAll('aside nav button').length===1 && document.querySelectorAll('[data-home-template-trigger]').length===2 && document.querySelectorAll('[data-home-art]').length===3")
                     if width >= 1100:
                         assert evaluate("Math.abs(document.querySelector('[data-testid=nav-tasks]').getBoundingClientRect().height-40)<=1")
                 if page=='overview' and width==1440:
-                    assert evaluate("(()=>{const h=document.querySelector('[data-testid=assistant-home] h1').getBoundingClientRect(),e=document.querySelector('[data-testid=task-composer-editor]').getBoundingClientRect(),s=document.querySelector('[data-testid=assistant-example-build]').getBoundingClientRect();return Math.abs(e.width-768)<=1&&h.bottom<e.top&&e.bottom<s.top})()")
+                    assert evaluate("(()=>{const h=document.querySelector('[data-testid=assistant-home] h1').getBoundingClientRect(),e=document.querySelector('[data-testid=task-composer-editor]').getBoundingClientRect(),s=document.querySelector('[data-home-template-trigger=create]').getBoundingClientRect();return Math.abs(e.width-768)<=1&&h.bottom<s.top&&s.bottom<e.top})()")
                 if page.startswith('task/'):
                     assert evaluate("Array.from(document.querySelectorAll('main,aside[data-open=true]')).every(e=>e.getBoundingClientRect().width>=320)")
                     assert evaluate("!document.querySelector('aside[data-open=true]')")
@@ -62,7 +62,8 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                 if width==1440:
                     clear_notice()
                     name=screenshot_prefix+'/desktop-'+page.split('/')[0]+'-'+theme+'.png'
-                    screenshot(name)
+                    captured=screenshot(name)
+                    if captured is not None:report_dir=Path(captured).parent
                     baseline_files.append('desktop-'+page.split('/')[0]+'-'+theme+'.png')
                 matrix.append({'client':'desktop','theme':theme,'width':width,'page':page})
                 if page in ('settings', 'team', 'machines'):
@@ -83,7 +84,8 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
                 if width==390 and height==844:
                     clear_notice()
                     name=screenshot_prefix+'/mobile-'+page+'-'+theme+'.png'
-                    screenshot(name)
+                    captured=screenshot(name)
+                    if captured is not None:report_dir=Path(captured).parent
                     baseline_files.append('mobile-'+page+'-'+theme+'.png')
                 matrix.append({'client':'mobile','theme':theme,'width':width,'height':height,'page':page})
     expected_combinations = len(THEMES) * (len(desktop_widths) * len(desktop_pages) + len(mobile_sizes) * len(mobile_pages))

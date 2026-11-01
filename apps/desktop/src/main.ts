@@ -10,6 +10,7 @@ import { Button, Input, Modal, Switch, Menu, MarkdownText, CodeBlock } from '@de
 import { clampSizes } from '@deepseek-ai/dsh-client-ui-dockkit'
 import { bootClient } from '@deepseek-ai/dsh-client-web/src/boot-client.ts'
 import { mountClient } from '@deepseek-ai/dsh-client-web/src/mount.ts'
+import { installIconSprite,type IconReplacements } from '@deepseek-ai/dsh-client-ui-theme/src/client/icon-sprite.ts'
 import type {
   ClientModuleLoaderTarget,
   WebBootGraph,
@@ -20,6 +21,11 @@ import { assertGraphDependencies } from './framework/graph'
 import '@deepseek-ai/dsh-client-ui-theme/src/styles/shiki.css'
 import './theme.css'
 
+// This standalone upstream installer consumes only icon replacements. The
+// optional full ui-theme plugin owns the complete theme/change contract.
+declare module '@deepseek-ai/cordis' {
+  interface Events { 'theme/change'(snapshot:{active:{icons?:IconReplacements}}):void }
+}
 
 declare global {
   interface Window {
@@ -55,6 +61,9 @@ async function start(): Promise<void> {
       '@deepseek-ai/dsh-client-ui-dockkit': { clampSizes },
     } })
     ctx = new Cordis.Context()
+    // The product uses DSH primitives without the full ui-theme plugin; their
+    // <use> icons still require the upstream sprite and its context cleanup.
+    installIconSprite(ctx, undefined)
     await bootClient({ ctx, modules, manifest: modules.manifest })
     if (!ctx.team || !ctx.teamView || !ctx.teamNavigation) throw new Error('Required team services did not activate')
     await mountClient(ctx, root)

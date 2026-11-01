@@ -1,13 +1,12 @@
 import {createContext,memo,useContext,useMemo,type ComponentProps} from 'react'
 import ReactMarkdown,{type Components,type ExtraProps} from 'react-markdown'
-import {CodeBlock} from '@deepseek-ai/dsh-client-ui-primitives'
+import {ChatCodeBlock} from './ChatCodeBlock'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import {markdownChunks} from '../../../../../packages/demo/conversation/markdown-stream'
 import {markdownHref} from '../../../../../packages/demo/markdown'
-import {markdownLabels} from '../../ui/markdown-labels'
 import {resourceAddress,resolveMarkdownResource,type MarkdownResources,type MarkdownResource as Resource} from '../../../../../packages/demo/conversation/markdown-resources'
 import {MarkdownResource} from './MarkdownResource'
 
@@ -29,7 +28,7 @@ function MarkdownPre({node}:ComponentProps<'pre'>&ExtraProps){
   if(!code||code.type!=='element')return null
   const text=code.children.map(child=>child.type==='text'?child.value:'').join('')
   const lang=String(code.properties.className??'').match(/language-([^,\s]+)/)?.[1]
-  return <CodeBlock code={text} lang={lang} streaming={streaming} wrap={false} {...markdownLabels.code}/>
+  return <ChatCodeBlock code={text} lang={lang} streaming={streaming}/>
 }
 const components:Components={a:MarkdownLink,img:MarkdownImage,pre:MarkdownPre}
 const Block=memo(function MarkdownBlock({source,streaming,resources,onResource}:{source:string;streaming:boolean;resources?:MarkdownResources;onResource?:(resource:Resource,trigger:HTMLElement)=>void}){

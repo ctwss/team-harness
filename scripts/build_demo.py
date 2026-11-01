@@ -6,12 +6,12 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_VERSION = "3"
 STAMP_NAME = ".build-stamp.json"
-STAMP = ROOT / "dist" / STAMP_NAME
 SKIP_DIRS = {".git", "__pycache__", "dist", "node_modules", "reports", "unpackage"}
 IGNORE_FILES = {"apps/desktop/public/boot-graph.json", "apps/desktop/public/reference.json"}
 IGNORE_PREFIXES = ("apps/desktop/public/plugins/", "apps/desktop/public/visual/", "apps/mobile/static/icons/", "apps/mobile/static/visual/")
@@ -96,19 +96,21 @@ def output_digest(directory):
     return digest.hexdigest()
 
 
-def cache_matches(digest):
+def cache_matches(digest, destination=None):
+    destination = destination or ROOT / "dist"
+    stamp = destination / STAMP_NAME
     if os.environ.get("TEAM_BUILD_FORCE") == "1":
         return False
-    if not STAMP.is_file() or not (ROOT / "dist/desktop/index.html").is_file() or not (ROOT / "dist/mobile/index.html").is_file():
+    if not stamp.is_file() or not (destination / "desktop/index.html").is_file() or not (destination / "mobile/index.html").is_file():
         return False
     try:
-        cache = json.loads(STAMP.read_text())
+        cache = json.loads(stamp.read_text())
     except (ValueError, OSError):
         return False
     return (
         cache.get("version") == CACHE_VERSION
         and cache.get("digest") == digest
-        and cache.get("outputs") == output_digest(ROOT / "dist")
+        and cache.get("outputs") == output_digest(destination)
     )
 
 
@@ -127,34 +129,39 @@ def assemble(staging):
         shutil.copyfile(ROOT / "THIRD_PARTY_NOTICES.txt", target / "THIRD_PARTY_NOTICES.txt")
 
 
-def install_staging(staging):
-    previous = ROOT / (".dist-previous-" + str(os.getpid()))
-    if previous.exists():
-        shutil.rmtree(previous)
-    if (ROOT / "dist").exists():
-        (ROOT / "dist").rename(previous)
+def install_staging(staging, destination):
+    previous = Path(tempfile.mkdtemp(prefix="." + destination.name + "-previous-", dir=destination.parent))
+    previous.rmdir()
+    if destination.exists():
+        destination.rename(previous)
     try:
-        staging.rename(ROOT / "dist")
+        staging.rename(destination)
     except Exception:
-        if previous.exists() and not (ROOT / "dist").exists():
-            previous.rename(ROOT / "dist")
+        if previous.exists() and not destination.exists():
+            previous.rename(destination)
         raise
     if previous.exists():
         shutil.rmtree(previous)
 
 
 def main():
+    requested = os.environ.get("TEAM_BUILD_OUTPUT")
+    destination = Path(requested) if requested else ROOT / "dist"
+    if not destination.is_absolute() or destination.name in ("", ".", ".."):
+        raise SystemExit("TEAM_BUILD_OUTPUT must be an absolute delivery directory")
+    if destination.is_symlink() or destination.exists() and not destination.is_dir():
+        raise SystemExit("Delivery destination must be a directory, not a file or symbolic link")
+    if requested and destination.exists() and not (destination / STAMP_NAME).is_file():
+        raise SystemExit("Refusing to replace an existing directory without a Team Harness build stamp")
+    destination.parent.mkdir(parents=True, exist_ok=True)
     digest = source_digest()
-    if cache_matches(digest):
+    if cache_matches(digest, destination):
         check_reference()
-        print("PASS static delivery reused: dist/desktop and dist/mobile (source unchanged)")
+        print("PASS static delivery reused: " + str(destination) + " (source unchanged)")
         raise SystemExit(0)
 
     check_reference()
-    staging = ROOT / (".dist-staging-" + str(os.getpid()))
-    if staging.exists():
-        shutil.rmtree(staging)
-    staging.mkdir()
+    staging = Path(tempfile.mkdtemp(prefix="." + destination.name + "-staging-", dir=destination.parent))
     try:
         subprocess.run(["node", "scripts/build_visual_assets.mjs"], cwd=ROOT, check=True)
         subprocess.run(["python3", "scripts/collect_licenses.py"], cwd=ROOT, check=True)
@@ -169,11 +176,11 @@ def main():
             raise RuntimeError("Build inputs changed during compilation; rerun make build-demo before verification.")
         outputs = output_digest(staging)
         (staging / STAMP_NAME).write_text(json.dumps({"version": CACHE_VERSION, "digest": final_digest, "outputs": outputs, "created": int(time.time())}, indent=2) + "\n")
-        install_staging(staging)
+        install_staging(staging, destination)
     finally:
         if staging.exists():
             shutil.rmtree(staging, ignore_errors=True)
-    print("PASS static delivery assembled: dist/desktop and dist/mobile")
+    print("PASS static delivery assembled: " + str(destination))
 
 
 if __name__ == "__main__":

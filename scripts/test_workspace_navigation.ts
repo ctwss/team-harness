@@ -18,6 +18,9 @@ const sameTime=Array.from({length:50},(_,i)=>task('turn-'+i,i?'turn-'+(i-1):unde
 assert.equal(conversationList({tasks:sameTime.reverse()})[0].latestId,'turn-49')
 const activeBranch=task('active','root',20);activeBranch.events=[{status:'succeeded',at:50}]
 assert.equal(conversationList({tasks:[...turns,activeBranch]})[0].latestId,'active')
+const earlier=task('a',undefined,10),later=task('z',undefined,20)
+earlier.events=[{status:'succeeded',at:30}];later.events=[{status:'succeeded',at:30}]
+assert.deepEqual(conversationList({tasks:[earlier,later]}).map(item=>item.id),['z','a'],'tasks completed in the same clock tick retain newest-first start order')
 assert.equal(customizeSection('machines','bots'),'environments')
 assert.equal(customizeSection('infrastructure'),'environments')
 assert.equal(customizeSection('customize','invalid'),'connectors')

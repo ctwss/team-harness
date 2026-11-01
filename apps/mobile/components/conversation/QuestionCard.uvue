@@ -1,12 +1,20 @@
 <template>
- <view v-if="question.response" class="th-question th-question-answered" data-testid="question-answered" :id="'question-'+question.id" tabindex="-1"><details><summary><Icon name="check" :size="16"/><span>{{t('questionAnswered')}}</span><Icon name="down" :size="13"/></summary><p>{{questionResponseText(question)}}</p></details></view>
+ <QueueCard v-if="question.queue" :question="question" :active="active" :submitting="submitting" @choose="choose"/>
+ <SecretRequestCard v-else-if="question.secret" :question="question" :active="active" :submitting="submitting" @choose="choose"/>
+ <DataControlCard v-else-if="question.approval?.kind==='data-control'" :question="question" :active="active" :submitting="submitting" @choose="choose"/>
+ <TouchpointCard v-else-if="question.approval?.kind==='touchpoint'" :question="question" :active="active" :submitting="submitting" @choose="choose"/>
+ <TerminalConfirmation v-else-if="question.terminalConfirmation" :question="question" :active="active" :submitting="submitting" @choose="choose" @explain="emit('explain',$event)"/>
+ <ApprovalCard v-else-if="question.approval" :question="question" :active="active" :submitting="submitting" :selected="selected" :storage-error="draft.storageError" :submission-error="draft.submissionError" @choose="choose"/>
+ <view v-else-if="question.response&&rich" class="th-question th-question-answered th-question-recorded" data-testid="question-answered" :id="'question-'+question.id" tabindex="-1"><details><summary><Icon name="activity" :size="16"/><span>{{t('questionHasQuestion')}}</span><span>{{t(question.options.length?'questionShowOptions':'questionShowAnswer')}}</span><Icon name="down" :size="13"/></summary><view class="th-question-recorded-body"><p v-if="question.introduction">{{question.introduction}}</p><view class="th-question-prompt"><MarkdownBody :source="question.prompt" variant="chat"/></view><QuestionPreview v-if="question.preview" :preview="question.preview" @open="emit('preview',$event)"/><view class="th-question-options"><view v-for="option in question.options" :key="option.id" class="th-question-option" :data-selected="question.response.selected.includes(option.id)">{{option.label}}</view></view><component :is="'textarea'" v-if="question.response.text" class="th-question-note" :aria-label="t(question.options.length?'questionOtherIdeas':'questionYourAnswer')" :value="question.response.text" readonly/></view></details><view v-if="!question.replyInNextTurn" class="th-question-reply">{{questionResponseText(question)}}</view></view>
+ <view v-else-if="question.response" class="th-question th-question-answered" data-testid="question-answered" :id="'question-'+question.id" tabindex="-1"><details><summary><Icon name="check" :size="16"/><span>{{t('questionAnswered')}}</span><Icon name="down" :size="13"/></summary><p>{{questionResponseText(question)}}</p></details></view>
  <text v-else-if="!active" class="th-question-ended">{{t('questionStopped')}}</text>
- <view v-else class="th-question" data-testid="question-card" :data-question-id="question.id" role="group" :aria-label="t('waitingAnswer')">
-  <view class="th-question-heading"><Icon name="activity" :size="18"/><text>{{question.prompt}}</text></view>
-  <text v-if="question.options.length" class="th-question-hint">{{t(question.multiple?'questionMultiple':'questionSingle')}}</text>
+ <view v-else class="th-question" data-testid="question-card" :data-question-id="question.id" :data-question-mode="question.presentation??(question.selectSends?'immediate':undefined)" role="group" :aria-label="t('waitingAnswer')">
+  <view class="th-question-heading"><Icon name="activity" :size="18"/><text>{{rich?t('questionHasQuestion'):question.prompt}}</text><text v-if="rich&&question.multiple">{{t('questionMultiHint')}}</text></view>
+  <template v-if="rich"><p v-if="question.introduction">{{question.introduction}}</p><view class="th-question-prompt"><MarkdownBody :source="question.prompt" variant="chat"/></view><QuestionPreview v-if="question.preview" :preview="question.preview" @open="emit('preview',$event)"/></template>
+  <text v-if="!rich&&question.options.length" class="th-question-hint">{{t(question.multiple?'questionMultiple':'questionSingle')}}</text>
   <view class="th-question-options" role="group" :aria-label="question.prompt"><button v-for="option in question.options" :key="option.id" role="button" tabindex="0" class="th-question-option" :aria-pressed="selected.includes(option.id)" :disabled="submitting" :aria-disabled="submitting" @keydown="activate" @click="choose(option.id)"><view class="th-question-check" :data-multiple="question.multiple"><Icon v-if="selected.includes(option.id)" name="check" tone="on-accent" :size="12"/></view><view class="th-question-option-copy"><text class="th-question-option-title">{{option.label}}</text><text v-if="option.description" class="th-question-option-description">{{option.description}}</text></view></button></view>
-  <details class="th-question-supplement"><summary>{{t('questionSupplement')}}</summary><TextArea class="th-question-note" :label="t('questionOptional')" :placeholder="t('questionOptional')" :maxlength="1000" v-model="note" :disabled="submitting"/></details>
-  <view class="th-question-footer"><text role="status">{{draft.storageError?t('composerStorageError'):''}}</text><button class="th-workspace-primary" role="button" tabindex="0" :disabled="submitting||(!selected.length&&!note.trim())" :aria-disabled="submitting||(!selected.length&&!note.trim())" @keydown="activate" @click="submit">{{t(submitting?'questionSubmitting':'questionAnswer')}}<Icon name="forward" tone="on-accent" :size="15"/></button></view>
+  <TextArea v-if="rich" class="th-question-note" :label="t(question.options.length?'questionOtherIdeas':'questionYourAnswer')" :placeholder="t(question.options.length?'questionOtherIdeas':'questionYourAnswer')" :maxlength="1000" v-model="note" :disabled="submitting" @keydown="noteKey"/><details v-else class="th-question-supplement"><summary>{{t('questionSupplement')}}</summary><TextArea class="th-question-note" :label="t('questionOptional')" :placeholder="t('questionOptional')" :maxlength="1000" v-model="note" :disabled="submitting"/></details>
+  <view class="th-question-footer"><text role="status">{{draft.submissionError?t('questionSubmitError'):draft.storageError?t('composerStorageError'):''}}</text><button class="th-workspace-primary" role="button" tabindex="0" :disabled="submitting||(!selected.length&&!note.trim())" :aria-disabled="submitting||(!selected.length&&!note.trim())" @keydown="activate" @click="submit">{{t(submitting?'questionSubmitting':rich?'questionSend':'questionAnswer')}}<Icon v-if="!rich" name="forward" tone="on-accent" :size="15"/></button></view>
  </view>
 </template>
 <script setup>
@@ -14,13 +22,23 @@ import {computed} from 'vue'
 import {useQuestionDraft} from '../../composables/useQuestionDraft'
 import {mobileQuestionDrafts} from '../../model'
 import type {TaskQuestion} from '../../../../packages/demo/conversation/question'
-import {questionResponseText} from '../../../../packages/demo/conversation/question'
+import {questionCardPresentation,questionResponseText} from '../../../../packages/demo/conversation/question'
 import {text as t} from '../../../../packages/demo/i18n'
 import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
 import Icon from '../Icon.uvue'
+import QuestionPreview from './QuestionPreview.uvue'
+import ApprovalCard from './ApprovalCard.vue'
+import QueueCard from './QueueCard.vue'
+import SecretRequestCard from './SecretRequestCard.vue'
+import DataControlCard from './DataControlCard.vue'
+import TouchpointCard from './TouchpointCard.vue'
+import TerminalConfirmation from './TerminalConfirmation.vue'
 import TextArea from '../web/TextArea.vue'
+import MarkdownBody from '../web/MarkdownBody.vue'
 const props=defineProps<{question:TaskQuestion;active:boolean;onAnswer:(selected:string[],note:string)=>Promise<boolean|undefined>}>()
-const draft=useQuestionDraft(()=>props.question),selected=computed(()=>draft.value.selected),submitting=computed(()=>draft.value.submitting),note=computed({get:()=>draft.value.note,set:note=>mobileQuestionDrafts.set(props.question,{note})})
-function choose(id:string){mobileQuestionDrafts.set(props.question,{selected:selected.value.includes(id)?selected.value.filter(value=>value!==id):props.question.multiple?[...selected.value,id]:[id]})}
-async function submit(){if(submitting.value||!selected.value.length&&!note.value.trim())return;const ok=await mobileQuestionDrafts.submit(props.question,props.onAnswer);if(ok)requestAnimationFrame(()=>document.getElementById('question-'+props.question.id)?.focus({preventScroll:true}))}
+const emit=defineEmits<{preview:[trigger:EventTarget|null];explain:[prompt:string]}>()
+const rich=computed(()=>questionCardPresentation(props.question)),draft=useQuestionDraft(()=>props.question),selected=computed(()=>draft.value.selected),submitting=computed(()=>draft.value.submitting),note=computed({get:()=>draft.value.note,set:note=>mobileQuestionDrafts.set(props.question,{note})})
+function noteKey(event:KeyboardEvent){if(event.key!=='Enter'||event.shiftKey||event.isComposing)return;event.preventDefault();event.stopPropagation();if(!event.repeat)void submit()}
+function choose(id:string,acknowledgements?:string[]){void mobileQuestionDrafts.choose(props.question,id,props.onAnswer,acknowledgements).then(ok=>{if(ok&&(props.question.approval||props.question.secret))requestAnimationFrame(()=>{if(props.question.approval?.kind==='data-control'||props.question.approval?.kind==='touchpoint'||props.question.terminalConfirmation)document.querySelector<HTMLElement>('[data-primary-editor=true]')?.focus({preventScroll:true});else document.getElementById('question-'+props.question.id)?.focus({preventScroll:true})})})}
+async function submit(){const current=mobileQuestionDrafts.get(props.question);if(current.submitting||!current.selected.length&&!current.note.trim())return;const ok=await mobileQuestionDrafts.submit(props.question,props.onAnswer);if(ok)requestAnimationFrame(()=>document.getElementById('question-'+props.question.id)?.focus({preventScroll:true}))}
 </script>

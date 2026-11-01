@@ -109,6 +109,10 @@ def verify_conversation_tools(command, evaluate, wait, desktop, mobile, screensh
         command('reload')
         wait("!!document.querySelector('.th-branch-origin')")
         assert evaluate(f'{STORE}.tasks[0].id') == branch_id
+        assert evaluate("document.querySelector('.th-branch-origin').textContent.includes('继续自') && document.querySelector('.th-branch-origin button').getAttribute('aria-label').includes('共 32 轮')"), 'branch origin retains its source identity and inherited range'
+        command('scrollintoview','.th-branch-origin button');command('click','.th-branch-origin button')
+        wait("!!document.querySelector('[data-turn-id=example-project-32] [data-search-match]')")
+        command('back');wait("!!document.querySelector('.th-branch-origin')")
         screenshot('conversation-tools/' + client + '-branch.png')
         no_overflow()
         # A sibling in the same conversation can cite a message outside its own ancestry.

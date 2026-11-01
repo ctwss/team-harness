@@ -1,0 +1,23 @@
+<template>
+ <view v-if="detail" class="th-child-detail" data-testid="child-detail" :data-child-id="detail.item.jobId" :data-child-status="detail.item.status">
+  <text class="th-child-title">{{detail.item.title}}</text>
+  <view class="th-child-assignment" :data-expanded="expanded"><MarkdownBody :source="detail.assignment" variant="chat"/></view>
+  <button v-if="detail.assignment.length>140" class="th-child-more" role="button" tabindex="0" :aria-expanded="expanded" @keydown="activate" @click="expanded=!expanded">{{t(expanded?'childShowLess':'childShowMore')}} <Icon name="down" :size="12"/></button>
+  <details v-if="detail.steps.length" class="th-child-steps"><summary>{{t('workedFor').replace('{duration}',compactWorkDuration(detail.item.durationSeconds??0))}} <Icon name="chevron" :size="13"/></summary><ol><li v-for="(step,index) in detail.steps" :key="index">{{step}}</li></ol></details>
+  <view class="th-child-status" :data-status="detail.item.status"><Icon :name="detail.item.status==='succeeded'?'check':'activity'" :size="14"/>{{t(status)}}</view>
+  <view v-if="detail.result" class="th-child-result"><text class="th-child-result-title">{{t('childTaskResult')}}</text><MarkdownBody :source="detail.result" variant="chat"/><p v-if="detail.item.resultPreviewTruncated">{{t('jobGroupTruncated')}}</p></view>
+ </view>
+ <text v-else>{{t('childNotRecorded')}}</text>
+</template>
+<script setup>
+import {computed,ref} from 'vue'
+import type {jobDetail} from '../../../../packages/demo/conversation/job-detail'
+import {compactWorkDuration} from '../../../../packages/demo/conversation/presentation'
+import {text as t} from '../../../../packages/demo/i18n'
+import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
+import Icon from '../Icon.uvue'
+import MarkdownBody from '../web/MarkdownBody.vue'
+const props=defineProps<{detail:ReturnType<typeof jobDetail>}>()
+const expanded=ref(false)
+const status=computed(()=>props.detail?.item.status==='succeeded'?'childTaskComplete':props.detail?.item.status==='failed'?'childTaskFailed':props.detail?.item.status==='stopped'?'childTaskStopped':'childTaskWorking')
+</script>

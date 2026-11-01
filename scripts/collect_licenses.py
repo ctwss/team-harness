@@ -6,11 +6,14 @@ import os
 import subprocess
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-DSH = ROOT.parent / "forma/deepseek-harness"
+DSH = ROOT.parents[2] / "references/upstream/deepseek-ai/deepseek-harness"
 HBUILDER = Path(os.environ.get("HBUILDER_DIR", "/opt/HBuilderX")) / "plugins/uniapp-cli-vite/node_modules"
 rows, texts = [], []
 # These monorepo npm tarballs omit the release's root MIT license.
 license_overrides = {(name, version): ROOT / "packages/demo/licenses/remark-math-MIT.txt" for name, version in [("rehype-katex", "7.0.1"), ("remark-math", "6.0.0")]}
+# qrcode-generator 2.0.4 omits the root license from its npm tarball; the
+# retained text is from upstream tag js2.0.4 (83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8).
+license_overrides[("qrcode-generator", "2.0.4")] = ROOT / "packages/demo/licenses/qrcode-generator-MIT.txt"
 def add(name, version, directory):
     candidates = sorted(path for path in directory.iterdir() if path.is_file() and path.name.lower() in {"license", "license.txt", "license.md", "license-mit", "license-mit.txt"})
     license_path = next((path for path in candidates if path.is_file()), license_overrides.get((name, version)))
@@ -18,6 +21,11 @@ def add(name, version, directory):
         raise RuntimeError("Missing runtime license text: " + name)
     content = license_path.read_text()
     rows.append({"name": name, "version": version, "license_sha256": hashlib.sha256(content.encode()).hexdigest()})
+    notice = next((path for path in directory.iterdir() if path.is_file() and path.name.lower() in {"notice", "notice.txt", "notice.md"}), None)
+    if notice:
+        notice_content = notice.read_text()
+        rows[-1]["notice_sha256"] = hashlib.sha256(notice_content.encode()).hexdigest()
+        content += "\n\nNOTICE\n" + notice_content
     texts.append("\n\n" + "=" * 72 + "\n" + name + " @ " + version + "\n" + content)
 add("DeepSeek Harness", subprocess.check_output(["git", "-C", str(DSH), "rev-parse", "HEAD"], text=True).strip(), DSH)
 for directory in sorted((DSH / "vendor").iterdir()):
@@ -35,6 +43,9 @@ for name in ["react", "react-dom", "scheduler", "zustand", "immer", "clsx", "use
 locked = json.loads((ROOT / "package-lock.json").read_text())
 for relative, package in sorted(locked["packages"].items()):
     if not relative or package.get("dev"):
+        continue
+    # PDF.js uses this optional native canvas only on Node, never in either browser delivery.
+    if package.get("optional") and relative.startswith("node_modules/@napi-rs/canvas"):
         continue
     directory = ROOT / relative
     manifest = json.loads((directory / "package.json").read_text())
@@ -54,8 +65,8 @@ Independent UI primitives and dock sizing are built from that pinned checkout.
 React/Vue/uni-app x runtime code is compiled into local static resources.
 Lucide SVG paths (ISC) and lottie-web (MIT) are local resources.
 Home illustration layers, the reference-derived Manus mark, the Manus Studio
-promo artwork and two typing animations are extracted assets for this private
-demonstration. No redistribution rights to those assets are asserted.
+promo artwork, two typing animations and two image-loading animations are
+extracted assets for this private demonstration. No redistribution rights to those assets are asserted.
 Source paths and SHA-256 values: visual/asset-sources.json (desktop),
 static/visual/asset-sources.json (mobile). Reference-derived assets remain private demonstration resources.
 Product layouts, mock data and the ST★RLIGHT example are reconstructed locally.

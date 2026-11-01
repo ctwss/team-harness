@@ -30,12 +30,12 @@ function TurnList({items,activeId,open,onClose,onNavigate,onLatest}:{items:TurnS
 }
 
 function TurnRail({items,state,onNavigate}:{items:TurnSummary[];state:ChatNavigationState;onNavigate:(id:string)=>void}){
- const rail=useRef<HTMLDivElement>(null),pointer=useRef(false),buttons=useRef(new Map<number,HTMLButtonElement>())
- const [offset,setOffset]=useState(0),[focused,setFocused]=useState(-1),[preview,setPreview]=useState(-1)
+ const rail=useRef<HTMLDivElement>(null),navigation=useRef<HTMLElement>(null),pointer=useRef(false),buttons=useRef(new Map<number,HTMLButtonElement>())
+ const [offset,setOffset]=useState(0),[focused,setFocused]=useState(-1),[listOpen,setListOpen]=useState(false)
  const active=items.findIndex(item=>item.id===state.activeId)
  const total=items.length*TURN_PITCH+TURN_INSET*2
- const height=Math.min(420,Math.max(0,state.height-64),total)
- const previewId='turn-preview-'+items[0].id
+ const height=Math.min(window.innerHeight/2,Math.max(0,state.height-64),total)
+ const top=state.top+(state.height-height)/2
  useLayoutEffect(()=>{
   const node=rail.current
   if(!node||pointer.current||active<0)return
@@ -43,25 +43,36 @@ function TurnRail({items,state,onNavigate}:{items:TurnSummary[];state:ChatNaviga
   if(center<node.scrollTop+24||center>node.scrollTop+height-24){node.scrollTop=Math.max(0,Math.min(total-height,center-height/2));setOffset(node.scrollTop)}
  },[active,height,total])
  const focus=(index:number)=>{
-  const next=Math.max(0,Math.min(items.length-1,index));setFocused(next);setPreview(next)
+  const next=Math.max(0,Math.min(items.length-1,index));setFocused(next)
   if(rail.current)rail.current.scrollTop=Math.max(0,Math.min(total-height,next*TURN_PITCH+TURN_INSET-height/2))
   setOffset(rail.current?.scrollTop??0);requestAnimationFrame(()=>buttons.current.get(next)?.focus())
  }
  const indexes=turnWindow(items.length,offset,height,focused>=0?focused:active)
- return <nav className={css.rail} aria-label={t('turnNavigation')} style={{top:state.top+(state.height-height)/2,left:state.right-36,height}} onPointerEnter={()=>{pointer.current=true}} onPointerLeave={()=>{pointer.current=false;setPreview(focused)}}>
+ return <nav ref={navigation} tabIndex={-1} className={css.rail} aria-label={t('turnNavigation')} style={{top,left:state.right-36,height}} onPointerEnter={()=>{pointer.current=true;setListOpen(true)}} onPointerLeave={event=>{pointer.current=false;if(!event.currentTarget.contains(document.activeElement))setListOpen(false)}} onFocus={()=>setListOpen(true)} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget)&&!pointer.current)setListOpen(false)}} onKeyDown={event=>{if(event.key==='Escape'&&listOpen){event.preventDefault();event.stopPropagation();buttons.current.get(active)?.focus();setListOpen(false)}}}>
   <div ref={rail} className={css.scroller} style={{height}} data-fade-top={offset>1} data-fade-bottom={offset<total-height-1} onScroll={event=>setOffset(event.currentTarget.scrollTop)}><div style={{height:total,position:'relative'}}>
-   {indexes.map(index=><TurnMark key={items[index].id} item={items[index]} index={index} active={active} focused={focused} preview={preview} previewId={previewId} buttons={buttons.current} onPreview={setPreview} onFocus={setFocused} onNavigate={onNavigate} focus={focus}/>)}
+   {indexes.map(index=><TurnMark key={items[index].id} item={items[index]} index={index} active={active} focused={focused} buttons={buttons.current} onFocus={setFocused} onNavigate={onNavigate} focus={focus}/>)}
   </div></div>
-  <TurnTooltip item={items[preview]} id={previewId} top={Math.max(0,Math.min(height-100,preview*TURN_PITCH+TURN_INSET-offset-40))}/>
+  {listOpen&&<RailList items={items} active={active} railTop={top} railHeight={height} onNavigate={id=>{onNavigate(id);navigation.current?.focus({preventScroll:true});setListOpen(false)}}/>}
  </nav>
 }
 
-function TurnMark({item,index,active,focused,preview,previewId,buttons,onPreview,onFocus,onNavigate,focus}:{item:TurnSummary;index:number;active:number;focused:number;preview:number;previewId:string;buttons:Map<number,HTMLButtonElement>;onPreview:(value:number)=>void;onFocus:(value:number)=>void;onNavigate:(id:string)=>void;focus:(index:number)=>void}){
- return <button ref={node=>{if(node)buttons.set(index,node);else buttons.delete(index)}} className={css.mark} style={{top:index*TURN_PITCH+TURN_INSET}} aria-label={turnNavigationLabel(item)} aria-current={index===active?'true':undefined} aria-describedby={index===preview?previewId:undefined} tabIndex={index===(focused>=0?focused:Math.max(0,active))?0:-1} onPointerMove={()=>onPreview(index)} onFocus={()=>{onFocus(index);onPreview(index)}} onBlur={()=>{onFocus(-1);onPreview(-1)}} onClick={()=>onNavigate(item.id)} onKeyDown={event=>{
+function TurnMark({item,index,active,focused,buttons,onFocus,onNavigate,focus}:{item:TurnSummary;index:number;active:number;focused:number;buttons:Map<number,HTMLButtonElement>;onFocus:(value:number)=>void;onNavigate:(id:string)=>void;focus:(index:number)=>void}){
+ return <button ref={node=>{if(node)buttons.set(index,node);else buttons.delete(index)}} className={css.mark} style={{top:index*TURN_PITCH+TURN_INSET}} aria-label={turnNavigationLabel(item)} aria-current={index===active?'true':undefined} tabIndex={index===(focused>=0?focused:Math.max(0,active))?0:-1} onFocus={()=>onFocus(index)} onBlur={()=>onFocus(-1)} onClick={()=>onNavigate(item.id)} onKeyDown={event=>{
   const target={ArrowUp:index-1,ArrowDown:index+1,Home:0,End:Number.MAX_SAFE_INTEGER}[event.key]
   if(target!==undefined){event.preventDefault();focus(target)}
  }}/>
 }
-function TurnTooltip({item,id,top}:{item:TurnSummary|undefined;id:string;top:number}){
- return item?<div id={id} role="tooltip" className={css.preview} style={{top}}><strong>{item.prompt||t('turnNavigation')+' '+item.number}</strong><p>{item.response}</p></div>:null
+function RailList({items,active,railTop,railHeight,onNavigate}:{items:TurnSummary[];active:number;railTop:number;railHeight:number;onNavigate:(id:string)=>void}){
+ const list=useRef<HTMLDivElement>(null),[offset,setOffset]=useState(0)
+ const pitch=33,height=Math.min(window.innerHeight/2,Math.max(0,window.innerHeight-112),items.length*pitch+8),total=items.length*pitch
+ const top=Math.max(8-railTop,Math.min((railHeight-height)/2,window.innerHeight-8-railTop-height))
+ useLayoutEffect(()=>{
+  const node=list.current
+  if(!node||active<0)return
+  node.scrollTop=Math.max(0,Math.min(total-height,active*pitch-height/2+pitch/2));setOffset(node.scrollTop)
+ },[active,height,total])
+ const start=Math.max(0,Math.floor(offset/pitch)-2),end=Math.min(items.length,Math.ceil((offset+height)/pitch)+2)
+ return <div className={css.railList} style={{top,height}} ref={list} data-testid="turn-rail-list" onScroll={event=>setOffset(event.currentTarget.scrollTop)}><div style={{height:total,position:'relative'}}>
+  {items.slice(start,end).map((item,index)=><button key={item.id} style={{top:(start+index)*pitch}} data-turn-rail-id={item.id} aria-label={turnNavigationLabel(item)+' · '+item.prompt} aria-current={start+index===active?'true':undefined} onClick={()=>onNavigate(item.id)}><span>{item.prompt||t('turnNavigation')+' '+item.number}</span></button>)}
+ </div></div>
 }

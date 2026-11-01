@@ -3,6 +3,9 @@ import {developmentTodos} from '../development'
 import {text} from '../i18n'
 import type {ShowcaseExample as Example} from '../showcase-types'
 import {fixedArtifactReference} from '../conversation/context'
+import {recordedPromptTime} from '../mock/recorded-long-metadata'
+import {taskAttachmentDetail} from '../conversation/attachment-reader'
+import type {RecordedFileIdentity} from '../conversation/file-record'
 
 /** Fill a caller-owned draft; the model persists only after success. Preserve existing samples. */
 export function appendExamples(data:Snapshot,now:number,entries:readonly {key:string;title:string}[],bodies:Record<string,Example>):number {
@@ -30,11 +33,12 @@ export function appendExamples(data:Snapshot,now:number,entries:readonly {key:st
    const bot=data.bots.find(b=>b.id===(turn.bot??'developer'))??data.bots[0]
    const runtime=data.runtimes.find(r=>r.provider===bot?.provider)
    if(!bot||!runtime)throw new Error(text('runtimeMissing'))
-   const id=turnIndex?root+'-'+(turnIndex+1):root,started=now-(entries.length-index)*3600000+(turn.startedOffset??turnIndex*12000)
+   const id=turnIndex?root+'-'+(turnIndex+1):root,started=turn.startedAt??now-(entries.length-index)*3600000+(turn.startedOffset??turnIndex*12000)
    const finished=started+(turn.duration??8000)
    const status=turn.status??'succeeded',complete=status==='succeeded'||status==='approved'
    const previous=turn.deliverable?deliveries.get(turn.deliverable.key):artifacts.at(-1)
    const task:Task={id,title:turnIndex?turn.prompt:title,prompt:turn.prompt,botId:bot.id,machineId:runtime.machineId,runtimeId:runtime.id,status,started,step:complete?4:2,attempt:1,failFirst:status==='failed',answer:turn.answer,chatOnly:!turn.document&&!turn.development,events:[{status:'queued',at:started},{status:'running',at:started+2000},{status,at:finished}],...(turnIndex?{parentTaskId:tasks.at(-1)!.id}:{})}
+   const recordedAt=recordedPromptTime(task);if(recordedAt!==undefined)task.recordedPromptAt=recordedAt
    if(turn.key)byKey.set(turn.key,task)
    if(turn.initiator){const author=data.bots.find(b=>b.id===turn.initiator);if(!author)throw new Error(text('missing'));task.initiator={id:author.id,name:author.name,kind:'bot'}}
    if(turn.recoveryOf){const source=byKey.get(turn.recoveryOf);if(!source)throw new Error(text('missing'));task.recoveryOf=source.id}
@@ -42,9 +46,16 @@ export function appendExamples(data:Snapshot,now:number,entries:readonly {key:st
    if(turn.milestone)task.milestone=turn.milestone
    if(turn.sources)task.references=turn.sources.map(key=>{const source=byKey.get(key),artifact=artifacts.find(a=>a.id===source?.artifactId);if(!artifact)throw new Error(text('noArtifact'));return fixedArtifactReference(root,artifact)})
    if(turn.answerContents)task.answerContents=turn.answerContents
-    if(turn.workTrace)task.workTrace=turn.workTrace
-    if(turn.suggestion)task.suggestion=turn.suggestion
+   if(turn.workTrace)task.workTrace=structuredClone(turn.workTrace)
+   if(turn.contentStream)task.contentStream=structuredClone(turn.contentStream)
+   if(turn.messageFeature)task.messageFeature=turn.messageFeature
+   if(turn.suggestion)task.suggestion=structuredClone(turn.suggestion)
    if(turn.attachments)task.attachments=turn.attachments.map(file=>({...file,size:new TextEncoder().encode(file.excerpt??'').length}))
+   const fileIdentity=(record:Pick<RecordedFileIdentity,'fileId'|'origin'>)=>{const selection={taskId:id,attempt:task.attempt,fileId:record.fileId,origin:record.origin},detail=taskAttachmentDetail(task,selection);if(!detail)throw new Error(text('schemaError'));return {...selection,file:structuredClone(detail.file)}}
+   if(turn.fileShares?.length)(data.fileShares??=[]).push(...turn.fileShares.map(record=>({...record,...fileIdentity(record)})))
+   if(turn.fileFavorites?.length)(data.fileFavorites??=[]).push(...turn.fileFavorites.map(record=>({...record,...fileIdentity(record)})))
+   if(turn.fileHistories?.length)(data.fileHistories??=[]).push(...turn.fileHistories.map(record=>({...record,...fileIdentity(record)})))
+   if(turn.fileBriefs?.length)(data.fileBriefs??=[]).push(...turn.fileBriefs.map(record=>({...record,...fileIdentity(record)})))
    if(turn.teamwork)task.delegations=data.bots.filter(b=>b.id!==bot.id).map(b=>({botId:b.id,assignment:b.responsibility}))
    if(turn.development)task.development=turn.development
    if(turn.document||turn.development){

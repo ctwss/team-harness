@@ -15,14 +15,26 @@ def open_composer_context(command, evaluate):
     if evaluate("!!document.querySelector('[data-testid=composer-context-details]:not([open])')"):
         command('click', '[data-testid=composer-context-details] > summary')
 
-def is_local_resource(url, base):
+def is_local_resource(url, base, allow_pdf_viewer=False):
     """Bundled inline images/fonts have no remote origin; subrequests are checked."""
-    return url.startswith((base + '/', 'blob:' + base + '/', 'data:image/', 'data:font/'))
+    return url.startswith((base + '/', 'blob:' + base + '/', 'data:image/', 'data:font/')) or (allow_pdf_viewer and url.startswith(('chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/', 'chrome://resources/')))
 
 def role_clicker(command):
     def click(name):
         command('find', 'role', 'button', 'click', '--name', name, '--exact')
     return click
+
+def open_execution_details(command, wait, activity):
+    """Wait until an expanded process finishes moving and its details are actually clickable."""
+    import json
+    container=json.dumps(activity)
+    selector=activity+' [data-testid=execution-details]'
+    target=json.dumps(selector)
+    wait("document.querySelector("+container+")?.querySelector('[aria-expanded=true]')!==null")
+    wait("document.querySelector("+container+").getAnimations({subtree:true}).every(a=>a.playState!=='running'||a.effect?.getTiming().iterations===Infinity)")
+    command('scrollintoview',selector)
+    wait("(()=>{const e=document.querySelector("+target+"),r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()")
+    command('click',selector)
 
 def reset_desktop(desktop, click, wait):
     desktop('settings')

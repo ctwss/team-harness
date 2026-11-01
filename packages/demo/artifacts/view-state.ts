@@ -1,11 +1,12 @@
 import type {DevelopmentAnchor,DevelopmentElement,DevelopmentPage,DevelopmentTurn,DirectionId} from '../development'
 export interface DevelopmentAppState {page:DevelopmentPage;index:number;history:string[];rounds?:{itemId:string;outcome:'guessed'|'skipped'}[]}
 export interface DevelopmentReveal {anchor:DevelopmentAnchor;request:number}
+export interface ExpenseCodeView {file:'policy'|'todo';sourceView:boolean}
 /** Lightweight UI state only; fixed artifact content and execution remain in DemoModel. */
 export interface DevelopmentViewState {
- direction:DirectionId;mode:'preview'|'code';device:'mobile'|'desktop';overview:boolean
+ direction:DirectionId;mode:'preview'|'code'|'settings'|'database'|'dashboard';device:'mobile'|'desktop';overview:boolean
  annotating:boolean;referencing:boolean;anchor?:DevelopmentAnchor
- commentDrafts:Partial<Record<DevelopmentElement,string>>;reveal?:DevelopmentReveal;app:DevelopmentAppState
+ commentDrafts:Partial<Record<DevelopmentElement,string>>;reveal?:DevelopmentReveal;app:DevelopmentAppState;expenseCode?:ExpenseCodeView
 }
 export function developmentViewState(development:DevelopmentTurn):DevelopmentViewState{return {direction:development.direction,mode:'preview',device:'mobile',overview:development.stage==='prototype',annotating:false,referencing:false,commentDrafts:{},app:{page:'home',index:0,history:[]}}}
 export function commentDraft(state:DevelopmentViewState):string{return state.anchor?state.commentDrafts[state.anchor.element]??'':''}

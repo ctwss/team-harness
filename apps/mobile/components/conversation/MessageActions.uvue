@@ -1,12 +1,31 @@
 <template>
- <Select icon-only icon="more" :label="t('messageMore')" :value="reaction??''" :options="options" @change="choose"/>
+ <template v-if="canReact"><component :is="'button'" v-for="value in reactions" :key="value" type="button" class="th-feedback-button" :aria-label="t(value==='up'?'helpful':'notHelpful')" :aria-pressed="reaction===value" :disabled="busy" @click="choose(value)"><Icon :name="value==='up'?'thumbUp':'thumbDown'" :size="16"/></component></template>
+ <Select v-if="options.length" icon-only icon="more" :label="t('messageMore')" value="" :options="options" @change="selectAction"/>
+ <span v-if="canStartAgent" class="th-start-agent-wrap"><component :is="'button'" type="button" class="th-reply-create" data-start-agent @click="emit('startAgent')"><Icon name="sparkles" :size="16"/>{{t('startAgentAction')}}</component></span>
+ <ForkWorkspaceDialog v-if="forkWorkspace" :open="forkOpen" :workspace="forkWorkspace" @close="forkOpen=false" @select="strategy=>{forkOpen=false;emit('fork',strategy)}"/>
+ <ForkWebsiteDialog v-if="hasWebsite" :open="websiteOpen" @close="websiteOpen=false" @settings="websiteOpen=false;emit('websiteSettings')"/>
+ <section v-if="active" class="th-response-feedback" data-testid="response-feedback" :aria-label="t(active==='up'?'responseLikeTitle':'responseDislikeTitle')">
+  <header><strong>{{t(active==='up'?'responseLikeTitle':'responseDislikeTitle')}}</strong><component :is="'button'" type="button" :aria-label="t('close')" :disabled="busy" @click="active=undefined">×</component></header>
+  <div class="th-feedback-issues" role="group" :aria-label="t(active==='up'?'responseLikeTitle':'responseDislikeTitle')"><component :is="'button'" v-for="value in responseFeedbackIssues[active]" :key="value" type="button" :aria-pressed="issue===value" :disabled="busy" @click="issue=value">{{t(responseFeedbackLabels[value])}}</component></div>
+  <component :is="'textarea'" v-if="issue" :aria-label="t('responseComment')" :placeholder="t('responseComment')" maxlength="2000" :value="comment" :disabled="busy" @input="comment=($event.target as HTMLTextAreaElement).value"/>
+  <div class="th-feedback-footer"><component :is="'label'"><component :is="'input'" type="checkbox" :checked="allowCollectInfo" :disabled="busy" @change="allowCollectInfo=($event.target as HTMLInputElement).checked"/>{{t('responseCollect')}}</component><component :is="'button'" type="button" :disabled="busy" @click="active=undefined">{{t('responseSkip')}}</component><component :is="'button'" type="button" class="th-feedback-submit" :disabled="!issue||busy" @click="submit">{{t('responseSubmit')}}</component></div>
+  <small>{{t('responseFeedbackMock')}}</small>
+ </section>
 </template>
 <script setup>
-import {computed} from 'vue'
+import {computed,ref} from 'vue'
 import Select from '../Select.uvue'
+import Icon from '../Icon.uvue'
+import ForkWorkspaceDialog from './ForkWorkspaceDialog.vue'
+import ForkWebsiteDialog from './ForkWebsiteDialog.vue'
+import type {ForkWorkspace,ForkWorkspaceStrategy} from '../../../../packages/demo/conversation/fork-workspace'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{reaction?:'up'|'down';canFork:boolean;canStartAgent:boolean}>()
-const emit=defineEmits<{react:[value:'up'|'down'];fork:[];startAgent:[]}>()
-const options=computed(()=>[{id:'up',label:t('helpful'),icon:'thumbUp' as const},{id:'down',label:t('notHelpful'),icon:'thumbDown' as const},...(props.canFork?[{id:'fork',label:t('continueInNewTask'),icon:'squarePlus' as const}]:[]),...(props.canStartAgent?[{id:'agent',label:t('startAgentAction'),icon:'sparkles' as const}]:[])])
-function choose(id:string){if(id==='up'||id==='down')emit('react',id);else if(id==='fork')emit('fork');else if(id==='agent')emit('startAgent')}
+import {responseFeedbackIssues,responseFeedbackLabels,type ResponseFeedback,type ResponseFeedbackIssue,type ResponseReaction} from '../../../../packages/demo/conversation/response-feedback'
+const props=defineProps<{attempt:number;reaction?:ResponseReaction;feedback?:ResponseFeedback;canReact:boolean;canFork:boolean;canStartAgent:boolean;hasWebsite?:boolean;forkWorkspace?:ForkWorkspace;onReact:(value:ResponseReaction)=>Promise<boolean|undefined>;onFeedback:(feedback:ResponseFeedback)=>Promise<boolean|undefined>}>()
+const emit=defineEmits<{fork:[strategy?:ForkWorkspaceStrategy];websiteSettings:[];startAgent:[]}>()
+const reactions:ResponseReaction[]=['up','down'],active=ref<ResponseReaction>(),issue=ref<ResponseFeedbackIssue>(),comment=ref(''),allowCollectInfo=ref(true),busy=ref(false),forkOpen=ref(false),websiteOpen=ref(false)
+const options=computed(()=>props.canFork?[{id:'fork',label:t('continueInNewTask'),icon:'squarePlus' as const}]:[])
+async function choose(value:ResponseReaction){if(busy.value)return;busy.value=true;try{if(props.reaction!==value&&!await props.onReact(value))return;active.value=value;issue.value=props.feedback?.reaction===value?props.feedback.issue:undefined;comment.value=props.feedback?.reaction===value?props.feedback.comment:'';allowCollectInfo.value=props.feedback?.reaction===value?props.feedback.allowCollectInfo:true}finally{busy.value=false}}
+async function submit(){if(!active.value||!issue.value||busy.value)return;busy.value=true;try{if(await props.onFeedback({attempt:props.attempt,reaction:active.value,issue:issue.value,comment:comment.value,allowCollectInfo:allowCollectInfo.value}))active.value=undefined}finally{busy.value=false}}
+function selectAction(id:string){if(id==='fork'){if(props.hasWebsite)websiteOpen.value=true;else if(props.forkWorkspace)forkOpen.value=true;else emit('fork')}}
 </script>

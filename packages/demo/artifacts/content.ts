@@ -30,7 +30,8 @@ export function contentDiff(before:string,after:string):{lines:DiffLine[];trunca
 export function artifactComparison(data:Snapshot,artifact:Artifact){
  const previous=data.artifacts.find(a=>a.id===artifact.previousArtifactId)
  if(!previous)return undefined
- return {previous,current:artifact,...contentDiff(artifactText(previous),artifactText(artifact))}
+ const summaryOnly=!!previous.development?.expenseRelease&&!!artifact.development?.expenseRelease
+ return {previous,current:artifact,summaryOnly,...contentDiff(summaryOnly?previous.content:artifactText(previous),summaryOnly?artifact.content:artifactText(artifact))}
 }
 
 export type DiffRow={kind:'line';line:DiffLine;index:number}|{kind:'gap';count:number;index:number}

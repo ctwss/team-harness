@@ -4,6 +4,7 @@
 .th-message-text[data-message-long]:not([data-message-expanded=true]) .th-message-viewport{max-height:var(--message-collapsed-height);overflow:hidden;mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
 .th-message-content{font:inherit;overflow-wrap:anywhere;white-space:pre-wrap}
 .th-message-content p{font:inherit!important;margin:0 0 6px!important}.th-message-content>:last-child{margin-bottom:0!important}
+.th-message-content[data-inline-template=true]>.th-game-reference+p{display:inline}
 .th-message-content h1,.th-message-content h2,.th-message-content h3,.th-message-content h4,.th-message-content h5,.th-message-content h6{font:600 1em/1.5 var(--th-font);margin:8px 0 4px}
 .th-message-content ul,.th-message-content ol{margin:6px 0;padding-left:22px}.th-message-content li{margin:2px 0}.th-message-content li p{margin:0!important}
 .th-message-content a{color:inherit;text-decoration:underline;text-underline-offset:3px}.th-message-content strong{font-weight:600}
@@ -14,17 +15,30 @@
 .th-message-text[data-message-long] .th-message-toggle{display:inline-flex}.th-message-toggle .collapse-label{display:none}.th-message-text[data-message-expanded=true] .expand-label{display:none}.th-message-text[data-message-expanded=true] .collapse-label{display:inline}
 .th-message-toggle:focus-visible,.th-inline-resource:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .th-inline-resource{display:inline-flex;vertical-align:baseline;align-items:center;gap:5px;box-sizing:border-box;width:fit-content;max-width:100%;border:0;border-radius:4px;padding:1px 4px;margin:0;background:var(--surface3);color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+
+/* A delivered file and the file workspace entry occupy the same card grid. */
+.th-file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),280px));gap:8px;width:100%;max-width:568px;padding-top:4px}
+.th-file-card{min-width:0}
+.th-file-card>.th-inline-resource{display:flex;box-sizing:border-box;width:100%;min-height:56px;padding:8px 10px 8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);text-align:left}
+.th-file-card>.th-inline-resource>span,.th-file-card-body{display:flex;align-items:center;gap:6px;min-width:0;width:100%}
+.th-file-card-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}.th-file-card-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px/20px var(--th-font)}.th-file-card-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font:12px/16px var(--th-font)}
+.th-file-all{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:280px;min-height:55px;padding:8px 10px 8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--secondary);font:14px/20px var(--th-font);cursor:pointer}
+.th-file-all:hover,.th-file-card>.th-inline-resource:hover{background:var(--hover)}.th-file-all:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media(max-width:767px){.th-file-grid{grid-template-columns:minmax(0,280px)}}
 .th-message-image{display:inline-flex;flex-direction:column;align-items:flex-start;max-width:min(100%,360px);margin:8px 0;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}
 .th-message-image img{display:block;max-width:100%;max-height:220px;width:auto;height:auto;object-fit:contain;border-radius:6px}
 .th-resource-unavailable{color:var(--muted);font-size:inherit}
 @media(pointer:coarse){.th-message-toggle{min-height:44px}.th-inline-resource{min-height:32px}}
 @media(prefers-reduced-motion:reduce){.th-message-viewport{transition:none}}
 
-.th-conversation-tools{display:flex;justify-content:flex-end;min-height:36px;margin:0 0 12px;color:var(--secondary);font:12px/20px var(--th-font)}
+.th-conversation-tools{position:relative;z-index:20;display:flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;color:var(--secondary);font:12px/20px var(--th-font)}
 .th-conversation-tools .th-find-trigger,.th-conversation-tools .th-find-action,.th-branch-context button,.th-branch-origin button,.th-attempt-history button{min-height:36px;padding:6px 10px;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.th-conversation-tools .th-find-trigger{position:relative;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;font-size:0}
+.th-find-trigger::before{content:'';position:absolute;left:8px;top:7px;width:12px;height:12px;border:1.5px solid currentColor;border-radius:50%}
+.th-find-trigger::after{content:'';position:absolute;left:20px;top:20px;width:6px;height:1.5px;background:currentColor;transform:rotate(45deg);transform-origin:left center}
 .th-conversation-tools .th-find-trigger:hover,.th-conversation-tools .th-find-action:hover,.th-branch-context button:hover{background:var(--surface2)}
 .th-conversation-tools [hidden],.th-message-quote[hidden]{display:none!important}
-.th-conversation-find{display:flex;align-items:center;gap:4px;flex:1;min-width:0;padding:4px 6px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.th-conversation-find{position:absolute;top:calc(100% + 4px);right:0;display:flex;align-items:center;gap:4px;width:min(480px,calc(100vw - 32px));min-width:0;padding:4px 6px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:0 4px 18px #0002}
 .th-conversation-find .th-find-input{flex:1;min-width:60px;width:100%;padding:4px 6px;border:0;background:transparent;color:var(--text);font:13px/20px var(--th-font);outline-offset:2px}
 .th-find-count{flex:none;font:11px/18px var(--th-font);color:var(--muted)}
 .th-conversation-find .th-find-action{flex:none;min-width:36px;text-align:center}
@@ -36,12 +50,11 @@
 .th-branch-context strong{color:var(--text);font-weight:500}
 .th-branch-context>div{display:flex;flex-direction:column;gap:2px}
 
-.th-branch-origin{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:12px/20px var(--th-font);color:var(--muted);margin:8px 0}
+.th-branch-origin{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:24px 0;font:14px/20px var(--th-font);color:var(--muted);min-width:0}.th-branch-origin::before,.th-branch-origin::after{content:'';height:1px;flex:1;min-width:12px;background:var(--line)}.th-branch-origin>span,.th-branch-origin>text{flex:none;white-space:nowrap}.th-branch-origin button{min-width:0;max-width:300px;padding:0;color:var(--secondary);text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th-branch-origin .th-branch-unavailable{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th-attempt-history{margin:12px 0;padding:8px 12px;border:1px solid var(--border);border-radius:10px;color:var(--secondary);font:13px/22px var(--th-font)}
 .th-attempt-history summary{cursor:pointer;min-height:36px;line-height:36px}.th-attempt-history pre{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.th-attempt-history>details{border-top:1px solid var(--border);padding:4px 0}
 .th-execution-hint{display:block;margin:6px 0;color:var(--muted);font:12px/19px var(--th-font);white-space:normal}
-@media(max-width:600px){.th-conversation-tools .th-find-trigger,.th-conversation-tools .th-find-action,.th-conversation-find .th-find-action,.th-branch-context button,.th-branch-origin button,.th-attempt-history button{min-height:44px;min-width:44px}.th-conversation-tools{margin-bottom:8px}.th-find-count{max-width:72px;font-size:10px}.th-attempt-history summary{min-height:44px;line-height:24px;padding:10px 0}}
-
-.th-conversation-tools{position:sticky;top:0;z-index:20;background:var(--main)}
+@media(max-width:600px){.th-conversation-tools{width:44px;height:44px}.th-conversation-tools .th-find-trigger,.th-conversation-tools .th-find-action,.th-conversation-find .th-find-action,.th-branch-context button,.th-branch-origin button,.th-attempt-history button{min-height:44px;min-width:44px}.th-find-trigger::before{left:14px;top:13px}.th-find-trigger::after{left:26px;top:26px}.th-conversation-find{position:fixed;top:56px;left:16px;right:16px;width:auto}.th-find-count{max-width:72px;font-size:10px}.th-attempt-history summary{min-height:44px;line-height:24px;padding:10px 0}}
 
 .th-branch-context>div{flex-direction:row;flex-wrap:wrap;gap:8px}

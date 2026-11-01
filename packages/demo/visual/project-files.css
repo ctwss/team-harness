@@ -1,0 +1,8 @@
+.th-project-files{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--th-font)}
+.th-project-files h3{margin:0;color:var(--text);font-size:14px;line-height:22px;font-weight:600}
+.th-project-files p{margin:4px 0 12px;color:var(--muted);font-size:12px;line-height:19px}
+.th-project-files-list{display:grid;gap:6px}
+.th-project-files-list button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--text);font:13px/20px var(--th-font);text-align:left;cursor:pointer}
+.th-project-files-list button:hover{background:var(--hover)}
+.th-project-files-list button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.th-project-files-list button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

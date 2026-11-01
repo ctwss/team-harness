@@ -32,6 +32,13 @@ const artifacts=data.artifacts.filter(artifact=>conversationScope(data,artifact.
 const app=artifacts.filter(artifact=>artifact.development?.stage==='build')
 assert.deepEqual(app.map(artifact=>artifact.version),[1,2,3])
 assert.deepEqual(app.map(artifact=>artifact.development?.familyRelease),[1,2,3])
+const websiteData=structuredClone(data),website=websiteData.artifacts.find(artifact=>artifact.id===app[0].id)!
+website.development!.projectPlatform='web'
+const websiteTurns=presentConversation(websiteData,'example-project-32').turns,websiteIndex=websiteTurns.findIndex(turn=>turn.task.id===website.taskId)
+assert.ok(websiteIndex>0)
+assert.ok(websiteTurns.slice(0,websiteIndex).every(turn=>!turn.forkWebsite),'later website projects never affect earlier fork actions')
+assert.ok(websiteTurns.slice(websiteIndex).every(turn=>turn.forkWebsite?.artifact.id===website.id),'the last recorded website stays available for later conversation turns')
+assert.equal(websiteTurns.at(-1)?.forkWebsite?.reference.conversationId,'example-project')
 assert.equal(artifactVersions(data,app[2]).length,3)
 assert.equal(artifactVersions(data,artifacts.find(artifact=>artifact.title==='需求与验收')!).length,2)
 assert.equal(artifactVersions(data,artifacts.find(artifact=>artifact.development?.stage==='prototype')!).length,3)

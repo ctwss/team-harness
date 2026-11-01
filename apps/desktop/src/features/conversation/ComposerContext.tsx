@@ -26,7 +26,7 @@ export function ComposerEnvironment({data,botId,machineId,locked,onChange,onMana
  const [open,setOpen]=useState(false)
  const machine=data.machines.find(item=>item.id===machineId)
  return <Menu open={open} onClose={()=>setOpen(false)} portal side="top" align="start" autoFocus className={css.menuAnchor} listClassName={css.composerAddMenu}
-  anchor={<Button className={css.environmentChip} aria-label={t('machine')} title={machine?.name??t('machine')} aria-haspopup="menu" aria-expanded={open} onClick={()=>setOpen(value=>!value)}><Icon name="cloud" size={16}/><span>{machine?.name??t('machine')}</span></Button>}>
+  anchor={<Button className={css.environmentChip} aria-label={t('machine')} title={machine?.name??t('machine')} aria-haspopup="menu" aria-expanded={open} onClick={()=>setOpen(value=>!value)}><Icon name={machine?.link==='local'?'machines':'cloud'} size={16}/><span>{machine?.name??t('machine')}</span></Button>}>
   <div className={css.toolOptions}>{data.machines.map(item=><button key={item.id} type="button" role="menuitemradio" aria-checked={item.id===machineId} disabled={item.id!==machineId&&(locked||!!executionBlock(data,botId,item.id))} className={css.menuRow} onClick={()=>{onChange(item.id);setOpen(false)}}><span className={css.menuRowIcon}><Icon name={item.link==='local'?'machines':'cloud'} size={16}/></span><span className={css.menuRowLabel}>{item.name}</span>{item.id===machineId&&<Icon name="check" size={15}/>}</button>)}</div>
   {locked&&<p className={css.menuFoot}>{t('conversationEnvironmentLocked')}</p>}
   <hr className={css.menuDivider}/>

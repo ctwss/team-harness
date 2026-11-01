@@ -1,24 +1,33 @@
-import {navigateResourceTabs,focusResourceTab} from '../../../../../packages/demo/browser/workspace-tabs'
-import {useEffect,useMemo,useState} from 'react'
+import {navigateResourceTabs,focusResourceTab,revealResourceTab} from '../../../../../packages/demo/browser/workspace-tabs'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import type {UIProps} from '../../framework/ui-face'
-import {workspaceResource,rememberWorkspaceResource,closeWorkspaceResource,type WorkspaceResource} from '../../../../../packages/demo/conversation/workspace-resources'
+import {workspaceResource,rememberWorkspaceResource,rememberWorkspaceVisit,closeWorkspaceResource,type WorkspaceResource} from '../../../../../packages/demo/conversation/workspace-resources'
 import {Icon} from '../../ui/Icon'
 
 export function WorkspaceResources({scope,taskId,artifactId,...props}:UIProps&{scope:string;taskId:string;artifactId?:string}){
  const data=props.useData(s=>s),view=props.useStore(s=>s)
  const [resources,setResources]=useState<WorkspaceResource[]>([])
- const current=useMemo(()=>workspaceResource(data,scope,view.contextOpen?view.workPanel==='tool'&&view.toolSelection?{kind:'tool',selection:view.toolSelection}:{kind:'panel',panel:view.workPanel==='tool'?'details':view.workPanel,taskId:view.panelTaskId||taskId}:{kind:'artifact',artifactId:artifactId??''}),[data,scope,view.contextOpen,view.workPanel,view.toolSelection,view.panelTaskId,taskId,artifactId])
- useEffect(()=>{if(current)setResources(previous=>rememberWorkspaceResource(previous,current))},[current])
+ const history=useRef<string[]>([])
+ const current=useMemo(()=>workspaceResource(data,scope,view.contextOpen?view.workPanel==='attachment'&&view.attachmentSelection?{kind:'attachment',selection:view.attachmentSelection}:(view.workPanel==='tool'||view.workPanel==='job'||view.workPanel==='question'||view.workPanel==='sources'||view.workPanel==='link')&&view.toolSelection?{kind:view.workPanel,selection:view.toolSelection}:{kind:'panel',panel:view.workPanel==='tool'||view.workPanel==='job'||view.workPanel==='question'||view.workPanel==='attachment'||view.workPanel==='sources'||view.workPanel==='link'?'details':view.workPanel,taskId:view.panelTaskId||taskId}:{kind:'artifact',artifactId:artifactId??''}),[data,scope,view.contextOpen,view.workPanel,view.toolSelection,view.attachmentSelection,view.panelTaskId,taskId,artifactId])
+ useEffect(()=>{history.current=[]},[scope])
+ useEffect(()=>{if(current){history.current=rememberWorkspaceVisit(history.current,current.id);setResources(previous=>rememberWorkspaceResource(previous,current))}},[current])
+ useEffect(()=>{const frame=requestAnimationFrame(revealResourceTab);return ()=>cancelAnimationFrame(frame)},[current?.id])
  const scoped=resources.filter(resource=>workspaceResource(data,scope,resource.target))
  const visible=current?rememberWorkspaceResource(scoped,current):scoped
  function activate(resource:WorkspaceResource){
   const target=resource.target
   if(target.kind==='artifact')props.actions.selected(target.artifactId,taskId)
   else if(target.kind==='tool')props.actions.tool(target.selection)
+  else if(target.kind==='job')props.actions.job(target.selection)
+  else if(target.kind==='question')props.actions.questionPreview(target.selection)
+  else if(target.kind==='sources')props.actions.searchSources(target.selection)
+  else if(target.kind==='link')props.actions.answerLink(target.selection)
+  else if(target.kind==='attachment')props.actions.attachment(target.selection)
   else props.actions.workPanel(target.panel,target.taskId)
  }
  function close(resource:WorkspaceResource){
-  const next=closeWorkspaceResource(visible,resource.id)
+  const next=closeWorkspaceResource(visible,resource.id,history.current)
+  history.current=history.current.filter(id=>id!==resource.id)
   setResources(next.resources)
   if(current?.id===resource.id){if(next.next)activate(next.next);else{props.actions.context(false);props.actions.preview(false)}}
   requestAnimationFrame(focusResourceTab)

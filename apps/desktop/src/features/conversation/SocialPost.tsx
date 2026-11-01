@@ -1,0 +1,19 @@
+import {useEffect,useRef,useState} from 'react'
+import {localFile} from '../../../../../packages/demo/browser/local-files'
+import {copyBrowserText} from '../../../../../packages/demo/web-ui'
+import type {SocialPostEvent} from '../../../../../packages/demo/conversation/social-post'
+import type {WorkCardHandler} from '../../../../../packages/demo/conversation/work-card-action'
+import type {MarkdownResource} from '../../../../../packages/demo/conversation/markdown-resources'
+import {text as t} from '../../../../../packages/demo/i18n'
+import {Icon} from '../../ui/Icon'
+
+export function SocialPost({event,onAction,onResource,onInspect}:{event:SocialPostEvent;onAction?:WorkCardHandler;onResource?:(resource:MarkdownResource,trigger:HTMLElement)=>void;onInspect?:()=>void}){
+ const [index,setIndex]=useState(0),[expanded,setExpanded]=useState(false),[busy,setBusy]=useState(false),[source,setSource]=useState<{file:File;url:string}>(),[failed,setFailed]=useState(false),[copied,setCopied]=useState(false),root=useRef<HTMLElement>(null)
+ const file=event.media[Math.min(index,event.media.length-1)],raw=file&&localFile(file),url=raw&&source?.file===raw?source.url:undefined
+ useEffect(()=>{setFailed(false);if(!raw){setSource(undefined);return}const object=URL.createObjectURL(raw);setSource({file:raw,url:object});return()=>URL.revokeObjectURL(object)},[raw])
+ async function publish(){if(!onAction||busy)return;setBusy(true);try{onInspect?.();if(await onAction(event.id,{kind:'social-post',childId:event.id,command:{kind:'simulate-publish'}}))requestAnimationFrame(()=>root.current?.focus({preventScroll:true}))}finally{setBusy(false)}}
+ return <section ref={root} tabIndex={-1} className="th-social-post" data-social-post-id={event.id} data-social-post-status={event.status}><header><Icon name="activity" size={18}/><strong>{t(event.postType==='story'?'socialStory':event.postType==='reels'?'socialReels':'socialPost')}</strong><small>{event.username}</small></header>
+  <div className="th-social-post-canvas" data-social-post-type={event.postType}>{file&&url&&!failed?(file.type.startsWith('video/')?<video controls playsInline src={url} onError={()=>setFailed(true)}/>:<img src={url} alt={file.name} onError={()=>setFailed(true)}/>):<p>{t('socialMediaUnavailable')}</p>}{file&&raw&&!failed&&onResource&&<button type="button" data-social-post-open onClick={click=>{onInspect?.();onResource({kind:'attachment',file},click.currentTarget)}}>{t('socialViewMedia')}</button>}{event.media.length>1&&<div className="th-social-post-navigation"><button type="button" data-social-post-prev disabled={index<=0} aria-label={t('socialPrevious')} onClick={()=>setIndex(value=>Math.max(0,value-1))}>‹</button><span>{Math.min(index+1,event.media.length)} / {event.media.length}</span><button type="button" data-social-post-next disabled={index>=event.media.length-1} aria-label={t('socialNext')} onClick={()=>setIndex(value=>Math.min(event.media.length-1,value+1))}>›</button></div>}</div>
+  {event.caption&&<div className="th-social-post-caption"><p className={expanded?'':'th-social-post-clamped'}>{event.caption}</p>{event.caption.length>120&&<button type="button" data-social-post-caption aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{t(expanded?'socialLess':'socialMore')}</button>}</div>}
+  <footer><small>{t(event.status==='draft'?'socialDraftStatus':event.status==='published'?'socialRecordedPublished':'socialSimulatedPublished')}</small>{event.status==='published'&&event.permalink&&<button type="button" data-social-post-copy onClick={()=>void copyBrowserText(event.permalink!).then(setCopied)}>{t(copied?'socialCopied':'socialCopyLink')}</button>}{event.status==='draft'&&event.owner&&!event.readOnly&&onAction&&<button type="button" data-social-post-publish disabled={busy||!event.media.length} onClick={()=>void publish()}>{t('socialPublishMock')}</button>}</footer><small className="th-social-mock">{t('socialMock')}</small></section>
+}

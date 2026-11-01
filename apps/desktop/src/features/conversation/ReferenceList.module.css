@@ -4,7 +4,7 @@
 
 /* Message chips keep a small visible surface while coarse pointers retain 44px targets. */
 .references[data-presentation=message]{align-items:flex-start;gap:2px 6px;margin:4px 0 0;max-height:none;overflow:visible}
-.references[data-presentation=message]>li{background:transparent;border-radius:0;overflow:visible}
+.references[data-presentation=message]>li{position:relative;background:transparent;border-radius:0;overflow:visible}
 .references[data-presentation=message]>li[data-expanded=true]{width:100%}
 .references[data-presentation=message] .referenceRow{position:relative;width:fit-content}
 .references[data-presentation=message] .referenceRow::before{content:'';position:absolute;inset-inline:0;top:50%;height:26px;transform:translateY(-50%);box-sizing:border-box;border:1px solid var(--control-border);border-radius:6px;pointer-events:none}

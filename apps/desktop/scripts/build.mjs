@@ -58,7 +58,7 @@ for (const [id, source, inject] of rows) {
     external: externals,
     plugins: [resolveSource()],
     define: browserDefines,
-    loader: { '.module.css': 'local-css', '.css': 'css', '.woff2':'file', '.woff':'file', '.ttf':'file' },
+    loader: { '.module.css': 'local-css', '.css': 'css', '.woff2':'file', '.woff':'file', '.ttf':'file', '.svg':'file', '.gif':'file' },
     metafile: true,
   })
   await fs.writeFile(path.join(analysis, id.replaceAll(/[^a-z\d.-]/gi, '_') + '.json'), JSON.stringify(result.metafile))

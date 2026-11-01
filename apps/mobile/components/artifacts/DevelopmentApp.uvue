@@ -1,5 +1,7 @@
 <template>
- <view :id="viewId" class="app" :data-direction="development.direction" :data-annotating="annotating" :inert="mini" :aria-hidden="mini" :data-testid="mini?undefined:'development-app'">
+ <FocusList v-if="development.focusRelease" :scope="focusKey??development.name" :release="development.focusRelease" :recorded-counts="development.focusRecordedCounts" :mini="mini"/>
+ <ExpenseDemo v-else-if="development.expenseRelease" :scope="focusKey??development.name" :release="development.expenseRelease" :mini="mini"/>
+ <view v-else :id="viewId" class="app" :data-direction="development.direction" :data-annotating="annotating" :inert="mini" :aria-hidden="mini" :data-testid="mini?undefined:'development-app'">
   <view class="appBrand"><Icon name="sparkles" :size="17"/><text>{{development.name}}</text><text class="appBadge">{{t(pageLabel(page,development))}}</text></view>
   <view class="appBody"><text class="appEyebrow">{{family?'PLAY · DISCOVER · GROW':'A LITTLE SPACE FOR YOUR IDEAS'}}</text>
    <button v-if="annotating" role="button" tabindex="0" @keydown="activateWebButton" class="pick" :data-element="headingElement" @click="pick(headingElement)">{{title}}</button><text v-else class="appTitle" :data-element="headingElement">{{title}}</text>
@@ -15,13 +17,15 @@
 import {advanceFamilyGame,familyRoundEntries} from '../../../../packages/demo/artifacts/family-game'
 import {ref,computed,watch,nextTick,onUnmounted,getCurrentInstance} from 'vue'
 import DevelopmentHome from './DevelopmentHome.uvue'
+import FocusList from './FocusList.vue'
+import ExpenseDemo from './ExpenseDemo.vue'
 import Icon from '../Icon.uvue'
 import {developmentItems,developmentValue,pageLabel,developmentPages,type DevelopmentTurn,type DevelopmentPage,type DevelopmentElement,type DevelopmentAnchor} from '../../../../packages/demo/development'
 import {text as t} from '../../../../packages/demo/i18n'
 import {revealArtifactElement} from '../../../../packages/demo/browser/artifact-focus'
 import type {DevelopmentAppState,DevelopmentReveal} from '../../../../packages/demo/artifacts/view-state'
 import {activateWebButton} from '../../../../packages/demo/web-ui'
-const props=withDefaults(defineProps<{reveal?:DevelopmentReveal;state?:DevelopmentAppState;development:DevelopmentTurn;initialPage?:DevelopmentPage;mini?:boolean;annotating?:boolean}>(),{initialPage:'home',mini:false,annotating:false})
+const props=withDefaults(defineProps<{reveal?:DevelopmentReveal;state?:DevelopmentAppState;development:DevelopmentTurn;focusKey?:string;initialPage?:DevelopmentPage;mini?:boolean;annotating?:boolean}>(),{initialPage:'home',mini:false,annotating:false})
 const viewId='development-app-'+getCurrentInstance()?.uid
 const emit=defineEmits<{state:[state:DevelopmentAppState];pick:[anchor:DevelopmentAnchor]}>()
 const local=ref<DevelopmentAppState>({page:props.initialPage,index:0,history:[]})

@@ -1,8 +1,8 @@
 <template>
- <view v-if="references.length" class="references" :data-presentation="presentation" :aria-label="t('referenceContext')" data-testid="context-references"><text v-if="removable&&references.some(ref=>ref.request!==undefined)" class="pending-heading">{{t('pendingChanges')}} · {{references.filter(ref=>ref.request!==undefined).length}}</text>
+ <view v-if="references.length" ref="root" class="references" :data-presentation="presentation" :aria-label="t('referenceContext')" data-testid="context-references"><text v-if="removable&&references.some(ref=>ref.request!==undefined)" class="pending-heading">{{t('pendingChanges')}} · {{references.filter(ref=>ref.request!==undefined).length}}</text>
   <view v-for="reference in visible" :key="reference.id" class="reference" :data-reference-id="reference.id" :data-expanded="expanded===reference.id||undefined">
-   <view class="reference-row">
-    <button v-if="interactive" role="button" tabindex="0" @keydown="activateWebButton" class="reference-source" :aria-label="referenceLabel(reference)" :title="reference.summary" @click="emit('open',reference)"><Icon v-if="presentation==='message'" name="tasks" :size="14"/><view v-if="presentation==='message'" class="reference-label"><text class="reference-name">{{reference.title}}</text><text class="reference-version">{{referenceBadge(reference)}}</text></view><text v-else>{{referenceLabel(reference)}}</text></button><text v-else class="reference-source">{{referenceLabel(reference)}}</text>
+   <view class="reference-row" :data-reference-hover-anchor="presentation==='message'&&interactive||undefined" :data-hover-title="presentation==='message'?reference.title:undefined" :data-hover-summary="presentation==='message'?reference.summary:undefined">
+    <button v-if="interactive" role="button" tabindex="0" @keydown="activateWebButton" class="reference-source" data-reference-open :aria-label="referenceLabel(reference)" :title="presentation==='message'?'':reference.summary" @click="emit('open',reference)"><Icon v-if="presentation==='message'" name="tasks" :size="14"/><view v-if="presentation==='message'" class="reference-label"><text class="reference-name">{{reference.title}}</text><text class="reference-version">{{referenceBadge(reference)}}</text></view><text v-else>{{referenceLabel(reference)}}</text></button><text v-else class="reference-source">{{referenceLabel(reference)}}</text>
     <button v-if="interactive" role="button" tabindex="0" @keydown="activateWebButton" class="reference-toggle" :aria-label="t('referenceSummary')+' · '+referenceLabel(reference)" :aria-expanded="expanded===reference.id" :aria-controls="prefix+'-'+reference.id" @click="expanded=expanded===reference.id?'':reference.id"><Icon :name="expanded===reference.id?'down':'chevron'" :size="14"/></button>
     <button v-if="removable" role="button" tabindex="0" @keydown="activateWebButton" :aria-label="t('referenceRemove')+' · '+referenceLabel(reference)" class="remove" @click="emit('remove',reference.id)"><Icon name="close" :size="14"/></button>
    </view>
@@ -14,7 +14,9 @@
  </view>
 </template>
 <script setup>
-import {computed,ref,getCurrentInstance} from 'vue'
+import {computed,ref,getCurrentInstance,watch} from 'vue'
+import {observeReferenceHover} from '../../../../packages/demo/browser/reference-hover'
+import '../../../../packages/demo/visual/reference-hover.css'
 import {referenceBadge,referenceLabel,type ContextReference} from '../../../../packages/demo/conversation/context'
 import {activateWebButton} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
@@ -23,7 +25,8 @@ import TextArea from '../web/TextArea.vue'
 const props=defineProps<{references:ContextReference[];interactive?:boolean;removable?:boolean;presentation?:'material'|'message'}>()
 const emit=defineEmits<{change:[references:ContextReference[]];open:[reference:ContextReference];remove:[id:string]}>()
 const all=ref(false),visible=computed(()=>!props.removable&&!all.value?props.references.slice(0,2):props.references)
-const expanded=ref(''),prefix='reference-summary-'+getCurrentInstance()?.uid
+const expanded=ref(''),prefix='reference-summary-'+getCurrentInstance()?.uid,root=ref<HTMLElement>()
+watch([root,()=>props.presentation] as const,([node,presentation],_previous,onCleanup)=>{if(node&&presentation==='message')onCleanup(observeReferenceHover(node))},{flush:'post'})
 </script>
 <style scoped>
 .references{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto;margin:8px 0}.reference{max-width:100%;min-width:0;background:var(--surface2);border-radius:8px;overflow:hidden}.reference-row{display:flex;flex-direction:row;align-items:center;min-width:0;max-width:100%}.reference-row>button,.reference-row>text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:20px;color:var(--secondary);padding:10px 8px;margin:0;border:0;background:transparent;min-height:44px;box-sizing:border-box;text-align:left}.reference-source{flex:1}.reference-row>.remove,.reference-row>.reference-toggle{display:flex;align-items:center;justify-content:center;flex:none;width:44px;padding:0}.reference-summary{padding:0 12px 6px;border-top:1px solid var(--border)}.reference-summary>text{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:20px;color:var(--secondary);padding-top:10px}.reference-summary>button{display:flex;flex-direction:row;align-items:center;gap:6px;min-height:44px;margin:0;padding:4px 0;font-size:12px;line-height:20px;background:transparent;color:var(--text);text-align:left}
@@ -32,7 +35,7 @@ const expanded=ref(''),prefix='reference-summary-'+getCurrentInstance()?.uid
 
 <style scoped>
 .references[data-presentation=message]{align-items:flex-start;gap:2px 6px;max-height:none;overflow:visible;margin:0}
-.references[data-presentation=message]>.reference{background:transparent;border-radius:0;overflow:visible}
+.references[data-presentation=message]>.reference{position:relative;background:transparent;border-radius:0;overflow:visible}
 .references[data-presentation=message]>.reference[data-expanded=true]{width:100%}
 .references[data-presentation=message] .reference-row{position:relative;width:fit-content}
 .references[data-presentation=message] .reference-row::before{content:'';position:absolute;inset-inline:0;top:50%;height:26px;transform:translateY(-50%);box-sizing:border-box;border:1px solid var(--control-border);border-radius:6px;pointer-events:none}

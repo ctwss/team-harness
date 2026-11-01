@@ -1,0 +1,38 @@
+<template>
+ <div class="th-memory-update" data-testid="memory-update" :data-memory-id="event.id"><component :is="'button'" type="button" class="th-memory-trigger" @click="view='updates'"><Icon name="sparkles" :size="16"/><span>{{t('memoryUpdated')}}</span><small v-if="!event.brief">{{t('memoryChanges').replace('{count}',String(count))}}</small><Icon name="chevron" :size="15"/></component><small class="th-memory-origin">{{t('memoryLocal')}}</small></div>
+ <Teleport to="body"><div v-if="view" class="th-memory-mask" @click.self="close()"><section ref="dialog" class="th-memory-dialog" role="dialog" aria-modal="true" :aria-label="title" tabindex="-1"><h2>{{title}}</h2><small class="th-memory-mock">{{t('memoryMock')}}</small>
+  <template v-if="view==='updates'"><p class="th-memory-date">{{new Date(event.timestamp).toLocaleString()}}</p><component :is="'button'" type="button" class="th-memory-link" data-memory-view :disabled="!snapshot" @click="view='memory'">{{snapshot?t('memoryView'):t('memoryNoSnapshot')}}</component><p v-if="event.brief" class="th-memory-brief">{{event.brief}}</p><div v-else class="th-memory-changes"><section v-for="group in groups" :key="group.label" v-show="group.entries.length"><h3>{{t(group.label)}}</h3><div v-for="entry in group.entries" :key="entry.id" :data-memory-change="group.label"><span aria-hidden="true">{{group.label==='memoryAdded'?'＋':group.label==='memoryChanged'?'↻':'−'}}</span><p v-if="group.label==='memoryDeleted'"><del>{{entry.previous??entry.content}}</del></p><p v-else>{{entry.content}}<del v-if="entry.previous">{{entry.previous}}</del></p></div></section><p v-if="!count">{{t('memoryEmpty')}}</p></div></template>
+  <template v-if="view==='memory'&&snapshot?.kind==='summary'"><div class="th-memory-summary">{{snapshot.summary||t('memoryNoItems')}}</div><div class="th-memory-input"><component :is="'label'">{{t('memoryEdit')}}<component :is="'input'" data-memory-instruction maxlength="4000" :value="instruction" :placeholder="t('memoryEditPlaceholder')" @input="setInstruction" @keydown="instructionKey"/></component><component :is="'button'" type="button" data-memory-add :disabled="!instruction.trim()||snapshot.edits.length>=100" @click="addInstruction">{{t('memoryAdd')}}</component></div><component :is="'button'" type="button" class="th-memory-manage" data-memory-manage @click="startEdits">{{t('memoryManageEdits')}} · {{snapshot.edits.length}} ›</component></template>
+  <div v-if="view==='memory'&&snapshot?.kind==='list'" class="th-memory-list"><div v-for="entry in snapshot.items" :key="entry.id"><p>{{entry.content}}</p><component :is="'button'" type="button" :data-memory-delete="entry.id" @click="deleteId=entry.id;view='delete'">{{t('memoryRemove')}}</component></div><p v-if="!snapshot.items.length">{{t('memoryNoItems')}}</p></div>
+  <template v-if="view==='edits'"><div class="th-memory-list"><div v-for="(edit,index) in draft" :key="edit+':'+index"><p>{{edit}}</p><component :is="'button'" type="button" :data-memory-remove-edit="index" @click="draft=draft.filter((_,at)=>at!==index)">{{t('memoryRemove')}}</component></div><p v-if="!draft.length">{{t('memoryNoEdits')}}</p></div><div class="th-memory-actions"><component :is="'button'" type="button" data-memory-back @click="close('memory')">{{t('memoryBack')}}</component><component :is="'button'" type="button" data-memory-save :disabled="!dirty" @click="saveEdits">{{t('memorySave')}}</component></div></template>
+  <div v-if="view==='unsaved'" class="th-memory-actions"><component :is="'button'" type="button" data-memory-resume @click="view='edits'">{{t('memoryCancel')}}</component><component :is="'button'" type="button" data-memory-discard @click="leave(false)">{{t('memoryDiscard')}}</component><component :is="'button'" type="button" data-memory-save-leave @click="leave(true)">{{t('memorySaveLeave')}}</component></div>
+  <div v-if="view==='delete'" class="th-memory-actions"><component :is="'button'" type="button" @click="view='memory'">{{t('memoryCancel')}}</component><component :is="'button'" type="button" data-memory-confirm-delete @click="removeItem">{{t('memoryRemove')}}</component></div>
+  <div v-if="view!=='edits'&&view!=='unsaved'&&view!=='delete'" class="th-memory-actions"><component :is="'button'" type="button" data-memory-close @click="close()">{{t('calendarDone')}}</component></div>
+ </section></div></Teleport>
+</template>
+<script setup lang="ts">
+import {computed,nextTick,onBeforeUnmount,ref,watch} from 'vue'
+import {copyMemorySnapshot,type MemorySnapshot,type MemoryUpdateEvent} from '../../../../packages/demo/conversation/memory-update'
+import {trapDialog} from '../../../../packages/demo/web-ui'
+import {text as t} from '../../../../packages/demo/i18n'
+import Icon from '../Icon.uvue'
+type View='updates'|'memory'|'edits'|'unsaved'|'delete'|null
+const props=defineProps<{event:MemoryUpdateEvent}>()
+const view=ref<View>(null),snapshot=ref<MemorySnapshot|undefined>(props.event.snapshot?copyMemorySnapshot(props.event.snapshot):undefined),draft=ref<string[]>([]),instruction=ref(''),deleteId=ref(''),leaveTo=ref<'memory'|'updates'>('memory'),dialog=ref<HTMLElement>()
+const count=computed(()=>(props.event.created?.length??0)+(props.event.updated?.length??0)+(props.event.deleted?.length??0))
+const groups=computed(()=>[{label:'memoryAdded' as const,entries:props.event.created??[]},{label:'memoryChanged' as const,entries:props.event.updated??[]},{label:'memoryDeleted' as const,entries:props.event.deleted??[]}])
+const title=computed(()=>t(view.value==='updates'?'memoryUpdates':view.value==='edits'?'memoryManageEdits':view.value==='unsaved'?'memoryUnsaved':view.value==='delete'?'memoryDeleteConfirm':'memorySnapshotTitle'))
+const dirty=computed(()=>view.value==='edits'&&snapshot.value?.kind==='summary'&&JSON.stringify(draft.value)!==JSON.stringify(snapshot.value.edits))
+let release:(()=>void)|undefined
+watch(()=>!!view.value,async open=>{release?.();release=undefined;if(open){await nextTick();if(view.value&&dialog.value)release=trapDialog(dialog.value,()=>close())}})
+watch(view,async value=>{if(value){await nextTick();if(view.value===value)dialog.value?.querySelector<HTMLElement>('button:not(:disabled),input:not(:disabled)')?.focus({preventScroll:true})}})
+onBeforeUnmount(()=>release?.())
+function close(to?:'memory'|'updates'){if(view.value==='unsaved'){view.value='edits';return}if(view.value==='delete'){view.value='memory';return}if(view.value==='edits'){const target=to??'updates';if(dirty.value){leaveTo.value=target;view.value='unsaved'}else view.value=target;return}view.value=view.value==='memory'?'updates':null}
+function leave(save:boolean){if(save&&snapshot.value?.kind==='summary')snapshot.value={...snapshot.value,edits:[...draft.value]};view.value=leaveTo.value}
+function startEdits(){if(snapshot.value?.kind!=='summary')return;draft.value=[...snapshot.value.edits];view.value='edits'}
+function saveEdits(){if(snapshot.value?.kind==='summary')snapshot.value={...snapshot.value,edits:[...draft.value]};view.value='memory'}
+function setInstruction(event:Event){instruction.value=(event.target as HTMLInputElement).value}
+function instructionKey(event:KeyboardEvent){if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addInstruction()}}
+function addInstruction(){const value=instruction.value.trim();if(!value||value.length>4000||snapshot.value?.kind!=='summary'||snapshot.value.edits.length>=100)return;snapshot.value={...snapshot.value,edits:[...snapshot.value.edits,value]};instruction.value=''}
+function removeItem(){if(snapshot.value?.kind==='list')snapshot.value={...snapshot.value,items:snapshot.value.items.filter(item=>item.id!==deleteId.value)};deleteId.value='';view.value='memory'}
+</script>

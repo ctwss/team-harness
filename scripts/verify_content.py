@@ -13,7 +13,9 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         click('更多操作')
         wait("!!document.querySelector('[role=menu],.ms-sheet[role=dialog]')")
         if evaluate("!!document.querySelector('.ms-sheet')"):
-            command('eval',"Array.from(document.querySelectorAll('.ms-sheet [role=button]')).find(e=>e.textContent.trim()==="+json.dumps(name)+')?.click();true')
+            index=evaluate("(()=>{const p=document.querySelector('.ms-sheet .ms-options'),items=[...p.children],found=items.filter(n=>n.getAttribute('role')==='button'&&n.textContent.trim()==="+json.dumps(name,ensure_ascii=False)+");return found.length===1?items.indexOf(found[0])+1:0})()")
+            assert index, 'the open sheet must contain exactly one matching action'
+            command('click',f'.ms-sheet .ms-options > :nth-child({index})')
         else:
             command('find','role','menuitem','click','--name',name,'--exact')
         wait("!document.querySelector('.ms-mask')")
@@ -42,7 +44,8 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
     command('focus','[role=separator]');command('press','Home')
     wait("Math.abs(document.querySelector('aside[data-open=true]').getBoundingClientRect().width-320)<1")
     command('dblclick','[role=separator]')
-    wait("(()=>{const left=document.querySelector('main').getBoundingClientRect().width,right=document.querySelector('aside[data-open=true]').getBoundingClientRect().width;return Math.abs(right/(left+right)-.55)<.002})()")
+    # The 6px resize handle overlays the main pane; the stored fraction is applied to the workspace less that handle.
+    wait("(()=>{const main=document.querySelector('main'),left=main.getBoundingClientRect().width,right=document.querySelector('aside[data-open=true]').getBoundingClientRect().width,width=main.parentElement.clientWidth,handle=document.querySelector('[role=separator]').getBoundingClientRect().width;return Math.abs(right-.568*(width-handle))<1&&Math.abs(left+right-width)<1})()")
 
     command('fill','[data-primary-editor=true]','请解释这一段？')
     command('click','[data-testid=document-preview] section:first-of-type')
@@ -141,7 +144,11 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         command('focus',selector);command('press','Enter')
         wait("document.querySelector('[data-testid=image-preview] img')?.naturalWidth===480")
         command('press','Escape')
-        click('按数值排序')
+        sort='[data-turn-id="'+latest_id+'"] [data-testid=conversation-data] :is(button,[role=button])[aria-pressed="false"]'
+        command('scrollintoview',sort)
+        wait("(()=>{const e=document.querySelector("+json.dumps(sort)+"),r=e?.getBoundingClientRect();return !!r&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()")
+        command('click',sort)
+        wait("document.querySelector('[data-testid=conversation-data] li')?.textContent.includes('推荐')")
         assert evaluate("document.querySelector('[data-testid=conversation-data] li').textContent.includes('推荐')")
         click('表格');assert evaluate("document.querySelectorAll('[data-testid=conversation-data] tbody tr').length===3")
         no_overflow();screenshot('conversation-upgrade/'+client+'-data.png')
@@ -161,7 +168,10 @@ def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         assert evaluate("document.querySelector('[data-testid=image-preview] img').src")==image_url,'metadata updates must not recreate the file URL'
         no_overflow();screenshot('conversation-upgrade/'+client+'-image-live.png')
         command('press','Escape')
-        command('click',('aside[data-open=true] header' if client=='desktop' else '.mobile-preview .preview-head')+' [aria-label=关闭]')
+        wait("!document.querySelector('[data-testid=image-preview]')")
+        parent_close=('aside[data-open=true] header' if client=='desktop' else '.mobile-preview .preview-head')+' [aria-label=关闭]'
+        if evaluate('!!document.querySelector('+json.dumps(parent_close)+')'):command('click',parent_close)
+        wait("!document.querySelector('aside[data-open=true]')" if client=='desktop' else "!document.querySelector('.mobile-preview')")
 
         check(client+' attachment readers: real local image zoom and bounded CSV chart/table/sort with exact values, stable image zoom through streaming')
     command('set','viewport','1440','900');desktop()

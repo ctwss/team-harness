@@ -1,15 +1,24 @@
-<template><div ref="dialog" class="reader-mask" @click.self="emit('close')"><section role="dialog" aria-modal="true" :aria-label="file.name" tabindex="-1"><header><strong>{{file.name}}</strong><button role="button" tabindex="0" @keydown="activateWebButton" :aria-label="t('close')" @click="emit('close')"><Icon name="close" :size="18"/></button></header><ImagePreview v-if="file.type.startsWith('image/')" :file="file"/><div v-else class="reader-body" data-testid="attachment-reader-body"><MarkdownBody v-if="file.excerpt" :source="file.excerpt"/><p v-else>{{t('attachmentMetadata')}}</p></div><p>{{t('attachmentHint')}}</p></section></div></template>
+<template><div ref="dialog" class="reader-mask" @click.self="emit('close')"><section role="dialog" aria-modal="true" :aria-label="attachmentPreviewTitle(file)" tabindex="-1"><header><strong data-testid="attachment-title">{{attachmentPreviewTitle(file)}}</strong><PdfPagination v-if="pdfControls" :state="pdfControls" compact/><OfficePresenterMenu v-if="canPresent" @start="startPresentation"/><component :is="'button'" v-if="comments&&(comments.items.length>0||comments.error)" type="button" data-testid="office-comments-toggle" :aria-label="comments.error?t('officeComments'):t('officeCommentsCount').replace('{count}',String(comments.count??comments.items.length))" :aria-pressed="open" @click="commentFile=open?undefined:raw"><Icon name="activity" :size="18"/></component><AttachmentDownload :file="file"/><button role="button" tabindex="0" @keydown="activateWebButton" :aria-label="t('close')" @click="emit('close')"><Icon name="close" :size="18"/></button></header><AttachmentContent :file="file" @pdf-pagination="value=>pdf=value" :show-office-comments="open" :office-presentation-command="presentationCommand" @office-comments="value=>office=value" @office-presentation="value=>presentation=value" @office-presentation-handled="presentationCommand=undefined"/><p>{{t(file.reconstructedText?'attachmentReconstructedHint':'attachmentHint')}}</p></section></div></template>
 <script setup lang="ts">
 import {activateWebButton} from '../../../../packages/demo/web-ui'
-import {onMounted,onUnmounted,ref} from 'vue'
-import type {ChatAttachment} from '../../../../packages/demo/attachments'
+import {computed,onMounted,onUnmounted,ref,shallowRef} from 'vue'
+import {localFile} from '../../../../packages/demo/browser/local-files'
+import type {OfficeCommentState,OfficePresentationCommand,OfficePresentationState} from '../../../../packages/demo/browser/office-state'
+import {attachmentPreviewTitle,type ChatAttachment} from '../../../../packages/demo/attachments'
 import {trapDialog} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
-import MarkdownBody from './MarkdownBody.vue'
 import Icon from '../Icon.uvue'
-import ImagePreview from './ImagePreview.vue'
-defineProps<{file:ChatAttachment}>()
+import AttachmentContent from './AttachmentContent.vue'
+import AttachmentDownload from './AttachmentDownload.vue'
+import OfficePresenterMenu from './OfficePresenterMenu.vue'
+import PdfPagination from './PdfPagination.vue'
+import {pdfPaginationForFile,type PdfPaginationState} from '../../../../packages/demo/browser/pdf-preview'
+const props=defineProps<{file:ChatAttachment}>()
 const emit=defineEmits<{close:[]}>(),dialog=ref<HTMLElement>()
+const pdf=shallowRef<PdfPaginationState>(),office=shallowRef<OfficeCommentState>(),commentFile=shallowRef<File>(),raw=computed(()=>localFile(props.file)),comments=computed(()=>raw.value&&office.value?.file===raw.value?office.value?.comments:undefined),open=computed(()=>!!raw.value&&raw.value===commentFile.value)
+const pdfControls=computed(()=>pdfPaginationForFile(raw.value,pdf.value))
+const presentation=shallowRef<OfficePresentationState>(),presentationCommand=shallowRef<OfficePresentationCommand>(),canPresent=computed(()=>!!raw.value&&presentation.value?.file===raw.value)
+function startPresentation(mode:OfficePresentationCommand['mode'],start:OfficePresentationCommand['start']){if(raw.value)presentationCommand.value={file:raw.value,mode,start}}
 let release:(()=>void)|undefined,trigger:HTMLElement|null=null
 onMounted(()=>{trigger=document.activeElement as HTMLElement|null;const node=dialog.value?.querySelector('section') as HTMLElement|null;if(node)release=trapDialog(node,()=>emit('close'))})
 onUnmounted(()=>{release?.();if(trigger?.isConnected)trigger.focus({preventScroll:true})})

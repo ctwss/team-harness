@@ -72,7 +72,7 @@ def verify_settings(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,
     screenshot('forma-settings/mobile-settings.png')
     command('click','[role=dialog][aria-label=设置] button[aria-label=关闭]');wait("!document.querySelector('[role=dialog][aria-label=设置]')")
     command('set','viewport','1440','900')
-    wait("Math.abs(document.querySelector('aside').getBoundingClientRect().width-240)<1")
+    wait("Math.abs(document.querySelector('aside').getBoundingClientRect().width-300)<1")
     click('设置');wait("!!document.querySelector('[role=dialog][aria-label=设置]')")
     click('外观');wait("!!document.querySelector('[data-panel=theme]')")
     click('浅色');wait("document.documentElement.dataset.theme==='light'")

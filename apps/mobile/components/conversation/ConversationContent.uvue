@@ -1,10 +1,14 @@
 <template>
  <view class="conversation-tail" :data-content-id="item.id">
 
-   <QuestionCard v-if="item.kind==='question'" :key="item.question.id" :question="item.question" :active="item.active" :on-answer="(selected,note)=>answerQuestion(item.question.id,selected,note)"/>
+   <QuestionCard v-if="item.kind==='question'" :key="item.question.id" :question="item.question" :active="item.active" :on-answer="(selected,note)=>answerQuestion(item.question.id,selected,note)" @preview="trigger=>emit('preview',item.question.id,trigger)" @explain="emit('explain',$event)"/>
+   <NewTaskSuggestion v-else-if="item.kind==='new-task-suggestion'" :item="item" :on-resolve="decision=>resolveSuggestion(item.eventId,item.prompt,decision)"/>
+   <MemoryUpdate v-else-if="item.kind==='memory-update'" :event="item.event"/>
+   <view v-else-if="item.kind==='data-level-changed'" class="th-data-level" data-testid="data-level-changed"><Icon name="info" :size="16"/><text><strong v-if="item.triggeredBy">{{item.triggeredBy}} </strong>{{t('dataControlChanged').replace('{level}',item.level)}}</text><small>{{t('memoryLocal')}}</small></view>
    <DataPreview v-else-if="item.kind==='data'" :data="item.data"/>
    <button v-else-if="item.kind==='plan'" role="button" tabindex="0" @keydown="activateWebButton" class="plan-link" data-testid="conversation-plan" :aria-label="t('workDetails')" @click="emit('plan',$event.currentTarget)"><Icon name="tasks" :size="16"/><view><text>{{t('plan')}} · v{{item.plan.revision}}</text><text class="plan-summary">{{item.plan.summary}}</text></view><text class="plan-open">{{t('workDetails')}}</text><Icon name="chevron" :size="14"/></button>
    <view v-else-if="item.kind==='retry'" class="retry" role="status"><text>{{t('retrySummary')}}</text><button role="button" tabindex="0" @keydown="activateWebButton" class="outline" data-testid="turn-retry" @click="emit('retry',item.taskId)">{{t('retryWholeTurn')}}</button></view>
+   <ProjectDeliveryCard v-else-if="item.kind==='artifact'&&item.projectDelivery" :item="item" :on-action="updateProjectDelivery" @open="(active,viewMode)=>emit('intent',{kind:'view',reference:active?item.projectDelivery.activeReference:item.reference,viewMode})" @explain="emit('explain',$event)"/>
    <DevelopmentCard :previous-version="item.previousVersion" v-else-if="item.kind==='artifact'&&item.artifact.development" :artifact="item.artifact" :current="item.current" :decision="item.decision" @preview="emit('intent',{kind:'view',reference:item.reference})" @develop="command=>emit('intent',{kind:'submit',reference:item.reference,command})"/>
    <TaskResult :previous-version="item.previousVersion" v-else-if="item.kind==='artifact'" :artifact="item.artifact" :current="item.current" @preview="emit('intent',{kind:'view',reference:item.reference})"/>
    <ConversationExtension v-else-if="item.kind==='plugin'" :view="item.view" @open="emit('plugin',$event)"/>
@@ -13,17 +17,20 @@
 </template>
 <script setup>
 import QuestionCard from './QuestionCard.uvue'
+import NewTaskSuggestion from './NewTaskSuggestion.vue'
+import MemoryUpdate from './MemoryUpdate.vue'
 import type {ConversationContent} from '../../../../packages/demo/conversation/presentation'
 import type {ConversationIntent} from '../../../../packages/demo/conversation/context'
 import {text as t} from '../../../../packages/demo/i18n'
 import DataPreview from '../web/DataPreview.vue'
 import DevelopmentCard from '../artifacts/DevelopmentCard.uvue'
+import ProjectDeliveryCard from './ProjectDeliveryCard.vue'
 import TaskResult from '../artifacts/TaskResult.uvue'
 import ConversationExtension from './ConversationExtension.uvue'
 import Icon from '../Icon.uvue'
 import {activateWebButton} from '../../../../packages/demo/web-ui'
-defineProps<{item:ConversationContent;answerQuestion:(questionId:string,selected:string[],note:string)=>Promise<boolean|undefined>}>()
-const emit=defineEmits<{intent:[intent:ConversationIntent];plan:[trigger:EventTarget|null];plugin:[trigger:EventTarget|null];retry:[id:string]}>()
+defineProps<{updateProjectDelivery:(artifactId:string,command:import('../../../../packages/demo/conversation/project-delivery').ProjectDeliveryCommand)=>Promise<boolean|undefined>;item:ConversationContent;answerQuestion:(questionId:string,selected:string[],note:string)=>Promise<boolean|undefined>;resolveSuggestion:(eventId:string,prompt:string,decision:'accepted'|'dismissed')=>Promise<boolean|undefined>}>()
+const emit=defineEmits<{preview:[questionId:string,trigger:EventTarget|null];explain:[prompt:string];intent:[intent:ConversationIntent];plan:[trigger:EventTarget|null];plugin:[trigger:EventTarget|null];retry:[id:string]}>()
 </script>
 <style scoped>
 .conversation-tail{min-width:0;margin-top:16px}.plan-link{display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;text-align:left;min-height:52px;margin:0;padding:12px 0;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--secondary)}.plan-link>view{flex:1;min-width:0}.plan-link>view>text{display:block;font-size:13px;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plan-link .plan-summary{font-size:12px;line-height:20px;color:var(--muted)}.plan-open{font-size:12px;white-space:nowrap}.retry{margin:12px 0}.retry>text{display:block;color:var(--error);font-size:13px;line-height:22px;margin-bottom:8px}

@@ -294,19 +294,39 @@ def verify_message_references(command, evaluate, wait, desktop, mobile, screensh
         desktop('settings');click('外观');click('深色' if theme=='dark' else '浅色')
         command('click','[role=dialog][aria-label=设置] button[aria-label=关闭]')
         wait("!document.querySelector('[role=dialog][aria-label=设置]')")
+        if client=='mobile' and width==390 and theme=='light':
+            evaluate("(()=>{const key='team-harness.demo.v1',data=JSON.parse(localStorage.getItem(key));data.notice='跨页面设置已保存';localStorage.setItem(key,JSON.stringify(data))})()")
         command('set','viewport',str(width),str(height))
         if client=='desktop': desktop('task/example-project-32')
         else: mobile('task','?id=example-project-32')
         wait('!!'+js(root))
+        if client=='mobile' and width==390 and theme=='light': wait("document.querySelector('[data-testid=toast]')?.textContent.includes('跨页面设置已保存')")
+        if client=='mobile': wait("!document.querySelector('[data-testid=toast]')")
         wait("document.fonts.status==='loaded'")
         command('scrollintoview',source)
         assert evaluate(js(root)+'.querySelectorAll("[data-reference-id]").length===2')
         assert evaluate(js(more)+".textContent.trim()==='+1'")
         assert evaluate('!'+summary())
+        if client=='desktop':
+            hover='[data-testid=reference-hover]'
+            before=evaluate('(()=>{const r='+js(source)+'.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()')
+            command('hover',source);wait('!!'+js(hover)+' && '+js(hover)+'.dataset.placement && getComputedStyle('+js(hover)+').visibility==="visible"')
+            assert evaluate(js(hover)+'.textContent.trim().length>12 && '+js(hover)+'.getAttribute("aria-hidden")==="true"'),'the hover card contains the recorded reference without duplicating accessible text'
+            assert evaluate('(()=>{const r='+js(source)+'.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()')==before,'the hover preview does not shift the message'
+            assert evaluate('(()=>{const r='+js(hover)+'.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})()'),'the floating preview stays within the viewport'
+            if theme=='light': screenshot('message-references/desktop-hover-light.png')
+            heading=hover+' [data-reference-hover-open]';command('hover',heading);command('click',heading)
+            wait("document.querySelector('aside[data-open=true]')?.textContent.includes('v2')")
+            command('click','aside[data-open=true] header button[aria-label=关闭]');wait("!document.querySelector('aside[data-open=true]')")
+            wait('document.activeElement==='+js(source))
+            command('hover',source);wait('!!'+js(hover)+' && '+js(hover)+'.dataset.placement')
+            command('hover',more);wait('!'+js(hover))
         # The entire card is no longer a filled surface or an inner scroll area.
         assert evaluate('getComputedStyle('+js(root)+").overflowY==='visible'")
         assert evaluate('getComputedStyle('+js(root+' [data-reference-id]')+").backgroundColor==='rgba(0, 0, 0, 0)'")
         if client=='mobile':
+            evaluate(js(source)+'.dispatchEvent(new PointerEvent("pointerover",{bubbles:true,pointerType:"touch"}))')
+            assert evaluate('!document.querySelector("[data-testid=reference-hover]")'),'touch does not leave a pointer-only preview open'
             assert evaluate(js(root)+'.querySelectorAll(":is(button,[role=button])").length===5')
             assert evaluate('Array.from('+js(root)+'.querySelectorAll(":is(button,[role=button])")).every(b=>{const r=b.getBoundingClientRect();return r.height>=44&&r.width>=44})'), 'independent 44px targets'
             assert evaluate('(()=>{const a='+js(source)+'.getBoundingClientRect(),b='+js(toggle)+'.getBoundingClientRect();return a.right<=b.left+.5})()'), 'source and summary targets must not overlap'
@@ -350,14 +370,13 @@ def verify_message_references(command, evaluate, wait, desktop, mobile, screensh
         no_overflow();screenshot(f'message-references/{client}-long-title-summary.png')
         evaluate(js(toggle)+".scrollIntoView({block:'center',behavior:'instant'})")
         command('click',toggle);wait('!'+summary())
-        file='[data-turn-id="example-project-32"] :is([data-chat-attachments] button[title],.file)'
+        file='[data-turn-id="example-project-32"] [data-message-file-preview]'
         wait('!!'+js(file))
         assert evaluate('!'+js(file)+'.closest("[data-testid=user-bubble]")'), 'attachments are outside the text bubble'
         command('focus',file);command('press','Enter')
-        wait("Array.from(document.querySelectorAll('[role=dialog]')).some(e=>e.textContent.includes('附件内容校验'))")
+        wait("document.querySelector('[data-testid=workspace-attachment]')?.textContent.includes('附件内容校验')")
         no_overflow();screenshot(f'message-references/{client}-attachment-preview.png')
-        reader='[role=dialog]:has([data-testid=attachment-reader-body])' if client=='desktop' else '.reader-mask [role=dialog]'
-        command('click',reader+' [aria-label=关闭]')
-        wait("!document.querySelector('[data-testid=attachment-reader-body],.reader-mask')")
+        command('press','Escape')
+        wait("!document.querySelector('[data-testid=workspace-attachment]')")
         wait('document.activeElement==='+js(file))
     check('message references: long title truncates accessibly, full summary remains readable at 320px; external attachment preview and keyboard focus return on both clients')

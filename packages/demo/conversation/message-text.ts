@@ -1,6 +1,7 @@
 import {markdownDocument,type MarkdownNode} from '../markdown'
 import type {Task} from '../model'
 import {taskAtAttempt} from './attempts'
+import {recordedAnswerView} from './answer-text'
 
 export type MessageRole='user'|'assistant'
 export const normalizeMessageText=(value:string)=>value.replace(/\s+/gu,' ').trim()
@@ -16,5 +17,5 @@ export function messageSource(task:Task,role:MessageRole,attempt=task.attempt):s
  const source=taskAtAttempt(task,attempt)
  if(!source)return
  if(role==='user')return source.prompt
- return source.answerContents?.blocks.map(block=>block.type==='attachment'?block.attachment.name:block.value).join('\n\n')??source.answer??''
+ return recordedAnswerView(source,source.answer??'').text
 }

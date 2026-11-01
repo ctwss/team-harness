@@ -1,5 +1,7 @@
 import {advanceFamilyGame,familyRoundEntries} from '../../../../../packages/demo/artifacts/family-game'
 import {DevelopmentHome} from './DevelopmentHome'
+import {FocusList} from './FocusList'
+import {ExpenseDemo} from './ExpenseDemo'
 import {revealArtifactElement} from '../../../../../packages/demo/browser/artifact-focus'
 import type {DevelopmentAppState,DevelopmentReveal} from '../../../../../packages/demo/artifacts/view-state'
 import {useState,useLayoutEffect,useRef} from 'react'
@@ -8,8 +10,9 @@ import {text as t} from '../../../../../packages/demo/i18n'
 import {Icon} from '../../ui/Icon'
 import css from './Development.module.css'
 
-export function DevelopmentApp({development,initialPage='home',mini=false,annotating=false,onPick,state,onState,reveal}:{
+export function DevelopmentApp({development,initialPage='home',mini=false,annotating=false,onPick,state,onState,reveal,focusKey}:{
  reveal?:DevelopmentReveal;state?:DevelopmentAppState;onState?:(state:DevelopmentAppState)=>void
+ focusKey?:string
  development:DevelopmentTurn;initialPage?:DevelopmentPage;mini?:boolean;annotating?:boolean;onPick?:(anchor:DevelopmentAnchor)=>void
 }){
  const root=useRef<HTMLDivElement>(null)
@@ -24,6 +27,8 @@ export function DevelopmentApp({development,initialPage='home',mini=false,annota
  const pick=(element:DevelopmentElement)=>onPick?.({page,element})
  const title=page==='home'?developmentValue(development,'home.title'):developmentValue(development,page==='topics'?'topics.title':'history.title')
  const element:DevelopmentElement=page==='home'?'home.title':page==='topics'?'topics.title':'history.title'
+ if(development.focusRelease)return <FocusList key={focusKey} scope={focusKey??development.name} release={development.focusRelease} recordedCounts={development.focusRecordedCounts} mini={mini}/>
+ if(development.expenseRelease)return <ExpenseDemo key={focusKey} scope={focusKey??development.name} release={development.expenseRelease} mini={mini}/>
  return <div ref={root} className={css.app} data-kind={family?'family':development.name===t('devSiteName')?'site':'notes'} data-direction={development.direction} data-mini={mini} aria-hidden={mini||undefined} data-annotating={annotating} data-testid={mini?undefined:'development-app'}>
   <div className={css.appBrand}><span className={css.brandMark}><Icon name="sparkles" size={17}/></span><strong>{development.name}</strong><span className={css.appBadge}>{t(pageLabel(page,development))}</span></div>
   <div className={css.appBody}>

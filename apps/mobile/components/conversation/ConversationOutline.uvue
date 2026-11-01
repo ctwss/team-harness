@@ -1,8 +1,9 @@
 <template>
  <details :id="id" class="outline" data-testid="project-outline" data-chat-sticky>
   <summary data-chat-disclosure><Icon name="menu" :size="14"/><span>{{t('projectChapters')}}</span><small>{{chapters.find(chapter=>chapter.items.some(item=>item.id===activeId))?.title}}</small><Icon name="down" :size="12"/></summary>
-  <nav :aria-label="t('projectChapters')"><section v-for="chapter in chapters" :key="chapter.id">
+  <nav :aria-label="t('projectChapters')"><section v-for="chapter in chapters" :key="chapter.id" data-testid="project-milestone" :data-chapter-id="chapter.id">
    <button role="button" tabindex="0" @keydown="activateWebButton" @click="navigate(chapter.id)"><strong>{{chapter.title}}</strong></button><p>{{chapter.summary}}</p>
+   <details v-if="chapter.plan" class="chapter-plan"><summary data-chat-disclosure>{{t('projectStagePlan')}} · v{{chapter.plan.revision}}</summary><ol><li v-for="value in chapter.plan.items" :key="value">{{value}}</li></ol></details>
    <button v-for="item in chapter.items" :key="item.id" role="button" tabindex="0" :aria-current="item.id===activeId?'location':undefined" @keydown="activateWebButton" @click="navigate(item.id)"><small>{{item.kind}}</small><span>{{item.title}}</span></button>
   </section></nav>
  </details>
@@ -32,6 +33,7 @@ function navigate(target:string){const menu=document.getElementById(id);if(menu 
 .outline p{margin:2px 8px 6px;font:12px/20px var(--th-font);color:var(--muted)}
 .outline button{display:flex;width:100%;gap:10px;min-height:44px;text-align:left;align-items:center;padding:8px;margin:0;border:0;background:transparent;color:var(--secondary);font:12px/20px var(--th-font);border-radius:7px}
 .outline strong{font-size:13px;color:var(--text)}.outline button small{flex:none;font-size:11px;color:var(--muted)}.outline button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.outline button[aria-current]{background:var(--surface3);color:var(--text)}
+.chapter-plan{margin:0 8px 4px;color:var(--muted)}.chapter-plan summary{padding:4px 0}.chapter-plan ol{margin:0 0 6px;padding-left:20px}
 @media(hover:hover){.outline:not([open]) summary:hover,.outline button:not([aria-current]):hover{background:var(--hover);color:var(--text)}}
 @media(prefers-reduced-motion:reduce){.outline summary>:last-child{transition:none}}
 </style>

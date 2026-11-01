@@ -97,6 +97,14 @@ def verify_history(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         command('press','Enter')
         wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.length>"+str(count))
         wait("location.hash.includes('task') && !!document.querySelector('[data-testid=chat-latest]')")
+        if phone:
+            assert evaluate("(()=>{const b=document.querySelector('[data-testid=chat-latest]'),h=b.closest('.topbar'),t=document.querySelector('[data-testid=chat-transcript]');return !!h&&!t.contains(b)&&b.getBoundingClientRect().height>=44})()"),'mobile latest control remains in the toolbar and does not cover transcript content'
+            command('set','viewport','390','844')
+            wait("(()=>{const b=document.querySelector('[data-testid=chat-latest]');if(!b)return false;const r=b.getBoundingClientRect();return r.width>=44&&r.left>=0&&r.right<=innerWidth})()")
+            no_overflow()
+            command('set','viewport','834','1194')
+        else:
+            assert evaluate("(()=>{const b=document.querySelector('[data-testid=chat-latest]'),r=b.getBoundingClientRect(),t=document.querySelector('[data-testid=chat-transcript]').getBoundingClientRect();return b.getAttribute('aria-label')==='回到最新消息'&&Math.abs(r.right-t.right)<=24&&r.width<=44})()"),'desktop latest control stays at the transcript edge with an accessible name'
         assert evaluate("!!document.querySelector('[data-turn-id=history-61]')"),'new turn must preserve the current historical window'
         wait("Math.abs(document.querySelector('[data-turn-id=history-61]').getBoundingClientRect().top-"+str(before)+")<=4")
         command('click','[data-testid=chat-latest]')

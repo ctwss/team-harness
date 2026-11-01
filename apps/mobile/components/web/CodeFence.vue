@@ -1,8 +1,9 @@
-<template><section class="md-code" :data-markdown-loading="loading||undefined"><header><span>{{language||t('codeBlock')}}</span><component :is="'button'" class="md-copy" type="button" :aria-label="copied?t('chatCopied'):t('copyCode')" @click="copy">{{t(copied?'chatCopied':'copyCode')}}</component></header><div v-if="html" class="md-highlight" v-html="html"/><pre v-else tabindex="0"><code>{{source}}</code></pre></section></template>
+<template><div class="th-chat-code-container"><section class="md-code" :data-markdown-loading="loading||undefined"><header><span>{{language||t('codeBlock')}}</span><component :is="'button'" class="md-copy" type="button" :aria-label="copied?t('chatCopied'):t('copyCode')" @click="copy"><Icon :name="copied?'check':'copy'" tone="tertiary" :size="16"/></component></header><div v-if="html" class="md-highlight th-chat-code-highlight" v-html="html"/><pre v-else tabindex="0"><code>{{source}}</code></pre></section></div></template>
 <script setup lang="ts">
 import {ref,watch,onUnmounted} from 'vue'
 import {copyBrowserText} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
+import Icon from '../Icon.uvue'
 const props=defineProps<{source:string;language?:string;streaming?:boolean}>(),emit=defineEmits<{notice:[value:string]}>()
 const html=ref(''),copied=ref(false),loading=ref(false)
 let timer:ReturnType<typeof setTimeout>|undefined,alive=true

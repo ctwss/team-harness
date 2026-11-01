@@ -2,14 +2,10 @@ import {text} from '../i18n'
 import {availableReferences,type ContextReference} from './context'
 import type {Snapshot,Task,Artifact,ConversationWork} from '../model'
 import type {ChatAttachment} from '../attachments'
-import {conversationTask,conversationScope,conversationMessages} from '../collaboration'
+import {conversationScope,conversationMessages} from '../collaboration'
+import {conversationTasks} from './ancestry'
+export {conversationTasks} from './ancestry'
 
-export function conversationTasks(data:Snapshot,id:string):Task[]{
- const turns:Task[]=[],seen=new Set<string>()
- let task=conversationTask(data,id)
- while(task&&!seen.has(task.id)){seen.add(task.id);turns.unshift(task);task=data.tasks.find(item=>item.id===task?.parentTaskId)}
- return turns
-}
 /** Latest actual delivery in this conversation, including across discussion-only turns. */
 export function conversationArtifact(data:Snapshot,id:string):Artifact|undefined {
  const artifacts=new Map(data.artifacts.map(a=>[a.id,a]))

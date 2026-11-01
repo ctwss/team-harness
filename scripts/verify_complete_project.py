@@ -1,5 +1,5 @@
 """Follow the complete project through both compiled clients, including fixed behavior versions."""
-from verify_helpers import STORE, role_clicker
+from verify_helpers import STORE, open_execution_details, role_clicker
 def verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
     store=STORE
     click = role_clicker(command)
@@ -26,7 +26,8 @@ def verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_o
         no_overflow();screenshot('complete-project/'+client+'-development.png')
         command('scrollintoview','[data-turn-id=example-project-16]')
         command('click','[data-turn-id=example-project-16] [data-testid=turn-activity] [aria-expanded]')
-        command('click','[data-turn-id=example-project-16] [data-testid=execution-details]')
+        activity='[data-turn-id=example-project-16] [data-testid=turn-activity]'
+        open_execution_details(command,wait,activity)
         dependencies='[data-detail-task=example-project-16] [data-testid=task-dependencies]'
         wait("!!document.querySelector('"+dependencies+"')")
         assert evaluate("document.querySelectorAll('"+dependencies+" "+button+"').length===2")
@@ -68,11 +69,13 @@ def verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_o
         wait("document.querySelectorAll('[data-turn-id]').length===32")
         assert evaluate("!document.querySelector('aside[data-open=true],.mobile-preview')")
         assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='保留我的项目追问草稿'")
-        # Inspect a fixed historic plan, then the final handoff.
-        command('scrollintoview','[data-turn-id=example-project]')
-        command('click','[data-turn-id=example-project] [data-testid=project-milestone] summary')
-        assert evaluate("document.querySelector('[data-turn-id=example-project] [data-testid=project-milestone]').textContent.includes('v1')")
+        # Inspect the fixed historic plan in the directory, then the final handoff.
+        command('click','[data-testid=project-outline] summary')
+        command('click','[data-chapter-id=example-project] details summary')
+        assert evaluate("document.querySelector('[data-chapter-id=example-project] details[open]').textContent.includes('v1')")
+        assert evaluate("document.querySelector('[data-chapter-id=example-project] details[open]').textContent.includes('确认使用场景与验收条件')")
         screenshot('complete-project/'+client+'-requirements.png')
+        command('press','Escape')
         command('scrollintoview','[data-turn-id=example-project-29]')
         no_overflow();screenshot('complete-project/'+client+'-handoff.png')
         desktop('settings');click('外观');click('深色')

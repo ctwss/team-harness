@@ -71,6 +71,19 @@ def verify_motion(command,evaluate,wait,desktop,mobile,check):
     command('set','media','light')
     check('mobile sheet enter/leave, inert exiting controls, immediate focus return, route disposal and reduced-motion behavior')
 
+    for client,width,height in [('desktop',1440,900),('mobile',390,844)]:
+        command('set','viewport',str(width),str(height))
+        if client=='desktop':desktop()
+        else:mobile()
+        command('fill','[data-primary-editor=true]','检查多个对话过程同时展开');command('click','[data-testid=composer-send]')
+        wait("!!document.querySelector('[data-reading-scope]') && JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status==='succeeded'")
+        evaluate("""(()=>{const root=document.querySelector('[data-reading-scope]'),host=document.createElement('div');host.dataset.testid='turn-activity';host.dataset.motionFixture='';host.innerHTML='<div class="th-disclosure" data-open="false"><div style="height:40px">first</div></div><div class="th-disclosure" data-open="false"><div style="height:55px">second</div></div>';root.append(host)})()""")
+        wait("document.querySelectorAll('[data-motion-fixture] [data-motion=true]').length===2")
+        assert evaluate("""(async()=>{const nodes=[...document.querySelectorAll('[data-motion-fixture] .th-disclosure')];nodes.forEach(node=>node.dataset.open='true');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return nodes.every(node=>node.hasAttribute('data-layout-animating'))})()"""),'both independent process groups start their own animation'
+        wait("[...document.querySelectorAll('[data-motion-fixture] .th-disclosure')].every(node=>!node.hasAttribute('data-layout-animating') && !node.style.height)")
+        evaluate("document.querySelector('[data-motion-fixture]').remove()")
+        check(client+' concurrent process groups each release their own animation state')
+
     # A real plugin teardown must also remove portaled overlays and font-owning CSS.
     command('set','viewport','1440','900')
     desktop()
@@ -78,10 +91,11 @@ def verify_motion(command,evaluate,wait,desktop,mobile,check):
         command('click','button[aria-label='+trigger+']')
         wait('!!document.querySelector('+repr(layer)+')')
         assert evaluate("document.querySelectorAll('style[data-plugin]').length>0")
+        assert evaluate("!!document.querySelector('[data-dsh-icon-sprite]')"), 'the DSH icon sprite is owned by the active context'
         assert evaluate("(async()=>{await window.__TEAM_APP__.dispose();return !window.__TEAM_APP__.ready})()")
-        wait("document.querySelector('#root').childElementCount===0 && !document.querySelector('[data-overlay-state],style[data-plugin]')")
+        wait("document.querySelector('#root').childElementCount===0 && !document.querySelector('[data-overlay-state],style[data-plugin],[data-dsh-icon-sprite]')")
         assert evaluate("(window.lottie?.getRegisteredAnimations()??[]).length===0")
         if trigger=='工作空间':
             command('reload')
             wait("window.__TEAM_APP__?.ready===true")
-    check('real Cordis teardown during open menu/dialog removes portaled surfaces, plugin CSS and active loading animations')
+    check('real Cordis teardown during open menu/dialog removes portaled surfaces, plugin CSS, the icon sprite and active loading animations')

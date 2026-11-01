@@ -47,6 +47,8 @@
 }
 .answer {
   composes: body from "../../ui/Markdown.module.css";
+  --th-markdown-code-block: var(--th-chat-code-bg);
+  --th-markdown-code-banner: var(--th-chat-code-banner);
   color: var(--text);
   margin: 12px 0 0 32px;
   min-width: 0;
@@ -55,15 +57,20 @@
 
 }
 .answer > :first-child > :first-child { margin-top: 0; }
-.answer :global(p){margin:0 0 8px!important;padding:0;font-size:15px;line-height:25px;color:var(--text);font-family:var(--th-font);white-space:pre-wrap}
+.answer :global(p){margin:1px 0!important;padding:3px 0;font-size:16px;line-height:24px;color:var(--text);font-family:var(--th-font);white-space:pre-wrap}
+.answer :global(.th-chat-markdown > p:first-child){margin-top:0!important;padding:0}
+.answer :global(li p){margin:0!important;padding:0}
 .answer :global(p:last-child){margin-bottom:0!important}
+.answer :global(blockquote){margin:2px 0;border-left:3px solid color-mix(in srgb,var(--muted) 60%,transparent);padding:8px 0 8px 13px;color:var(--muted)}
+.answer :global(blockquote p){margin:0!important;padding:0;color:inherit}
+.answer :global(.th-chat-markdown :not(pre)>code){font:.85em/1.5 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;background:var(--surface3);padding:.2em .4em;border-radius:4px}
 .answer :global(h1),.answer :global(h2),.answer :global(h3),.answer :global(h4),.answer :global(h5),.answer :global(h6){font-family:var(--th-font);font-weight:600;line-height:1.3!important;padding:3px 0;color:var(--text)}
-.answer :global(h1){font-size:26.25px!important;margin:28px 0 1px!important}
-.answer :global(h2){font-size:21px!important;margin:16.6px 0 1px!important}
-.answer :global(h3){font-size:17.5px!important;margin:14px 0 1px!important}
-.answer :global(h4){font-size:16.8px!important;margin:14px 0 1px!important}
-.answer :global(h5){font-size:15.4px!important;margin:14px 0 1px!important}
-.answer :global(h6){font-size:14px!important;margin:14px 0 1px!important}
+.answer :global(h1){font-size:1.875em!important;margin:28px 0 1px!important}
+.answer :global(h2){font-size:1.5em!important;margin:16.6px 0 1px!important}
+.answer :global(h3){font-size:1.25em!important;margin:14px 0 1px!important}
+.answer :global(h4){font-size:1.2em!important;margin:14px 0 1px!important}
+.answer :global(h5){font-size:1.1em!important;margin:14px 0 1px!important}
+.answer :global(h6){font-size:1em!important;margin:14px 0 1px!important}
 .answer :global(p + h2){margin-top:22.6px!important}.answer :global(p + h3),.answer :global(p + h4),.answer :global(p + h5),.answer :global(p + h6){margin-top:17px!important}
 /* Preserve the source paragraph's 3px boundary padding after a heading without changing P→P spacing. */
 .answer :global(h1 + p){padding-top:6px}
@@ -84,6 +91,7 @@
 }
 .messageActions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   margin-top: 6px;
@@ -163,12 +171,16 @@
 .latest {
   position: sticky !important;
   bottom: 8px;
-  margin: 0 auto !important;
+  margin: 0 0 0 auto !important;
   display: flex !important;
-  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
   background: var(--surface) !important;
   border: 1px solid var(--line) !important;
-  border-radius: 18px !important;
+  border-radius: 50% !important;
   box-shadow: var(--menu-shadow);
   z-index: 2;
 }
@@ -180,7 +192,7 @@
 
 .prompt p[data-collapsed=true]{max-height:240px;overflow:hidden}.prompt>button{border:0;background:transparent;color:var(--secondary);font:inherit;font-size:12px;padding:6px 0;cursor:pointer}@media(prefers-reduced-motion:reduce){.messageActions{transition:none}}
 
-.milestone{padding:24px 0 18px;margin-bottom:16px;border-top:1px solid var(--line)}.milestone h3{font-size:15px;margin:0 0 8px}.milestone p,.milestone details{font-size:12px;line-height:22px;color:var(--muted);margin:0}.milestone summary{cursor:pointer}.milestone ol{padding-left:20px}.handoff{margin:0 0 12px;padding:10px 14px;border-left:2px solid var(--line);color:var(--secondary);font-size:13px}.handoff header{display:flex;gap:8px;align-items:center}.handoff small{color:var(--muted)}
+.handoff{margin:0 0 12px;padding:10px 14px;border-left:2px solid var(--line);color:var(--secondary);font-size:13px}.handoff header{display:flex;gap:8px;align-items:center}.handoff small{color:var(--muted)}
 
 .recoveryLink{margin:8px 0 0 32px;color:var(--secondary);font-size:12px;padding:6px 0;text-align:left}.messageActions .iconButton{opacity:0}.user:hover .messageActions .iconButton,.assistant:hover>.messageActions .iconButton,.messageActions:focus-within .iconButton{opacity:1}
 
@@ -200,16 +212,19 @@
 /* Manus task conversation: right-aligned prompt bubble, flat assistant body and inline completion. */
 .visuallyHidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .turn{padding:0 0 24px}
+.timeDivider{display:block;text-align:center;padding:24px 0 8px;color:var(--muted);font:12px/18px var(--th-font)}
 .user{display:flex;flex-direction:column;align-items:flex-end;margin:24px 0 0 auto;max-width:100%;padding:0;border-radius:0;background:transparent}
-.userBubble{max-width:90%;padding:6px 10px;border-radius:12px 12px 4px 12px;background:var(--surface);outline:.5px solid var(--bubble-outline);color:var(--text);overflow-wrap:anywhere}
-.userBubble .prompt p,.userBubble p{margin:0;font-size:14px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.messageFeature{display:flex;align-items:center;gap:4px;margin:0 0 8px;color:var(--secondary);font:14px/20px var(--th-font)}
+.userBubble{max-width:90%;padding:12px;border-radius:12px 12px 4px 12px;background:var(--surface);outline:.5px solid var(--bubble-outline);color:var(--text);overflow-wrap:anywhere}
+.userBubble .prompt p,.userBubble p{margin:0;font-size:16px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+.userBubble :global([data-message-role=user]){font-size:16px;line-height:24px}
 .userBubble .prompt>button{margin-top:4px}
 
 
 .user>.messageActions,.user .messageActions{width:auto;min-height:24px;margin:2px 0 0;justify-content:flex-end}
-.messageTime{margin-right:4px;color:var(--muted);font-size:12px;line-height:16px;opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}
-.user:hover .messageTime,.user:focus-within .messageTime{opacity:1}
-.assistant{padding:24px 0 0}
+.messageTime{margin-left:4px;color:var(--muted);font-size:12px;line-height:16px;opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}
+.user:hover .messageTime,.user:focus-within .messageTime,.assistant:hover .messageTime,.assistant:focus-within .messageTime{opacity:1}
+.assistant{padding:18px 0 0}
 .assistant>header{height:26px;gap:8px}
 .assistant>header>strong{font-size:14px;font-weight:500}
 .statusBadge{display:inline-flex;align-items:center;height:20px;padding:2px 6px;border:1px solid var(--line-strong);border-radius:6px;color:var(--muted);font-size:12px;line-height:16px;font-weight:400;white-space:nowrap}
@@ -217,6 +232,7 @@
 .turnGoal{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .turnGoal>span{color:var(--secondary)}
 .answer{margin:12px 0 0;min-height:32px}
+.assistant > :global([data-content-id]):has(> :global([data-testid=turn-activity][data-state=completed])) + :global([data-content-id]) .answer{margin-top:8px}
 .assistant>.messageText{margin-left:0}
 .tail,.turnSources,.followups,.recoveryLink{margin-left:0;max-width:none}
 .assistant>.messageActions{min-height:32px;margin:6px 0 0}
@@ -246,21 +262,42 @@
 .turnStatusText{min-width:0;overflow-wrap:anywhere}
 .turnStatusAction{min-height:28px!important;padding:2px 9px!important;border:1px solid currentColor!important;border-radius:8px!important;background:transparent!important;color:inherit!important;font-size:12px!important;line-height:18px!important}
 .answerBlocks{display:flex;flex-direction:column;gap:8px}
+.answerBlock :global(.th-chat-markdown .th-inline-resource:not(.th-message-image)){padding:0;background:transparent;color:var(--focus)}
 .answerBlock{min-width:0}
 .answerTag{color:#0081f2;font-size:14px;line-height:22px;width:max-content;max-width:100%}
 .answerAttachment{min-width:0}
 .workTrace{display:flex;flex-direction:column;gap:16px;margin:8px 0}
 .traceGroup,.traceBatch{min-width:0}
-.traceChat{margin:0 0 10px;font-size:15px;line-height:25px;color:var(--text);overflow-wrap:anywhere}
+.traceChat{margin:0 0 10px;font-size:16px;line-height:24px;color:var(--text);overflow-wrap:anywhere}
+.traceChat:has(+.traceChat){margin-bottom:16px}
+.traceChat :global(.th-chat-markdown p){margin:1px 0;padding:3px 0;font:16px/24px var(--th-font);white-space:pre-wrap}
+.traceChat :global(.th-chat-markdown > p:first-child){margin-top:0;padding:0}.traceChat :global(.th-chat-markdown li p){margin:0;padding:0}
+.traceChat :global(.th-chat-markdown p:last-child){margin-bottom:0}
+.traceChat :global(.th-chat-markdown :not(pre)>code){font:.85em/1.5 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;background:var(--surface3);padding:.2em .4em;border-radius:4px}
+.traceCard{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}.traceCard summary,.traceCardStatic{display:flex;align-items:center;gap:10px;padding:12px;list-style:none}.traceCard summary{cursor:pointer}.traceCard summary::-webkit-details-marker{display:none}.traceCard summary span,.traceCardStatic span{min-width:0;flex:1}.traceCard strong,.traceCard small{display:block;overflow-wrap:anywhere}.traceCard strong{font-size:13px}.traceCard small{font-size:12px;color:var(--muted);margin-top:3px}.traceCard ul{margin:0;padding:0 18px 12px 38px;color:var(--secondary)}
+.traceCardAction{display:flex;align-items:center;gap:8px;margin:8px 0 4px;color:var(--muted);font:14px/20px var(--th-font)}.traceProject{max-width:400px}.traceBlueprint{max-width:570px}.traceProjectIcon{display:flex;align-items:center;justify-content:center;flex:0 0 26px!important;width:26px;height:26px;border-radius:6px;background:#4285f4;color:#fff}.traceProjectCopy{min-width:0;flex:1}.traceProjectOpen{min-height:28px;padding:3px 10px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--text);font:12px/20px var(--th-font);cursor:pointer}.traceProjectOpen:hover{background:var(--surface2)}.traceProjectOpen:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media(pointer:coarse){.traceProjectOpen{min-height:44px}}
 .traceBatch{margin:0 0 8px}.traceBatch:last-child{margin-bottom:0}
 .traceHeaderButton{display:block;max-width:100%;min-height:28px;margin:0;padding:2px 3px 2px 0;border:0;border-radius:5px;background:transparent;color:var(--muted);text-align:left;cursor:pointer}
 .traceHeader{display:flex;align-items:center;gap:5px;min-width:0;font-size:13px;line-height:20px}
 .traceTitle{min-width:0;white-space:normal;overflow-wrap:anywhere}.traceHeader>svg{flex:none}
 .traceHeaderButton:hover{color:var(--text)}.traceHeaderButton:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.recordedSummaryHint{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:18px}
+.recordedBatch .traceHeader{font-size:14px}
+.workTrace:has(.recordedBatch){margin-bottom:0}
+.workTrace:has(.recordedBatch) .traceChat:not(:has(+.traceChat)){margin-bottom:8px}
+.recordedBatch .traceHeaderButton[aria-expanded=false] .traceHeader>svg{opacity:0}
+.recordedBatch .traceHeaderButton:hover .traceHeader>svg,.recordedBatch .traceHeaderButton:focus-visible .traceHeader>svg{opacity:1}
+.recordedAction{display:flex;align-items:center;gap:8px;min-width:0;min-height:28px;color:var(--muted);font-size:14px;line-height:20px}
+.recordedActionButton{width:fit-content;max-width:100%;margin:0;padding:0;border:0;border-radius:5px;background:transparent;text-align:left;cursor:pointer}.recordedActionButton:hover{color:var(--text);background:var(--surface3)}.recordedActionButton:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.recordedAction>svg{flex:none}.recordedAction .traceToolTitle{flex:0 1 auto}
+.recordedEditIcon{display:grid;place-items:center;width:15px;height:15px;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:3px;background:var(--surface3);color:var(--muted)}
+.recordedFile{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recordedFile>span{color:var(--success)}
+@media(pointer:coarse){.recordedBatch .traceHeaderButton[aria-expanded=false] .traceHeader>svg{opacity:1}}
 .traceItems{display:flex;flex-direction:column;min-width:0}
 .traceTool{box-sizing:border-box;display:flex;align-items:center;gap:7px;min-width:0;font-size:14px;line-height:20px;color:var(--secondary)}
 .traceToolTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:inherit}
 .traceTool[data-tool-status=failed]{color:var(--error)}.traceTool[data-tool-status=waiting],.traceTool[data-tool-status=stopped]{color:var(--warning)}
+.traceRunning{display:block;flex:none;width:9px;height:9px;border-radius:50%;background:#1684ef;box-shadow:0 0 0 2px #1684ef26}
 
 /* Normal conversation code follows the static source; document preview keeps its own typography. */
 .answer :global(.md-code-block){border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -274,6 +311,7 @@
 .answer :global(li:has(ul)),.answer :global(li:has(ol)){margin-top:0!important;margin-bottom:0!important;padding-bottom:0}
 .answer :global(li:has(> input[type=checkbox])){margin-top:2px!important;margin-bottom:2px!important}
 .answer :global(li>ul),.answer :global(li>ol){padding-top:3px}
+.answer :global(h2+ol){padding-top:0}.answer :global(li>ol){padding-top:7px}.answer :global(li:has(>ol)){padding-bottom:3px}
 .answer :global(li:not(:has(ul)):not(:has(ol))){margin-top:2px;margin-bottom:2px}
 .answer :global(ul>li){list-style-type:disc}.answer :global(ol>li){list-style-type:decimal}
 .answer :global(ul.contains-task-list){padding-left:2px}
@@ -287,6 +325,7 @@
 
 
 @media(pointer:coarse){.messageActions .iconButton{opacity:1;width:44px!important;min-width:44px!important;height:44px!important}.messageTime{opacity:1}.traceHeaderButton{height:auto;min-height:44px}.traceHeader{min-height:44px}}
+@media(hover:none){.messageTime{opacity:1}}
 
 .historyLoad{display:block;margin:12px auto;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--secondary);font:12px/20px var(--th-font);cursor:pointer}.historyLoad:hover{background:var(--surface2)}.historyLoad:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 

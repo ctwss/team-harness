@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {DemoModel,readPortableArtifact} from '../packages/demo/model'
-import {artifactReference,lineReference,referencePrompt,resolveReferences,validReferences} from '../packages/demo/conversation/context'
+import {artifactReference,lineReference,codeReference,referencePrompt,resolveReferences,validReferences} from '../packages/demo/conversation/context'
 import {artifactText,lineRange} from '../packages/demo/artifacts/content'
 import {hasComposerContent,submissionSnapshot} from '../packages/demo/browser/composers'
 import {presentConversation} from '../packages/demo/conversation/presentation'
@@ -37,6 +37,10 @@ const codeRef=lineReference(model.getSnapshot(),updated,codeLine)
 assert.ok(codeRef.codeRange)
 assert.deepEqual(resolveReferences(model.getSnapshot(),next,[codeRef]),[updated])
 assert.throws(()=>resolveReferences(model.getSnapshot(),next,[{...codeRef,summary:'tampered'}]))
+const snippet=codeReference(model.getSnapshot(),updated,{start:0,end:12})
+assert.equal(snippet.summary,artifactText(updated).slice(0,12))
+assert.deepEqual(resolveReferences(model.getSnapshot(),next,[snippet]),[updated])
+assert.throws(()=>codeReference(model.getSnapshot(),updated,{start:0,end:601}))
 const frozen=submissionSnapshot({draft:'引用代码',attachments:[],references:[codeRef]})
 frozen.references![0].codeRange!.start++
 assert.notEqual(frozen.references![0].codeRange!.start,codeRef.codeRange!.start)

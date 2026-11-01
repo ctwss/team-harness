@@ -1,5 +1,5 @@
 import {requestConversationLocate} from '../../../../../packages/demo/browser/conversation-tools'
-import {waitingForAnswer} from '../../../../../packages/demo/conversation/question'
+import {activeQuestion,waitingForAnswer} from '../../../../../packages/demo/conversation/question'
 import {questionDrafts,useQuestionDraft} from './question-drafts'
 import {suggestedConnector} from '../../../../../packages/demo/capabilities'
 import {hasComposerContent,submissionSnapshot} from '../../../../../packages/demo/browser/composers'
@@ -8,6 +8,7 @@ import {conversationList,recentConversations} from '../../../../../packages/demo
 import {visibleArtifacts} from '../../../../../packages/demo/showcase-visibility'
 import {ReferenceList} from './ReferenceList'
 import {composerActivity,composerContextSummary,conversationComposer} from '../../../../../packages/demo/composer'
+import {toolDetail} from '../../../../../packages/demo/conversation/tool-detail'
 import {ComposerActivity} from './ComposerActivity'
 import {enabledConnections} from '../../../../../packages/demo/connectors'
 import {buildTypes,websiteTemplates,type BuildType} from '../../../../../packages/demo/build-types'
@@ -29,7 +30,7 @@ import {
   type Task,
   type QueuedTurn,
 } from '../../../../../packages/demo/model'
-import type {ChatAttachment} from '../../../../../packages/demo/attachments'
+import {CHAT_FILE_ACCEPT,type ChatAttachment} from '../../../../../packages/demo/attachments'
 import { text as t } from '../../../../../packages/demo/i18n'
 import { Icon } from '../../ui/Icon'
 import { AttachmentList } from './AttachmentList'
@@ -40,6 +41,7 @@ import { useChatFiles } from './useChatFiles'
 import {conversationKey} from '../../../../../packages/demo/conversation/queries'
 import {conversationScope,latestTask} from '../../../../../packages/demo/collaboration'
 import { ChatEditor,type ChatEditorHandle } from './ChatEditor'
+import {VoiceCapture,useVoiceSimulation} from './VoiceCapture'
 import css from './Composer.module.css'
 
 export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|'notify'|'converse'|'queue'|'removeQueued'|'sendQueuedNow'|'coordinator'|'stop'|'go'|'useRoute'|'openReference'|'answerQuestion'> & { followupId?: string }) {
@@ -70,6 +72,8 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
     addMenu = useRef<HTMLButtonElement>(null),
     editor = useRef<ChatEditorHandle>(null),
     dragDepth = useRef(0)
+  const voice=useVoiceSimulation(draftKey,()=>{props.notify(t('voiceNoAudio'));requestAnimationFrame(()=>editor.current?.focus())})
+  const cancelVoice=()=>{voice.cancel();requestAnimationFrame(()=>editor.current?.focus())}
   /* A source panel is a detour from writing: after it unmounts, hand the keyboard back to the draft. */
   const previousSourcePicker=useRef<'tasks'|'artifacts'|null>(null)
   useEffect(()=>{
@@ -77,13 +81,16 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
     previousSourcePicker.current=sourcePicker
   },[sourcePicker])
   const {parent,botId,machineId,busy,blocked,recipient,recipientHint}=conversationComposer(data,props.followupId,composer.draft,view.bot,view.machine)
-  const question=parent&&waitingForAnswer(parent)?parent.question:undefined
+  const question=parent&&waitingForAnswer(parent)?activeQuestion(parent):undefined
+  const blockedQuestion=!!(question?.approval||question?.queue||question?.secret)
+  const editableQuestion=blockedQuestion?undefined:question
   const answerDraft=useQuestionDraft(question)
-  const editorDraft=question?answerDraft.note:composer.draft
+  const editorDraft=editableQuestion?answerDraft.note:composer.draft
   const hasAnswer=!!answerDraft.selected.length||!!answerDraft.note.trim()
   const activity=props.followupId?composerActivity(data,parent):undefined
+  const activityInWorkspace=activity?.state==='completed'&&view.contextOpen&&view.workPanel==='tool'&&!!toolDetail(data,draftKey,view.toolSelection)?.recorded
   /* Source selects the composer placeholder by mode: webpage has its own copy. */
-  const composerPlaceholder=question?t('questionOptional'):props.followupId
+  const composerPlaceholder=question?.queue?t('queueCardChoose'):question?.approval?t('approvalChoose'):question?.secret?t('secretChoose'):question?t('questionOptional'):props.followupId
     ? t('assistantFollowup')
     : buildType==='website'?t('buildWebsitePlaceholder'):t('assignTask')
   const selectedIds=composer.connectorIds??parent?.connectors?.map(c=>c.id)??[]
@@ -113,7 +120,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
     props.notify,
   )
   const queueing=busy&&recipient.kind==='bot'&&!!props.followupId
-  const disabled = question?(!hasAnswer||answerDraft.submitting):
+  const disabled = blockedQuestion?true:question?(!hasAnswer||answerDraft.submitting):
     !!blocked ||
     connectorError ||
     reading ||
@@ -122,16 +129,18 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
     disabled,
     filesReading,
     async () => {
+      if(blockedQuestion)return
       if(question&&parent){const ok=await questionDrafts.submit(question,(selected,note)=>props.answerQuestion(parent.id,question.id,selected,note));if(ok)requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=question-answered]')?.focus({preventScroll:true}));return}
       const submitted=submissionSnapshot({...composer,connectorIds})
       const sourceRoute=route
       if(queueing){
-        const queuedId=await props.queue(props.followupId!,submitted.draft,botId,machineId,submitted.attachments,submitted.connectorIds,submitted.references,mode)
+        const queuedId=await props.queue(props.followupId!,submitted.draft,botId,machineId,submitted.attachments,submitted.connectorIds,submitted.references,mode,submitted.canvasMarks)
         if(queuedId)actions.submitted(draftKey,submitted,draftKey,false)
         else actions.submissionFailed(draftKey,submitted)
         return
       }
-      const id=await props.converse(props.followupId,submitted.draft,botId,machineId,submitted.attachments,submitted.connectorIds,submitted.references,mode,submitted.branch)
+      const feature=!props.followupId&&mode!=='chat'&&buildType==='website'?'website':undefined
+      const id=await props.converse(props.followupId,submitted.draft,botId,machineId,submitted.attachments,submitted.connectorIds,submitted.references,mode,submitted.branch,feature,submitted.canvasMarks)
       if(id){
         const active=mounted.current&&activeRoute.current===sourceRoute
         actions.submitted(draftKey,submitted,id,active)
@@ -208,14 +217,14 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
       {/* Source renders the build catalog and the website feature panel inline above the composer, 12px away. */}
       {buildTypeOpen&&<BuildCatalogPanel dark={data.theme==='dark'} onPick={id=>{setBuildType(id);setBuildTypeOpen(false)}} onClose={closeCatalog}/>}
       {buildType==='website'&&!buildTypeOpen&&<WebsiteFeaturePanel onDraft={prompt=>{actions.draft(prompt,draftKey);requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}} onClose={closeFeature}/>}
-      <ComposerActivity activity={activity} onOpen={()=>{if(activity?.machineId)actions.capabilities('environments',activity.machineId);else if(activity)actions.workPanel('details',activity.taskId)}}/>
+      <ComposerActivity activity={activityInWorkspace?undefined:activity} onOpen={()=>{if(activity?.machineId)actions.capabilities('environments',activity.machineId);else if(activity)actions.workPanel('details',activity.taskId)}}/>
       <div className={css.composer} data-testid="task-composer-editor">
         <div className={css.composerContext} data-testid="composer-context">
         {capabilitySuggestion&&<div className={css.capabilitySuggestion} data-capability-suggestion><Icon name="cable" size={16}/><span><strong>{t('capabilitySuggested')} · {capabilitySuggestion.name}</strong><small>{t('capabilitySuggestHint').replace('{name}',capabilitySuggestion.name)}</small></span><Button variant="outline" onClick={()=>actions.capabilities('connectors',capabilitySuggestion.id)}>{t('capabilityReviewConnect')}</Button></div>}
 
         {composer.failed&&<div className={css.recovery} role="status"><span>{t('sendFailedDraft')}</span><Button onClick={()=>{try{actions.restoreSubmitted(draftKey)}catch(error){props.notify(error instanceof Error?error.message:String(error))}}}>{t('restoreSubmitted')}</Button></div>}
-        {queued.length>0&&<QueuedMessages items={queued} paused={queuePaused} onResume={()=>void props.sendQueuedNow(queued[0].id)} onSendNow={id=>void props.sendQueuedNow(id)} onDelete={id=>void props.removeQueued(id)} onEdit={item=>{void props.removeQueued(item.id);actions.draft(item.draft??item.prompt,draftKey);actions.attachments(item.attachments,draftKey);actions.references(item.references??[],draftKey);actions.connectors(item.connectorIds??[],draftKey);requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}}/>}
-        {composer.branch&&<div className="th-branch-context" data-testid="branch-context"><strong>{t('branchContext')} · {t('branchCount').replace('{count}',String(composer.branch.turns.length))}</strong><span>{composer.branch.title}</span><small>{t('branchHint')}</small><div><button type="button" onClick={()=>{requestConversationLocate({scope:composer.branch!.conversationId,turnId:composer.branch!.taskId,role:'user',attempt:composer.branch!.turns.at(-1)!.attempt});props.go({page:'task',id:composer.branch!.taskId})}}>{t('branchSource')}</button><button type="button" onClick={()=>actions.branch(undefined,draftKey)}>{t('branchRemove')}</button></div></div>}
+        {queued.length>0&&<QueuedMessages items={queued} paused={queuePaused} onResume={()=>void props.sendQueuedNow(queued[0].id)} onSendNow={id=>void props.sendQueuedNow(id)} onDelete={id=>void props.removeQueued(id)} onEdit={item=>{void props.removeQueued(item.id);actions.queuedDraft(draftKey,item);requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}}/>}
+        {composer.branch&&<div className="th-branch-context" data-testid="branch-context"><strong>{t('branchContext')} · {t('branchCount').replace('{count}',String(composer.branch.turns.length))}</strong><span>{composer.branch.title}</span><small>{t('branchHint')}</small>{composer.branch.workspace&&<small>{t(composer.branch.workspace.strategy==='reuse'?'branchWorkspaceSelectedReuse':'branchWorkspaceSelectedNew')}</small>}<div><button type="button" onClick={()=>{requestConversationLocate({scope:composer.branch!.conversationId,turnId:composer.branch!.taskId,role:'user',attempt:composer.branch!.turns.at(-1)!.attempt});props.go({page:'task',id:composer.branch!.taskId})}}>{t('branchSource')}</button><button type="button" onClick={()=>actions.branch(undefined,draftKey)}>{t('branchRemove')}</button></div></div>}
         {contextSummary&&<details className={css.contextSummary} data-testid="composer-context-details" open={connectorError||undefined}><summary aria-label={t('composerContextExpand')} data-chat-disclosure><Icon name="paperclip" size={14}/><span title={contextSummary}>{contextSummary}</span><Icon name="down" size={13}/></summary><div className={css.contextItems}>
 
         <ReferenceList onChange={refs=>actions.references(refs,draftKey)} references={composer.references??[]} onRemove={id=>actions.references((composer.references??[]).filter(item=>item.id!==id),draftKey)} onOpen={reference=>props.openReference(reference,props.followupId)}/>
@@ -237,7 +246,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
           data-testid="composer-file-input"
           hidden
           type="file"
-          accept=".txt,.md,.csv,.json,.log,image/*,.pdf"
+          accept={CHAT_FILE_ACCEPT}
           multiple
           aria-label={t('attachFile')}
           tabIndex={-1}
@@ -247,20 +256,23 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
           }}
         />
         </div>
-        <ChatEditor
+        <div className="th-voice-editor" hidden={voice.state.phase!=='idle'}><ChatEditor
           ref={editor}
           draft={editorDraft}
-          maxLength={question?1000:2000}
+          canvasMarks={editableQuestion?undefined:composer.canvasMarks}
+          maxLength={editableQuestion?1000:2000}
           followup={!!props.followupId}
           placeholder={composerPlaceholder}
-          onDraft={value=>question?questionDrafts.set(question,{note:value}):actions.draft(value,draftKey)}
+          onDraft={value=>editableQuestion?questionDrafts.set(editableQuestion,{note:value}):actions.draft(value,draftKey)}
+          onCanvasMarksRestored={(draft,marks)=>{if(!editableQuestion)actions.canvasMarksRestored(draftKey,draft,marks)}}
           onFiles={(files) => void addFiles(files)}
           onSubmit={() => {if(question||!connectorError)void submit()}}
           onContext={() => addMenu.current?.click()}
           onQueue={queueing?()=>{if(question||!connectorError)void submit()}:undefined}
-        />
-        <ComposerToolbar addMenuRef={addMenu} mode={mode} onMode={actions.mode} home={!props.followupId} onAttach={()=>input.current?.click()} onRecentTask={()=>setSourcePicker('tasks')} onRecentArtifact={()=>setSourcePicker('artifacts')} environment={<ComposerEnvironment data={data} botId={botId} machineId={machineId} locked={!!props.followupId} onChange={actions.machine} onManage={()=>actions.capabilities('environments')}/>} connections={<ComposerConnections connections={data.appConnections} selected={connectorIds} onChange={ids=>actions.connectors(ids,draftKey)} onManage={()=>actions.capabilities('connectors')}/>} draftLength={editorDraft.length} buildType={buildType} onBuild={()=>setBuildTypeOpen(true)} onClearBuild={()=>{setBuildType(null);setBuildTypeOpen(false)}}
+        /></div>
+        <div className="th-voice-toolbar" hidden={voice.state.phase!=='idle'}><ComposerToolbar addMenuRef={addMenu} mode={mode} onMode={actions.mode} home={!props.followupId} onAttach={()=>input.current?.click()} onRecentTask={()=>setSourcePicker('tasks')} onRecentArtifact={()=>setSourcePicker('artifacts')} environment={<ComposerEnvironment data={data} botId={botId} machineId={machineId} locked={!!props.followupId} onChange={actions.machine} onManage={()=>actions.capabilities('environments')}/>} connections={<ComposerConnections connections={data.appConnections} selected={connectorIds} onChange={ids=>actions.connectors(ids,draftKey)} onManage={()=>actions.capabilities('connectors')}/>} draftLength={editorDraft.length} buildType={buildType} onBuild={()=>setBuildTypeOpen(true)} onClearBuild={()=>{setBuildType(null);setBuildTypeOpen(false)}}
         >
+          <button type="button" className="th-voice-start" data-testid="voice-start" aria-label={t('voiceStart')} title={t('voiceStart')} disabled={!!question||reading||sending} onClick={()=>voice.start()}><Icon name="microphone" size={16}/></button>
           <ChatSubmit
             busy={busy}
             queueing={queueing}
@@ -274,7 +286,8 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
             }}
             onSubmit={() => void submit()}
           />
-        </ComposerToolbar>
+        </ComposerToolbar></div>
+        {voice.state.phase!=='idle'&&<VoiceCapture state={voice.state} onCancel={cancelVoice} onAction={voice.transcribe}/>}
       </div>
       {dragging&&<div className={css.dropOverlay}><span className={css.dropOverlayIcon}><Icon name="paperclip" size={24}/></span><strong>{t('composerDropFiles')}</strong><small>{t('composerFileHint')}</small></div>}
       {question&&answerDraft.storageError&&<p className={css.chatHint} role="status">{t('composerStorageError')}</p>}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,type StoragePort,type Task} from '../packages/demo/model'
 import {answerFor} from '../packages/demo/mock/replies'
 import {presentConversation,presentChatTurn,taskActivity,followUpSuggestions} from '../packages/demo/conversation/presentation'
+import {timelineClock,timelineFullTime,timelineTimeDividers,timelineTimeLabel} from '../packages/demo/conversation/timeline-time'
 import {conversationTasks,conversationWork,conversationFiles,conversationKey} from '../packages/demo/conversation/queries'
 import {readChatFiles} from '../packages/demo/browser/files'
 import {appendComposerPrompt} from '../packages/demo/browser/composers'
@@ -9,9 +10,14 @@ import {composerActivity,composerContextSummary,conversationComposer} from '../p
 import {validateAttachments} from '../packages/demo/attachments'
 import {createConversationPanels,reviewConversationPanel} from '../packages/demo/conversation-panels'
 import {markdownDocument,markdownHref} from '../packages/demo/markdown'
+import {recordedLongConversations} from '../packages/demo/mock/recorded-long-conversations'
 import {composerShortcut} from '../packages/demo/web-ui'
 import {mobileComposer,saveMobileComposer,clearMobileComposers} from '../apps/mobile/model'
 import {fixedArtifactReference,referencePrompt} from '../packages/demo/conversation/context'
+const capturedLoginCode=markdownDocument(recordedLongConversations.login.turns[1].answer).filter(node=>node.tag==='pre')
+assert.equal(capturedLoginCode[0]?.language,'text')
+assert.match(capturedLoginCode[0]?.text??'',/授权服务器/)
+assert.ok(capturedLoginCode.some(node=>node.language==='JSX'&&node.text?.includes('useEffect')),'captured code retains its visible language and source')
 let now=10000
 const enter={key:'Enter',shiftKey:false,ctrlKey:false,metaKey:false,altKey:false,isComposing:false,keyCode:13}
 assert.equal(composerShortcut(enter,'你好',false),'submit')
@@ -85,6 +91,10 @@ assert.equal(noEvents.durationSeconds,undefined,'missing events must not fabrica
 assert.equal(noEvents.completedAt,undefined)
 const zeroStarted=taskActivity({...done,started:0,status:'succeeded',events:[{status:'queued',at:0},{status:'running',at:2000},{status:'succeeded',at:8000}]})
 assert.equal(zeroStarted.durationSeconds,8,'timestamp zero is a valid start time')
+for(const [seconds,title] of [[0,'工作了 0s'],[8,'工作了 8s'],[60,'工作了 1m'],[80,'工作了 1m 20s'],[3660,'工作了 1h 1m'],[90000,'工作了 1d 1h']] as const){
+ const view=taskActivity({...done,contentStream:undefined,started:0,executionStartedAt:0,events:[{status:'queued',at:0},{status:'succeeded',at:seconds*1000}]})
+ assert.equal(view.title,title,'completed work uses the compact recorded duration')
+}
 assert.equal(doneActivity.events.at(-1)?.status,'succeeded')
 assert.equal(conversationWork(restored.getSnapshot(),id)?.goal?.status,'complete')
 assert.ok(conversationWork(restored.getSnapshot(),id)?.todos.every(todo=>todo.status==='done'))
@@ -196,6 +206,7 @@ let updates=0
 const unsubscribe=panels.subscribe(()=>updates++)
 const removeReview=panels.register(reviewConversationPanel)
 assert.equal(panels.resolve({...done,prompt:'请检查本轮成果'},restored.getSnapshot().artifacts[0])[0].actions[0].intent.prompt?.includes('请检查这份成果'),true)
+assert.equal(panels.resolve({...done,reviewRequired:false,prompt:'把试点前置检查、失败退出和负责人写成一份决定'},restored.getSnapshot().artifacts[0]).length,0,'mentioning checklist contents does not request an artifact review')
 assert.throws(()=>panels.register(reviewConversationPanel),/already registered/)
 const projected=presentConversation(restored.getSnapshot(),done.id,panels)
 assert.deepEqual(projected.turns.at(-1)?.contents.filter(item=>!['activity','text','collaboration'].includes(item.kind)).map(item=>item.kind),['artifact'],'completed turns keep the artifact prominent; the plan remains in conversation work')
@@ -426,7 +437,9 @@ modeModel.dispose();queueModel.dispose()
 model.dispose();restored.dispose();upgrade.dispose()
 
 assert.equal(composerActivity(routedData),undefined)
-assert.equal(composerActivity(routedData,{...done,chatOnly:true,output:undefined,artifactId:undefined,development:undefined,dependsOn:undefined,delegations:undefined}),undefined,'ordinary chat has no fabricated execution band')
+const chatCompletion=composerActivity(routedData,{...done,chatOnly:true,output:undefined,artifactId:undefined,development:undefined,dependsOn:undefined,delegations:undefined,workTrace:undefined})
+assert.equal(chatCompletion?.label,'任务已完成','a delivered chat exposes its completion status')
+assert.equal(chatCompletion?.openable,false,'a completion without work records does not invent an execution panel')
 assert.equal(composerActivity(routedData,done)?.label,'任务已完成')
 assert.equal(composerActivity(routedData,{...done,answerDeliveryKind:'progress'})?.label,'执行记录','a terminal progress snapshot must not claim final delivery')
 assert.equal(composerActivity(routedData,{...routedTask,status:'failed'})?.state,'failed')
@@ -453,5 +466,49 @@ try{
  }
  controlNow+=8100;controlModel.advance()
  assert.equal(controlModel.getSnapshot().tasks.find(task=>task.id===chatId)?.status,'succeeded')
+ assert.equal(composerActivity(controlModel.getSnapshot(),controlModel.getSnapshot().tasks.find(task=>task.id===chatId))?.openable,false,'completed ordinary chat has a noninteractive status')
 }finally{controlModel.dispose()}
+
+// A divider describes the recorded history, not the time when a panel was opened.
+const timelineTurn=doneView.timeline.find(item=>item.kind==='turn')!
+assert.ok(timelineTurn.kind==='turn')
+const firstTimeline={...timelineTurn,id:'time-a',created:1_000_000,turn:{...timelineTurn.turn,task:{...timelineTurn.turn.task,status:'succeeded' as const,started:1_000_000,events:[{status:'succeeded' as const,at:1_010_000}],attemptHistory:undefined}}}
+const secondTimeline={...firstTimeline,id:'time-b',created:4_610_000}
+assert.equal(timelineTimeDividers([firstTimeline],4_599_999)['time-a'],undefined,'a new conversation has no date label')
+assert.equal(timelineTimeDividers([firstTimeline],4_600_000)['time-a'],1_000_000,'one hour makes the first turn historical')
+assert.equal(timelineTimeDividers([firstTimeline,secondTimeline],4_610_000)['time-b'],4_610_000,'a one-hour pause after the last activity gets a divider')
+assert.equal(timelineTimeDividers([firstTimeline,{...secondTimeline,created:4_609_999}],4_610_000)['time-b'],undefined)
+assert.equal(timelineTimeDividers([{...firstTimeline,turn:{...firstTimeline.turn,task:{...firstTimeline.turn.task,status:'running'}}},secondTimeline],4_610_000)['time-b'],undefined,'an unfinished run does not split a continued conversation')
+const unknownTimeline={...firstTimeline,id:'unknown-time',created:0,turn:{...firstTimeline.turn,task:{...firstTimeline.turn.task,started:0,events:[{status:'succeeded' as const,at:0}]}}}
+assert.equal(timelineTimeDividers([unknownTimeline],4_610_000)['unknown-time'],undefined,'zero is the demo placeholder for an unknown date')
+assert.equal(timelineTimeDividers([unknownTimeline,secondTimeline],4_610_000)['time-b'],undefined,'a missing prior time cannot create an inferred gap')
+const localNow=new Date(2026,9,29,10,5).getTime()
+assert.equal(timelineTimeLabel(localNow,localNow),'今天 10:05')
+assert.equal(timelineClock(localNow),'10:05')
+assert.match(timelineFullTime(localNow),/2026.*10.*29.*10:05:00/,'the timestamp tooltip includes the recorded date and seconds')
+assert.equal(timelineTimeLabel(new Date(2026,9,28,23,59).getTime(),localNow),'昨天 23:59')
+
+let featureNow=1000
+const featureValues=new Map<string,string>(),featureStorage={getItem:(key:string)=>featureValues.get(key)??null,setItem:(key:string,value:string)=>{featureValues.set(key,value)}}
+const featureModel=new DemoModel(featureStorage,()=>featureNow,false,false)
+try{
+ const web=await featureModel.converse(undefined,'做一个个人主页','developer','workstation',[],undefined,[],'auto',undefined,'website')
+ const webTask=featureModel.getSnapshot().tasks.find(task=>task.id===web)!
+ assert.equal(webTask.messageFeature,'website','explicit composer selection belongs to the recorded turn')
+ assert.equal(webTask.output,'website')
+ assert.equal(presentChatTurn(featureModel.getSnapshot(),webTask).messageFeature,'website')
+ assert.equal(new DemoModel(featureStorage,()=>featureNow,false,false).getSnapshot().tasks.find(task=>task.id===web)?.messageFeature,'website','the selection survives refresh')
+ await assert.rejects(featureModel.converse(undefined,'做一个个人主页','developer','workstation',[],undefined,[],'chat',undefined,'website'))
+ const plain=await featureModel.converse(undefined,'做一个个人主页','developer','workstation')
+ assert.notEqual(plain,web,'deduplication does not mix explicit website and ordinary requests')
+ const mobilePlain=await featureModel.converse(undefined,'普通问题','developer','workstation',[],undefined,[],'auto',undefined,null)
+ assert.equal(featureModel.getSnapshot().tasks.find(task=>task.id===mobilePlain)?.messageFeature,undefined,'the mobile compiler represents an omitted feature as null')
+ featureNow+=9000;featureModel.advance()
+ const original=await featureModel.converse(undefined,'现在几点？','developer','workstation')
+ featureNow+=9000;featureModel.advance()
+ const continued=await featureModel.followup(original,'再解释一下')
+ featureNow+=9000;featureModel.advance()
+ await featureModel.retry(original)
+ assert.deepEqual(presentConversation(featureModel.getSnapshot(),continued).timeline.filter(item=>item.kind==='turn').map(item=>item.id),[original,continued],'retry leaves the original message before subsequent turns')
+}finally{featureModel.dispose()}
 console.log('PASS mock conversation streaming, optional goals/plans, question-only replies, plan revision, pause/stop, attachment boundaries, legacy recovery and chat takeover')

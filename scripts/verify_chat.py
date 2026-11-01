@@ -3,7 +3,7 @@ from verify_helpers import composer_tool, message_tool, STORE, reset_both, reset
 import json
 from pathlib import Path
 
-def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,composer_only=False):
     click = role_clicker(command)
     store=STORE
     def open_plan(client):
@@ -105,15 +105,16 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
         if client=='mobile': mobile()
         composer_input()
         check(client+' composer: IME, limit counter, Markdown bold formatting, partial attachment error panel, material menu and selection formatting toolbar, start suggestions and contained attachment rail')
+        if composer_only: continue
         command('upload','input[type=file]',fixture)
         command('fill','[data-primary-editor=true]','生成需求文档，需要审核')
         click('发送 ↑')
         wait(f"{store}.tasks[0].status==='running'")
         first=evaluate(f"{store}.tasks[0].id")
         if client=='desktop':
-            assert evaluate("Math.abs(document.querySelector('header').getBoundingClientRect().height-40)<=1")
-            geometry="(()=>{const turn=document.querySelector('[data-turn-id=\"" + first + "\"]'),page=document.querySelector('[class*=conversationPage]'),bubble=turn?.querySelector('[class*=userBubble]'),editor=document.querySelector('[data-testid=task-composer-editor]');const style=getComputedStyle(page),canvasWidth=page.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);return Math.abs(canvasWidth-768)<=1&&Math.abs(editor.getBoundingClientRect().width-768)<=1&&!!bubble&&getComputedStyle(bubble).borderTopLeftRadius==='12px'&&getComputedStyle(bubble).borderBottomRightRadius==='4px'&&document.querySelector('header').contains(document.querySelector('[class*=taskHeader]'))&&Math.abs(document.querySelector('[class*=taskHeader]').getBoundingClientRect().height-32)<=1})()"
-            assert evaluate(geometry)
+            assert evaluate("(()=>{const header=document.querySelector('[data-conversation-shell] header[data-task=true]');return !!header&&Math.abs(header.getBoundingClientRect().height-48)<=1})()"),'the task title bar follows the 48px Manus titlebar token'
+            geometry=evaluate("(()=>{const turn=document.querySelector('[data-turn-id=\"" + first + "\"]'),page=document.querySelector('[class*=conversationPage]'),bubble=turn?.querySelector('[class*=userBubble]'),editor=document.querySelector('[data-testid=task-composer-editor]'),header=document.querySelector('[data-conversation-shell] header[data-task=true]'),actions=header?.querySelector('[class*=taskHeader]');const style=getComputedStyle(page);return {canvasWidth:page.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),editorWidth:editor.getBoundingClientRect().width,bubbleTopLeft:bubble&&getComputedStyle(bubble).borderTopLeftRadius,bubbleBottomRight:bubble&&getComputedStyle(bubble).borderBottomRightRadius,actionsHeight:actions?.getBoundingClientRect().height}})()")
+            assert abs(geometry['canvasWidth']-768)<=1 and abs(geometry['editorWidth']-768)<=1 and geometry['bubbleTopLeft']=='12px' and geometry['bubbleBottomRight']=='4px' and geometry.get('actionsHeight') is not None and abs(geometry['actionsHeight']-32)<=1, geometry
         assert evaluate("document.querySelectorAll('[data-primary-editor=true]').length===1")
         command('fill','[data-primary-editor=true]','补充：先保留审核')
         command('press','Control+Enter' if client=='desktop' else 'Enter')
@@ -200,6 +201,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
             assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='会话草稿'")
         no_overflow();screenshot('chat-ui/'+client+'-conversation-light.png')
         check(client+' chat: queued/edit, work summary, completion/followups, single composer, stop/retry/reload, click-only preview, document rendering, discussion ancestry, draft and context')
+    if composer_only: return
     command('set','viewport','1440','900');desktop()
     for prompt in ['测试','111','现在几点？']:
         command('fill','[data-primary-editor=true]',prompt);command('press','Enter');wait(f"{store}.tasks[0].status==='succeeded'")
@@ -212,6 +214,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     wait("!!document.querySelector('[aria-label=更多消息操作]')")
     command('click','[data-turn-id][data-latest=true] [aria-label=更多消息操作]')
     wait("!!document.querySelector('[role=menu]')")
+    assert evaluate("!document.querySelector('[role=menu]').textContent.includes('开始 Agent 执行') && !!document.querySelector('[data-turn-id][data-latest=true] [data-start-agent]')"),'Agent continuation is a direct response action'
     wait("[...document.querySelectorAll('[role=menu] [role=menuitem]')].every(row=>Math.abs(row.getBoundingClientRect().height-row.offsetHeight)<0.01)")
     assert evaluate("[...document.querySelectorAll('[role=menu] [role=menuitem]')].every(row=>row.querySelector('svg')&&getComputedStyle(row).display==='flex'&&getComputedStyle(row).textAlign==='left'&&row.offsetHeight>=34)"),'message menu has aligned icon rows'
     command('press','End')
@@ -219,30 +222,36 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     screenshot('chat-ui/desktop-message-menu.png')
     command('press','Escape')
     wait("!document.querySelector('[role=menu]') && document.activeElement?.getAttribute('aria-label')==='更多消息操作'")
-    message_tool(command,evaluate,wait,'有帮助');wait(store+".tasks.find(task=>task.id==='"+chat_id+"').reaction==='up'")
-    message_tool(command,evaluate,wait,'有帮助');wait(store+".tasks.find(task=>task.id==='"+chat_id+"').reaction===undefined")
+    command('click','[data-turn-id][data-latest=true] [aria-label=有帮助]');wait(store+".tasks.find(task=>task.id==='"+chat_id+"').reaction==='up'")
+    wait("!!document.querySelector('[data-testid=response-feedback]')");command('find','role','button','click','--name','跳过','--exact')
     chat_tasks=evaluate(f"{store}.tasks.length")
-    message_tool(command,evaluate,wait,'开始 Agent 执行')
+    command('fill','[data-primary-editor=true]','保留原有草稿')
+    command('focus','[data-turn-id][data-latest=true] [data-start-agent]');command('press','Enter')
     wait("document.querySelector('[data-testid=task-composer],[data-testid=task-composer-editor]')?.dataset.mode==='agent' && document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('请基于以上对话开始执行')")
     assert evaluate(f"{store}.tasks.length==="+str(chat_tasks))
+    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource.startsWith('保留原有草稿')"),'the direct Agent action preserves the unsent draft'
     assert evaluate("document.querySelector('[data-testid=composer-mode-tag]')?.textContent.includes('Agent 模式')")
     screenshot('chat-ui/desktop-start-agent.png')
-    check('Desktop chat feedback toggles and pre-fills an editable Agent-mode continuation')
+    check('Desktop chat feedback opens and pre-fills an editable Agent-mode continuation')
     command('set','viewport','390','844');reset_both(desktop, mobile, click, wait);mobile()
     command('fill','[data-primary-editor=true]','现在几点？');command('press','Enter');wait(f"{store}.tasks[0].status==='succeeded'")
     wait("!!document.querySelector('[aria-label=更多消息操作]')")
     mobile_chat=evaluate(f"{store}.tasks[0].id")
     command('click','[data-turn-id][data-latest=true] [aria-label=更多消息操作]')
     wait("!!document.querySelector('.ms-sheet[role=dialog]')")
+    assert evaluate("!document.querySelector('.ms-sheet[role=dialog]').textContent.includes('开始 Agent 执行') && !!document.querySelector('[data-turn-id][data-latest=true] [data-start-agent]')"),'mobile exposes the Agent action directly'
     assert evaluate("[...document.querySelectorAll('.ms-option')].every(row=>row.querySelector('.team-svg-icon')&&row.getBoundingClientRect().height>=44)"),'mobile message menu preserves icons and touch targets'
     screenshot('chat-ui/mobile-message-menu.png')
     command('press','Escape')
     wait("!document.querySelector('.ms-sheet[role=dialog]')")
-    message_tool(command,evaluate,wait,'有帮助');wait(store+".tasks.find(task=>task.id==='"+mobile_chat+"').reaction==='up'")
+    command('click','[data-turn-id][data-latest=true] [aria-label=有帮助]');wait(store+".tasks.find(task=>task.id==='"+mobile_chat+"').reaction==='up'")
+    wait("!!document.querySelector('[data-testid=response-feedback]')");command('find','role','button','click','--name','跳过','--exact')
     mobile_tasks=evaluate(f"{store}.tasks.length")
-    message_tool(command,evaluate,wait,'开始 Agent 执行')
+    command('fill','[data-primary-editor=true]','保留原有草稿')
+    command('scrollintoview','[data-turn-id][data-latest=true] [data-start-agent]');command('click','[data-turn-id][data-latest=true] [data-start-agent]')
     wait("document.querySelector('[data-testid=task-composer],[data-testid=task-composer-editor]')?.dataset.mode==='agent' && document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('请基于以上对话开始执行')")
     assert evaluate(f"{store}.tasks.length==="+str(mobile_tasks))
+    assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource.startsWith('保留原有草稿')"),'the mobile direct action preserves the unsent draft'
     screenshot('chat-ui/mobile-start-agent.png')
     check('Mobile chat feedback and editable Agent-mode continuation keep the source task unchanged')
     command('set','viewport','1440','900');reset_both(desktop, mobile, click, wait);desktop()

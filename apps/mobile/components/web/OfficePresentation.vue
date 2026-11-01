@@ -1,0 +1,11 @@
+<template><Teleport to="body"><section ref="root" class="th-office-present" role="dialog" aria-modal="true" :aria-label="t('officePresent')" data-testid="office-presentation" @keydown="key"><header><strong>{{mode==='presenter'?t('officePresenterView'):t('officePresent')}}</strong><span>{{t('officePresentLocal')}}</span><component :is="'button'" type="button" :aria-label="t('officePresentClose')" @click="emit('close')"><Icon name="close" :size="18"/></component></header><div class="th-office-present-body"><article data-present-slide><h2>{{slides[current]?.name}}</h2><p>{{slides[current]?.text||t('officeEmpty')}}</p></article><aside v-if="mode==='presenter'"><strong>{{t('officePresentNextSlide')}}</strong><p>{{slides[current+1]?.text||t('officePresentNoNext')}}</p></aside></div><nav><component :is="'button'" type="button" data-present-previous :disabled="current===0" @click="emit('select',current-1)">{{t('officePresentPrevious')}}</component><span data-present-position>{{current+1}} / {{slides.length}}</span><component :is="'button'" type="button" data-present-next :disabled="current===slides.length-1" @click="emit('select',current+1)">{{t('officePresentNext')}}</component></nav></section></Teleport></template>
+<script setup lang="ts">
+import {onMounted,onUnmounted,ref} from 'vue'
+import type {OfficePresentationCommand,OfficeSlide} from '../../../../packages/demo/browser/office-state'
+import {trapDialog} from '../../../../packages/demo/web-ui'
+import {text as t} from '../../../../packages/demo/i18n'
+import Icon from '../Icon.uvue'
+const props=defineProps<{slides:OfficeSlide[];current:number;mode:OfficePresentationCommand['mode']}>(),emit=defineEmits<{select:[index:number];close:[]}>(),root=ref<HTMLElement>();let release:(()=>void)|undefined
+onMounted(()=>{if(root.value)release=trapDialog(root.value,()=>emit('close'))});onUnmounted(()=>release?.())
+function key(event:KeyboardEvent){const next=event.key==='ArrowRight'?Math.min(props.current+1,props.slides.length-1):event.key==='ArrowLeft'?Math.max(props.current-1,0):event.key==='Home'?0:event.key==='End'?props.slides.length-1:undefined;if(next===undefined)return;event.preventDefault();event.stopPropagation();emit('select',next)}
+</script>

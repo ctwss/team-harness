@@ -1,0 +1,8 @@
+<template><button class="th-question-preview th-question-preview-button" data-testid="question-preview" role="button" tabindex="0" @keydown="activate" @click="emit('open',$event.currentTarget)"><view class="th-question-preview-heading"><Icon name="artifacts" :size="18"/><text>{{preview.title}}</text></view><text class="th-question-preview-excerpt">{{preview.excerpt}}</text></button></template>
+<script setup>
+import type {TaskQuestion} from '../../../../packages/demo/conversation/question'
+import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
+import Icon from '../Icon.uvue'
+defineProps<{preview:NonNullable<TaskQuestion['preview']>}>()
+const emit=defineEmits<{open:[trigger:EventTarget|null]}>()
+</script>

@@ -1,0 +1,9 @@
+.th-file-type-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:28px;border-radius:4px;background:#e8eaed;color:#5f6670}
+.th-file-type-icon[data-file-icon-kind=spreadsheet]{background:#e5f4e9;color:#27884b}
+.th-file-type-icon[data-file-icon-kind=slides]{background:#fff0e2;color:#cf7629}
+.th-file-type-icon[data-file-icon-kind=document],.th-file-type-icon[data-file-icon-kind=text]{background:#e9f0ff;color:#3974cb}
+.th-file-type-icon[data-file-icon-kind=pdf]{background:#fcebea;color:#c8514a}
+.th-file-type-icon[data-file-icon-kind=code]{background:#edf0f7;color:#627293}
+.th-file-type-icon[data-file-icon-kind=image],.th-file-type-icon[data-file-icon-kind=video]{background:#f2ecfb;color:#8660ad}
+.th-file-type-icon[data-file-icon-kind=audio]{background:#fceeee;color:#c96762}
+.th-file-type-icon[data-file-icon-kind=email],.th-file-type-icon[data-file-icon-kind=link]{background:#e8f3f5;color:#458a98}

@@ -1,19 +1,21 @@
 <template>
- <view class="task-activity" :data-testid="detailed?'execution-activity':'turn-activity'" :data-detailed="detailed||undefined" :data-state="activity.state">
-  <button v-if="!detailed" role="button" tabindex="0" class="progress-toggle" data-chat-disclosure data-testid="progress-toggle" :aria-expanded="open?'true':'false'" :aria-label="activity.title+(activity.statistics?' · '+activity.statistics:'')" :aria-controls="panelId" @click="setChoice(!open)" @keydown="activate">
-   <Icon v-if="activity.state!=='completed'" :name="activity.state==='running'?'sparkles':'info'" :tone="activity.state==='failed'?'error':activity.state==='waiting'||activity.state==='stopped'?'warning':'tertiary'" :size="16"/>
+ <view class="task-activity" :data-testid="detailed?'execution-activity':'turn-activity'" :data-detailed="detailed||undefined" :data-state="activity.state" :data-compact="compact||undefined">
+  <text v-if="!detailed&&live" class="live-summary" data-testid="progress-live">{{ongoingWorkDuration(activity.events,Date.now())}}</text>
+  <button v-else-if="!detailed" role="button" tabindex="0" class="progress-toggle" data-chat-disclosure data-testid="progress-toggle" :aria-expanded="open?'true':'false'" :aria-label="activity.title+(activity.statistics?' · '+activity.statistics:'')" :aria-controls="panelId" @click="setChoice(!open)" @keydown="activate">
+   <Icon v-if="!compact" :name="activity.state==='running'?'sparkles':'info'" :tone="activity.state==='failed'?'error':activity.state==='waiting'||activity.state==='stopped'?'warning':'tertiary'" :size="16"/>
    <text class="summary-title">{{activity.title}}</text><Icon :name="open?'down':'chevron'" :size="14"/>
   </button>
   <view :id="panelId" class="th-disclosure" :data-open="detailed||open" :aria-hidden="!detailed&&!open" :inert="!detailed&&!open"><view class="progress-body">
-   <WorkTrace @tool="(id,trigger)=>emit('tool',id,trigger)" :cache-key="cacheKey" :groups="groups??[]" @inspect="setChoice(true)"/>
-   <details v-if="detailed&&collaboration?.length" open class="collaboration" data-testid="collaboration-activity" @toggle="event=>{if(event.target.open)setChoice(true)}">
+   <WorkTrace :on-work-card="onWorkCard" @tool="(id,trigger)=>emit('tool',id,trigger)" :cache-key="cacheKey" :groups="groups??[]" :resources="resources" :can-open-project="canOpenProject" @project="emit('project')" @resource="emit('resource',$event)" @notice="emit('notice',$event)" @inspect="setChoice(true)"/>
+   <view v-if="live" class="th-process-thinking" data-testid="process-thinking" role="status"><view aria-hidden="true"/><text>{{t('processThinking')}}</text></view>
+   <details v-if="(detailed||inlineRelations)&&collaboration?.length" open class="collaboration" :data-testid="detailed?'collaboration-activity':'inline-collaboration-activity'" @toggle="event=>{if(detailed&&event.target.open)setChoice(true)}">
     <summary class="collaboration-header" data-chat-disclosure data-testid="collaboration-toggle"><Icon name="team" :size="15"/><text>{{t('assistantCollaborators')}} · {{collaboration.length}}</text><text>{{collaborationStatus?t(collaborationStatus):''}}</text><Icon name="down" :size="14"/></summary>
     <view v-for="member in collaboration" :key="member.botId" class="collaborator"><view class="avatar" :style="{color:member.bot?.color}"><text>{{(member.bot?.name??member.botId).slice(0,1)}}</text></view><view class="member-copy"><view class="member-heading"><text>{{member.bot?.name??member.botId}}</text><text>{{member.bot?.role}}</text></view><text class="assignment">{{member.assignment}}</text></view></view>
    </details>
-   <view v-if="detailed&&contributions?.length" class="dependencies" data-testid="collaboration-results"><text>{{t('collaborationResult')}}</text><button v-for="item in contributions" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.owner}} · {{item.title}}</text><text>{{t(item.status)}}</text><Icon name="forward" :size="14"/></button></view>
-   <view v-if="detailed&&dependencies?.length" class="dependencies" data-testid="task-dependencies"><text>{{t('projectDependencies')}}</text><button v-for="item in dependencies" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.title}}</text><text>{{item.owner}} · {{t(item.status)}}</text><Icon name="forward" :size="14"/></button></view>
+   <view v-if="(detailed||inlineRelations)&&contributions?.length" class="dependencies" :data-testid="detailed?'collaboration-results':'inline-collaboration-results'"><text>{{t('collaborationResult')}}</text><button v-for="item in contributions" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.owner}} · {{item.title}}</text><text>{{t(item.status)}}</text><Icon name="forward" :size="14"/></button></view>
+   <view v-if="(detailed||inlineRelations)&&dependencies?.length" class="dependencies" :data-testid="detailed?'task-dependencies':'inline-task-dependencies'"><text>{{t('projectDependencies')}}</text><button v-for="item in dependencies" :key="item.id" role="button" tabindex="0" @keydown="activate" @click="emit('navigate',item.id)"><text>{{item.title}}</text><text>{{item.owner}} · {{t(item.status)}}</text><Icon name="forward" :size="14"/></button></view>
    <details v-if="detailed" class="technical-details" @toggle="event=>{if(event.target.open)setChoice(true)}"><summary data-chat-disclosure data-testid="execution-records">{{t('assistantProcessDetails')}}</summary><view class="process-events" data-testid="execution-events"><view v-for="event in activity.events" :key="event.status+':'+event.at" class="process-event" data-testid="execution-event" :data-status="event.status"><text>{{t(activityEventLabel(event.status))}}</text><text>{{time(event.at)}}</text></view></view><view v-if="machine" class="execution-location"><text>{{machine.name}} · {{provider}}</text><text>{{machine.host}}{{machine.path?' · '+machine.path:''}}</text></view></details>
-   <button v-if="!detailed" role="button" tabindex="0" class="full-details" data-testid="execution-details" @keydown="activate" @click="emit('details',$event.currentTarget)">{{t('processDetails')}}<Icon name="external" :size="13"/></button>
+   <button v-if="!detailed&&!live" role="button" tabindex="0" class="full-details" data-testid="execution-details" @keydown="activate" @click="emit('details',$event.currentTarget)">{{t('processDetails')}}<Icon name="external" :size="13"/></button>
   </view></view>
  </view>
 </template>
@@ -24,14 +26,18 @@ import Icon from '../Icon.uvue'
 import WorkTrace from './WorkTrace.uvue'
 import type {Machine} from '../../../../packages/demo/model'
 import type {WorkTraceGroupView} from '../../../../packages/demo/conversation/work-trace'
-import {activityEventLabel,type presentChatTurn,type TaskActivityView} from '../../../../packages/demo/conversation/presentation'
+import type {MarkdownResource,MarkdownResources} from '../../../../packages/demo/conversation/markdown-resources'
+import {activityEventLabel,ongoingWorkDuration,type presentChatTurn,type TaskActivityView} from '../../../../packages/demo/conversation/presentation'
 import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
-const props=defineProps<{cacheKey?:string;detailed?:boolean;groups?:WorkTraceGroupView[];contributions?:ReturnType<typeof presentChatTurn>['contributions'];dependencies?:ReturnType<typeof presentChatTurn>['dependencies'];collaboration?:ReturnType<typeof presentChatTurn>['collaboration'];collaborationStatus?:ReturnType<typeof presentChatTurn>['collaborationStatus'];activity:TaskActivityView;machine?:Machine;provider?:string;dark:boolean}>()
-const emit=defineEmits<{tool:[itemId:string,trigger:EventTarget|null];navigate:[id:string];details:[trigger:EventTarget|null]}>()
+import type {WorkCardHandler} from '../../../../packages/demo/conversation/work-card-action'
+const props=defineProps<{onWorkCard?:WorkCardHandler;cacheKey?:string;detailed?:boolean;live?:boolean;groups?:WorkTraceGroupView[];contributions?:ReturnType<typeof presentChatTurn>['contributions'];dependencies?:ReturnType<typeof presentChatTurn>['dependencies'];collaboration?:ReturnType<typeof presentChatTurn>['collaboration'];collaborationStatus?:ReturnType<typeof presentChatTurn>['collaborationStatus'];activity:TaskActivityView;machine?:Machine;provider?:string;dark:boolean;resources?:MarkdownResources;canOpenProject?:boolean}>()
+const emit=defineEmits<{tool:[itemId:string,trigger:EventTarget|null];navigate:[id:string];details:[trigger:EventTarget|null];resource:[value:MarkdownResource];notice:[value:string];project:[]}>()
 const choice=ref(readDisclosure(props.cacheKey).process)
 function setChoice(value:boolean){writeDisclosure(props.cacheKey,{process:value});choice.value=value}
-const open=computed(()=>choice.value??props.activity.defaultExpanded)
+const open=computed(()=>props.live||(choice.value??props.activity.defaultExpanded))
+const compact=computed(()=>props.activity.compact)
+const inlineRelations=computed(()=>!props.detailed&&!props.live&&!(props.groups?.length)&&(!!props.collaboration?.length||!!props.contributions?.length||!!props.dependencies?.length))
 const panelId='progress-'+getCurrentInstance()?.uid
 const timeFormat=new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
 function time(value:number){return timeFormat.format(value)}
@@ -46,3 +52,12 @@ function time(value:number){return timeFormat.format(value)}
 <style scoped>.collaboration{padding:4px 12px}.collaboration-header{min-height:44px;margin:0;list-style:none;cursor:pointer}.collaboration-header::-webkit-details-marker{display:none}.collaboration-header>text:first-of-type{flex:1}.collaboration:not([open]) .collaboration-header>svg:last-child{transform:rotate(-90deg)}</style>
 
 <style scoped>.summary-title{min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:20px}</style>
+<style scoped>.live-summary{display:block;color:var(--muted);font-size:14px;line-height:20px}</style>
+
+<style scoped>
+/* Keep a 44px touch target while giving the completed fold its compact layout. */
+.task-activity[data-compact]{margin:10px 0 0;overflow:visible}
+.task-activity[data-compact] .progress-toggle{position:relative;z-index:1;overflow:visible;min-height:24px;padding:0 0 4px;gap:4px;font-size:14px}
+.task-activity[data-compact] .progress-toggle>text{font-size:14px}
+.task-activity[data-compact] .progress-toggle::before{content:'';position:absolute;inset:-10px 0}
+</style>

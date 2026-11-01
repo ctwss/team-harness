@@ -1,9 +1,9 @@
 <template>
- <button v-if="activity" role="button" tabindex="0" class="activity-band" data-testid="composer-activity" :data-state="activity.state" :data-task-id="activity.taskId" :aria-label="activity.label+' · '+t(activity.machineId?'machineWorkspace':'processDetails')" @keydown="activate" @click="emit('open',$event.currentTarget)">
+ <button v-if="activity" role="button" tabindex="0" class="activity-band" data-testid="composer-activity" :data-state="activity.state" :data-task-id="activity.taskId" :data-status-only="!activity.openable||undefined" :disabled="!activity.openable" :aria-label="activity.openable?activity.label+' · '+t(activity.machineId?'machineWorkspace':'processDetails'):activity.label" @keydown="activate" @click="emit('open',$event.currentTarget)">
   <view class="activity-thumbnail" aria-hidden="true"><Icon :name="activity.icon" tone="tertiary" :size="20"/></view>
   <view class="activity-indicator" aria-hidden="true"><Icon v-if="activity.state==='completed'" name="check" tone="success" :size="15"/><Icon v-else-if="activity.state==='failed'||activity.state==='stopped'" name="info" :tone="activity.state==='failed'?'error':'warning'" :size="15"/></view>
   <text class="activity-label" role="status">{{activity.label}}</text>
-  <text class="activity-detail">{{activity.machineId?t('machineWorkspace'):activity.detail??activity.title}}</text><Icon name="chevron" :size="14"/>
+  <text v-if="activity.openable&&activity.state!=='completed'" class="activity-detail">{{activity.machineId?t('machineWorkspace'):activity.detail??activity.title}}</text><Icon v-if="activity.openable&&activity.state!=='completed'" name="chevron" :size="14"/>
  </button>
 </template>
 <script setup>
@@ -17,6 +17,7 @@ const emit=defineEmits<{open:[trigger:EventTarget|null]}>()
 <style scoped>
 .activity-band{position:relative;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;gap:7px;width:100%;min-width:0;min-height:62px;margin:0 0 -18px;padding:5px 14px 23px;border:1px solid var(--line);border-radius:22px 22px 0 0;background:var(--main);color:var(--secondary);text-align:left;font-size:13px;line-height:20px}.activity-thumbnail{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:32px;margin-top:-6px;margin-right:3px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--muted);box-shadow:0 2px 5px #00000005}.activity-indicator{display:flex;align-items:center;justify-content:center;flex:none;width:15px;height:15px}.activity-label{flex:none;white-space:nowrap;font-size:13px;line-height:20px}.activity-detail{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;color:var(--muted)}.activity-band>svg{flex:none;color:var(--muted)}.activity-band:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
 .activity-band[data-state=running] .activity-indicator,.activity-band[data-state=waiting] .activity-indicator{width:12px;height:12px;margin:0 2px;border:2px solid var(--line);border-top-color:var(--accent,#4b86e8);border-radius:50%;animation:activity-spin 1s linear infinite}.activity-band[data-state=waiting]{color:var(--warning)}.activity-band[data-state=waiting] .activity-indicator{border:2px dotted currentColor;animation:none}.activity-band[data-state=completed]{color:var(--success)}.activity-band[data-state=failed]{color:var(--error)}.activity-band[data-state=stopped]{color:var(--warning)}
+.activity-band[data-status-only=true]{opacity:1}.activity-band[data-status-only=true] .activity-thumbnail{width:28px;height:20px;margin-top:-2px}
 @keyframes activity-spin{to{transform:rotate(360deg)}}
 @media(max-width:600px){.activity-detail{display:none}.activity-band>svg{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.activity-band[data-state=running] .activity-indicator{animation:none}}

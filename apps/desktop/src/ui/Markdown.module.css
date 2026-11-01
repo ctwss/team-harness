@@ -10,8 +10,8 @@
   --dsw-font-markdown-table: 13px/22px var(--th-font);
   --dsw-font-markdown-table-head: 600 13px/22px var(--th-font);
   --ds-font-family-code: ui-monospace,SFMono-Regular,Consolas,monospace;
-  --dsw-alias-markdown-code-block: var(--surface2);
-  --dsw-alias-markdown-code-block-banner: var(--surface3);
+  --dsw-alias-markdown-code-block: var(--th-markdown-code-block, var(--surface2));
+  --dsw-alias-markdown-code-block-banner: var(--th-markdown-code-banner, var(--surface3));
   --dsw-alias-markdown-inline-code: var(--surface2);
   --dsw-alias-link: var(--text);
   --shiki-foreground: var(--text);

@@ -11,8 +11,19 @@ COMMANDS = [
     ("docs", ["python3", "scripts/check_docs.py"], ROOT),
     ("model", ["node", "scripts/test_model.mjs"], ROOT),
     ("ui-contracts", ["node", "scripts/test_ui_contracts.mjs"], ROOT),
-    ("verification-syntax", ["python3", "-m", "py_compile", "scripts/build_demo.py", "scripts/check_fast.py", "scripts/test_verify_plan.py", "scripts/verification_manifest.py", "scripts/verify_changed.py", "scripts/verify_demo.py", "scripts/verify_full_sharded.py", "scripts/verify_targeted.py", "scripts/verify_visual.py", "scripts/verify_ui_states.py", "scripts/verify_visual_baselines.py"], ROOT),
+    ("image-canvas-layout", ["node", "scripts/test_image_canvas_layout.ts"], ROOT),
+    ("image-canvas-archive", ["node", "scripts/test_image_canvas_archive.ts"], ROOT),
+    ("image-text", ["node", "scripts/test_image_text.ts"], ROOT),
+    ("image-canvas-clipboard", ["node", "scripts/test_image_canvas_clipboard.ts"], ROOT),
+    ("image-canvas-settings", ["node", "scripts/test_image_canvas_settings.ts"], ROOT),
+    ("slide-snap", ["node", "scripts/test_slide_snap.ts"], ROOT),
+    ("slide-stream", ["node", "scripts/test_slide_stream.ts"], ROOT),
+    ("verification-syntax", ["python3", "-m", "py_compile", "scripts/build_demo.py", "scripts/capture_manus_fixture.py", "scripts/check_fast.py", "scripts/inventory_manus_dynamic.py", "scripts/inventory_manus_external_all.py", "scripts/inventory_manus_second_hop.py", "scripts/test_manus_export_owners.py", "scripts/test_manus_lexical.py", "scripts/test_verify_plan.py", "scripts/verification_manifest.py", "scripts/verify_changed.py", "scripts/verify_demo.py", "scripts/verify_full_sharded.py", "scripts/verify_targeted.py", "scripts/verify_answer_errors.py", "scripts/verify_media_generation.py", "scripts/verify_code_selection.py", "scripts/verify_plan_card.py", "scripts/verify_slides.py", "scripts/verify_thought.py", "scripts/verify_visual.py", "scripts/verify_ui_states.py", "scripts/verify_visual_baselines.py"], ROOT),
+    ("manus-owner-syntax", ["node", "--check", "scripts/inventory_manus_export_owners.cjs"], ROOT),
+    ("manus-lexical-syntax", ["node", "--check", "scripts/inventory_manus_lexical.cjs"], ROOT),
+    ("manus-canvas-syntax", ["node", "--check", "scripts/inventory_manus_canvas.cjs"], ROOT),
     ("verification-plan", ["python3", "scripts/test_verify_plan.py"], ROOT),
+    ("manus-visual-contract", ["python3", "scripts/test_manus_visual.py"], ROOT),
     ("build-cache", ["python3", "scripts/test_build_cache.py"], ROOT),
     ("typecheck", ["node", "scripts/typecheck.mjs"], ROOT / "apps/desktop"),
 ]
@@ -21,7 +32,7 @@ COMMANDS = [
 def run(item):
     name, command, cwd = item
     started = time.monotonic()
-    result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+    result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return name, command, result, round(time.monotonic() - started, 2)
 
 
@@ -39,4 +50,4 @@ for name, command, result, seconds in results:
         print("FAIL " + " ".join(command), file=sys.stderr)
 if failed:
     raise SystemExit(1)
-print("PASS fast gates: docs, model, UI contracts, verification syntax/plan, build cache and strict types (" + str(round(time.monotonic() - started, 2)) + "s)", flush=True)
+print("PASS fast gates: docs, model, UI contracts, verification syntax/plan, Manus visual contract, build cache and strict types (" + str(round(time.monotonic() - started, 2)) + "s)", flush=True)

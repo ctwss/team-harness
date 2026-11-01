@@ -1,1 +1,0 @@
-.viewer{min-width:0}.tools{display:flex;justify-content:center;gap:8px;padding:8px}.canvas{overflow:auto;max-height:60dvh;border-radius:8px;background:var(--surface2)}.canvas img{display:block;height:auto;object-fit:contain;margin:auto}.viewer p{font-size:14px;line-height:1.7;color:var(--muted)}

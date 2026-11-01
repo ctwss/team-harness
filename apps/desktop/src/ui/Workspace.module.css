@@ -71,13 +71,13 @@
 .discussion strong{font-size:13px;font-weight:550}
 .discussion p{margin:9px 0 0;padding:14px 18px;line-height:1.8;border-radius:12px;background:var(--surface2);overflow-wrap:anywhere;font-size:13px}
 .previewContent{overflow:auto;flex:1;padding:16px;min-height:0}
+.recordedToolContent{padding:0}
 .previewFooter{display:flex;gap:8px;justify-content:flex-end;padding:12px;border-top:1px solid var(--line)}
 .result{background:#eef0fb;color:#29304d;padding:22px;border-radius:10px;overflow:hidden}.resultNav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:55px}.resultNav strong{font-size:12px;letter-spacing:1.5px}.resultNav span{font-size:9px;color:#64708c}.resultPill{font-size:8px;letter-spacing:1px;padding:5px 8px;border:1px solid #ccd2e8;border-radius:14px}.result h2{font-size:26px;font-weight:550;line-height:1.5;margin:20px 0 10px;letter-spacing:-.7px;overflow-wrap:anywhere}.result p{font-size:11px;color:#69728d}.result button{font-size:10px;background:#4c609f;color:#fff;border-radius:6px;padding:10px 13px;margin-top:10px}.orbit{height:174px;position:relative;display:grid;place-items:center;margin:10px 0}.orbitInner{width:105px;height:105px;background:radial-gradient(circle at 35% 30%,#f8fbff,#a9b7e5);box-shadow:12px 13px 40px #687fb72b;border-radius:30px;transform:rotate(-18deg);display:grid;place-items:center;font-size:60px;color:#7183ba}.orbit>span{position:absolute;right:7px;top:19px;font-size:38px;color:#8e9eca}.orbit>i{position:absolute;left:10px;bottom:12px;font-size:32px;color:#9ba8c9}.resultFoot{display:flex;justify-content:space-between;border-top:1px solid #d8dceb;padding-top:16px;font-size:10px;color:#77809a}.design{margin-top:24px;padding:20px 4px}.design h2{font-size:16px;margin:12px 0}.design p{font-size:12px;color:var(--muted);line-height:1.9;white-space:pre-wrap}.sharedCanvas{max-width:640px;margin:28px auto}.sharedCanvas .result{padding:40px}.shareInput{display:block;width:100%;margin:10px 0 20px;font-size:12px}
 .toast{pointer-events:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;max-width:85vw;padding:12px 18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;z-index:20;font-size:12px}
 .empty{padding:90px 24px;text-align:center;color:var(--muted)}
 .empty>span{font-size:46px}
 .empty h2{margin:18px 0 25px;font-size:17px}
-[data-compact=true] .sidebar{width:56px;padding:12px 4px}
 [data-compact=true] .brand>span,[data-compact=true] .caption,[data-compact=true] .history,[data-compact=true] .newTask>span,[data-compact=true] .navItem>span:last-child,[data-compact=true] .navActive>span:last-child,[data-compact=true] .sidebarFooter>div,[data-compact=true] .sidebarFooter>button{display:none}
 [data-compact=true] .brand{display:none}
 [data-compact=true] .navItem,[data-compact=true] .navActive,[data-compact=true] .newTask{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 8px;background:var(--surface3);border-radius:8px;text-align:left;font-weight:500;margin-bottom:8px;font-size:14px}
@@ -86,7 +86,6 @@
 .smallLink,.resultNav>span,.result button{display:inline-flex;align-items:center;gap:5px}
 .pageEnter{height:100%;min-height:0}
 .toast{animation:th-toast var(--th-duration) var(--th-ease),th-toast-out 200ms var(--th-ease) 3800ms forwards}
-.sidebar{width:240px;flex:none;background:var(--side);display:flex;flex-direction:column;padding:12px 8px 12px;transition:width var(--th-duration) var(--th-ease)}
 .meter span{transition:width var(--th-duration) var(--th-ease)}
 .taskRow:hover,.navItem:hover,.history button:hover{background:var(--hover)}
 .taskRow:active,.navItem:active,.newTask:active{background:var(--pressed)}
@@ -142,20 +141,20 @@
 
 .contextFiles{list-style:none;padding:0!important}.contextFiles li{padding:12px 0;border-bottom:1px solid var(--line)}.contextFiles li>button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;gap:4px;border:0;background:none;color:var(--text);padding:4px 0;cursor:pointer;min-height:44px;overflow-wrap:anywhere}.contextFiles li>div{display:flex;flex-wrap:wrap;gap:12px}.contextFiles li>div button{font-size:12px;background:transparent;color:var(--secondary);padding:4px 0;min-height:32px}
 
-/* Manus desktop alignment: 40px window bar, 240px nav rail, 768px home stage. */
-.appFrame{height:100%;display:flex;flex-direction:column;min-height:0;background:var(--bg)}
-.windowBar{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 0 7px;background:var(--bg);position:relative;z-index:30}
+/* The navigation toolbar shares the sidebar header on the full desktop canvas. */
+.appFrame{position:relative;height:100%;display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.windowBar{position:absolute;top:0;left:0;z-index:30;width:300px;height:48px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 0 7px;background:var(--side)}
 .windowTools{display:flex;align-items:center;gap:0}
 .windowButton{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--secondary)}
 .windowButton:first-child{width:36px;height:36px;margin-right:4px}
 .windowButton:hover:not(:disabled){background:var(--hover)}
 .windowButton:disabled{opacity:.45}
-.windowControls{display:flex;align-items:center;height:40px;flex:none;color:var(--muted);pointer-events:none}
+.windowControls{display:none;align-items:center;height:40px;flex:none;color:var(--muted);pointer-events:none}
 .windowControls>span{width:46px;height:40px;display:grid;place-items:center}
 .windowMinus{display:block;width:14px;height:1px;background:currentColor}
 .windowSquare{display:block;width:14px;height:14px;border:1.5px solid currentColor;border-radius:1px}
 .shell{display:flex;flex:1;min-height:0;background:var(--main)}
-.sidebar{width:240px;flex:none;height:100%;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:6px 6px 0;transition:width var(--th-duration) var(--th-ease)}
+.sidebar{width:300px;flex:none;height:100%;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:54px 6px 0;transition:width var(--th-duration) var(--th-ease)}
 .sidebarScroll{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 0 6px}
 .newTask,.navItem,.navActive{display:flex;width:100%;height:32px;align-items:center;gap:8px;padding:0 6px;border-radius:10px;text-align:left;margin:0 0 1px;color:var(--text);font-size:14px;line-height:21px;white-space:nowrap}
 .newTask{background:transparent;font-weight:400}
@@ -188,7 +187,7 @@
 .member{height:28px;width:28px;border-radius:50%;background:#e8dfcb;color:#62584b;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
 
 .content{min-width:0;flex:1;display:flex;flex-direction:column;background:var(--main)}
-.topbar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:8px;background:var(--main);border-bottom:1px solid transparent;position:relative;z-index:10}
+.topbar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:8px;background:var(--main);border-bottom:1px solid transparent;position:relative;z-index:50}
 .row{display:flex;align-items:center;gap:8px;min-width:0}
 .modelSwitch{display:flex;align-items:center;gap:4px;height:32px;min-width:0;padding:0 6px 0 8px;border-radius:8px;color:var(--text);font-size:16px;line-height:22px;font-weight:500}
 .modelSwitch:hover{background:var(--hover)}
@@ -237,8 +236,8 @@
 .fileCopy{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .fileCopy strong{font-size:16px;line-height:22px;font-weight:500;color:var(--text)}
 .fileCopy small{font-size:14px;line-height:20px;color:var(--muted)}
-.homeInput{position:sticky;bottom:0;z-index:20;flex:none;width:100%;max-width:none;margin:0;padding:48px 0 0;background:linear-gradient(to bottom,transparent 0,var(--main) 28%,var(--main) 100%)}
-.homeInput>[data-testid=task-composer]{height:166px}
+.homeInput{position:sticky;bottom:0;z-index:20;flex:none;width:100%;max-width:none;margin:0;padding:48px 0 16px;background:linear-gradient(to bottom,transparent 0,var(--main) 28%,var(--main) 100%)}
+.homeInput>[data-testid=task-composer]{height:auto}
 .composerHint{display:none}
 
 .taskPage{height:100%;display:flex;flex-direction:column}
@@ -302,21 +301,24 @@
  .homeInput{padding-top:20px}
 }
 [data-compact=true] .sidebar{width:68px;padding:6px}
+.appFrame:has(.shell[data-compact=true]) .windowBar{position:relative;width:100%;height:40px;background:var(--bg)}
+.appFrame:has(.shell[data-compact=true]) .windowControls{display:flex}
 [data-compact=true] .caption,[data-compact=true] .history,[data-compact=true] .newTask>span:not(.glyph),[data-compact=true] .navItem>span:last-child,[data-compact=true] .navActive>span:last-child,[data-compact=true] kbd,[data-compact=true] .workspaceRow,[data-compact=true] .accountRow>div{display:none}
 [data-compact=true] .newTask,[data-compact=true] .navItem,[data-compact=true] .navActive{justify-content:center;padding:0;margin-bottom:1px}
 [data-compact=true] .sidebarFooter{padding:6px;align-items:center}
 [data-compact=true] .accountRow{display:flex!important;justify-content:center;gap:2px;width:100%}
 [data-compact=true] .accountRow button{display:grid!important;width:28px!important;height:28px!important;min-width:28px!important;padding:0!important}
 
-/* Task route mirrors the compact Manus task canvas: 40px top bar, no second title strip. */
-.topbar[data-task=true]{height:40px;padding:6px 16px}
+/* Task conversations use the same centered reading column as the composer. */
+.topbar[data-task=true]{height:48px;padding:6px 16px}
 .taskPage{position:relative;height:100%;display:flex;flex-direction:column;min-height:0}
 .taskHeader{display:flex;align-items:center;gap:4px;height:32px;min-height:32px;padding:0;border:0;background:transparent;position:static}
 .taskHeader :global(.conversation-resources) button{height:28px!important;min-height:28px!important;padding:0 8px!important;font-size:12px!important}
 .taskHeader :global(.conversation-resources) button>span{display:none}
-.taskScroll{overflow:auto;min-height:0;flex:1}
-.conversationPage{width:100%;max-width:800px;padding:20px 16px 24px;margin:0 auto;box-sizing:border-box}
+.taskScroll{overflow:auto;min-height:0;flex:1;scrollbar-gutter:stable both-edges}
+.conversationPage{width:100%;max-width:800px;padding:16px 16px 24px;margin:0 auto;box-sizing:border-box}
 .taskInput{flex:none;width:100%;max-width:800px;padding:8px 16px 9px;align-self:center}
+.taskFooter{margin:0;padding-top:9px;text-align:center;color:var(--muted);font-size:11px;line-height:16px}
 .taskHeader button{height:28px!important;min-height:28px!important;padding:0 8px!important;font-size:12px!important}
 
 /* Collapsed rail: labels cannot contribute min-content width; every row is a centered icon target. */
@@ -356,25 +358,16 @@
 
 @keyframes th-toast-out{to{opacity:0;translate:0 8px}}
 
-/* The assistant starts with an intent. Capability shortcuts stay close to the input. */
-.assistantHome{width:100%;max-width:808px;min-height:100%;margin:0 auto;padding:clamp(48px,12vh,128px) 20px 48px;display:flex;flex-direction:column;gap:24px;animation:th-home 220ms var(--th-ease) both}
-.assistantGreeting{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin-bottom:8px}
-.assistantMark{display:grid;place-items:center;width:48px;height:48px;margin-bottom:4px;color:var(--text)}
-.assistantGreeting h1{margin:0;font-size:32px;line-height:1.4;font-weight:550;letter-spacing:-.8px}
-.assistantGreeting p{margin:0;font-size:14px;line-height:24px;color:var(--secondary)}
-.assistantInput{width:100%;position:relative;z-index:5}
-.assistantShortcuts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:-8px}
-.assistantShortcuts button{display:flex;align-items:center;gap:7px;min-height:36px;padding:7px 14px;border:1px solid var(--control-border);border-radius:999px;font-size:13px;color:var(--secondary);background:transparent}
-.assistantShortcuts button:hover{background:var(--hover);color:var(--text)}
-.assistantExamples{margin-top:18px}.assistantExamples>p{margin:0 0 12px;font-size:12px;color:var(--muted)}
-.assistantExamples>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.assistantExamples button{display:flex;position:relative;align-items:flex-start;flex-direction:column;gap:12px;text-align:left;min-height:148px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:background-color 150ms, border-color 150ms,transform 150ms}
-.assistantExamples button:hover{border-color:var(--line-strong);background:var(--hover);transform:translateY(-2px)}
-.assistantExamples button:active{transform:translateY(0)}
-.assistantExamples button>strong{font-size:14px;font-weight:550;line-height:22px}.assistantExamples button>span{font-size:12px;line-height:20px;color:var(--muted);padding-right:8px}.assistantExamples button>svg:first-child{color:var(--secondary)}.assistantExamples button>svg:last-child{position:absolute;right:16px;top:20px;color:var(--muted)}
-.assistantHome[data-feature-open=true]{justify-content:center;padding-top:48px}
-@container(max-width:560px){.assistantHome{padding:40px 16px 24px;gap:20px}.assistantGreeting h1{font-size:26px}.assistantExamples>div{grid-template-columns:1fr}.assistantExamples button{min-height:80px;padding:14px 44px 14px 48px;gap:4px}.assistantExamples button>svg:first-child{position:absolute;left:16px;top:18px}.assistantExamples{margin-top:8px}}
-@media(prefers-reduced-motion:reduce){.assistantHome{animation:none}.assistantExamples button{transition:none}.assistantExamples button:hover{transform:none}}
+/* Studio entry points share one composer; examples fill the existing draft. */
+.homeTeamLink{display:flex;align-items:center;gap:10px;width:252px;min-height:56px;padding:8px 12px;border-radius:12px;background:var(--promo);color:#fff;text-align:left}
+.homeTeamLink>span{display:flex;flex:1;min-width:0;flex-direction:column}.homeTeamLink strong{font-size:13px}.homeTeamLink small{font-size:12px;color:#fffb}
+.homeExamples{color:var(--muted);font-size:12px}.homeExamples summary{cursor:pointer;width:max-content;padding:2px 0}.homeExamples>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.homeExamples button{display:flex;gap:8px;align-items:flex-start;padding:10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+.homeExamples button>span{display:flex;flex-direction:column;gap:3px}.homeExamples button strong{font-size:13px}.homeExamples button small{font-size:12px;color:var(--muted)}
+.homeCenter:has(.homeExamples[open]){min-height:0;overflow:auto;overscroll-behavior:contain}
+.homePage[data-feature-open=true]{justify-content:center}.homePage[data-feature-open=true] .homeInput{position:relative;padding:0;background:none}
+@container(max-width:760px){.homeTeamLink{width:100%;max-width:252px}.homeExamples>div{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.homePage{animation:none}}
 
 /* Compact navigation leaves the conversation room to breathe when a preview opens. */
 .sidebarScroll>.workspaceRow{padding:8px 6px 16px}
@@ -391,11 +384,32 @@
 @container(max-width:560px){.libraryToolbar{gap:8px}.libraryToolbar .searchRow{flex-basis:100%}.listMeta{flex-direction:column;align-items:flex-end;gap:4px;max-width:100px}.taskRow{gap:10px}.taskRow small{font-size:12px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.libraryActions button{width:44px!important;height:44px!important}.libraryActions{right:8px;top:177px}}
 @media(prefers-reduced-motion:reduce){.taskRow,.libraryCard{transition:none}}
 .previewReadingPane{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}.previewReadingPane[hidden],.previewContent[hidden]{display:none!important}.modeButton{position:relative;display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap}.previewModes{container-type:inline-size}.previewModes>button{flex:none}.workspaceTabbar .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspaceTabbar[hidden],.previewModes[hidden],.artifactProvenance[hidden]{display:none!important}.expenseControlsToggle{position:relative;height:0;flex:none;z-index:2}.expenseControlsToggle[data-open]{height:36px}.expenseControlsToggle>button{position:absolute;right:12px;top:7px;width:32px;height:32px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:20px/24px var(--th-font);cursor:pointer}.expenseControlsToggle>button:hover,.expenseControlsToggle>button[aria-expanded=true]{background:var(--surface3);color:var(--text)}.expenseControlsToggle>button:focus-visible{outline:2px solid var(--text)}
 
 .workspaceTitle{font-size:14px;line-height:20px;color:var(--text);white-space:nowrap}
+.topbar[data-panel=true]{overflow:hidden}.topbar[data-panel=true] .row{min-width:0}
+.workspace[data-has-panel=true]>.preview{position:relative;z-index:51;margin-top:-48px}
+.workspace[data-has-panel=true]>.resizeHandle{margin-left:-6px}
+.workspace[data-has-panel=true] .conversationPage{padding-left:26px;padding-right:26px}
+.workspace[data-has-panel=true]>.preview>:global(.th-resource-tabs){height:48px}
+.workspaceTabbar[data-recorded=true]{height:56px}
+.demoBadge{position:relative;flex:none;padding:1px 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:11px;line-height:18px;white-space:nowrap}.demoBadge summary{cursor:pointer;list-style:none}.demoBadge summary::-webkit-details-marker{display:none}.demoBadge p{position:absolute;top:100%;left:0;z-index:40;width:min(300px,calc(100vw - 32px));margin:4px 0 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);white-space:normal;font:12px/18px var(--th-font);box-shadow:0 4px 18px #0002}
 
-.historyRow{display:flex;align-items:center;gap:2px;min-width:0;border-radius:9px}.history .historyConversation{flex:1;min-width:0;width:auto}.historyActions{flex:none;opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}.historyRow:hover .historyActions,.historyRow:focus-within .historyActions,.historyRow:has([aria-expanded=true]) .historyActions{opacity:1}.history .historyActions button{display:flex;align-items:center;justify-content:center;width:28px;min-width:28px;height:28px;min-height:28px;margin:0;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted)}.historyRow:has([aria-current=page]){background:var(--surface3)}.history .historyConversation[aria-current=page]{background:transparent}.history .historyActions button[aria-expanded=true]{background:var(--surface3)}
-@media(pointer:coarse){.historyActions{opacity:1}.history .historyConversation,.history .historyActions button{min-height:44px}.history .historyActions button{width:44px;min-width:44px}}
+.history{margin:0 1px 0 2px}
+.historyHeading{display:flex;align-items:center;justify-content:space-between;flex:none;min-height:24px;padding:0 6px 4px}
+.history .referenceButton{width:auto;height:24px;padding:0 4px;font-size:11px;line-height:16px;color:var(--muted)}
+.historyRow{display:flex;align-items:center;flex:none;height:36px;gap:0;min-width:0;border-radius:10px}
+.historyRow:hover{background:var(--hover)}
+.history .historyConversation{flex:1;min-width:0;width:auto;height:36px;padding:0 8px;font-size:14px;line-height:21px;color:var(--text)}
+.history .historyConversation:hover,.history .historyConversation[aria-current=page]{background:transparent}
+.history .historyTitle{min-width:0;text-overflow:clip;mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent)}
+.historyActions{width:0;overflow:hidden;flex:none;opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}
+.historyRow:hover .historyActions,.historyRow:focus-within .historyActions,.historyRow:has([aria-expanded=true]) .historyActions{width:32px;opacity:1}
+.history .historyActions button{display:flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted)}
+.historyRow:has([aria-current=page]){background:var(--surface3)}
+.history .historyActions button:hover,.history .historyActions button[aria-expanded=true]{background:var(--surface3)}
+.historyConversation:focus-visible,.history .historyActions button:focus-visible{outline:2px solid var(--input-focus);outline-offset:-2px}
+@media(pointer:coarse){.historyRow{height:44px}.historyActions,.historyRow:hover .historyActions,.historyRow:focus-within .historyActions{width:44px;opacity:1}.history .historyConversation,.history .historyActions button{min-height:44px}.history .historyActions button{width:44px;min-width:44px}}
 @media(prefers-reduced-motion:reduce){.historyActions{transition:none}}
 
 .history::-webkit-scrollbar{display:none}
@@ -405,5 +419,5 @@
 .historyTaskIcon[data-state=running]>:first-child,.historyTaskIcon[data-state=waiting]>:first-child{opacity:0}.historyTaskIcon[data-state=running]:after,.historyTaskIcon[data-state=waiting]:after{content:"";position:absolute;inset:2px;width:auto;height:auto;box-sizing:border-box;border:2px solid var(--line);border-top-color:var(--accent,#4b86e8);border-radius:50%;background:transparent;animation:task-status-spin 1s linear infinite}.historyTaskIcon[data-state=waiting]:after{border:2px dotted var(--warning);animation:none}
 @keyframes task-status-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.historyTaskIcon[data-state=running]:after{animation:none}}
-
-.demoBoundary{color:var(--muted);font-size:11px;line-height:18px;margin:0 0 8px}.demoBoundary summary{cursor:pointer;width:fit-content;padding:2px 0}.demoBoundary p{margin:4px 0;font-size:12px}
+/* A narrow layout already fills the workspace; only expanded desktop readers need a restore action. */
+.workspace[data-preview-only=true]:not([data-reader-expanded]) [data-reader-expand]{display:none}

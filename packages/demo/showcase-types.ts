@@ -1,10 +1,18 @@
 import type {AnswerContents,ConversationWork,Task,TaskSuggestion,WorkTrace} from './model'
 import type {ChatAttachment} from './attachments'
 import type {DevelopmentTurn,DevelopmentAnchor} from './development'
+import type {ContentStream} from './conversation/content-stream'
+import type {MessageFeature} from './model'
+import type {FileShareRecord} from './conversation/file-share'
+import type {FileFavoriteRecord} from './conversation/file-favorite'
+import type {FileHistoryRecord} from './conversation/file-history'
+import type {FileBriefRecord} from './conversation/file-brief'
 
 export interface ShowcaseTurn {
  key?:string
  startedOffset?:number
+ /** Captured prompt time; seconds may be approximate when only minutes were visible. */
+ startedAt?:number
  duration?:number
  prompt:string
  answer:string
@@ -22,8 +30,15 @@ export interface ShowcaseTurn {
  annotation?:{source:string;content:string;anchor:DevelopmentAnchor}
  review?:boolean
  attachments?:ChatAttachment[]
+ /** Explicit demo permissions; no real file access is granted. */
+ fileShares?:Omit<FileShareRecord,'taskId'|'attempt'|'file'>[]
+ fileFavorites?:Omit<FileFavoriteRecord,'taskId'|'attempt'|'file'>[]
+ fileHistories?:Omit<FileHistoryRecord,'taskId'|'attempt'|'file'>[]
+ fileBriefs?:Omit<FileBriefRecord,'taskId'|'attempt'|'file'>[]
  answerContents?:AnswerContents
  workTrace?:WorkTrace
+ contentStream?:ContentStream
+ messageFeature?:MessageFeature
  suggestion?:TaskSuggestion
  teamwork?:boolean
 }

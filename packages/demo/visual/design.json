@@ -4,6 +4,8 @@
     "light": {
       "bg": "#ffffff",
       "main": "#f8f8f7",
+      "th-chat-code-bg": "color-mix(in srgb,var(--text) 7%,var(--main))",
+      "th-chat-code-banner": "color-mix(in srgb,var(--text) 3.5%,var(--main))",
       "side": "#f0f0f0",
       "surface": "#ffffff",
       "surface2": "#fafafa",
@@ -40,6 +42,8 @@
     "dark": {
       "bg": "#242424",
       "main": "#1a1a1a",
+      "th-chat-code-bg": "color-mix(in srgb,var(--text) 7%,var(--main))",
+      "th-chat-code-banner": "color-mix(in srgb,var(--text) 3.5%,var(--main))",
       "side": "#1f1f1f",
       "surface": "#242424",
       "surface2": "#1c1c1c",

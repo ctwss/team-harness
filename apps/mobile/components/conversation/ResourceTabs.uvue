@@ -2,11 +2,13 @@
  <view class="th-resource-tabs" data-testid="resource-tabs"><view role="tablist" :aria-label="t('resourceTabs')" @keydown="navigateResourceTabs"><view class="th-resource-tab" v-for="resource in resources" :key="resource.id" :data-active="active===resource.id?true:undefined"><button role="tab" :data-resource-tab="resource.id" :aria-selected="active===resource.id" :tabindex="active===resource.id?0:-1" :title="resource.description" @keydown="activateButton" @click="emit('select',resource)"><Icon :name="resource.icon" :size="15"/><text>{{resource.label}}</text><small v-if="resource.version">v{{resource.version}}</small></button><button role="button" tabindex="0" class="th-resource-tab-close" :aria-label="t('closeResource')+' · '+resource.label" @keydown="activateButton" @click="emit('close',resource)"><Icon name="close" :size="13"/></button></view></view></view>
 </template>
 <script setup>
-import {navigateResourceTabs} from '../../../../packages/demo/browser/workspace-tabs'
+import {navigateResourceTabs,revealResourceTab} from '../../../../packages/demo/browser/workspace-tabs'
+import {nextTick,watch} from 'vue'
 import type {WorkspaceResource} from '../../../../packages/demo/conversation/workspace-resources'
 import {activateWebButton as activateButton} from '../../../../packages/demo/web-ui'
 import {text as t} from '../../../../packages/demo/i18n'
 import Icon from '../Icon.uvue'
-defineProps<{resources:WorkspaceResource[];active?:string}>()
+const props=defineProps<{resources:WorkspaceResource[];active?:string}>()
+watch(()=>props.active,async (_,__,onCleanup)=>{let active=true,frame:number|undefined;onCleanup(()=>{active=false;if(frame!==undefined)cancelAnimationFrame(frame)});await nextTick();if(active)frame=requestAnimationFrame(revealResourceTab)},{immediate:true})
 const emit=defineEmits<{select:[resource:WorkspaceResource];close:[resource:WorkspaceResource]}>()
 </script>

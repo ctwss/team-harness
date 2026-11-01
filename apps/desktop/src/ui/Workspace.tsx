@@ -12,7 +12,7 @@ import {latestArtifactFamilies} from '../../../../packages/demo/artifacts/querie
 import { useEffect,useState,useRef,useLayoutEffect,useCallback } from 'react'
 import { Button,Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
-import {composerFor,type UIProps } from '../framework/ui-face'
+import {composerFor,DEFAULT_PREVIEW_WIDTH,type UIProps } from '../framework/ui-face'
 import { readPortableArtifact } from '../../../../packages/demo/model'
 import {type Word} from '../../../../packages/demo/i18n'
 import {taskCategories,showcaseCapabilities,filterConversations} from '../../../../packages/demo/showcase-catalog'
@@ -20,6 +20,7 @@ import {conversationList,customizeSection,navigationTitle} from '../../../../pac
 export {Sidebar} from './WorkspaceNavigation'
 import css from './Workspace.module.css'
 import { Icon } from './Icon'
+import { HomeArt } from './HomeArt'
 import { Inbox } from './Experience'
 
 import { Select } from './Select'
@@ -27,6 +28,7 @@ import {WorkspaceSettings} from './WorkspaceSettings'
 import {ReferenceList} from '../features/conversation/ReferenceList'
 import {Composer} from '../features/conversation/Composer'
 import {conversationArtifact,conversationKey} from '../../../../packages/demo/conversation/queries'
+import {toolDetail} from '../../../../packages/demo/conversation/tool-detail'
 import { clampSizes } from '@deepseek-ai/dsh-client-ui-dockkit'
 import {ConversationPage} from '../features/conversation/ConversationPage'
 import {ConversationParticipants} from '../features/conversation/ConversationParticipants'
@@ -35,6 +37,7 @@ import {ResultPreview} from '../features/artifacts/ResultPreview'
 import {StatusTag} from './StatusTag'
 import {GlobalSearch} from './GlobalSearch'
 import {copyBrowserText} from '../../../../packages/demo/web-ui'
+import {projectFileCopies} from '../../../../packages/demo/conversation/project-files'
 
 function TaskHeaderActions(props:UIProps){
  const data=props.useData(s=>s),route=props.useRoute(s=>s),view=props.useStore(s=>s),task=conversationTask(data,route.id??'')
@@ -44,7 +47,7 @@ function TaskHeaderActions(props:UIProps){
   <ConversationParticipants data={data} scope={key} task={task} onCoordinator={id=>void props.coordinator(route.id!,id)} onMention={name=>{props.actions.draft('@'+name+' '+composerFor(view.composers,key).draft,key);requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-primary-editor=true]')?.focus())}}/>
   <RelatedContent {...props}/>
   {task&&(['queued','running','failed','cancelled'].includes(task.status)||task.pausedAt!==undefined)&&<StatusTag status={task.status} label={taskStatusLabel(task)}/>}
-  <ConversationActions {...props} id={route.id!}/>
+  <ConversationActions {...props} id={route.id!} onOpenProjectFiles={projectFileCopies(data,route.id!).length?()=>props.actions.taskFiles(key):undefined}/>
  </div>
 }
 
@@ -74,6 +77,11 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
  const resourcePositions=useRef(new Map<string,number>())
  useEffect(()=>{if(workspace.current)return rememberResourceScroll(workspace.current,resourcePositions.current)},[])
  const panelOpen=!!(state.contextOpen&&route.page==='task'||preview&&state.preview)
+ const canvasActive=useData(s=>route.page==='task'&&state.contextOpen&&state.workPanel==='tool'&&!!toolDetail(s,route.id??'',state.toolSelection)?.imageGeneration)
+ const canExpandReader=state.workPanel==='attachment'||canvasActive
+ const expandedReader=state.contextOpen&&canExpandReader&&state.readerExpanded
+ const previewOnly=panelOpen&&(available<760||expandedReader)
+ useLayoutEffect(()=>{if(state.readerExpanded&&(!state.contextOpen||!canExpandReader))actions.readerExpanded(false)},[state.readerExpanded,state.contextOpen,canExpandReader,actions])
  const panel=useRef<HTMLElement>(null),returnFocus=useRef<HTMLElement|null>(null),wasOpen=useRef(false)
  const previousContext=useRef(state.contextOpen),previousSource=useRef(state.documentSource?.request)
  useLayoutEffect(()=>{
@@ -88,12 +96,14 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
  useLayoutEffect(()=>{if(panelOpen&&available<760&&workspace.current?.querySelector('main')?.contains(document.activeElement))panel.current?.focus({preventScroll:true})},[panelOpen,available])
  useEffect(()=>{
   const handler=(event:KeyboardEvent)=>{
-   if(event.defaultPrevented||document.querySelector('[role=dialog]'))return
+   if(event.defaultPrevented||[...document.querySelectorAll<HTMLElement>('[role=dialog]')].some(dialog=>!dialog.closest('[hidden],[inert],[aria-hidden="true"]')&&dialog.getClientRects().length>0))return
    if(event.key==='Escape'){
     if(resizeStart.current!==undefined){event.preventDefault();cancelResize();return}
     const surface=panel.current
     if(!panelOpen)return
     if(!state.contextOpen&&artifact?.development){const current=state.artifactViews[artifact.id];if(current?.anchor||current?.annotating||current?.referencing){event.preventDefault();actions.artifactView(artifact,{anchor:undefined,annotating:false,referencing:false});surface?.focus();return}}
+    if(expandedReader){event.preventDefault();actions.readerExpanded(false);return}
+    if(state.contextOpen&&state.workPanel==='attachment'){event.preventDefault();actions.context(false);return}
     if(surface?.contains(document.activeElement)&&document.activeElement!==surface){event.preventDefault();surface.focus();return}
     event.preventDefault();if(state.contextOpen)actions.context(false);else actions.preview(false)
    }
@@ -102,11 +112,11 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
    }
   }
   window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)
- },[actions,go,artifact,cancelResize,panelOpen,state.contextOpen,state.artifactViews])
+ },[actions,go,artifact,cancelResize,panelOpen,state.contextOpen,state.workPanel,state.artifactViews,expandedReader])
  const search=()=>actions.search(true)
  const section=customizeSection(route.page,route.section)
  const pageLabel=route.page==='overview'||route.page==='task'?'Team Harness 2.0':route.page==='customize'?(section==='connectors'?t('connectors'):section==='bots'?t('botsLabel'):t('runtimeEnvironment')):route.page==='team'?t('botsLabel'):route.page==='machines'||route.page==='infrastructure'?t('runtimeEnvironment'):t(navigationTitle(route.page))
- return <div className={css.appFrame}>
+ return <div className={css.appFrame} data-conversation-shell>
   <div className={css.windowBar}>
    <div className={css.windowTools}>
     <button className={css.windowButton} aria-label={t('toggleNav')} title={t('toggleNav')} onClick={actions.nav}><Icon name="panel" size={18}/></button>
@@ -119,12 +129,12 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
   </div>
   <div className={css.shell} data-compact={!state.nav||viewportWidth<1100||panelOpen&&viewportWidth<1280||undefined}>
   {renderSlot('team.sidebar',{})}
-  <div className={css.content}><header className={css.topbar} data-task={route.page==='task'||undefined}>
-   <div className={css.row}>{route.page==='overview'||route.page==='task'?<span className={css.workspaceTitle}>{pageLabel}</span>:<button className={css.modelSwitch} aria-label={pageLabel} title={pageLabel} onClick={()=>go({page:'overview'})}><span>{pageLabel}</span><Icon name="down" size={16}/></button>}</div>
-   <div className={css.row}>{route.page==='task'?<TaskHeaderActions {...props}/>:<span className={css.usagePill} title={t('noBackend')}><Icon name="sparkles" size={16}/><span>{activeCount}</span></span>}<a className={css.panelLink} href="../mobile/" aria-label={t('mobile')} title={t('mobile')}><Icon name="panel" size={16}/></a></div>
-  </header><div ref={workspace} className={css.workspace} onFocusCapture={event=>{if(!panelOpen&&event.target instanceof HTMLElement)returnFocus.current=event.target}} data-dragging={dragging} data-preview-only={panelOpen&&available<760||undefined}><main className={css.main} {...(panelOpen&&available<760?{inert:''}:{})}>{renderSlot('team.main',{},{entryKey:route.page})}</main>
-   {panelOpen&&available>=760&&<div className={css.resizeHandle} role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('resizePreview')} aria-valuemin={320} aria-valuemax={Math.floor(available-326)} aria-valuenow={Math.round(previewPixels)} onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();resize(previewPixels+(event.key==='ArrowLeft'?24:-24))}else if(event.key==='Home'){event.preventDefault();resize(320)}else if(event.key==='End'){event.preventDefault();resize(available-326)}}} onDoubleClick={()=>actions.previewWidth(.55)} onPointerDown={event=>{resizeStart.current=state.previewWidth;event.currentTarget.focus();event.currentTarget.setPointerCapture(event.pointerId);setDragging(true)}} onPointerMove={event=>{if(resizeStart.current!==undefined)resize(workspace.current!.getBoundingClientRect().right-event.clientX)}} onPointerUp={event=>{resizeStart.current=undefined;event.currentTarget.releasePointerCapture(event.pointerId);setDragging(false)}} onPointerCancel={cancelResize} onLostPointerCapture={cancelResize}/>}
-   {(preview||state.contextOpen)&&<aside ref={panel} tabIndex={-1} aria-label={t(state.contextOpen?'chatContext':'implementation')} className={css.preview} style={{width:panelOpen?(available<760?available:previewPixels):0}} data-open={panelOpen} aria-hidden={!panelOpen} {...(panelOpen?{}:{inert:''})} onKeyDown={event=>{if(event.key==='Escape'&&event.target===event.currentTarget){event.preventDefault();event.stopPropagation();if(state.contextOpen)actions.context(false);else actions.preview(false)}}}>{panelOpen&&route.page==='task'&&conversation&&<WorkspaceResources key={previewScope} {...props} scope={route.id!} taskId={route.id!} artifactId={artifact?.id}/>}{renderSlot('team.preview',{})}</aside>}
+  <div className={css.content}><header className={css.topbar} data-task={route.page==='task'||undefined} data-panel={panelOpen&&!previewOnly||undefined} style={panelOpen&&!previewOnly?{paddingRight:previewPixels+16}:undefined}>
+   <div className={css.row}>{route.page==='overview'||route.page==='task'?<span className={css.workspaceTitle}>{pageLabel}</span>:<button className={css.modelSwitch} aria-label={pageLabel} title={pageLabel} onClick={()=>go({page:'overview'})}><span>{pageLabel}</span><Icon name="down" size={16}/></button>}{route.page==='task'&&<details className={css.demoBadge} data-testid="demo-boundary"><summary data-testid="persistent-demo-label">{t('demoLabel')}</summary><p>{t('deliveryBoundary')}</p></details>}</div>
+   <div className={css.row}>{route.page==='task'?<><div data-conversation-tools/><TaskHeaderActions {...props}/></>:<span className={css.usagePill} title={t('noBackend')}><Icon name="sparkles" size={16}/><span>{activeCount}</span></span>}<a className={css.panelLink} href="../mobile/" aria-label={t('mobile')} title={t('mobile')}><Icon name="panel" size={16}/></a></div>
+  </header><div ref={workspace} className={css.workspace} onFocusCapture={event=>{if(!panelOpen&&event.target instanceof HTMLElement)returnFocus.current=event.target}} data-dragging={dragging} data-has-panel={panelOpen&&available>=760||undefined} data-reader-expanded={expandedReader||undefined} data-preview-only={previewOnly||undefined}><main className={css.main} {...(previewOnly?{inert:''}:{})}>{renderSlot('team.main',{},{entryKey:route.page})}</main>
+   {panelOpen&&!previewOnly&&<div className={css.resizeHandle} role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('resizePreview')} aria-valuemin={320} aria-valuemax={Math.floor(available-326)} aria-valuenow={Math.round(previewPixels)} onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();resize(previewPixels+(event.key==='ArrowLeft'?24:-24))}else if(event.key==='Home'){event.preventDefault();resize(320)}else if(event.key==='End'){event.preventDefault();resize(available-326)}}} onDoubleClick={()=>actions.previewWidth(DEFAULT_PREVIEW_WIDTH)} onPointerDown={event=>{resizeStart.current=state.previewWidth;event.currentTarget.focus();event.currentTarget.setPointerCapture(event.pointerId);setDragging(true)}} onPointerMove={event=>{if(resizeStart.current!==undefined)resize(workspace.current!.getBoundingClientRect().right-event.clientX)}} onPointerUp={event=>{resizeStart.current=undefined;event.currentTarget.releasePointerCapture(event.pointerId);setDragging(false)}} onPointerCancel={cancelResize} onLostPointerCapture={cancelResize}/>}
+   {(preview||state.contextOpen)&&<aside ref={panel} tabIndex={-1} aria-label={t(state.contextOpen?'chatContext':'implementation')} className={css.preview} style={{width:panelOpen?(previewOnly?available:previewPixels):0}} data-open={panelOpen} aria-hidden={!panelOpen} {...(panelOpen?{}:{inert:''})} onKeyDown={event=>{if(event.key==='Escape'&&event.target===event.currentTarget){event.preventDefault();event.stopPropagation();if(expandedReader)actions.readerExpanded(false);else if(state.contextOpen)actions.context(false);else actions.preview(false)}}}>{panelOpen&&route.page==='task'&&conversation&&<WorkspaceResources key={previewScope} {...props} scope={route.id!} taskId={route.id!} artifactId={artifact?.id}/>}{renderSlot('team.preview',{})}</aside>}
   </div></div>{notice&&<div className={css.toast} role="status" data-testid="toast" data-timeout="4000"><span>{notice}</span><Button aria-label={t('close')} onClick={()=>props.notify('')}><Icon name="close" size={16}/></Button></div>}
  <GlobalSearch {...props} open={state.searchOpen} onClose={()=>actions.search(false)}/>
  <WorkspaceSettings {...props}/></div></div>
@@ -141,6 +151,7 @@ function ConversationList(props:UIProps&{items:ReturnType<typeof conversationLis
 function Heading({page,t,subtitle}:{page:Word;subtitle?:Word;t:UIProps['t']}){return <div className={css.heading}><h1>{t(page)}</h1>{subtitle&&<p>{t(subtitle)}</p>}</div>}
 function OverviewPage(props:UIProps){
  const composers=props.useStore(s=>s.composers)
+ const dark=props.useData(s=>s.theme==='dark')
  const [homeShellActive,setHomeShellActive]=useState(false)
  useEffect(()=>{
   const handler=(event:Event)=>setHomeShellActive(!!(event as CustomEvent<{active?:boolean}>).detail?.active)
@@ -148,24 +159,26 @@ function OverviewPage(props:UIProps){
   return()=>window.removeEventListener('dsh-home-shell-state',handler)
  },[])
  const prepare=(prompt:Word)=>{try{props.actions.draft(appendComposerPrompt(composerFor(composers,'new').draft,props.t(prompt)),'new')}catch(error){props.notify(error instanceof Error?error.message:String(error));return};document.querySelector<HTMLElement>('[data-testid="task-composer-editor"] [data-primary-editor=true]')?.focus()}
- return <div className={css.assistantHome} data-testid="assistant-home" data-feature-open={homeShellActive||undefined}>
-  {!homeShellActive&&<header className={css.assistantGreeting}>
-   <span className={css.assistantMark}><Icon name="mark" size={30}/></span>
-   <h1>{props.t('assistantGreeting')}</h1>
-   <p>{props.t('assistantIntro')}</p>
-  </header>}
-  <div className={css.assistantInput}><Composer {...props}/></div>
-  {!homeShellActive&&<>
-   <div className={css.assistantShortcuts}>
-    <button data-home-template-trigger="build" onClick={()=>window.dispatchEvent(new CustomEvent('dsh-home-open-build'))}><Icon name="build" size={16}/>{props.t('build')}</button>
-    <button data-home-template-trigger="create" onClick={()=>prepare('designPrompt')}><Icon name="palette" size={16}/>{props.t('create')}</button>
-    <button onClick={()=>document.querySelector<HTMLInputElement>('[data-testid=composer-file-input]')?.click()}><Icon name="paperclip" size={16}/>{props.t('localFile')}</button>
+ return <div className={css.homePage} data-testid="assistant-home" data-feature-open={homeShellActive||undefined}>
+  {!homeShellActive&&<div className={css.homeCenter}><div className={css.homeStack}>
+   <header className={css.studioHeading}>
+    <h1><Icon name="mark" size={44}/><span className={css.homeWordmark}>team harness <em>studio</em></span></h1>
+    <button className={css.homeTeamLink} onClick={()=>props.go({page:'team'})}><Icon name="team" size={20}/><span><strong>{props.t('promoTitle')}</strong><small>{props.t('promoHint')}</small></span><Icon name="forward" size={16}/></button>
+   </header>
+   <div className={css.heroGrid}>
+    <button className={css.buildCard} data-home-template-trigger="build" aria-label={props.t('build')} onClick={()=>window.dispatchEvent(new CustomEvent('dsh-home-open-build'))}>
+     <span className={css.heroCopy}><Icon name="build" size={24}/><span><strong>{props.t('build')}<Icon name="chevron" size={18}/></strong><small>{props.t('buildDesc')}</small></span></span><span className={css.heroArt}><HomeArt kind="build" dark={dark}/></span>
+    </button>
+    <button className={css.createCard} data-home-template-trigger="create" aria-label={props.t('create')} onClick={()=>prepare('designPrompt')}>
+     <span className={css.heroCopy}><Icon name="palette" size={24}/><span><strong>{props.t('create')}<Icon name="chevron" size={18}/></strong><small>{props.t('createDesc')}</small></span></span><span className={css.heroArt}><HomeArt kind="create" dark={dark}/></span>
+    </button>
+    <button className={css.fileCard} aria-label={props.t('localFile')} onClick={()=>document.querySelector<HTMLInputElement>('[data-testid=composer-file-input]')?.click()}>
+     <span className={css.fileArt}><HomeArt kind="folder" dark={dark}/></span><span className={css.fileCopy}><strong>{props.t('localFile')}</strong><small>{props.t('attachFile')}</small></span>
+    </button>
    </div>
-   <section className={css.assistantExamples} aria-label={props.t('assistantExamples')}>
-    <p>{props.t('assistantExamples')}</p>
-    <div>{assistantExamples.map(example=><button key={example.id} data-testid={'assistant-example-'+example.id} onClick={()=>prepare(example.prompt)}><Icon name={example.icon} size={18}/><strong>{props.t(example.title)}</strong><span>{props.t(example.hint)}</span><Icon name="forward" size={16}/></button>)}</div>
-   </section>
-  </>}
+   <details className={css.homeExamples}><summary>{props.t('assistantExamples')}</summary><div>{assistantExamples.map(example=><button key={example.id} data-testid={'assistant-example-'+example.id} onClick={()=>prepare(example.prompt)}><Icon name={example.icon} size={18}/><span><strong>{props.t(example.title)}</strong><small>{props.t(example.hint)}</small></span></button>)}</div></details>
+  </div></div>}
+  <div className={css.homeInput}><Composer {...props}/></div>
  </div>
 }
 

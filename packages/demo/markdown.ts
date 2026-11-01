@@ -8,8 +8,9 @@ import {resourceAddress} from './conversation/markdown-resources'
 
 export interface MarkdownNode {
  key:string
- tag:'text'|'p'|`h${1|2|3|4|5|6}`|'strong'|'em'|'del'|'code'|'pre'|'blockquote'|'ol'|'ul'|'li'|'a'|'br'|'hr'|'table'|'tr'|'td'|'span'|'math'|'img'
+ tag:'inline'|'text'|'p'|`h${1|2|3|4|5|6}`|'strong'|'em'|'del'|'code'|'pre'|'blockquote'|'ol'|'ul'|'li'|'a'|'br'|'hr'|'table'|'tr'|'td'|'span'|'math'|'img'
  text?:string
+ inlineIndex?:number
  children:MarkdownNode[]
  href?:string
  language?:string
@@ -22,6 +23,16 @@ export interface MarkdownNode {
 export function markdownHref(value:string):string|undefined {
  try{const url=new URL(value);return ['https:','http:','mailto:'].includes(url.protocol)?url.href:undefined}
  catch{return undefined}
+}
+
+/** The plan editor falls back before unsupported Markdown can be normalized away. */
+export function planMarkdownSupported(source:string):boolean {
+ try{
+  const root=fromMarkdown(source,{extensions:[gfm(),math()],mdastExtensions:[gfmFromMarkdown(),mathFromMarkdown()]})
+  const unsupported=new Set(['table','html','image','imageReference','math','inlineMath','footnoteDefinition','footnoteReference','definition','linkReference'])
+  const visit=(node:Nodes):boolean=>!unsupported.has(node.type)&&(!('children' in node)||node.children.every(visit))
+  return visit(root)
+ }catch{return false}
 }
 
 /** Standard CommonMark/GFM grammar; this projection never produces HTML strings. */

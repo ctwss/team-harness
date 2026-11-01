@@ -44,6 +44,7 @@ def verify_ui_states(command, evaluate, wait, desktop, mobile, screenshot, no_ov
     mobile('task', '?id=example-project-32')
     theme('light', True)
     wait("!!document.querySelector('.turn-navigation-trigger')")
+    assert evaluate("(()=>{const n=document.querySelector('[data-testid=task-demo-footer]'),r=n.getBoundingClientRect();return n.textContent.includes('模拟数据')&&r.height>0&&r.bottom<=innerHeight})()"), 'the mobile task footer states the simulation boundary within the viewport'
     assert evaluate("(()=>{const n=document.querySelector('.turn-navigation-trigger'),r=n.getBoundingClientRect();return r.height>=44&&getComputedStyle(n).alignItems==='center'&&getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'})()"), 'tablet turn trigger alignment and neutral surface'
     turns()
     assert evaluate("(()=>{const r=document.querySelector('.turn-sheet').getBoundingClientRect();return r.width<=480&&Math.abs(r.x+r.width/2-innerWidth/2)<=1&&Math.abs(r.y+r.height/2-innerHeight/2)<=1})()"), 'tablet turn panel centered'
@@ -56,6 +57,17 @@ def verify_ui_states(command, evaluate, wait, desktop, mobile, screenshot, no_ov
     shot('tablet-navigation-light')
     dismiss()
     command('set', 'viewport', '320', '568')
+    wait("!!document.querySelector('[data-testid=persistent-demo-label]')")
+    evaluate("document.querySelector('[data-turn-id]').scrollIntoView({block:'start'})")
+    wait("!!document.querySelector('[data-testid=chat-latest]')")
+    assert evaluate("getComputedStyle(document.querySelector('[data-testid=task-demo-footer]')).display==='none'"), 'the short viewport keeps space for the composer'
+    assert evaluate("(()=>{const n=document.querySelector('[data-testid=persistent-demo-label]'),r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()"), 'the simulation label remains visible in the compact task header'
+    click('任务操作')
+    wait("!!document.querySelector('.task-actions .ms-sheet')")
+    click('全局搜索')
+    wait("document.activeElement===document.querySelector('.gs-search input')")
+    command('press','Escape')
+    wait("!document.querySelector('.gs-panel') && document.activeElement===document.querySelector('.task-actions .ms-trigger')")
     turns(True)
     assert evaluate("(()=>{const r=document.querySelector('.turn-sheet').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&r.width<=innerWidth})()"), 'short phone panel stays in viewport'
     shot('phone-turns-short-light')
@@ -85,6 +97,7 @@ def verify_ui_states(command, evaluate, wait, desktop, mobile, screenshot, no_ov
 
     command('set', 'viewport', '1440', '900')
     desktop('task/example-project-32')
+    assert evaluate("(()=>{const n=document.querySelector('[data-testid=task-demo-footer]'),r=n.getBoundingClientRect();return n.textContent.includes('模拟数据')&&r.height>0&&r.bottom<=innerHeight})()"), 'the desktop task footer states the simulation boundary within the viewport'
     for value in ('light', 'dark'):
         theme(value, False)
         for label, name in [('工作空间', 'workspace'), ('关联内容', 'related')]:

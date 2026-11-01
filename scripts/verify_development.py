@@ -94,6 +94,11 @@ def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_
     revised_artifact = evaluate(f'{latest}.artifactId')
     assert evaluate("document.querySelector('[data-testid=development-app]').textContent.includes('今天也有新发现')")
     assert evaluate(f"!{store}.artifacts.find(a=>a.id==='{original}').development.changes['home.title']")
+    command('click','[data-testid=development-toolbar] [aria-label=版本历史]')
+    wait("document.querySelectorAll('[role=dialog][aria-label=版本历史] [data-version-id]').length>=2")
+    assert evaluate(f"document.querySelector('[role=dialog][aria-label=版本历史] [aria-label=所选版本详情]').textContent.includes({store}.artifacts.find(a=>a.id==='{revised_artifact}').content)"), 'generic projects show their own recorded version summary'
+    command('press','Escape')
+    wait("!document.querySelector('[role=dialog][aria-label=版本历史]')")
     screenshot('eazo/desktop-revision.png')
     download = Path(__file__).resolve().parents[1] / 'reports/eazo/development-download.txt'
     click('更多操作')
@@ -129,6 +134,10 @@ def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_
     command('click', '[data-preview-open="' + revised_artifact + '"]')
     wait("!!document.querySelector('[data-testid=development-workspace]')")
     assert evaluate("document.querySelector('[data-testid=development-app]').textContent.includes('今天也有新发现')")
+    command('click','[data-testid=development-toolbar] [aria-label=版本历史]')
+    wait("document.querySelectorAll('[role=dialog][aria-label=版本历史] [data-version-id]').length>=2")
+    command('press','Escape')
+    wait("!document.querySelector('[role=dialog][aria-label=版本历史]')")
     assert evaluate("(()=>{const head=document.querySelector('.mobile-preview .preview-head'),style=getComputedStyle(head);return style.display==='flex'&&style.flexDirection==='row'&&Math.abs(head.getBoundingClientRect().height-56)<=1})()"), 'mobile preview header lost its own layout styles'
     no_overflow()
     screenshot('eazo/mobile-build.png')

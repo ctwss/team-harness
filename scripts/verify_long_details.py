@@ -1,5 +1,5 @@
 """Long-history reading contracts, using actual controls in both compiled clients."""
-from verify_helpers import conversation_tool, role_clicker
+from verify_helpers import conversation_tool, open_execution_details, role_clicker
 def verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     click = role_clicker(command)
     for client in clients:
@@ -36,7 +36,7 @@ def verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overf
         dispatch=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks.find(task=>task.id.startsWith('example-knowledge-project')&&task.delegations?.length).id")
         command('click','[data-turn-id="'+dispatch+'"] [data-testid=progress-toggle]')
         wait("document.querySelector('[data-turn-id=\""+dispatch+"\"] [data-testid=progress-toggle]')?.getAttribute('aria-expanded')==='true'")
-        command('click','[data-turn-id="'+dispatch+'"] [data-testid=execution-details]')
+        open_execution_details(command,wait,'[data-turn-id="'+dispatch+'"] [data-testid=turn-activity]')
         wait("document.querySelectorAll('[data-testid=collaboration-results] :is(button,[role=button])').length===2")
         no_overflow();screenshot('long-detail-fix/'+client+'-collaboration.png')
         command('press', 'Escape')

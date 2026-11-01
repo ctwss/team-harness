@@ -3,7 +3,12 @@
 export const iconPaths = {
   "terminal":"M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z m3 5 4 4-4 4 M13 16h4",
   "browser":"M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M2 9h20 M6 6h.01 M9 6h.01",
+  "mobile":"M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M11 18h2",
   "expand":"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",
+  "play":"m7 4 13 8-13 8Z",
+  "share":"M12 16V3 M7 8l5-5 5 5 M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5",
+  "lock":"M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3",
+  "globe":"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",
 
   "copy": "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
   "edit": "M12 20h9 M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z",
@@ -11,7 +16,11 @@ export const iconPaths = {
   "inbox": "M22 12h-6l-2 3h-4l-2-3H2 M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z",
   "overview": "M3 9h18 M9 9v12 M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z",
   "team": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  "subagents": "M6 7v10 M8 12h8 M6 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z M6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z M18 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
   "tasks": "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z M14 2v6h6 M8 13h8 M8 17h8 M8 9h2",
+  "listChecks": "m3 6 2 2 4-4 M13 6h8 M3 16l2 2 4-4 M13 16h8",
+  "fileCode": "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z M14 2v6h6 M10 13l-2 2 2 2 M14 13l2 2-2 2",
+  "bookOpen": "M12 7v14 M3 18V5a2 2 0 0 1 2-2h3a4 4 0 0 1 4 4 4 4 0 0 1 4-4h3a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z",
   "machines": "M4 3h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M8 23h8 M12 19v4",
   "infrastructure": "m12 3 10 6-10 6L2 9Z m-10 9 10 6 10-6 M2 16l10 6 10-6",
   "artifacts": "M4 6v14 M8 4v16 M12 8v12 m4-17 6 16 M3 20h18",
@@ -25,6 +34,7 @@ export const iconPaths = {
   "chevron": "m9 18 6-6-6-6",
   "down": "m6 9 6 6 6-6",
   "folder": "m2 10 2-6h6l2 3h8a2 2 0 0 1 2 2l-2 11H4a2 2 0 0 1-2-2Z M2 10h20",
+  "file": "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z M13 2v7h7",
   "menu": "M4 6h16 M4 12h16 M4 18h16",
   "more": "M5 12h.01 M12 12h.01 M19 12h.01",
   "pin": "M12 17v5 M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1Z",
@@ -35,6 +45,8 @@ export const iconPaths = {
   "archive": "M4 7h16 M6 7l1 14h10l1-14 M9 4h6l1 3H8l1-3Z",
   "cloud": "M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 3 16.3 M5 17h14",
   "search": "M21 21l-4.34-4.34 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
+  "image": "M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M8 8h.01 M21 15l-5-5L5 21",
+  "mail": "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z m0 2 8 6 8-6",
   "close": "m18 6-12 12 M6 6l12 12",
   "check": "m20 6-11 11-5-5",
   "back": "m12 19-7-7 7-7 M5 12h14",
@@ -56,3 +68,4 @@ export const iconPaths = {
   "squarePlus": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M12 8v8 M8 12h8"
 } as const
 export type IconName = keyof typeof iconPaths
+export function isIconName(value:unknown):value is IconName{return typeof value==='string'&&Object.prototype.hasOwnProperty.call(iconPaths,value)}

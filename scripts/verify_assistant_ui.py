@@ -11,10 +11,14 @@ def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no
         reset_desktop(desktop, click, wait)
         if client == 'mobile':
             mobile()
-        wait("!!document.querySelector('[data-testid=assistant-example-build]')")
+        wait("!!document.querySelector('[data-home-template-trigger=build]')")
         no_overflow()
-        assert evaluate("(()=>{const h=document.querySelector('[data-testid=assistant-home] h1,[data-testid=assistant-home] [role=heading]').getBoundingClientRect(),e=document.querySelector('[data-testid=task-composer-editor]').getBoundingClientRect(),s=document.querySelector('[data-testid=assistant-example-build]').getBoundingClientRect();return h.bottom<e.top&&e.bottom<s.top&&e.left>=0&&e.right<=innerWidth})()"), 'intent input sits between greeting and examples'
+        assert evaluate("(()=>{const h=document.querySelector('[data-testid=assistant-home] h1,[data-testid=assistant-home] [role=heading]').getBoundingClientRect(),e=document.querySelector('[data-testid=task-composer-editor]').getBoundingClientRect(),s=document.querySelector('[data-home-template-trigger=create]').getBoundingClientRect();return h.bottom<s.top&&s.bottom<e.top&&e.left>=0&&e.right<=innerWidth})()"), 'studio cards precede the composer'
         screenshot('assistant-ui-20261022/' + client + '-home.png')
+        evaluate("window.__homeFileRequested=false;document.addEventListener('click',function onFile(event){if(event.target instanceof HTMLInputElement&&event.target.type==='file'){window.__homeFileRequested=true;document.removeEventListener('click',onFile,true)}},true)")
+        click('本地文件')
+        assert evaluate('window.__homeFileRequested===true'), 'local-file card opens the existing composer file input'
+        command('fill', '[data-primary-editor=true]', '未发送的首页草稿')
         click('构建')
         wait("!!document.querySelector('[data-testid=build-catalog]')")
         no_overflow()
@@ -27,8 +31,10 @@ def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no
             command('focus', '[data-testid=build-type-website]')
         command('press', 'Escape')
         wait("!document.querySelector('[data-testid=build-catalog]')")
-        focus_selector='[data-home-template-trigger=build]' if client=='desktop' else '[aria-label=添加内容]'
+        focus_selector='[data-home-template-trigger=build]'
         wait('document.activeElement===document.querySelector(' + json.dumps(focus_selector) + ')')
+        assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='未发送的首页草稿'"), 'opening and closing the catalog preserves the draft'
+        command('fill', '[data-primary-editor=true]', '')
         composer_tool(command,evaluate,wait,'构建类型')
         wait("!!document.querySelector('[data-testid=build-catalog]')")
         command('focus', '[data-testid=build-type-website]')
@@ -46,6 +52,7 @@ def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no
         wait("!document.querySelector('[role=menu],.ms-sheet[aria-label=选择连接器]')")
         assert evaluate("document.activeElement?.getAttribute('aria-label')==='选择连接器'"), 'connector menu restores its own trigger focus'
         count = evaluate(f'{STORE}.tasks.length')
+        command('click', 'details[class*=homeExamples] > summary' if client=='desktop' else '.mobile-examples-toggle')
         command('click', '[data-testid=assistant-example-build]')
         assert evaluate("document.activeElement===document.querySelector('[data-primary-editor=true]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource.includes('协作')")
         assert evaluate(f'{STORE}.tasks.length==={count}'), 'suggestions only fill a draft'
@@ -125,6 +132,7 @@ def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no
             desktop()
         else:
             mobile()
+        command('click', 'details[class*=homeExamples] > summary' if client=='desktop' else '.mobile-examples-toggle')
         command('click', '[data-testid=assistant-example-learn]')
         command('press', 'Enter')
         wait(f'{STORE}.tasks[0].chatOnly===true')
@@ -163,3 +171,26 @@ def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no
         else:
             click('协作成员');wait("!!document.querySelector('[data-capabilities] [data-capability-object=developer]')")
         check(client + ' inbox, agents, environments, artifacts and settings remain reachable and fit the viewport')
+
+        # Explicit build-type selection must travel through submission and persistence.
+        reset_desktop(desktop,click,wait)
+        if client=='mobile':mobile()
+        click('构建')
+        wait("!!document.querySelector('[data-testid=build-type-website]')")
+        command('click','[data-testid=build-type-website]')
+        wait("!!document.querySelector('[data-testid=build-website-panel]')")
+        command('fill','[data-primary-editor=true]','请制作个人主页')
+        command('press','Enter')
+        wait(f"{STORE}.tasks[0]?.messageFeature==='website'")
+        feature_id=evaluate(f'{STORE}.tasks[0].id')
+        feature_turn='[data-turn-id="'+feature_id+'"]'
+        wait('document.querySelector('+json.dumps(feature_turn+' [data-testid=message-feature]')+')?.textContent.includes("网站")')
+        command('reload')
+        wait('document.querySelector('+json.dumps(feature_turn+' [data-testid=message-feature]')+')?.textContent.includes("网站")')
+        assert evaluate('!document.querySelector('+json.dumps(feature_turn+' [data-testid=turn-time-divider]')+')'), 'a fresh task has no historical time divider'
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(feature_id)+");task.started=Date.now()-7200000;task.events=[{status:'queued',at:task.started}];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload')
+        wait('!!document.querySelector('+json.dumps(feature_turn+' [data-testid=turn-time-divider]')+')')
+        assert evaluate('!document.querySelector('+json.dumps(feature_turn+' [data-testid=turn-time-divider]')+').textContent.includes("1970")'), 'historical label uses the recorded task time'
+        no_overflow()
+        check(client + ' explicit website selection survives submission and refresh')

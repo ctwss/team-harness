@@ -17,6 +17,10 @@ for url in [resource_base+'/asset.js','blob:'+resource_base+'/file','data:image/
     assert is_local_resource(url,resource_base),url
 for url in ['https://example.com/asset.js',resource_base+'.example.com/asset.js','blob:https://example.com/file','data:text/html,remote']:
     assert not is_local_resource(url,resource_base),url
+pdf_viewer='chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/pdf_embedder.css'
+assert not is_local_resource(pdf_viewer,resource_base) and is_local_resource(pdf_viewer,resource_base,allow_pdf_viewer=True)
+assert not is_local_resource('chrome://resources/js/assert.js',resource_base) and is_local_resource('chrome://resources/js/assert.js',resource_base,allow_pdf_viewer=True)
+assert not is_local_resource('chrome-extension://other-id/pdf_embedder.css',resource_base,allow_pdf_viewer=True)
 
 def plan(path):
     return plan_for([path])
@@ -33,24 +37,50 @@ model_plan=plan("packages/demo/model.ts")
 assert model_plan["smoke"] is True
 assert model_plan["visual_scope"] == "full"
 assert {"chat","complete-project","connectors","showcase"} <= set(model_plan["suites"])
+assert "answer-errors" in model_plan["suites"] and "answer-errors" in plan("packages/demo/conversation/answer-text.ts")["suites"], "source answer error rules must retain their targeted check"
 assert plan("packages/demo/i18n.ts")["visual_scope"] == "full"
 assert plan("packages/demo/i18n.ts")["suites"] == ["chat", "polish"]
 assert plan("apps/mobile/components/Workspace.uvue")["visual_scope"] == "conversation"
+assert {"inline-session", "project-instructions"} <= set(plan("apps/mobile/components/Workspace.uvue")["suites"])
+message_text_plan=plan("apps/desktop/src/features/conversation/MessageText.tsx")
+assert {"chat","content","message-content","game-template","execution-target","message-inline","inline-session","video-settings","image-annotation","inline-quote"} <= set(message_text_plan["suites"]), "targeted component checks must augment the existing conversation checks"
+assert "answer-skill" in plan("apps/mobile/components/Workspace.uvue")["suites"]
+assert {"answer-skill", "fork-workspace"} <= set(plan("packages/demo/browser/composers.ts")["suites"])
 assert plan("packages/demo/showcase-types.ts")["visual_scope"] == "full"
-assert plan("apps/mobile/components/conversation/Chat.uvue")["suites"] == ["chat", "history", "polish"]
+assert plan("apps/mobile/components/conversation/Chat.uvue")["suites"] == ["answer-skill", "chat", "file-annotation", "fork-workspace", "history", "message-attachments", "mobile-project", "polish", "reply-create", "response-feedback", "response-survey", "terminal-confirmation", "time-tooltip", "website-suggestion", "workspace-attachment"]
 assert plan("apps/mobile/components/conversation/Chat.uvue")["visual_scope"] == "conversation"
 assert plan("apps/mobile/components/artifacts/ResultCard.uvue")["suites"] == ["context", "reading"]
-assert plan("packages/demo/development.ts")["suites"] == ["development"]
+assert plan("packages/demo/development.ts")["suites"] == ["development", "expense-preview"]
 assert plan("packages/demo/connectors.ts")["suites"] == ["connectors"]
 assert plan("packages/demo/collaboration.ts")["suites"] == ["chat", "collaboration"]
 assert plan("packages/demo/workspace-navigation.ts")["suites"] == ["ui-detail", "ui-states", "workspace-navigation"]
 assert plan("packages/demo/showcases/business.ts")["suites"] == ["complete-project", "showcase"]
 assert plan("packages/demo/artifacts/family-game.ts")["suites"] == ["complete-project", "development"]
-assert plan("packages/demo/artifacts/content.ts")["suites"] == ["content", "reading", "refinement"]
-assert plan("packages/demo/conversation/context.ts")["suites"] == ["chat", "context", "conversation-tools"]
-assert plan("packages/demo/attachments.ts")["suites"] == ["chat", "content"]
-assert plan("packages/demo/markdown.ts")["suites"] == ["content", "message-content"]
-assert plan("apps/mobile/components/web/ChatEditor.vue")["suites"] == ["chat", "polish", "ui-detail"]
+assert plan("packages/demo/artifacts/content.ts")["suites"] == ["content", "expense-preview", "reading", "refinement"]
+assert plan("packages/demo/conversation/context.ts")["suites"] == ["chat", "code-selection", "context", "conversation-tools", "document-cover", "file-annotation", "fork-website", "inline-quote", "mobile-project"]
+assert {"document-cover", "inline-html"} <= set(plan("packages/demo/conversation/project-files.ts")["suites"])
+assert {"document-cover", "inline-html"} <= set(plan("packages/demo/conversation/file-action-menu.ts")["suites"])
+assert {"document-cover", "task-files-dialog"} <= set(plan("apps/mobile/components/conversation/ConversationFilesDialog.vue")["suites"])
+assert plan("packages/demo/attachments.ts")["suites"] == ["agent-email", "archive-preview", "chat", "content", "latex-preview", "message-attachments", "message-content", "office-preview", "pdf-preview", "user-plan-attachment", "voice-message", "workspace-attachment"]
+assert "gpt-image-loading" in plan("apps/desktop/src/features/conversation/ImageLoading.tsx")["suites"]
+assert "image-preview" in plan("apps/desktop/src/features/conversation/ImagePreview.tsx")["suites"]
+assert "image-preview" in plan("packages/demo/browser/image-preview-gestures.ts")["suites"]
+assert "message-attachments" in plan("packages/demo/visual/upload-progress.css")["suites"]
+assert "workspace-attachment" in plan("apps/desktop/src/ui/Workspace.tsx")["suites"]
+assert "media-generation" in plan("apps/desktop/src/ui/Workspace.tsx")["suites"]
+assert "fork-website" in plan("apps/desktop/src/features/conversation/ForkWebsiteDialog.tsx")["suites"]
+assert {"fork-website", "fork-workspace"} <= set(plan("scripts/verify_fork_workspace.py")["suites"])
+assert {"media-generation", "media-canvas-generator", "media-canvas-states", "media-canvas-tablet", "media-canvas-snapping", "media-canvas-text"} <= set(plan("scripts/verify_media_generation.py")["suites"])
+for path in ("packages/demo/browser/image-canvas-tools.ts", "packages/demo/browser/image-canvas-upscale.ts", "packages/demo/browser/image-canvas-archive.ts", "packages/demo/browser/image-canvas-text.ts", "packages/demo/conversation/image-text.ts"):
+    assert {"media-generation", "media-canvas-generator", "media-canvas-snapping"} <= set(plan(path)["suites"])
+assert "media-canvas-text" in plan("packages/demo/browser/image-canvas-text.ts")["suites"]
+assert {"workspace-attachment", "message-attachments", "user-plan-attachment"} <= set(plan("apps/mobile/components/web/AttachmentDownload.vue")["suites"])
+assert "video-reference" in plan("apps/desktop/src/features/conversation/VideoReference.tsx")["suites"]
+assert "answer-link-preview" in plan("apps/desktop/src/features/conversation/AnswerLinkCard.tsx")["suites"]
+assert "voice-message" in plan("apps/desktop/src/features/conversation/VoiceMessage.tsx")["suites"]
+assert plan("packages/demo/markdown.ts")["suites"] == ["content", "message-content", "message-inline", "plan-card"]
+assert {"chat", "chat-editor", "flow-polish", "plan-card"} <= set(plan("packages/demo/browser/chat-editor.ts")["suites"])
+assert plan("apps/mobile/components/web/ChatEditor.vue")["suites"] == ["chat", "chat-editor", "polish", "ui-detail"]
 assert plan("apps/mobile/components/web/SheetTransition.vue")["suites"] == ["motion", "ui-detail", "ui-states"]
 assert plan("packages/demo/visual/design.json")["visual_scope"] == "full"
 assert plan("packages/demo/icons.ts")["visual_scope"] == "full"
@@ -117,4 +147,57 @@ with tempfile.TemporaryDirectory(prefix="ui-evidence-contract-", dir=ROOT / "rep
     assert archive.is_dir() and not report_path.exists()
 result = subprocess.run([sys.executable, str(ROOT / "scripts/verify_targeted.py"), "--suite", "ui-states", "--report", "../outside.json"], capture_output=True, text=True)
 assert result.returncode != 0 and "within reports/" in result.stderr
-print("PASS evidence archives preserve prior cycles and reject report path traversal before browser launch")
+
+# An archived capture must never overwrite a prior shared screenshot, and the
+# report must point to the actual archived image rather than a stale path.
+import verify_targeted as targeted
+with tempfile.TemporaryDirectory(prefix="ui-screenshot-contract-", dir=ROOT / "reports") as directory:
+    base=Path(directory)
+    prior=base/'example'/'state.png'
+    prior.parent.mkdir()
+    prior.write_bytes(b'prior evidence')
+    targeted.REPORTS=base
+    targeted.archive_root=base/'current'/'screenshots'
+    targeted.report={"screenshots":[]}
+    targeted.wait=lambda _expression: None
+    targeted.command=lambda _action,path: Path(path).write_bytes(b'new evidence')
+    targeted.evaluate=lambda _expression: {"width":390,"height":844}
+    captured=targeted.screenshot('example/state.png')
+    assert prior.read_bytes()==b'prior evidence'
+    assert captured.read_bytes()==b'new evidence'
+    assert targeted.report['screenshots']==['current/screenshots/example/state.png']
+    assert targeted.report['screenshot_evidence'][0]['file']==targeted.report['screenshots'][0]
+print("PASS evidence archives preserve prior cycles and screenshots, and reject report path traversal before browser launch")
+
+# Documentation checks must not descend into reports while another check creates
+# or removes short-lived evidence directories there.
+import os
+from unittest.mock import patch
+from check_docs import markdown_paths
+with tempfile.TemporaryDirectory(prefix='team-harness-doc-walk-') as directory:
+    root=Path(directory)
+    for name in ('docs','reports','node_modules','dist','.cache'):
+        (root/name).mkdir();(root/name/'sample.md').write_text('# Sample\n')
+    real_scandir=os.scandir
+    def checked_scandir(path):
+        assert Path(path).name not in {'reports','node_modules','dist','.cache'}, 'excluded directory was traversed'
+        return real_scandir(path)
+    errors=[]
+    with patch('os.scandir',side_effect=checked_scandir):
+        paths=markdown_paths(root,errors)
+    assert paths==[root/'docs'/'sample.md'] and not errors
+print('PASS documentation scan prunes evidence, dependency and generated trees before walking')
+
+# An existing local report cannot make a versioned link pass unless Git will
+# include it in a fresh checkout. Explicitly allowed source indexes remain valid.
+from check_docs import check_report_links
+with tempfile.TemporaryDirectory(prefix='team-harness-doc-ignore-') as directory:
+    root=Path(directory)
+    subprocess.run(['git','init','-q',str(root)],check=True)
+    (root/'reports').mkdir()
+    (root/'.gitignore').write_text('/reports/*\n!/reports/source-index.md\n')
+    for name in ('private.json','source-index.md'):(root/'reports'/name).write_text('local')
+    errors=[]
+    check_report_links(root,{'reports/private.json','reports/source-index.md'},errors)
+    assert len(errors)==1 and 'reports/private.json' in errors[0],errors
+print('PASS documentation links reject ignored local evidence while allowing tracked source indexes')

@@ -1,0 +1,67 @@
+"""Local calendar cards preserve event identity, repeat rules and independent decisions."""
+import json
+from verify_helpers import STORE, reset_desktop, role_clicker, open_execution_details
+
+
+def verify_calendar_cards(command,evaluate,wait,desktop,mobile,no_overflow,check):
+    click=role_clicker(command)
+    for client in ('desktop','mobile'):
+        command('set','viewport',*(['1440','900'] if client=='desktop' else ['320','740']))
+        reset_desktop(desktop,click,wait)
+        if client=='mobile':mobile()
+        command('fill','[data-primary-editor=true]','本地日历组件测试')
+        command('click','[data-testid=composer-send]')
+        wait(f"{STORE}.tasks[0].status==='succeeded'")
+        task_id=evaluate(f'{STORE}.tasks[0].id')
+        def fields(title):return {'title':title,'startDate':'2026-10-30','startTime':'09:00','endDate':'2026-10-30','endTime':'10:00','timeZone':'Asia/Shanghai','allDay':False,'attendees':'模拟成员','location':'模拟会议室','description':'本地日程说明'}
+        def event(ident,provider,operation,cards):return {'id':ident,'type':'calendar-cards','provider':provider,'operation':operation,'cards':cards}
+        events=[event('calendar-create','google-calendar','create',[{'id':'create-a','status':'editing','fields':fields('新建例会')},{'id':'create-b','status':'editing','fields':fields('另一条新建')}]),event('calendar-update','outlook-calendar','update',[{'id':'update-a','status':'editing','fields':fields('修改后标题'),'original':fields('原标题')}]),event('calendar-delete','google-calendar','delete',[{'id':'delete-a','status':'editing','fields':fields('待删除日程')}]),event('calendar-error','outlook-calendar','create',[{'id':'error-a','status':'failed','fields':fields('失败示例'),'error':'本地模拟准备失败'}])]
+        stream=[{'id':'calendar-intro','type':'chat','text':'准备本地日程。'},*events,{'id':'calendar-answer','type':'answer'}]
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer='本地示例完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(stream,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload');turn='[data-turn-id="'+task_id+'"]';toggle=turn+' [data-testid=progress-toggle]'
+        wait('!!document.querySelector('+json.dumps(toggle)+')')
+        if evaluate('document.querySelector('+json.dumps(toggle)+').getAttribute("aria-expanded")==="false"'):
+            command('scrollintoview',toggle);command('click',toggle)
+        cards=turn+' [data-testid=calendar-card]';wait('document.querySelectorAll('+json.dumps(cards)+').length===5')
+        assert evaluate('Array.from(document.querySelectorAll('+json.dumps(cards)+')).every(node=>node.textContent.includes("不连接或修改外部日历"))')
+        a=cards+'[data-card-id=create-a]';b=cards+'[data-card-id=create-b]';u=cards+'[data-card-id=update-a]';d=cards+'[data-card-id=delete-a]';err=cards+'[data-card-id=error-a]'
+        assert evaluate('document.querySelector('+json.dumps(err)+').textContent.includes("本地模拟准备失败")')
+        assert evaluate('Array.from(document.querySelectorAll('+json.dumps(d+' [data-calendar-field]')+')).every(node=>node.disabled)'),'delete confirmation cannot edit the original event'
+        assert evaluate('document.querySelector('+json.dumps(u)+').textContent.includes("原标题")'),'updates retain the recorded original value'
+        command('scrollintoview',a+' [data-calendar-field=title]');command('fill',a+' [data-calendar-field=title]','本地编辑后的例会')
+        command('click',a+' [data-calendar-advanced]');command('scrollintoview',a+' [data-calendar-repeat]');command('click',a+' [data-calendar-repeat]')
+        modal='[role=dialog]:has([data-repeat-save])';wait('!!document.querySelector('+json.dumps(modal)+')')
+        assert evaluate('(()=>{const node=document.querySelector('+json.dumps(modal)+');return node.scrollWidth<=node.clientWidth+1})()'),'repeat dialog does not overflow horizontally'
+        command('fill',modal+' [data-repeat-interval]','2');command('select',modal+' [data-repeat-frequency]','daily');command('click',modal+' [data-repeat-end=after]');command('fill',modal+' [data-repeat-count]','3');command('click',modal+' [data-repeat-save]')
+        wait('!document.querySelector('+json.dumps(modal)+')')
+        wait(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.repeat?.endCount===3")
+        assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.repeat.interval===2")
+        assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.repeat.weekdays.length===0"),'nonweekly rules clear weekday selections'
+        command('scrollintoview',a+' [data-calendar-repeat]');command('click',a+' [data-calendar-repeat]');wait('!!document.querySelector('+json.dumps(modal)+')')
+        command('select',modal+' [data-repeat-frequency]','weekly')
+        wait('document.querySelector('+json.dumps(modal+' [data-repeat-day="5"]')+')?.getAttribute("aria-pressed")==="true"')
+        command('click',modal+' [data-repeat-day="1"]');command('click',modal+' [data-repeat-save]');wait('!document.querySelector('+json.dumps(modal)+')')
+        wait(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.repeat.weekdays.join(',')==='1,5'")
+        command('scrollintoview',a+' [data-calendar-repeat]');command('click',a+' [data-calendar-repeat]');wait('!!document.querySelector('+json.dumps(modal)+')')
+        command('fill',modal+' [data-repeat-interval]','5');command('press','Escape');wait('!document.querySelector('+json.dumps(modal)+')')
+        assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.repeat.interval===2"),'closing the dialog discards unsaved edits'
+        open_execution_details(command,wait,turn+' [data-testid=turn-activity]')
+        pane='[data-detail-task="'+task_id+'"] [data-testid=calendar-card][data-card-id=create-a]'
+        wait('!!document.querySelector('+json.dumps(pane+' [data-calendar-field=location]')+')')
+        command('fill',pane+' [data-calendar-field=location]','从工作区修改地点')
+        wait(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.location==='从工作区修改地点'")
+        command('click','aside[data-open=true] header [aria-label=关闭]' if client=='desktop' else '.mobile-preview .preview-head [aria-label=关闭]')
+        wait('!document.querySelector("[data-detail-task]")')
+        wait('document.querySelector('+json.dumps(a+' [data-calendar-field=location]')+')?.value==="从工作区修改地点"')
+        for card,choice,state in [(a,'confirm','confirmed'),(b,'cancel','cancelled'),(u,'confirm','confirmed'),(d,'confirm','confirmed')]:
+            button=card+' [data-calendar-choice='+choice+']';command('scrollintoview',button);command('click',button)
+            wait('document.querySelector('+json.dumps(card)+')?.dataset.cardStatus==='+json.dumps(state))
+            wait('document.activeElement===document.querySelector('+json.dumps(card)+')')
+        command('reload');wait('!!document.querySelector('+json.dumps(toggle)+')')
+        if evaluate('document.querySelector('+json.dumps(toggle)+').getAttribute("aria-expanded")==="false"'):
+            command('scrollintoview',toggle);command('click',toggle)
+        wait('document.querySelector('+json.dumps(a)+')?.dataset.cardStatus==="confirmed"')
+        assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.repeat.endCount===3"),'repeat rules survive refresh'
+        assert evaluate('document.querySelector('+json.dumps(d)+').dataset.cardStatus==="confirmed" && document.querySelector('+json.dumps(b)+').dataset.cardStatus==="cancelled"')
+        no_overflow()
+        check(client+' simulated calendar create/update/delete, repeat dialog, shared workspace, focus and refresh')

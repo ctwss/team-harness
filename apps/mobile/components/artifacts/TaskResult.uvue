@@ -1,15 +1,20 @@
-<template><view class="compact-result-shell" data-task-result><button role="button" tabindex="0" @keydown="activateWebButton" class="compact-result" data-testid="task-result" :aria-label="t('open')+' '+artifact.title" :data-preview-open="artifact.id" @click="emit('preview')"><Icon :name="artifactIcon(artifact)" :size="20"/><view><text class="result-name">{{artifact.title}}</text><text class="result-label">{{t(artifactKind(artifact))}} · v{{artifact.version}}{{previousVersion?' · '+t('deliveryChanges').replace('{previous}',String(previousVersion)).replace('{current}',String(artifact.version)):''}}{{artifact.approved?' · '+t('approved'):artifact.reviewRequired?' · '+t('chatResultReady'):''}}</text></view><Icon name="chevron" :size="14"/></button><Select icon-only icon="more" :label="t('resultMore')" value="" :options="[{id:'copy',label:t('copyContent'),icon:'copy'},{id:'download',label:t('download'),icon:'download'}]" @change="key=>key==='copy'?copyContent():downloadContent()"/><text class="action-status" role="status" aria-live="polite">{{action==='copied'?t('contentCopied'):action==='copyFailed'?t('copyFailed'):action==='downloaded'?t('downloadStarted'):''}}</text></view></template>
+<template><view class="compact-result-shell" :class="{'document-result':!!preview}" data-task-result>
+ <view v-if="preview" class="document-main"><button role="button" tabindex="0" @keydown="activateWebButton" class="document-hit" data-testid="task-result" :aria-label="t('open')+' '+artifact.title" :data-preview-open="artifact.id" @click="emit('preview')"/><view class="document-header" aria-hidden="true"><Icon :name="artifactIcon(artifact)" :size="18"/><view><text class="result-name">{{artifact.title}}</text><text class="result-label">{{artifactResultMetadata(artifact,previousVersion)}}</text></view></view><view class="document-preview" data-testid="artifact-inline-preview" aria-hidden="true" :inert="true"><view class="document-content"><MarkdownBody :source="preview.text" :incomplete="preview.truncated" variant="chat"/></view></view></view>
+ <button v-else role="button" tabindex="0" @keydown="activateWebButton" class="compact-result" data-testid="task-result" :aria-label="t('open')+' '+artifact.title" :data-preview-open="artifact.id" @click="emit('preview')"><Icon :name="artifactIcon(artifact)" :size="20"/><view><text class="result-name">{{artifact.title}}</text><text class="result-label">{{artifactResultMetadata(artifact,previousVersion)}}</text></view><Icon name="chevron" :size="14"/></button>
+ <Select class="result-actions" icon-only icon="more" :label="t('resultMore')" value="" :options="[{id:'copy',label:t('copyContent'),icon:'copy'},{id:'download',label:t('download'),icon:'download'}]" @change="key=>key==='copy'?copyContent():downloadContent()"/><text class="action-status" role="status" aria-live="polite">{{action==='copied'?t('contentCopied'):action==='copyFailed'?t('copyFailed'):action==='downloaded'?t('downloadStarted'):''}}</text></view></template>
 <script setup>
 import {activateWebButton,copyBrowserText} from '../../../../packages/demo/web-ui'
 import {downloadArtifact} from '../../../../packages/demo/browser/download'
-import {ref,onUnmounted} from 'vue'
+import {computed,ref,onUnmounted} from 'vue'
 import Icon from '../Icon.uvue'
 import Select from '../Select.uvue'
-import {artifactKind,artifactIcon} from '../../../../packages/demo/artifacts/presentation'
+import MarkdownBody from '../web/MarkdownBody.vue'
+import {artifactIcon,artifactDocumentPreview,artifactResultMetadata} from '../../../../packages/demo/artifacts/presentation'
 import type {Artifact} from '../../../../packages/demo/model'
 import {text as t} from '../../../../packages/demo/i18n'
 const props=withDefaults(defineProps<{artifact:Artifact;previousVersion?:number;current?:boolean}>(),{current:true})
 const emit=defineEmits<{preview:[]}>()
+const preview=computed(()=>artifactDocumentPreview(props.artifact))
 const action=ref<'copied'|'copyFailed'|'downloaded'|''>('')
 let timer:ReturnType<typeof setTimeout>|undefined
 function setAction(value:typeof action.value){action.value=value;if(timer)clearTimeout(timer);if(value)timer=setTimeout(()=>action.value='',1800)}
@@ -24,5 +29,10 @@ onUnmounted(()=>{if(timer)clearTimeout(timer)})
 .compact-result-shell{display:flex;flex-direction:row;align-items:center;gap:0;min-width:0;padding-right:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:8px 0}
 .compact-result{display:flex;align-items:center;flex-direction:row;gap:10px;flex:1;min-width:0;min-height:72px;text-align:left;background:transparent;color:var(--text);padding:12px;margin:0;border:0;border-radius:12px}
 .compact-result>svg{flex:none;color:var(--muted)}.compact-result>view{flex:1;min-width:0}.result-label{display:block;color:var(--muted);font-size:12px;line-height:18px;margin-top:3px}.result-name{display:block;font-size:14px;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.document-result{position:relative;width:100%;max-width:570px;box-sizing:border-box;padding-right:0}
+.document-main{position:relative;flex:1;min-width:0;width:100%}.document-hit{position:absolute;z-index:1;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:12px;background:transparent}.document-hit:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.document-header{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;box-sizing:border-box;padding:10px 52px 10px 14px;border-bottom:1px solid var(--line);text-align:left}.document-header>view{flex:1;min-width:0}
+.document-preview{position:relative;box-sizing:border-box;width:100%;aspect-ratio:16/9;padding:8px 16px;overflow:hidden;pointer-events:none}.document-preview:after{content:'';position:absolute;inset:auto 0 0;height:36px;background:linear-gradient(transparent,var(--surface))}.document-content{width:133.333%;transform:scale(.75);transform-origin:top left}.document-content :deep(.conversation-markdown.chat),.document-content :deep(.conversation-markdown.chat p){font-size:16px;line-height:24px}
+.document-result>.result-actions{position:absolute;z-index:2;top:8px;right:4px}
 .action-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>

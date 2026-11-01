@@ -1,19 +1,23 @@
 <template>
  <view class="dev-workspace" data-testid="development-workspace" :data-stage="display.stage">
-  <DevelopmentToolbar :stage="display.stage" :state="state??local" :editable="editable" @state="applyState"/>
+  <DevelopmentToolbar :stage="display.stage" :state="state??local" :editable="editable" :supports-page-tools="!display.expenseRelease" :dashboard-available="dashboardAvailable" :website-settings="website" :code-label="display.expenseRelease?'代码':undefined" @state="applyState" @history="emit('history')"/>
+  <view v-if="display.expenseRelease&&mode==='preview'" class="expense-preview-bar"><text aria-hidden="true">▣</text>{{display.name}}</view>
   <view v-if="busy" class="live-status" role="status"><text>{{t(task?.pausedAt!==undefined?'waitingControl':'devGenerating')}}</text><text>{{t('devPartial')}}</text></view>
   <text v-if="failed" class="disclosure failure">{{t('devFailedHint')}}</text>
-  <scroll-view :data-resource-scroll="artifact.id+':'+mode+':'+overview" :data-resource-focus="source?true:undefined" class="dev-scroll" scroll-y>
-   <view class="dev-content"><text class="disclosure">{{t(display.stage==='prototype'?'devPrototypeHint':'devFixtureHint')}}</text>
-    <CodePreview v-if="showCode" :content="developmentSource(display)" :source="source"/>
+  <view v-if="display.expenseRelease||website" v-show="admin" class="admin-pane"><ProjectAdminWorkspace :mode="mode==='database'?'database':'settings'" :name="display.name" :website="website"/></view>
+  <view v-if="dashboard" class="admin-pane" :data-resource-scroll="artifact.id+':dashboard'"><ProjectDashboard :published="!!projectDeliveryView(data,artifact)?.published"/></view>
+  <scroll-view v-show="!admin&&!dashboard" :data-resource-scroll="artifact.id+':'+mode+':'+overview" :data-resource-focus="source?true:undefined" class="dev-scroll" scroll-y>
+   <view class="dev-content" :data-expense-preview="display.expenseRelease&&!showCode||undefined"><text class="disclosure">{{t(display.stage==='prototype'?'devPrototypeHint':'devFixtureHint')}}</text>
+    <ExpenseCodeWorkspace v-if="showCode&&display.expenseRelease" :recorded="recordedExpensePolicy" :embedded="true" :release="display.expenseRelease" :view="(state??local).expenseCode" @view="expenseCode=>applyState({expenseCode})"/>
+    <CodePreview v-else-if="showCode" :content="code" :source="source" :selectable="codeCanReference" @selection="(range,request)=>emit('codeReference',range,request)"/>
     <view v-else-if="display.stage==='brief'" class="brief"><Icon name="sparkles" :size="28"/><text class="eyebrow">{{t('devScopeTitle')}}</text><text class="title">{{display.name}}</text><text class="description">{{t('devScopeDescription')}}</text><view class="scope"><text>{{t('devScopePages')}}</text><text>{{t('devScopeFlow')}}</text></view><text class="description">{{t('devScopeNote')}}</text><view class="start-options"><button v-for="stage in startStages" :key="stage" role="button" tabindex="0" @keydown="activateWebButton" :disabled="!editable" :class="stage==='design'?'primary':'outline'" @click="advance(stage)">{{t(stage==='design'?'devStartDesign':stage==='prototype'?'devStartPrototype':'devStartBuild')}}</button></view></view>
     <view v-else-if="display.stage==='design'" class="designs"><text class="title">{{t('devCompare')}}</text><text class="description">{{t('devDirectionReady')}}</text><view v-for="d in directions" :key="d.id" class="design-tile" :data-selected="direction===d.id"><view class="design-specimen"><DevelopmentApp :development="{...display,direction:d.id}" :mini="true"/></view><button role="button" tabindex="0" @keydown="activateWebButton" :aria-pressed="direction===d.id" @click="direction=d.id"><text>{{d.number}}</text><view><text class="direction-title">{{t(d.title)}}</text><text class="description">{{t(d.description)}}</text></view><Icon :name="direction===d.id?'check':'plus'" :size="17"/></button></view></view>
     <template v-else>
 
      <text v-if="referencing" class="description">{{t('referenceSelectHint')}}</text>
      <text v-if="annotating" class="description">{{t('devPickHint')}}</text>
-     <template v-if="overview"><view v-for="page in developmentPages" :key="page" class="page-specimen"><text class="page-label">{{t(pageLabel(page,display))}}</text><DevelopmentApp :development="display" :initial-page="page" :mini="true"/></view></template>
-     <DevelopmentApp v-else :key="artifact.id+(live?'live':'ready')" :development="display" :state="(state??local).app" @state="app=>applyState({app})" :reveal="(state??local).reveal" :annotating="referencing||annotating&&editable" @pick="pick"/>
+     <template v-if="overview&&!display.expenseRelease"><view v-for="page in developmentPages" :key="page" class="page-specimen"><text class="page-label">{{t(pageLabel(page,display))}}</text><DevelopmentApp :development="display" :focus-key="conversationScope(data,artifact.taskId)" :initial-page="page" :mini="true"/></view></template>
+     <DevelopmentApp v-else :key="artifact.id+(live?'live':'ready')" :development="display" :focus-key="conversationScope(data,artifact.taskId)" :state="(state??local).app" @state="app=>applyState({app})" :reveal="(state??local).reveal" :annotating="referencing||annotating&&editable" @pick="pick"/>
      <view v-if="anchor" class="comment-editor" data-testid="development-comment"><view class="comment-head"><text>{{selectedAnchorLabel}}</text><text>v{{artifact.version}}</text><button role="button" tabindex="0" @keydown="activateWebButton" :aria-label="t('close')" @click="anchor=undefined"><Icon name="close" :size="16"/></button></view><textarea v-if="editable" :focus="!!anchor" :value="draft" @input="draft=$event.detail.value" :aria-label="t('devFeedback')" :placeholder="t('devFeedbackPlaceholder')" :maxlength="2000"/><text v-else class="description">{{draft}}</text><text v-if="!editable" class="description">{{t('devVersionReadonly')}}</text><button role="button" tabindex="0" @keydown="activateWebButton" v-if="editable" class="outline" :disabled="saving||!draft.trim()||draft.length>1000" @click="queueDraft">{{t('queueChange')}}</button><button v-if="editable" role="button" tabindex="0" @keydown="activateWebButton" class="primary" :disabled="saving||!draft.trim()" @click="save">{{t('saveFeedback')}}</button></view>
      <view v-if="changes.length" class="changes"><text class="subheading">{{t('devChanges')}}</text><text v-for="change in changes" :key="change.element">{{change.label}} → {{change.value}}</text></view>
      <view v-if="comments.length" class="comments"><text class="subheading">{{t('savedComment')}} · {{comments.length}}</text><view v-for="comment in comments" :key="comment.id"><text class="description">{{comment.anchor?anchorLabel(comment.anchor):t(comment.target)}} · {{t(comment.status==='open'?'openFeedback':comment.status)}}</text><text>{{comment.content}}</text><button role="button" tabindex="0" @keydown="activateWebButton" v-if="editable" class="outline" @click="queue(comment.anchor,comment.content)">{{t('queueChange')}}</button></view></view>
@@ -25,7 +29,12 @@
 </template>
 <script setup>
 import CodePreview from '../web/CodePreview.vue'
-import type {DocumentRange} from '../../../../packages/demo/artifacts/content'
+import ExpenseCodeWorkspace from '../conversation/ExpenseCodeWorkspace.vue'
+import ProjectAdminWorkspace from './ProjectAdminWorkspace.vue'
+import ProjectDashboard from './ProjectDashboard.vue'
+import {projectDeliveryView,projectPlatform} from '../../../../packages/demo/conversation/project-delivery'
+import {recordedExpensePolicy} from '../../../../packages/demo/mock/recorded-expense-tool'
+import {artifactText,type DocumentRange} from '../../../../packages/demo/artifacts/content'
 import {ref,computed} from 'vue'
 import {developmentViewState,commentDraft,acceptedComment,type DevelopmentViewState} from '../../../../packages/demo/artifacts/view-state'
 import type {Artifact,Task,Snapshot} from '../../../../packages/demo/model'
@@ -35,9 +44,10 @@ import {text as t} from '../../../../packages/demo/i18n'
 import {activateWebButton} from '../../../../packages/demo/web-ui'
 import DevelopmentToolbar from './DevelopmentToolbar.uvue'
 import DevelopmentApp from './DevelopmentApp.uvue'
+import {conversationScope} from '../../../../packages/demo/collaboration'
 import Icon from '../Icon.uvue'
 const props=defineProps<{source?:{range:DocumentRange;request:number};queue:(anchor:DevelopmentAnchor|undefined,request:string)=>boolean;state?:DevelopmentViewState;artifact:Artifact;task?:Task;data:Snapshot;pinned:boolean;perform:(action:DevelopmentAction)=>Promise<boolean>}>()
-const emit=defineEmits<{state:[patch:Partial<DevelopmentViewState>];reference:[anchor:DevelopmentAnchor];download:[];share:[]}>()
+const emit=defineEmits<{state:[patch:Partial<DevelopmentViewState>];reference:[anchor:DevelopmentAnchor];codeReference:[range:DocumentRange,request:string];download:[];share:[];history:[]}>()
 const view=computed(()=>developmentWorkspaceView(props.data,props.artifact,props.task,props.pinned))
 const failed=computed(()=>view.value.failed)
 const local=ref(developmentViewState(props.artifact.development!)),saving=ref(false)
@@ -47,7 +57,10 @@ const draft=computed({get:()=>commentDraft(props.state??local.value),set:value=>
 function applyState(patch:Partial<DevelopmentViewState>){local.value={...local.value,...patch};emit('state',patch)}
 const startStages:DevelopmentStage[]=['design','prototype','build']
 const busy=computed(()=>view.value.generating),live=computed(()=>view.value.live)
-const display=computed(()=>view.value.display!)
+const display=computed(()=>view.value.display!),code=computed(()=>developmentSource(display.value)),codeCanReference=computed(()=>code.value===artifactText(props.artifact))
+const website=computed(()=>projectPlatform(props.artifact)==='web')
+const admin=computed(()=>!!display.value.expenseRelease&&(mode.value==='settings'||mode.value==='database')||website.value&&mode.value==='settings')
+const dashboardAvailable=computed(()=>['web','game'].includes(projectPlatform(props.artifact)??'')),dashboard=computed(()=>dashboardAvailable.value&&mode.value==='dashboard')
 const comments=computed(()=>view.value.feedback),pending=computed(()=>view.value.pending)
 const editable=computed(()=>view.value.canAnnotate)
 const selectedAnchorLabel=computed(()=>anchor.value?anchorLabel(anchor.value):'')
@@ -58,6 +71,9 @@ function queueDraft(){const selection=anchor.value,content=draft.value;if(select
 async function save(){if(!anchor.value||saving.value)return;const selection=anchor.value,content=draft.value;saving.value=true;try{if(await props.perform({kind:'feedback',artifactId:props.artifact.id,anchor:selection,content})){applyState(acceptedComment(props.state??local.value,selection,content))}}finally{saving.value=false}}
 </script>
 <style scoped>
+.expense-preview-bar{height:52px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;flex:none;border-bottom:1px solid var(--border);font:500 14px/20px var(--th-font)}.expense-preview-bar>text{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#1a7467;color:#fff}
+.dev-content[data-expense-preview]{display:flex;flex-direction:column;align-items:center}
+.admin-pane{flex:1;min-height:0;overflow:auto}
 .dev-workspace{display:flex;flex-direction:column;flex:1;min-height:0;background:var(--bg);color:var(--text)}.dev-scroll{flex:1;min-height:0}.dev-content{padding:0 16px 24px}.disclosure{display:block;font-size:11px;line-height:20px;color:var(--muted);margin:12px 0 20px}.title{display:block;font-size:23px;font-weight:600;line-height:34px;letter-spacing:-.5px;margin:10px 0}.description{display:block;font-size:12px;line-height:22px;color:var(--muted)}.eyebrow{display:block;font-size:12px;color:var(--muted);margin-top:28px}.brief{padding:24px 0}.scope{padding:20px 0;margin:24px 0;border-block:1px solid var(--border)}.scope>text{display:block;font-size:12px;line-height:24px;margin-bottom:8px}.start-options{display:flex;flex-direction:column;gap:10px;margin-top:24px}.primary,.outline{font-family:var(--th-font);min-height:44px;padding:10px 14px;margin:0;border-radius:8px;font-size:13px;line-height:22px;white-space:normal}.primary{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}.outline{background:var(--surface);color:var(--text);border:1px solid var(--border)}.primary[disabled],.outline[disabled]{opacity:.5}.design-tile{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:20px;background:var(--surface)}.design-tile[data-selected=true]{border-color:var(--text)}.design-specimen{padding:16px;background:var(--surface2);pointer-events:none}.design-tile>button{display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left;background:var(--surface);color:var(--text);border:0;border-radius:0;padding:16px;width:100%;margin:0}.design-tile>button>text{font-size:11px;color:var(--muted)}.design-tile>button>view{flex:1}.direction-title{display:block;font-size:14px;line-height:22px;font-weight:500}.page-specimen{margin-bottom:20px}.page-label{display:block;font-size:12px;color:var(--muted);margin:12px 0 8px}.dev-footer{display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border)}.dev-footer>text{flex:1;min-width:0;font-size:11px;line-height:18px;color:var(--muted)}.dev-footer>button{flex-shrink:0}.source{display:block;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font:12px/22px monospace;white-space:pre-wrap;overflow-wrap:anywhere}.comment-editor{border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:16px;background:var(--surface)}.comment-head{display:flex;flex-direction:row;align-items:center;gap:8px}.comment-head>text{font-size:12px;line-height:22px}.comment-head>text:nth-child(2){color:var(--muted);font-size:11px}.comment-head>button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin:0 0 0 auto;color:var(--muted);background:transparent}.comment-editor textarea{box-sizing:border-box;width:100%;height:96px;min-height:96px;padding:12px;margin:8px 0 12px;border:1px solid var(--border);border-radius:8px;font-size:16px;line-height:24px;background:var(--bg);color:var(--text)}.comments,.changes{margin-top:20px;border-top:1px solid var(--border);padding-top:16px}.subheading{display:block;font-size:13px;font-weight:500;line-height:22px;margin-bottom:12px}.comments>view{border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;background:var(--surface)}.comments>view>text,.changes>text:not(.subheading){display:block;font-size:12px;line-height:22px;overflow-wrap:anywhere}.live-status{display:flex;flex-direction:row;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--surface2)}.live-status>text{font-size:11px;line-height:20px;color:var(--muted)}
 </style>
 
