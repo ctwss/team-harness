@@ -22,7 +22,7 @@ let now=1000
 const initial=new DemoModel(storage,()=>now,false,false),id=await initial.create('本地项目集成测试','developer','workstation')
 now+=9000;initial.advance()
 const saved=JSON.parse(values.get(STORAGE_KEY)!),task=saved.tasks.find((item:{id:string})=>item.id===id)
-delete task.workTrace;delete task.question;task.answer='本地演示完成';task.answerDeliveryKind='result';task.contentStream={schema:1,items:[shop,stripe,{id:'answer',type:'answer'}]}
+task.answer.text='本地演示完成';task.answer.deliveryKind='result';task.contentStream={schema:1,items:[shop,stripe,{id:'answer',type:'answer'}]}
 values.set(STORAGE_KEY,JSON.stringify(saved));initial.dispose()
 const model=new DemoModel(storage,()=>now,false,false)
 const selection={taskId:id,attempt:1,itemId:'stripe'}

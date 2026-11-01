@@ -14,7 +14,7 @@ def verify_workspace_attachment(command,evaluate,wait,desktop,mobile,no_overflow
         long_text=('乙文件正文\n\n'+'阅读边界与验证记录。\n\n'*200)[:3900]
         files=[{'id':'alpha','name':'甲.txt','size':3,'type':'text/plain','excerpt':'甲文件正文'},{'id':'beta','name':'乙.txt','size':len(long_text.encode()),'type':'text/plain','excerpt':long_text}]
         events=[{'id':'file-a','type':'resource','file':files[0]},{'id':'file-b','type':'resource','file':files[1]},{'id':'answer','type':'answer'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.answer='本地演示完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';files_container=turn+' [data-testid=content-resource]';wait('document.querySelectorAll('+json.dumps(files_container)+').length===2')
         command('find','role','button','click','--name','甲.txt','--exact')
         reader='[data-testid=workspace-attachment]';wait('document.querySelector('+json.dumps(reader)+')?.textContent.includes("甲文件正文")')

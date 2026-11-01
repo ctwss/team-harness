@@ -148,7 +148,7 @@ export function ChatTranscript({
   onResponseFeedback:(taskId:string,feedback:ResponseFeedback)=>Promise<boolean|undefined>
   onResponseSurvey:(taskId:string,attempt:number,command:SurveyCommand)=>Promise<boolean|undefined>
   onStartAgent:(taskId:string,response:string)=>void
-  onTool:(taskId:string,itemId:string)=>void
+  onTool:(taskId:string,itemId:string,jobPanel?:'list')=>void
   onWorkCard:(taskId:string,attempt:number,eventId:string,action:import('../../../../../packages/demo/conversation/work-card-action').WorkCardAction)=>Promise<boolean|undefined>
   onDetails:(taskId:string)=>void
   onFiles:(taskId:string)=>void
@@ -247,7 +247,7 @@ export function ChatTranscript({
 
                 {task.attempt > 1 && <span className={css.attempt}>{t('attempt')} {task.attempt}</span>}
               </header>
-              <TurnContent turn={item.turn} dark={dark} onDetails={()=>onDetails(task.id)} onFiles={()=>onFiles(task.id)} onTool={id=>onTool(task.id,id)} onWorkCard={(eventId,action)=>onWorkCard(task.id,task.attempt,eventId,action)} onNavigate={id=>controller.current?.navigateToTurn(id)} onBranch={onBranch} onPreview={(file,trigger)=>openTurnAttachment(task.id,task.attempt,file,trigger,'reply')} onReference={onReference} onFollowup={onFollowup} onLinkOpen={(blockId,trigger)=>onLinkOpen(task.id,task.attempt,blockId,trigger)} onTrySkill={onTrySkill} onQuoteFile={(file,prompt)=>onQuoteFile(task.id,task.attempt,file,prompt)} onShareFile={file=>onShareFile(task.id,task.attempt,file)} canShareFile={file=>canShareFile(task.id,task.attempt,file)} onSaveFile={file=>onSaveFile(task.id,task.attempt,file)} saveFileState={file=>saveFileState(task.id,task.attempt,file)} renderContent={renderContent} renderAfter={settled=><>
+              <TurnContent turn={item.turn} dark={dark} onDetails={()=>onDetails(task.id)} onFiles={()=>onFiles(task.id)} onTool={(id,jobPanel)=>onTool(task.id,id,jobPanel)} onWorkCard={(eventId,action)=>onWorkCard(task.id,task.attempt,eventId,action)} onNavigate={id=>controller.current?.navigateToTurn(id)} onBranch={onBranch} onPreview={(file,trigger)=>openTurnAttachment(task.id,task.attempt,file,trigger,'reply')} onReference={onReference} onFollowup={onFollowup} onLinkOpen={(blockId,trigger)=>onLinkOpen(task.id,task.attempt,blockId,trigger)} onTrySkill={onTrySkill} onQuoteFile={(file,prompt)=>onQuoteFile(task.id,task.attempt,file,prompt)} onShareFile={file=>onShareFile(task.id,task.attempt,file)} canShareFile={file=>canShareFile(task.id,task.attempt,file)} onSaveFile={file=>onSaveFile(task.id,task.attempt,file)} saveFileState={file=>saveFileState(task.id,task.attempt,file)} renderContent={renderContent} renderAfter={settled=><>
               {settled&&item.turn.showWebsiteSuggestion&&<WebsiteSuggestion onCreate={prompt=>onCreateReply(task.id,prompt,false)}/>}
               {(activity.state==='stopped'||activity.state==='waiting'&&activity.summary!=='waitingAnswer'&&task.pausedAt===undefined||activity.state==='failed'&&!item.turn.isLatest)&&<div className={css.turnStatus} data-testid={activity.state==='failed'?'turn-failure-hint':activity.state==='stopped'?'turn-stop-hint':'turn-wait-hint'}>
                 <span className={css.turnStatusIcon} data-testid="turn-stop-hint-icon"><Icon name="info" size={16}/></span>

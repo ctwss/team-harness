@@ -60,7 +60,7 @@ def verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no
         wait(f'{STORE}.tasks.length>{count}')
         task_id = evaluate(f'{STORE}.tasks[0].id')
         turn = '[data-turn-id="' + task_id + '"]'
-        wait('!!document.querySelector(' + json.dumps(turn + ' [data-testid=progress-toggle]') + ')')
+        wait('!!document.querySelector(' + json.dumps(turn + ' [data-testid=progress-live],'+turn+' [data-testid=progress-toggle]') + ')')
         evaluate("(()=>{const data=" + STORE + ";data.tasks[0].started=Date.now()-2500;data.tasks[0].pausedAt=Date.now();localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
         wait('document.querySelector(' + json.dumps(turn + ' [data-testid=turn-activity]') + ')?.dataset.state===\'waiting\'')

@@ -16,7 +16,7 @@ def verify_payment_request(command,evaluate,wait,desktop,mobile,no_overflow,chec
             if details:event['details']={'currency':'USD','amountMinor':1234,'items':[{'name':'本地示例商品','quantity':2},{'name':'另一本地商品','quantity':1}],'paymentMethod':'本地模拟卡'}
             return event
         events=[{'id':'intro','type':'chat','text':'以下均为本地模拟'},payment('old-pending'),{'id':'later','type':'chat','text':'已有后续内容'},payment('approved','approved'),payment('expired','expired'),payment('cancelled','cancelled'),payment('current')]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer='';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer.text='';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';current=turn+' [data-payment-id=current]'
         wait('!!document.querySelector('+json.dumps(current)+')')
         assert evaluate('!document.querySelector("[data-payment-id=old-pending]")'),'a superseded pending request must not be shown as active'

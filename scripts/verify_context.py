@@ -1,5 +1,5 @@
 """Fixed-version context feedback through the compiled desktop and mobile UI."""
-from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context
+from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context, install_long_fixture
 from pathlib import Path
 import json
 
@@ -283,6 +283,7 @@ def verify_message_references(command, evaluate, wait, desktop, mobile, screensh
     click = role_clicker(command)
     command('set','viewport','1440','900')
     reset_desktop(desktop,click,wait)
+    install_long_fixture(command,evaluate,wait)
     root='[data-turn-id="example-project-32"] [data-presentation=message]'
     source=root+' :is(button[title],.reference-source)'
     toggle=root+' [aria-controls]'

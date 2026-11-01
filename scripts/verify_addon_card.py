@@ -17,7 +17,7 @@ def verify_addon_card(command,evaluate,wait,desktop,mobile,no_overflow,check):
             return {'id':ident,'type':'tool','tool':'addon','title':'插件步骤 '+ident,'status':status,'output':output}
         badlink=addon('badlink');badlink['output']['widget']['resourceId']='unrelated-resource'
         events=[{'id':'intro','type':'chat','text':'加载插件'},addon('loading','running'),addon('failed','failed'),addon('available'),addon('foreign',owner='different-addon'),badlink,addon('readonly',read_only=True),addon('hidden',hidden=True),addon('reply',placement='reply'),{'id':'answer','type':'answer'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer='本地演示完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';toggle=turn+' [data-testid=progress-toggle]';wait('!!document.querySelector('+json.dumps(toggle)+')')
         if evaluate('document.querySelector('+json.dumps(toggle)+').getAttribute("aria-expanded")==="false"'):
             command('scrollintoview',toggle);command('click',toggle)

@@ -1,5 +1,5 @@
 """Visual and interaction contract checks, called by the existing browser verifier."""
-from verify_helpers import reset_desktop, reset_mobile, role_clicker
+from verify_helpers import reset_desktop, reset_mobile, role_clicker, install_long_fixture
 from verification_manifest import VISUAL_SCOPE_CONTRACTS as SCOPE_CONTRACTS
 import json
 from pathlib import Path
@@ -26,6 +26,7 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
         command('mouse','move','0','0')
     reset_mobile(mobile, click, wait)
     reset_desktop(desktop, click, wait)
+    install_long_fixture(command,evaluate,wait)
     # Fixtures are restored through the same product operation as a presenter.
     for theme,label in THEMES:
         desktop('settings')

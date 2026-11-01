@@ -1,11 +1,12 @@
 <template>
- <component :is="canOpen?'button':'div'" :type="canOpen?'button':undefined" class="th-workflow-delivery" data-testid="workflow-delivery" :data-workflow-id="id" :aria-label="canOpen?t('workflowOpen')+' · '+brief:undefined" @click="canOpen&&emit('open',$event.currentTarget)"><Icon name="team" :size="16"/><span>{{brief}}</span><small v-if="status">{{t(jobStatusWord(status))}}</small><small>{{t('memoryLocal')}}</small></component>
+ <JobCard v-if="job" :item="job" :delivery-id="id" :can-open="canOpen" @open="trigger=>emit('open',trigger)"/>
+ <component v-else :is="canOpen?'button':'div'" :type="canOpen?'button':undefined" class="th-workflow-delivery" data-testid="workflow-delivery" :data-workflow-id="id" @click="canOpen&&emit('open',$event.currentTarget)"><Icon :name="kind==='process'?'terminal':'subagents'" :size="16"/><span>{{brief}}</span></component>
 </template>
 <script setup lang="ts">
-import {jobStatusWord} from '../../../../packages/demo/conversation/content-stream'
-import type {JobStatus} from '../../../../packages/demo/model'
-import {text as t} from '../../../../packages/demo/i18n'
+import type {JobTraceItem} from '../../../../packages/demo/model'
+import type {WorkflowDeliveryEvent} from '../../../../packages/demo/conversation/workflow'
 import Icon from '../Icon.uvue'
-defineProps<{id:string;brief:string;status?:JobStatus;canOpen?:boolean}>()
+import JobCard from './JobCard.vue'
+defineProps<{id:string;brief:string;kind:WorkflowDeliveryEvent['kind'];job?:JobTraceItem;canOpen?:boolean}>()
 const emit=defineEmits<{open:[trigger:EventTarget|null]}>()
 </script>

@@ -9,9 +9,9 @@ export function taskCompletedAt(task:Task):number|undefined {
 }
 
 /** Display projection only; a terminal run and a delivered answer are separate facts. */
-export function projectTurnDelivery(task:Task,response=task.answer??''){
+export function projectTurnDelivery(task:Task,response=task.answer.text){
  const isRunEnded=!['queued','running'].includes(task.status)
- const hasFinalMessage=(!task.contentStream||task.contentStream.items.some(item=>item.type==='answer'))&&(task.answerDeliveryKind===undefined||task.answerDeliveryKind==='result')&&!!(response.trim()||task.answerContents?.blocks.length)
+ const hasFinalMessage=task.contentStream.items.some(item=>item.type==='answer')&&(task.answer.deliveryKind===undefined||task.answer.deliveryKind==='result')&&!!(response.trim()||task.answer.contents?.blocks.length)
  return {key:task.id+':'+task.attempt,isRunEnded,hasFinalMessage,canCollapse:['succeeded','approved'].includes(task.status)&&hasFinalMessage}
 }
 export type TurnDelivery=ReturnType<typeof projectTurnDelivery>

@@ -1,4 +1,4 @@
-import type {Task} from '../model'
+import type {Snapshot,Task} from '../model'
 import {text} from '../i18n'
 const secretFields=new Set(['mode','stage','keys','result'])
 
@@ -32,8 +32,8 @@ export function queueWaitText(seconds?:number){return seconds===undefined?text('
 export function questionCardPresentation(question:TaskQuestion){return !!question.selectSends||question.presentation!==undefined}
 export function secretAcknowledgement(key:string){return 'secret-placeholder:'+key}
 export function activeQuestion(task:Task):TaskQuestion|undefined {
- if(task.contentStream){const item=task.contentStream.items.find(item=>item.type==='question'&&!item.question.response);return item?.type==='question'?item.question:undefined}
- return task.question&&!task.question.response?task.question:undefined
+ const item=task.contentStream.items.find(item=>item.type==='question'&&!item.question.response)
+ return item?.type==='question'?item.question:undefined
 }
 export function waitingForAnswer(task:Task){return !!activeQuestion(task)&&['queued','running'].includes(task.status)}
 export function questionResponse(question:TaskQuestion,selected:string[],note:string){
@@ -66,11 +66,18 @@ export function questionResponseText(question:TaskQuestion){
  const response=question.response
  return response?[...question.options.filter(option=>response.selected.includes(option.id)).map(option=>option.label),response.text].filter(Boolean).join('；'):''
 }
+/** Locate a response represented as the next turn without changing the selected branch. */
+export function questionFollowup(data:Pick<Snapshot,'tasks'>,taskId:string,questionId:string):Task|undefined {
+ const task=data.tasks.find(item=>item.id===taskId),event=task?.contentStream.items.find(item=>item.type==='question'&&item.question.id===questionId)
+ if(event?.type!=='question'||!event.question.replyInNextTurn||!event.question.response)return
+ const prompt=questionResponseText(event.question),at=event.question.response.at
+ return data.tasks.filter(item=>item.parentTaskId===taskId&&item.prompt===prompt&&item.started>=at).sort((a,b)=>b.started-a.started||b.id.localeCompare(a.id))[0]
+}
 export function validateQuestion(value:unknown):asserts value is TaskQuestion {
  if(!value||typeof value!=='object')throw new Error(text('schemaError'))
  const q=value as Partial<TaskQuestion>
  if(q.schema!==1||typeof q.id!=='string'||!q.id||q.id.length>200||typeof q.prompt!=='string'||!q.prompt.trim()||q.prompt.length>1000||typeof q.multiple!=='boolean'||!Array.isArray(q.options)||q.options.length>8)throw new Error(text('schemaError'))
- if(q.selectSends!==undefined&&(q.selectSends!==true||q.multiple)||q.replyInNextTurn!==undefined&&(q.replyInNextTurn!==true||!q.response)||q.introduction!==undefined&&(typeof q.introduction!=='string'||q.introduction.length>2000)||q.preview!==undefined&&(!q.preview||typeof q.preview.title!=='string'||!q.preview.title||q.preview.title.length>255||typeof q.preview.excerpt!=='string'||q.preview.excerpt.length>4000))throw new Error(text('schemaError'))
+ if(q.selectSends!==undefined&&(q.selectSends!==true||q.multiple)||q.replyInNextTurn!==undefined&&q.replyInNextTurn!==true||q.introduction!==undefined&&(typeof q.introduction!=='string'||q.introduction.length>2000)||q.preview!==undefined&&(!q.preview||typeof q.preview.title!=='string'||!q.preview.title||q.preview.title.length>255||typeof q.preview.excerpt!=='string'||q.preview.excerpt.length>4000))throw new Error(text('schemaError'))
  if(q.presentation!==undefined&&(!['cascade','deferred'].includes(q.presentation)||q.approval!==undefined||q.queue!==undefined||q.secret!==undefined||q.presentation==='cascade'&&!q.options.length||q.options.length>0&&!q.multiple&&q.selectSends!==true))throw new Error(text('schemaError'))
  if(q.approval!==undefined){
   const a=q.approval,bounded=(value:unknown,max:number)=>typeof value==='string'&&value.trim().length>0&&value.length<=max

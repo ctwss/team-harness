@@ -11,7 +11,7 @@ def verify_answer_link(command,evaluate,wait,desktop,mobile,no_overflow,check):
         if client=='mobile':mobile()
         command('fill','[data-primary-editor=true]','链接卡组件测试');command('click','[data-testid=composer-send]')
         wait(f"{STORE}.tasks[0].status==='succeeded'");task=evaluate(f'{STORE}.tasks[0].id')
-        evaluate("""(()=>{const data=STORE,task=data.tasks[0];task.contentStream={schema:1,items:[{id:'answer-links',type:'answer'}]};task.answerContents={schema:1,blocks:[{id:'before',type:'text',value:'开始'},...[
+        evaluate("""(()=>{const data=STORE,task=data.tasks[0];task.contentStream={schema:1,items:[{id:'answer-links',type:'answer'}]};task.answer.contents={schema:1,blocks:[{id:'before',type:'text',value:'开始'},...[
          {kind:'web',title:'普通链接',url:'https://example.com/web',simulated:true},
          {kind:'sandbox',title:'临时网站',url:'https://example.com/temp',status:'sleep',simulated:true},
          {kind:'space',title:'空间网站',url:'https://example.com/space',status:'visible',simulated:true},

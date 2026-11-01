@@ -22,7 +22,7 @@ assert.equal(websiteSuggestionVisible(website,true,true,true),false)
 assert.equal(websiteSuggestionVisible(reply,true,true),false,'missing event data never fabricates a suggestion')
 const values=new Map<string,string>(),storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value)}}
 const model=new DemoModel(storage,()=>5000,false),data=structuredClone(model.getSnapshot()),task=data.tasks[0]
-task.chatOnly=true;task.mode='chat';task.status='succeeded';task.started=1000;task.answer='已有回答';task.answerDeliveryKind='result';task.events=[{status:'running',at:1000},{status:'succeeded',at:2000}];task.contentStream={schema:1,items:[{id:'answer',type:'answer'}]};task.parentTaskId=undefined;delete task.question
+task.chatOnly=true;task.mode='chat';task.status='succeeded';task.started=1000;task.answer.text='已有回答';task.answer.deliveryKind='result';task.events=[{status:'running',at:1000},{status:'succeeded',at:2000}];task.contentStream={schema:1,items:[{id:'answer',type:'answer'}]};task.parentTaskId=undefined;delete task.question
 data.tasks=[task];data.messages=[]
 assert.equal(presentConversation(data,task.id).turns[0].showReplyCreate,true)
 data.messages.push({id:'later-human',taskId:task.id,author:'成员',authorRef:{id:'member',name:'成员',kind:'human'},content:'另一个问题',created:3000})

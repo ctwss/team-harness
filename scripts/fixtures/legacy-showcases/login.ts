@@ -1,4 +1,4 @@
-import type {ShowcaseExample} from '../showcase-types'
+import type {ShowcaseExample} from '../../../packages/demo/showcase-types'
 import {reply,document,attachment,chapter} from './helpers'
 const before='```tsx\nuseEffect(() => {\n  fetch(url).then(r => r.json()).then(setData);\n}, [url]);\n```'
 const after='```tsx\nuseEffect(() => {\n  const controller = new AbortController();\n  let active = true;\n  async function load() {\n    try {\n      const response = await fetch(url, {signal: controller.signal});\n      if (!response.ok) throw new Error(`HTTP ${response.status}`);\n      const value = await response.json();\n      if (active) setData(value);\n    } catch (error) {\n      if (active && !controller.signal.aborted) setError(String(error));\n    }\n  }\n  void load();\n  return () => { active = false; controller.abort(); };\n}, [url]);\n```'

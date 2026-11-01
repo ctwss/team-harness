@@ -1,12 +1,16 @@
+import {seed as baseFixture} from './fixtures/base-snapshot'
 import {createQuestionDrafts} from '../packages/demo/browser/question-drafts'
 import {artifactArchive,artifactMarkdown} from '../packages/demo/browser/download'
 import {fileLibraryView,saveFileLibraryView} from '../packages/demo/browser/file-library'
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,pendingTasks,type StoragePort} from '../packages/demo/model'
 import {activityForContent,presentConversation,presentChatTurn} from '../packages/demo/conversation/presentation'
-import {approvalTitle,waitingForAnswer,questionCardPresentation,questionResponse,secretAcknowledgement,validateQuestion,type TaskQuestion} from '../packages/demo/conversation/question'
+import {activeQuestion,approvalTitle,waitingForAnswer,questionCardPresentation,questionResponse,secretAcknowledgement,validateQuestion,type TaskQuestion} from '../packages/demo/conversation/question'
+import {taskWorkGroups} from '../packages/demo/conversation/work-trace'
 import {messageSource} from '../packages/demo/conversation/message-text'
 import {conversationResources,toolDetail} from '../packages/demo/conversation/tool-detail'
+import {jobChildSelection,jobListSelection,jobPanelEntries,jobPanelState,jobPanelStopAction,jobPanelSummaries,jobSummarySelection,jobWorkspaceState} from '../packages/demo/conversation/job-panel'
+import {workspaceResource} from '../packages/demo/conversation/workspace-resources'
 import {conversationActionOptions} from '../packages/demo/workspace-navigation'
 import {fixedArtifactReference} from '../packages/demo/conversation/context'
 import {archiveAttempt,attemptViews,taskAtAttempt} from '../packages/demo/conversation/attempts'
@@ -31,7 +35,7 @@ import {applyScheduleCommand,validScheduleOutput,type ScheduleOutput} from '../p
 import {validAutomationTrigger,type AutomationTriggerOutput} from '../packages/demo/conversation/automation-trigger'
 import {applyPaymentCommand,paymentAmount,paymentVisible,validPaymentRequest,type PaymentRequestEvent} from '../packages/demo/conversation/payment-request'
 import {applyFeaturePlanCommand,featureCountdownRemaining,validFeaturePlan,type FeaturePlanEvent} from '../packages/demo/conversation/feature-plan'
-import {applyWorkflowCommand,validWorkflowConfirmation,validWorkflowDelivery,workflowVisible,type WorkflowConfirmationEvent} from '../packages/demo/conversation/workflow'
+import {applyWorkflowCommand,embeddedWorkflowConfirmations,validWorkflowConfirmation,validWorkflowDelivery,workflowConfirmationPlacement,workflowVisible,type WorkflowConfirmationEvent} from '../packages/demo/conversation/workflow'
 import {applyInteractionCommand,deployAllowChoices,interactionVisible,validInteractionRequest,type InteractionRequestEvent} from '../packages/demo/conversation/interaction-request'
 import {applyServiceNoticeCommand,creditBreakdownSummary,serviceNoticeActionable,serviceNoticeVisible,validServiceNotice,type ServiceNoticeEvent} from '../packages/demo/conversation/service-notice'
 import {applyClientAuthorizationCommand,canRecoverAuthorization,validClientAuthorization,type ClientAuthorizationEvent} from '../packages/demo/conversation/client-authorization'
@@ -54,12 +58,13 @@ import {applyMarketingModeCommand,marketingModeRemaining,marketingModeVisible,va
 let now=10000
 const values=new Map<string,string>()
 const storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
+storage.setItem(STORAGE_KEY,JSON.stringify(baseFixture()))
 let model=new DemoModel(storage,()=>now,false,false)
 const id=await model.create('生成需求文档，请先确认呈现方式')
 const task=()=>model.getSnapshot().tasks.find(task=>task.id===id)!
-const question=task().question!,started=task().started
+const question=activeQuestion(task())!,started=task().started
 assert.ok(waitingForAnswer(task()))
-assert.equal(task().workTrace,undefined,'a question asked before execution must not fabricate a prior work process')
+assert.equal(taskWorkGroups(task()).length,0,'a question asked before execution must not fabricate a prior work process')
 assert.ok(pendingTasks(model.getSnapshot()).some(item=>item.id===id))
 assert.equal(presentChatTurn(model.getSnapshot(),task()).generating,false)
 assert.ok(presentConversation(model.getSnapshot(),id).turns.at(-1)?.contents.some(content=>content.kind==='question'&&content.active))
@@ -125,18 +130,16 @@ now+=10000;await model.control('workstation','release')
 assert.equal(task().started,started)
 assert.ok(waitingForAnswer(task()))
 const afterWorkSnapshot=structuredClone(model.getSnapshot())
-afterWorkSnapshot.tasks.find(item=>item.id===id)!.workTrace={schema:1,groups:[{id:'before-question',title:'已完成的工作',items:[{id:'prior-note',type:'chat',text:'先检查材料'}]}]}
+afterWorkSnapshot.tasks.find(item=>item.id===id)!.contentStream.items.unshift({id:'prior-note',type:'chat',text:'先检查材料'})
 const afterWorkValues=new Map([[STORAGE_KEY,JSON.stringify(afterWorkSnapshot)]])
 const afterWorkModel=new DemoModel({getItem:key=>afterWorkValues.get(key)??null,setItem:(key,value)=>{afterWorkValues.set(key,value)}},()=>now,false,false)
 await afterWorkModel.answerQuestion(id,question.id,[question.options[0].id],'')
-assert.equal(afterWorkModel.getSnapshot().tasks.find(item=>item.id===id)?.questionBeforeWork,false,'answering after recorded work preserves that order')
 assert.deepEqual(presentConversation(afterWorkModel.getSnapshot(),id).turns.at(-1)!.contents.map(item=>item.kind).slice(0,2),['activity','question'])
-assert.equal(afterWorkModel.getSnapshot().tasks.find(item=>item.id===id)?.questionAfterItemId,'prior-note')
 now+=2100;afterWorkModel.advance()
 const continued=afterWorkModel.getSnapshot().tasks.find(item=>item.id===id)!
 const ordered=presentConversation(afterWorkModel.getSnapshot(),id).turns.at(-1)!.contents
 assert.deepEqual(ordered.map(item=>item.kind).slice(0,3),['activity','question','activity'],'new work remains after the question')
-assert.deepEqual(ordered.filter(item=>item.kind==='activity').map(item=>item.kind==='activity'?item.groups?.flatMap(group=>group.items.map(event=>event.id)):[]),[['prior-note'],continued.workTrace!.groups.flatMap(group=>group.items.map(event=>event.id)).filter(item=>item!=='prior-note')])
+assert.deepEqual(ordered.filter(item=>item.kind==='activity').map(item=>item.kind==='activity'?item.groups?.flatMap(group=>group.items.map(event=>event.id)):[]),[['prior-note'],taskWorkGroups(continued).flatMap(group=>group.items.map(event=>event.id)).filter(item=>item!=='prior-note')])
 now+=6100;afterWorkModel.advance()
 assert.equal(afterWorkModel.getSnapshot().tasks.find(item=>item.id===id)?.status,'succeeded')
 assert.deepEqual(presentConversation(afterWorkModel.getSnapshot(),id).turns.at(-1)!.contents.map(item=>item.kind).slice(0,3),['activity','question','activity'],'completion does not replace the pre-question process')
@@ -149,34 +152,19 @@ for(const segment of finishedTurn.contents.filter(item=>item.kind==='activity'))
 }
 const afterReload=new DemoModel({getItem:key=>afterWorkValues.get(key)??null,setItem:(key,value)=>{afterWorkValues.set(key,value)}},()=>now,false,false)
 assert.deepEqual(presentConversation(afterReload.getSnapshot(),id).turns.at(-1)!.contents.map(item=>item.kind).slice(0,3),['activity','question','activity'],'the boundary and both process segments survive reload')
-assert.equal(taskAtAttempt({...continued,attempt:2,attemptHistory:[{...archiveAttempt(continued),status:'failed'}]},1)?.questionAfterItemId,'prior-note','attempt history retains its own boundary')
-const badBoundary=JSON.parse(afterWorkValues.get(STORAGE_KEY)!)
-badBoundary.tasks.find((item:{id:string})=>item.id===id).questionAfterItemId='missing'
-assert.throws(()=>new DemoModel({getItem:()=>JSON.stringify(badBoundary),setItem:()=>{}},()=>now,false,false),'a missing boundary cannot silently reorder a restored trace')
+assert.deepEqual(taskAtAttempt({...continued,attempt:2,attemptHistory:[{...archiveAttempt(continued),status:'failed'}]},1)?.contentStream.items.map(item=>item.id),continued.contentStream.items.map(item=>item.id),'attempt history retains recorded event order')
 afterReload.dispose()
 afterWorkModel.dispose()
 await Promise.all([model.answerQuestion(id,question.id,[question.options[0].id],' 保留重点 '),model.answerQuestion(id,question.id,[question.options[0].id],'保留重点')])
 const accepted=JSON.stringify(task())
 assert.equal(task().started,started,'the original message timestamp and order stay stable')
 assert.equal(task().executionStartedAt,now)
-assert.ok(task().workTrace?.groups.length,'after answering, the simulated execution can expose its own work process')
-assert.equal(task().questionBeforeWork,true,'the scheduler records that this question preceded the generated work')
+assert.ok(taskWorkGroups(task()).length,'after answering, the simulated execution can expose its own work process')
 assert.deepEqual(presentConversation(model.getSnapshot(),id).turns.at(-1)!.contents.map(item=>item.kind).slice(0,2),['question','activity'],'the answered question remains before subsequent work')
 const reloadedQuestion=new DemoModel(storage,()=>now,false,false)
-assert.equal(reloadedQuestion.getSnapshot().tasks.find(item=>item.id===id)?.questionBeforeWork,true,'question order survives reload')
+assert.deepEqual(presentConversation(reloadedQuestion.getSnapshot(),id).turns.at(-1)!.contents.map(item=>item.kind).slice(0,2),['question','activity'],'question order survives reload')
 reloadedQuestion.dispose()
-const invalidOrder=JSON.parse(storage.getItem(STORAGE_KEY)!)
-invalidOrder.tasks.find((item:{id:string})=>item.id===id).questionBeforeWork='before'
-assert.throws(()=>new DemoModel({getItem:()=>JSON.stringify(invalidOrder),setItem:()=>{}},()=>now,false,false),'invalid persisted question order is rejected')
-const historical=taskAtAttempt({...task(),attempt:2,questionBeforeWork:false,attemptHistory:[{...archiveAttempt(task()),status:'failed'}]},1)
-assert.equal(historical?.questionBeforeWork,true,'attempt history keeps its own question order')
-const laterQuestion=structuredClone(model.getSnapshot())
-laterQuestion.tasks.find(item=>item.id===id)!.questionBeforeWork=false
-assert.deepEqual(presentConversation(laterQuestion,id).turns.at(-1)!.contents.map(item=>item.kind).slice(0,2),['activity','question'],'a question recorded after work remains after the work')
-const legacyQuestion=structuredClone(model.getSnapshot())
-delete legacyQuestion.tasks.find(item=>item.id===id)!.questionBeforeWork
-assert.deepEqual(presentConversation(legacyQuestion,id).turns.at(-1)!.contents.map(item=>item.kind).slice(0,2),['activity','question'],'legacy records do not infer a missing order')
-assert.equal(task().question?.response?.text,'保留重点')
+assert.equal(task().contentStream.items.find(item=>item.type==='question'&&item.question.id===question.id)?.question.response?.text,'保留重点')
 await model.answerQuestion(id,question.id,[question.options[0].id],'保留重点')
 assert.equal(JSON.stringify(task()),accepted,'replayed submissions do not restart execution or duplicate events')
 await assert.rejects(model.answerQuestion(id,question.id,[],'另一份回答'))
@@ -188,14 +176,14 @@ assert.equal(task().executionStartedAt,pausedStart+20000)
 assert.equal(task().started,started)
 now+=6100;model.advance()
 assert.equal(task().status,'succeeded')
-assert.ok(task().answer?.includes('保留重点'))
+assert.ok(task().answer.text.includes('保留重点'))
 assert.equal(presentChatTurn(model.getSnapshot(),task()).activity.durationSeconds,8)
-const firstTool=task().workTrace!.groups.flatMap(group=>group.items).find(item=>item.type==='tool')!
+const firstTool=task().contentStream.items.find(item=>item.type==='tool')!
 assert.equal(toolDetail(model.getSnapshot(),id,{taskId:id,itemId:firstTool.id})?.artifacts.length,0,'reading inputs must not claim the final output')
 assert.equal(toolDetail(model.getSnapshot(),'task-demo',{taskId:id,itemId:firstTool.id}),undefined)
 const mixed=structuredClone(model.getSnapshot())
-const mixedGroup=mixed.tasks.find(item=>item.id===id)!.workTrace!.groups[0]
-mixedGroup.items.push({id:'failed-peer',type:'tool',tool:'file',title:'失败的其他操作',status:'failed'})
+const mixedItems=mixed.tasks.find(item=>item.id===id)!.contentStream.items
+mixedItems.splice(mixedItems.findIndex(item=>item.id===firstTool.id)+1,0,{id:'failed-peer',type:'tool',tool:'file',title:'失败的其他操作',status:'failed'})
 const succeededDetail=toolDetail(mixed,id,{taskId:id,itemId:firstTool.id})!
 assert.equal(succeededDetail.group.state,'completed','later work ends the earlier group even when one of its tools failed')
 assert.equal(succeededDetail.state,'completed','a failed peer does not relabel a succeeded tool')
@@ -214,25 +202,25 @@ const revisedFamily=conversationResources(model.getSnapshot(),revision).families
 assert.equal(revisedFamily.length,1)
 assert.equal(revisedFamily[0].artifact.id,revisedTask.artifactId)
 assert.equal(revisedFamily[0].versions.length,2,'resource queries use the selected turn, not just its draft scope')
-const revisedTool=revisedTask.workTrace!.groups.flatMap(group=>group.items).find(item=>item.type==='tool')!
+const revisedTool=taskWorkGroups(revisedTask).flatMap(group=>group.items).find(item=>item.type==='tool')!
 assert.equal(toolDetail(model.getSnapshot(),revision,{taskId:revision,itemId:revisedTool.id})?.task.id,revision)
 assert.equal(toolDetail(model.getSnapshot(),id,{taskId:revision,itemId:revisedTool.id}),undefined,'a historical turn does not expose future branch tools')
 await model.retry(id)
-assert.notEqual(task().question!.id,question.id)
+assert.notEqual(activeQuestion(task())!.id,question.id)
 assert.equal(task().executionStartedAt,undefined)
 assert.equal(toolDetail(model.getSnapshot(),id,{taskId:id,itemId:firstTool.id}),undefined,'retry cannot resolve old tool identities')
 await assert.rejects(model.answerQuestion(id,question.id,[],'旧问题'))
 await model.stop(id)
 assert.equal(waitingForAnswer(task()),false)
-await assert.rejects(model.answerQuestion(id,task().question!.id,[],'已停止'))
+await assert.rejects(model.answerQuestion(id,activeQuestion(task())!.id,[],'已停止'))
 const multi=await model.create('生成多选需求文档，请先询问我')
-const q=model.getSnapshot().tasks.find(task=>task.id===multi)!.question!
+const q=activeQuestion(model.getSnapshot().tasks.find(task=>task.id===multi)!)!
 assert.equal(q.multiple,true)
 assert.deepEqual(questionResponse(q,[q.options[1].id,q.options[0].id],'' ).selected,q.options.slice(0,2).map(option=>option.id))
 await model.answerQuestion(multi,q.id,[q.options[1].id,q.options[0].id],'')
 await model.answerQuestion(multi,q.id,[q.options[0].id,q.options[1].id],'')
 const free=await model.create('生成需求文档，先确认，自由回答')
-const freeQ=model.getSnapshot().tasks.find(task=>task.id===free)!.question!
+const freeQ=activeQuestion(model.getSnapshot().tasks.find(task=>task.id===free)!)!
 assert.equal(freeQ.options.length,0)
 await model.answerQuestion(free,freeQ.id,[],'详细说明')
 validateQuestion({...question,response:{selected:[question.options[0].id],text:'',at:now}})
@@ -292,10 +280,11 @@ assert.deepEqual(questionResponse(queueQuestion,['cancel'],''),{selected:['cance
 assert.throws(()=>questionResponse(queueQuestion,['cancel'],'不相关的草稿'),'queue controls cannot submit a user draft')
 assert.throws(()=>validateQuestion({...queueQuestion,queue:{...queueQuestion.queue!,modes:[{id:'lite'},{id:'lite'}]}}),'queue mode identities must remain unique')
 const approvalValues=new Map<string,string>(),approvalStore:StoragePort={getItem:key=>approvalValues.get(key)??null,setItem:(key,value)=>{approvalValues.set(key,value)}}
+approvalStore.setItem(STORAGE_KEY,JSON.stringify(baseFixture()))
 const approvalSeed=new DemoModel(approvalStore,()=>now,false,false),approvalId=await approvalSeed.create('本地模拟审批组件')
 approvalSeed.dispose()
 const approvalSaved=JSON.parse(approvalValues.get(STORAGE_KEY)!),approvalTask=approvalSaved.tasks.find((item:{id:string})=>item.id===approvalId)
-approvalTask.status='running';approvalTask.answer='';approvalTask.answerDeliveryKind='progress';delete approvalTask.question;delete approvalTask.workTrace;approvalTask.contentStream={schema:1,items:[{id:approval.id,type:'question',question:approval}]}
+approvalTask.status='running';approvalTask.answer.text='';approvalTask.answer.deliveryKind='progress';approvalTask.contentStream={schema:1,items:[{id:approval.id,type:'question',question:approval}]}
 approvalStore.setItem(STORAGE_KEY,JSON.stringify(approvalSaved))
 const approvalModel=new DemoModel(approvalStore,()=>now,false,false)
 assert.equal(waitingForAnswer(approvalModel.getSnapshot().tasks.find(item=>item.id===approvalId)!),true)
@@ -334,7 +323,7 @@ const atomicEmail=structuredClone(emailEvent)
 assert.throws(()=>applyEmailDraftCommand(atomicEmail,'draft-a',{kind:'edit',patch:{subject:'x'.repeat(501)}}))
 assert.equal(atomicEmail.drafts[0].subject,'第一封','an invalid command leaves the original event untouched')
 const emailSaved=structuredClone(approvalSaved),emailTask=emailSaved.tasks.find((item:{id:string})=>item.id===approvalId)
-emailTask.status='succeeded';emailTask.answer='完成';emailTask.answerDeliveryKind='result';emailTask.contentStream={schema:1,items:[emailEvent,{id:'email-answer',type:'answer'}]}
+emailTask.status='succeeded';emailTask.answer.text='完成';emailTask.answer.deliveryKind='result';emailTask.contentStream={schema:1,items:[emailEvent,{id:'email-answer',type:'answer'}]}
 const emailValues=new Map<string,string>(),emailStore:StoragePort={getItem:key=>emailValues.get(key)??null,setItem:(key,value)=>{emailValues.set(key,value)}}
 emailStore.setItem(STORAGE_KEY,JSON.stringify(emailSaved))
 const emailModel=new DemoModel(emailStore,()=>now,false,false),emailAttempt=emailModel.getSnapshot().tasks.find(item=>item.id===approvalId)!.attempt
@@ -351,13 +340,6 @@ await assert.rejects(updateEmail(emailModel,approvalId,emailAttempt,emailEvent.i
 await updateEmail(emailModel,approvalId,emailAttempt,emailEvent.id,'draft-b',{kind:'decide',decision:'cancel'})
 emailCurrent=emailModel.getSnapshot().tasks.find(item=>item.id===approvalId)!.contentStream!.items[0]
 assert.deepEqual(emailCurrent.type==='email-drafts'&&emailCurrent.drafts.map(draft=>draft.status),['sent','cancelled','editing'])
-const legacyEmailSaved=structuredClone(emailSaved),legacyEmailTask=legacyEmailSaved.tasks.find((item:{id:string})=>item.id===approvalId)
-delete legacyEmailTask.contentStream;legacyEmailTask.workTrace={schema:1,groups:[{id:'legacy-email-group',title:'邮件',items:[emailEvent]}]}
-const legacyEmailStore:StoragePort={getItem:()=>JSON.stringify(legacyEmailSaved),setItem:()=>{}}
-const legacyEmailModel=new DemoModel(legacyEmailStore,()=>now,false,false)
-await updateEmail(legacyEmailModel,approvalId,emailAttempt,emailEvent.id,'draft-a',{kind:'edit',patch:{subject:'旧记录编辑'}})
-assert.equal(legacyEmailModel.getSnapshot().tasks.find(item=>item.id===approvalId)?.workTrace?.groups[0].items[0].type==='email-drafts'&&legacyEmailModel.getSnapshot().tasks.find(item=>item.id===approvalId)?.workTrace?.groups[0].items[0].drafts[0].subject,'旧记录编辑')
-legacyEmailModel.dispose()
 await emailModel.followup(approvalId,'进入后续轮次')
 await assert.rejects(updateEmail(emailModel,approvalId,emailAttempt,emailEvent.id,'draft-c',{kind:'decide',decision:'send'}),'a newer conversation turn makes earlier drafts read-only')
 emailModel.dispose()
@@ -607,7 +589,7 @@ assert.equal(toolDetail(slideSnapshot,approvalId,{taskId:approvalId,attempt:slid
 const oldSlide={...archiveAttempt(slideCurrent),status:'failed' as const};assert.match(attemptViews({...slideCurrent,attempt:slideCurrent.attempt+1,attemptHistory:[oldSlide]})[0].trace[0].output,/第一页/)
 slideModel.dispose()
 const creditSaved=structuredClone(emailSaved),creditTask=creditSaved.tasks.find((item:{id:string})=>item.id===approvalId)
-creditTask.status='succeeded';creditTask.creditNotice='campaign';creditTask.answer='模拟答复';creditTask.answerDeliveryKind='result';creditTask.contentStream={schema:1,items:[{id:'credit-chat',type:'chat',text:'本地过程',creditNotice:'waived'},{id:'credit-answer',type:'answer',creditNotice:'campaign'}]}
+creditTask.status='succeeded';creditTask.creditNotice='campaign';creditTask.answer.text='模拟答复';creditTask.answer.deliveryKind='result';creditTask.contentStream={schema:1,items:[{id:'credit-chat',type:'chat',text:'本地过程',creditNotice:'waived'},{id:'credit-answer',type:'answer',creditNotice:'campaign'}]}
 const creditValues=new Map<string,string>(),creditStore:StoragePort={getItem:key=>creditValues.get(key)??null,setItem:(key,value)=>{creditValues.set(key,value)}}
 creditStore.setItem(STORAGE_KEY,JSON.stringify(creditSaved))
 const creditModel=new DemoModel(creditStore,()=>now,false,false),creditView=presentConversation(creditModel.getSnapshot(),approvalId).turns.find(turn=>turn.task.id===approvalId)!
@@ -618,21 +600,21 @@ const creditAttempt=attemptViews({...creditView.task,attempt:2,attemptHistory:[a
 assert.equal(creditAttempt.answerCreditNotice,'campaign');assert.equal(creditAttempt.trace[0].creditNotice,'waived','archived attempts keep their own event notices')
 const errorTask=structuredClone(creditView.task),errorAnswer=errorTask.contentStream?.items.find(item=>item.type==='answer')
 if(!errorAnswer||errorAnswer.type!=='answer')throw new Error('missing test answer')
-errorTask.answer=' [internal] internal server error. ';delete errorTask.answerContents;errorAnswer.errorType='common_error'
+errorTask.answer.text=' [internal] internal server error. ';delete errorTask.answer.contents;errorAnswer.errorType='common_error'
 assert.equal(presentChatTurn(creditModel.getSnapshot(),errorTask).response,'请稍后重试。')
 assert.equal(messageSource(errorTask,'assistant'),'请稍后重试。','search and copy use the displayed source error')
-errorTask.answer='internal server error: upstream unavailable'
-assert.equal(presentChatTurn(creditModel.getSnapshot(),errorTask).response,errorTask.answer,'specific errors are not hidden')
-errorTask.answer='internal server error';errorTask.answerContents={schema:1,blocks:[{id:'structured-error',type:'text',value:'已记录的结构化答复'}]}
+errorTask.answer.text='internal server error: upstream unavailable'
+assert.equal(presentChatTurn(creditModel.getSnapshot(),errorTask).response,errorTask.answer.text,'specific errors are not hidden')
+errorTask.answer.text='internal server error';errorTask.answer.contents={schema:1,blocks:[{id:'structured-error',type:'text',value:'已记录的结构化答复'}]}
 assert.equal(presentChatTurn(creditModel.getSnapshot(),errorTask).response,'已记录的结构化答复','a common-error fallback does not replace recorded structured content')
-errorAnswer.errorType='other_provider_error';delete errorTask.answerContents
+errorAnswer.errorType='other_provider_error';delete errorTask.answer.contents
 assert.equal(presentChatTurn(creditModel.getSnapshot(),errorTask).response,'internal server error','unrecognized error types preserve their original text')
-errorAnswer.errorType='quota_limit';errorTask.answerContents={schema:1,blocks:[{id:'old-text',type:'text',value:'不应显示的旧正文'}]}
+errorAnswer.errorType='quota_limit';errorTask.answer.contents={schema:1,blocks:[{id:'old-text',type:'text',value:'不应显示的旧正文'}]}
 const quotaView=presentChatTurn(creditModel.getSnapshot(),errorTask)
 assert.equal(quotaView.response,'积分已用完，请获取更多积分后继续使用。');assert.equal(quotaView.answerContents,undefined)
 assert.equal(messageSource(errorTask,'assistant'),quotaView.response)
 assert.equal(attemptViews({...errorTask,attempt:2,attemptHistory:[archiveAttempt(errorTask)]})[0].answer,quotaView.response,'the same rule applies to the original attempt')
-assert.equal(errorTask.answerContents.blocks[0].type==='text'&&errorTask.answerContents.blocks[0].value,'不应显示的旧正文','projection does not rewrite recorded content')
+assert.equal(errorTask.answer.contents.blocks[0].type==='text'&&errorTask.answer.contents.blocks[0].value,'不应显示的旧正文','projection does not rewrite recorded content')
 creditModel.dispose()
 const invalidCredit=structuredClone(creditSaved);invalidCredit.tasks.find((item:{id:string})=>item.id===approvalId).contentStream.items[0].creditNotice='unknown'
 creditStore.setItem(STORAGE_KEY,JSON.stringify(invalidCredit));assert.throws(()=>new DemoModel(creditStore,()=>now,false,false),'unknown billing notice records are rejected')
@@ -643,7 +625,7 @@ assert.ok(validAutomationTrigger(automationOutput));assert.equal(validAutomation
 const automationStream:ContentStream={schema:1,items:[{id:'automation-card',type:'tool',tool:'automation',title:'自动化',status:'succeeded',output:automationOutput}]}
 assert.throws(()=>updateContentEvent(automationStream,{id:'automation-card',type:'tool',tool:'automation',title:'自动化',status:'succeeded',output:{...automationOutput,uid:'other'}}),'automation identities cannot change on update')
 const automationSaved=structuredClone(emailSaved),automationTask=automationSaved.tasks.find((item:{id:string})=>item.id===approvalId)
-automationTask.status='succeeded';automationTask.answer='模拟结果';automationTask.answerDeliveryKind='result';automationTask.contentStream={schema:1,items:[{id:'automation-before',type:'chat',text:'之前'},automationStream.items[0],{id:'automation-after',type:'chat',text:'之后'},{id:'automation-tool',type:'tool',tool:'automation',title:'自动化过程',status:'succeeded',output:{...automationOutput,placement:'tool',uid:'automation-two'}},{id:'automation-answer',type:'answer'}]}
+automationTask.status='succeeded';automationTask.answer.text='模拟结果';automationTask.answer.deliveryKind='result';automationTask.contentStream={schema:1,items:[{id:'automation-before',type:'chat',text:'之前'},automationStream.items[0],{id:'automation-after',type:'chat',text:'之后'},{id:'automation-tool',type:'tool',tool:'automation',title:'自动化过程',status:'succeeded',output:{...automationOutput,placement:'tool',uid:'automation-two'}},{id:'automation-answer',type:'answer'}]}
 const automationValues=new Map<string,string>(),automationStore:StoragePort={getItem:key=>automationValues.get(key)??null,setItem:(key,value)=>{automationValues.set(key,value)}}
 automationStore.setItem(STORAGE_KEY,JSON.stringify(automationSaved))
 const automationModel=new DemoModel(automationStore,()=>now,false,false),automationView=presentConversation(automationModel.getSnapshot(),approvalId).turns.find(turn=>turn.task.id===approvalId)!
@@ -654,7 +636,7 @@ const restrictedAutomation=structuredClone(automationSaved);restrictedAutomation
 automationStore.setItem(STORAGE_KEY,JSON.stringify(restrictedAutomation));const restrictedAutomationModel=new DemoModel(automationStore,()=>now,false,false)
 assert.equal(toolDetail(restrictedAutomationModel.getSnapshot(),approvalId,{taskId:approvalId,attempt:automationView.task.attempt,itemId:'automation-card'}),undefined,'non-owners cannot bypass the details restriction through workspace navigation')
 restrictedAutomationModel.dispose()
-const forkSaved=structuredClone(emailSaved),forkTask=forkSaved.tasks.find((item:{id:string})=>item.id===approvalId),forkSource={...structuredClone(forkTask),id:'fork-source',title:'本地来源会话',prompt:'来源',parentTaskId:undefined,conversationId:undefined,branch:undefined,contentStream:undefined,workTrace:undefined}
+const forkSaved=structuredClone(emailSaved),forkTask=forkSaved.tasks.find((item:{id:string})=>item.id===approvalId),forkSource={...structuredClone(forkTask),id:'fork-source',title:'本地来源会话',prompt:'来源',parentTaskId:undefined,conversationId:undefined,branch:undefined,contentStream:{schema:1,items:[]}}
 forkSaved.tasks.push(forkSource)
 forkTask.contentStream={schema:1,items:[{id:'fork-visible',type:'session-forked',sourceSessionId:'fork-source'},{id:'fork-chat',type:'chat',text:'后续内容'},{id:'fork-answer',type:'answer'},{id:'fork-hidden',type:'session-forked',sourceSessionId:'missing-source'}]}
 const forkValues=new Map<string,string>(),forkStore:StoragePort={getItem:key=>forkValues.get(key)??null,setItem:(key,value)=>{forkValues.set(key,value)}}
@@ -787,20 +769,84 @@ const savedFeature=featureModel.getSnapshot().tasks.find(item=>item.id===approva
 assert.ok(savedFeature?.type==='feature-plan'&&savedFeature.status==='confirmed'&&savedFeature.features.length===2&&savedFeature.selectedStyleId==='dark'&&savedFeature.powers[0].selected)
 await assert.rejects(featureModel.updateWorkCard(approvalId,featureAttempt,'feature-plan-one',{kind:'feature-plan',childId:'feature-plan-one',command:{kind:'remove',id:'new'}}),'confirmed mock plans are immutable')
 featureModel.dispose()
-const workflow:WorkflowConfirmationEvent={id:'workflow-confirm',type:'workflow-confirmation',jobId:'workflow-job',brief:'为应用准备功能方案',estimatedAgentCalls:3,status:'required',owner:true,jobStatus:'pending'}
+const workflow:WorkflowConfirmationEvent={id:'workflow-confirm',type:'workflow-confirmation',jobId:'workflow-approval-job',brief:'为应用准备功能方案',estimatedAgentCalls:3,status:'required',owner:true,jobStatus:'pending'}
 assert.ok(validWorkflowConfirmation(workflow));assert.ok(workflowVisible(workflow))
+for(const state of ['queued','running','paused','succeeded','failed','stopped','cancelled'] as const){assert.ok(validWorkflowConfirmation({...workflow,jobStatus:state}));assert.equal(workflowVisible({...workflow,jobStatus:state}),false,'a nonpending workflow request is not actionable')}
 const foreignWorkflow={...workflow,owner:false};assert.throws(()=>applyWorkflowCommand(foreignWorkflow,{kind:'decide',decision:'approve'}),'only the recorded owner may confirm')
 assert.equal(workflowVisible({...workflow,absorbed:true}),false);assert.equal(workflowVisible({...workflow,jobStatus:'running'}),false)
+const embeddedRequest={...workflow,id:'embedded-request',absorbed:true},embeddedJob={id:'embedded-job',type:'job' as const,jobId:workflow.jobId,agent:'示例',kind:'workflow' as const,title:'准备工作流',status:'pending' as const,detail:'本地工作流'}
+const embeddedStream:ContentStream={schema:1,items:[embeddedJob,embeddedRequest]}
+assert.equal(embeddedWorkflowConfirmations(embeddedStream).get('embedded-job')?.id,'embedded-request','a unique pending workflow owns its original confirmation')
+assert.equal(embeddedWorkflowConfirmations({schema:1,items:[embeddedJob,{...embeddedJob,id:'duplicate'},embeddedRequest]}).size,0,'ambiguous jobs are never used as confirmation targets')
+assert.equal(workflowConfirmationPlacement({schema:1,items:[embeddedJob,{...embeddedJob,id:'duplicate'},embeddedRequest]},embeddedRequest),'ambiguous','ambiguous targets cannot accept a decision')
+assert.equal(workflowConfirmationPlacement({schema:1,items:[embeddedJob,embeddedRequest,{...embeddedRequest,id:'other-request'}]},embeddedRequest),'ambiguous','multiple pending requests for one job are read-only')
+assert.equal(embeddedWorkflowConfirmations({schema:1,items:[embeddedJob,embeddedRequest,{...embeddedRequest,id:'other-request',absorbed:false}]}).size,0,'a standalone pending request also prevents ambiguous embedding')
+assert.equal(workflowConfirmationPlacement({schema:1,items:[{...embeddedJob,status:'running'},embeddedRequest]},embeddedRequest),'hidden','a live job status overrides a stale pending request')
+assert.equal(workflowVisible(embeddedRequest,false),true,'an absorbed request without an available job stays visible as a fallback')
+const singleWorkflowGroup={id:'single-workflow-group',type:'job-group' as const,title:'工作流组',jobs:[embeddedJob]}
+const completeWorkflowGroup:ContentStream={schema:1,items:[singleWorkflowGroup,embeddedRequest]}
+const partialWorkflowGroup:ContentStream={schema:1,items:[{...singleWorkflowGroup,loadState:'loading'},embeddedRequest]}
+assert.equal(workflowConfirmationPlacement(completeWorkflowGroup,embeddedRequest),'embedded','a fully loaded one-child group can embed its confirmation')
+assert.equal(workflowConfirmationPlacement(partialWorkflowGroup,embeddedRequest),'standalone','a partially loaded group keeps the pending confirmation visible')
+assert.equal(embeddedWorkflowConfirmations(partialWorkflowGroup).size,0,'a partially loaded group cannot claim an embedded confirmation')
+assert.equal(workflowConfirmationPlacement({schema:1,items:[{...singleWorkflowGroup,loadState:'error'},embeddedRequest]},embeddedRequest),'standalone','a group loading failure also retains the pending confirmation')
+assert.equal(embeddedWorkflowConfirmations({schema:1,items:[{id:'embedded-group',type:'job-group',title:'子任务组',jobs:[embeddedJob,{...embeddedJob,id:'another',jobId:'other'}]},embeddedRequest]}).size,0,'a compact group child cannot absorb the full workflow confirmation')
 assert.ok(validWorkflowDelivery({id:'workflow-result',type:'workflow-delivery',jobId:'workflow-job',kind:'agent',brief:'子任务结果'}))
 const workflowSaved=structuredClone(planSaved),workflowTask=workflowSaved.tasks.find((item:{id:string})=>item.id===approvalId)
-workflowTask.status='succeeded';workflowTask.contentStream={schema:1,items:[{id:'workflow-job-event',type:'job',jobId:'workflow-job',agent:'示例代理',kind:'agent',title:'整理需求',status:'succeeded',detail:'仅有本地记录'},workflow,{id:'workflow-result',type:'workflow-delivery',jobId:'workflow-job',kind:'agent',brief:'需求整理完成'},{id:'workflow-missing',type:'workflow-delivery',jobId:'missing',kind:'workflow',brief:'没有详情的任务'},{id:'workflow-media',type:'workflow-delivery',jobId:'media',kind:'media',brief:'媒体任务'},{id:'workflow-answer',type:'answer'}]}
+workflowTask.status='succeeded';workflowTask.contentStream={schema:1,items:[{id:'workflow-job-event',type:'job',jobId:'workflow-job',agent:'示例代理',kind:'agent',title:'整理需求',status:'succeeded',detail:'仅有本地记录'},workflow,{id:'workflow-result',type:'workflow-delivery',jobId:'workflow-job',kind:'agent',brief:'需求整理完成'},{id:'workflow-readonly',type:'workflow-delivery',jobId:'workflow-job',kind:'agent',brief:'只读结果',readOnly:true},{id:'workflow-list',type:'workflow-delivery',jobId:'workflow-job',kind:'workflow',brief:'工作流列表'},{id:'workflow-missing',type:'workflow-delivery',jobId:'missing',kind:'workflow',brief:'没有详情的任务'},{id:'workflow-media',type:'workflow-delivery',jobId:'media',kind:'media',brief:'媒体任务'},{id:'workflow-answer',type:'answer'}]}
 const workflowValues=new Map<string,string>(),workflowStore:StoragePort={getItem:key=>workflowValues.get(key)??null,setItem:(key,value)=>{workflowValues.set(key,value)}}
 workflowStore.setItem(STORAGE_KEY,JSON.stringify(workflowSaved))
 const workflowModel=new DemoModel(workflowStore,()=>now,false,false),workflowAttempt=workflowModel.getSnapshot().tasks.find(item=>item.id===approvalId)!.attempt
 const workflowContent=presentConversation(workflowModel.getSnapshot(),approvalId).turns.find(turn=>turn.task.id===approvalId)!.contents
-assert.ok(workflowContent.some(item=>item.kind==='workflow-delivery'&&item.eventId==='workflow-result'&&item.targetId==='workflow-job-event'&&item.jobStatus==='succeeded'))
-assert.ok(workflowContent.some(item=>item.kind==='workflow-delivery'&&item.eventId==='workflow-missing'&&!item.targetId))
+assert.ok(workflowContent.some(item=>item.kind==='workflow-delivery'&&item.eventId==='workflow-result'&&item.targetId==='workflow-job-event'&&item.job?.id==='workflow-job-event'&&item.jobStatus==='succeeded'))
+assert.ok(workflowContent.some(item=>item.kind==='workflow-delivery'&&item.eventId==='workflow-readonly'&&item.job?.id==='workflow-job-event'&&!item.targetId),'read-only delivery retains the real job card without opening it')
+assert.ok(workflowContent.some(item=>item.kind==='workflow-delivery'&&item.eventId==='workflow-list'&&item.job?.id==='workflow-job-event'&&item.targetId==='workflow-job-event'),'workflow delivery retains the recorded identity for list navigation')
+assert.ok(workflowContent.some(item=>item.kind==='workflow-delivery'&&item.eventId==='workflow-missing'&&item.targetId==='workflow-missing'&&item.targetPanel==='list'),'an unrecorded workflow opens the recorded session list without inventing a job')
 assert.ok(!workflowContent.some(item=>item.kind==='workflow-delivery'&&item.eventId==='workflow-media'),'media delivery belongs to its own renderer')
+const missingWorkflow={taskId:approvalId,itemId:'workflow-missing',attempt:workflowAttempt,jobPanel:'list' as const}
+assert.equal(jobPanelState(workflowModel.getSnapshot(),approvalId,missingWorkflow).list,true,'a delivery event itself can anchor the list')
+assert.ok(workspaceResource(workflowModel.getSnapshot(),approvalId,{kind:'job',selection:missingWorkflow}),'resource history retains the event-backed list')
+assert.equal(jobPanelState(workflowModel.getSnapshot(),approvalId,{...missingWorkflow,jobPanel:'detail'}).list,false,'an unrecorded workflow does not invent a detail')
+const panelSaved=structuredClone(workflowModel.getSnapshot()),panelTask=panelSaved.tasks.find(item=>item.id===approvalId)!
+panelTask.contentStream={schema:1,items:[{...embeddedJob,status:'succeeded'},{id:'panel-agent',type:'job',jobId:'agent',agent:'代理',kind:'agent',title:'已完成代理',status:'succeeded',detail:'结果'},{id:'panel-process',type:'job',jobId:'process',agent:'后台',kind:'exec',title:'执行中进程',status:'running',detail:'命令'},{id:'panel-group',type:'job-group',title:'加载中分组',loadState:'loading',jobs:[{...embeddedJob,id:'panel-child',jobId:'group-child'}]},{id:'panel-delivery',type:'workflow-delivery',jobId:embeddedJob.jobId,kind:'workflow',brief:'工作流完成'},{id:'panel-answer',type:'answer'}]}
+const oldPanelAttempt=archiveAttempt(panelTask);panelTask.attemptHistory=[oldPanelAttempt];panelTask.attempt++
+panelTask.contentStream={schema:1,items:[{...embeddedJob,id:'new-workflow',jobId:'new-workflow',status:'succeeded'},{id:'panel-answer-new',type:'answer'}]}
+panelSaved.tasks.push({...structuredClone(panelTask),id:'unrelated-panel-task',conversationId:'unrelated-panel-task',parentTaskId:undefined,attemptHistory:undefined,contentStream:{schema:1,items:[{...embeddedJob,id:'unrelated-panel-job'}]}})
+const panelAnchor={taskId:approvalId,itemId:'embedded-job',attempt:oldPanelAttempt.attempt}
+const panelDetail={taskId:approvalId,itemId:'panel-agent',attempt:oldPanelAttempt.attempt,jobPanel:'detail' as const,jobBack:{...panelAnchor,jobPanel:'list' as const}}
+assert.equal(jobPanelState(panelSaved,approvalId,panelAnchor).list,true,'workflow cards open the list by default')
+assert.equal(jobPanelState(panelSaved,approvalId,{...panelAnchor,jobPanel:null as unknown as undefined}).list,true,'mobile null and omitted panel modes have the same default')
+assert.equal(jobPanelState(panelSaved,approvalId,{...panelAnchor,jobPanel:'detail'}).list,false,'workflow rows can open their own detail from the list')
+assert.equal(jobPanelState(panelSaved,approvalId,panelDetail).back?.itemId,'embedded-job','detail returns to the recorded list anchor')
+assert.equal(jobPanelState(panelSaved,approvalId,{...panelDetail,jobBack:{...panelAnchor,itemId:'missing'}}).back,undefined,'missing historical anchors cannot become navigation targets')
+const agents=jobPanelEntries(panelSaved,approvalId,'agent'),processes=jobPanelEntries(panelSaved,approvalId,'process')
+assert.ok(agents.finished.some(entry=>entry.item.id==='panel-agent'&&entry.task.attempt===oldPanelAttempt.attempt),'recorded historical attempts retain their identity')
+assert.ok(agents.running.some(entry=>entry.item.id==='panel-group'),'partially loaded groups remain in the running section')
+assert.ok(!agents.running.some(entry=>entry.item.id==='panel-process')&&processes.running.some(entry=>entry.item.id==='panel-process'),'processes do not leak into the agent list')
+assert.ok(!agents.running.concat(agents.finished).some(entry=>entry.item.id==='unrelated-panel-job'),'other conversations never enter the list')
+const groupAnchor={taskId:approvalId,itemId:'panel-group',attempt:oldPanelAttempt.attempt,jobPanel:'list' as const}
+assert.equal(jobPanelState(panelSaved,approvalId,groupAnchor).list,true,'a recorded group can anchor the session summary list')
+assert.ok(jobPanelSummaries(panelSaved,approvalId).find(section=>section.kind==='agent')?.jobs.some(entry=>entry.item.id==='panel-group'),'the session summary uses the same scoped job projection')
+const groupEntry=agents.running.find(entry=>entry.item.id==='panel-group')!
+assert.equal(jobPanelStopAction(groupEntry),undefined,'partially loaded groups cannot be stopped as if complete')
+const stopEntry={key:'stop-job',task:panelTask,item:{...embeddedJob,stopAllowed:true},active:true}
+assert.deepEqual(jobPanelStopAction(stopEntry),{kind:'job-stop',childId:embeddedJob.id,jobId:embeddedJob.jobId},'the two clients use the recorded job identity for stop')
+assert.equal(jobPanelStopAction({...stopEntry,item:{...stopEntry.item,status:'succeeded'}}),undefined,'finished jobs cannot be stopped')
+const groupChild={taskId:approvalId,itemId:'panel-child',attempt:oldPanelAttempt.attempt,jobPanel:'detail' as const,jobBack:{...groupAnchor,jobPanel:'detail' as const,jobBack:{...panelAnchor,jobPanel:'list' as const}}}
+assert.equal(jobPanelState(panelSaved,approvalId,groupChild).back?.jobBack?.itemId,'embedded-job','a child can return through its group without losing the preceding list')
+const groupWorkspace=jobWorkspaceState(panelSaved,approvalId,groupChild)
+assert.equal(groupWorkspace.groupPane?.item.id,'panel-group','child detail retains its group pane for returning')
+assert.equal(groupWorkspace.listSelection?.itemId,'embedded-job','child detail retains its list anchor')
+assert.ok(groupWorkspace.entries?.running.some(entry=>entry.item.id==='panel-group'),'the retained list uses the same scoped records')
+const openedGroup=jobListSelection(groupEntry,{...panelAnchor,jobPanel:'list'})
+const groupDetail=jobPanelState(panelSaved,approvalId,openedGroup).group!
+assert.deepEqual(jobChildSelection(groupDetail,openedGroup,'panel-child'),groupChild,'opening a child retains the group and the original list')
+assert.deepEqual(jobSummarySelection(groupEntry,groupEntry,true),groupAnchor,'summary opens the selected list')
+const savedDelivery=taskAtAttempt(panelTask,oldPanelAttempt.attempt)!
+const historicalPanel=structuredClone(panelSaved);historicalPanel.tasks[historicalPanel.tasks.findIndex(item=>item.id===approvalId)]=savedDelivery
+assert.ok(presentConversation(historicalPanel,approvalId).turns.find(turn=>turn.task.id===approvalId)!.contents.some(item=>item.kind==='workflow-delivery'&&item.eventId==='panel-delivery'&&item.targetId==='embedded-job'),'a recorded workflow delivery opens the corresponding list')
+const panelResource=workspaceResource(panelSaved,approvalId,{kind:'job',selection:panelDetail})
+assert.ok(panelResource?.target.kind==='job'&&panelResource.target.selection.jobBack?.itemId==='embedded-job','resource tab history preserves the list return target')
 await assert.rejects(workflowModel.updateWorkCard(approvalId,workflowAttempt,'workflow-confirm',{kind:'workflow',childId:'other',command:{kind:'decide',decision:'approve'}}),'a workflow decision identifies its own event')
 await workflowModel.updateWorkCard(approvalId,workflowAttempt,'workflow-confirm',{kind:'workflow',childId:'workflow-confirm',command:{kind:'decide',decision:'approve'}})
 await assert.rejects(workflowModel.updateWorkCard(approvalId,workflowAttempt,'workflow-confirm',{kind:'workflow',childId:'workflow-confirm',command:{kind:'decide',decision:'reject'}}),'a decided workflow confirmation is immutable')
@@ -808,6 +854,28 @@ const duplicateWorkflow=structuredClone(workflowModel.getSnapshot()),duplicateWo
 duplicateWorkflowTask.contentStream!.items.push({id:'workflow-duplicate',type:'job',jobId:'workflow-job',agent:'另一记录',kind:'agent',title:'重复身份',status:'succeeded',detail:'仅有本地记录'})
 assert.ok(presentConversation(duplicateWorkflow,approvalId).turns.find(turn=>turn.task.id===approvalId)!.contents.some(item=>item.kind==='workflow-delivery'&&item.eventId==='workflow-result'&&!item.targetId),'ambiguous job identities never open an arbitrary record')
 workflowModel.dispose()
+const embeddedSaved=structuredClone(planSaved),embeddedTask=embeddedSaved.tasks.find((item:{id:string})=>item.id===approvalId)
+embeddedTask.status='succeeded';embeddedTask.contentStream={schema:1,items:[embeddedJob,embeddedRequest,{id:'embedded-answer',type:'answer'}]}
+for(const mode of ['ambiguous','running'] as const){
+ const stale=structuredClone(embeddedSaved),task=stale.tasks.find((item:{id:string})=>item.id===approvalId)!
+ if(mode==='ambiguous')task.contentStream!.items.push({...embeddedJob,id:'duplicate-job'})
+ else task.contentStream!.items[0]={...embeddedJob,status:'running'}
+ const staleValues=new Map<string,string>(),store:StoragePort={getItem:key=>staleValues.get(key)??null,setItem:(key,value)=>{staleValues.set(key,value)}}
+ store.setItem(STORAGE_KEY,JSON.stringify(stale));const staleModel=new DemoModel(store,()=>now,false,false),attempt=staleModel.getSnapshot().tasks.find(item=>item.id===approvalId)!.attempt
+ await assert.rejects(staleModel.updateWorkCard(approvalId,attempt,'embedded-request',{kind:'workflow',childId:'embedded-request',command:{kind:'decide',decision:'approve'}}),mode+' workflow confirmation is not actionable')
+ staleModel.dispose()
+}
+const embeddedValues=new Map<string,string>(),embeddedStore:StoragePort={getItem:key=>embeddedValues.get(key)??null,setItem:(key,value)=>{embeddedValues.set(key,value)}}
+embeddedStore.setItem(STORAGE_KEY,JSON.stringify(embeddedSaved))
+const embeddedModel=new DemoModel(embeddedStore,()=>now,false,false),embeddedAttempt=embeddedModel.getSnapshot().tasks.find(item=>item.id===approvalId)!.attempt
+const embeddedContents=presentConversation(embeddedModel.getSnapshot(),approvalId).turns.find(turn=>turn.task.id===approvalId)!.contents
+assert.ok(embeddedContents.some(item=>item.kind==='activity'&&item.groups?.some(group=>group.confirmations?.get('embedded-job')?.id==='embedded-request')),'the confirmation is projected into its matching job card')
+assert.ok(!embeddedContents.some(item=>item.kind==='workflow-confirmation'&&item.eventId==='embedded-request'),'the same confirmation is not repeated outside its job card')
+await embeddedModel.updateWorkCard(approvalId,embeddedAttempt,'embedded-request',{kind:'workflow',childId:'embedded-request',command:{kind:'decide',decision:'approve'}})
+const embeddedAfter=embeddedModel.getSnapshot().tasks.find(item=>item.id===approvalId)!.contentStream!.items.find(item=>item.id==='embedded-request')
+assert.ok(embeddedAfter?.type==='workflow-confirmation'&&embeddedAfter.status==='approved'&&embeddedAfter.resolved,'the local decision resolves the original embedded event')
+await assert.rejects(embeddedModel.updateWorkCard(approvalId,embeddedAttempt,'embedded-request',{kind:'workflow',childId:'embedded-request',command:{kind:'decide',decision:'reject'}}),'a resolved embedded confirmation cannot be decided twice')
+embeddedModel.dispose()
 const deploy:InteractionRequestEvent={id:'deploy',type:'interaction-request',requestId:'deploy-action',kind:'public-deploy',owner:true}
 assert.ok(validInteractionRequest(deploy));assert.ok(interactionVisible(deploy,[{type:'chat'}],false))
 assert.deepEqual(deployAllowChoices(deploy),['allow-task','allow-all'],'old deployment records default to the task scope')
@@ -1105,7 +1173,7 @@ assert.equal(deletion.cards[0].status,'confirmed')
 const queueValues=new Map<string,string>(),queueStore:StoragePort={getItem:key=>queueValues.get(key)??null,setItem:(key,value)=>{queueValues.set(key,value)}}
 const queueSeed=new DemoModel(queueStore,()=>now,false,false),queueId=await queueSeed.create('本地模拟排队');queueSeed.dispose()
 const queueSaved=JSON.parse(queueValues.get(STORAGE_KEY)!),queueTask=queueSaved.tasks.find((item:{id:string})=>item.id===queueId)
-queueTask.status='running';queueTask.answer='';queueTask.answerDeliveryKind='progress';delete queueTask.question;delete queueTask.workTrace;queueTask.contentStream={schema:1,items:[{id:queueQuestion.id,type:'question',question:queueQuestion}]}
+queueTask.status='running';queueTask.answer.text='';queueTask.answer.deliveryKind='progress';queueTask.contentStream={schema:1,items:[{id:queueQuestion.id,type:'question',question:queueQuestion}]}
 const collision=structuredClone(queueSaved),collisionTask=collision.tasks.find((item:{id:string})=>item.id===queueId)
 collisionTask.contentStream.items.push({id:queueQuestion.id+':queue-cancelled',type:'chat',text:'已有记录'})
 const collisionStore:StoragePort={getItem:()=>JSON.stringify(collision),setItem:()=>{throw new Error('unexpected write')}}
@@ -1124,7 +1192,7 @@ assert.equal(queueStopped.status,'cancelled','canceling a queue does not require
 assert.equal(queueStopped.contentStream?.items.at(-1)?.type,'queue-cancelled','canceling records an independent queue message')
 queueModel.dispose()
 const stored=JSON.parse(storage.getItem(STORAGE_KEY)!)
-stored.tasks.find((item:{id:string})=>item.id===free).question.response.selected=['invalid']
+stored.tasks.find((item:{id:string})=>item.id===free).contentStream.items.find((item:{type:string})=>item.type==='question').question.response.selected=['invalid']
 storage.setItem(STORAGE_KEY,JSON.stringify(stored))
 assert.throws(()=>new DemoModel(storage,()=>now,false,false),'malformed persisted answers must fail validation')
 model.dispose()

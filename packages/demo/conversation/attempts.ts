@@ -11,8 +11,8 @@ import {answerSearchSources} from './search-sources'
 import {answerFiles,recordedAnswerView} from './answer-text'
 import type {CreditNotice} from './credit-notice'
 
-export type TaskAttempt=Pick<Task,'attempt'|'status'|'started'|'step'|'answer'|'answerDeliveryKind'|'answerContents'|'workTrace'|'contentStream'|'artifactId'|'question'|'questionBeforeWork'|'questionAfterItemId'|'executionStartedAt'|'events'|'reaction'|'responseFeedback'|'responseSurvey'>
-const fields=['attempt','status','started','step','answer','answerDeliveryKind','answerContents','workTrace','contentStream','artifactId','question','questionBeforeWork','questionAfterItemId','executionStartedAt','events','reaction','responseFeedback','responseSurvey'] as const
+export type TaskAttempt=Pick<Task,'attempt'|'status'|'started'|'step'|'answer'|'contentStream'|'artifactId'|'recordedDurationSeconds'|'executionStartedAt'|'events'|'reaction'|'responseFeedback'|'responseSurvey'>
+const fields=['attempt','status','started','step','answer','contentStream','artifactId','recordedDurationSeconds','executionStartedAt','events','reaction','responseFeedback','responseSurvey'] as const
 
 export function archiveAttempt(task:Task):TaskAttempt {
  return structuredClone(Object.fromEntries(fields.filter(key=>task[key]!==undefined).map(key=>[key,task[key]]))) as TaskAttempt
@@ -24,14 +24,14 @@ export function taskPromptStarted(task:Task):number {
 }
 export function validAttemptHistory(task:Task):boolean {
  const history=task.attemptHistory
- return history===undefined||Array.isArray(history)&&new Set(history.map(item=>item?.attempt)).size===history.length&&history.every(item=>item&&Object.keys(item).every(key=>fields.some(field=>field===key))&&Number.isSafeInteger(item.attempt)&&item.attempt>0&&item.attempt<task.attempt&&['failed','cancelled','succeeded','approved'].includes(item.status)&&Number.isFinite(item.started)&&Number.isFinite(item.step)&&(item.reaction===undefined||item.reaction==='up'||item.reaction==='down')&&(item.responseFeedback===undefined||validResponseFeedback(item.responseFeedback,item.attempt,item.reaction))&&(item.responseSurvey===undefined||validResponseSurvey(item.responseSurvey,item.attempt)))
+ return history===undefined||Array.isArray(history)&&new Set(history.map(item=>item?.attempt)).size===history.length&&history.every(item=>item&&!!item.answer&&!!item.contentStream&&Object.keys(item).every(key=>fields.some(field=>field===key))&&Number.isSafeInteger(item.attempt)&&item.attempt>0&&item.attempt<task.attempt&&['failed','cancelled','succeeded','approved'].includes(item.status)&&Number.isFinite(item.started)&&Number.isFinite(item.step)&&(item.reaction===undefined||item.reaction==='up'||item.reaction==='down')&&(item.responseFeedback===undefined||validResponseFeedback(item.responseFeedback,item.attempt,item.reaction))&&(item.responseSurvey===undefined||validResponseSurvey(item.responseSurvey,item.attempt)))
 }
 /** A historical attempt has its original answer and trace, with the turn's stable identity. */
 export function taskAtAttempt(task:Task,attempt:number):Task|undefined {
  if(task.attempt===attempt)return task
  const saved=task.attemptHistory?.find(item=>item.attempt===attempt)
  if(!saved)return
- return {...task,answer:undefined,answerContents:undefined,answerDeliveryKind:undefined,workTrace:undefined,contentStream:undefined,artifactId:undefined,question:undefined,questionBeforeWork:undefined,questionAfterItemId:undefined,executionStartedAt:undefined,events:undefined,reaction:undefined,responseFeedback:undefined,responseSurvey:undefined,...saved,attemptHistory:undefined}
+ return {...task,artifactId:undefined,recordedDurationSeconds:undefined,executionStartedAt:undefined,events:undefined,reaction:undefined,responseFeedback:undefined,responseSurvey:undefined,...saved,attemptHistory:undefined}
 }
 
 function attemptTrace(item:WorkTraceItem,groupTitle:string):{id:string;title:string;status:Word|undefined;output:string;creditNotice?:CreditNotice} {
@@ -65,4 +65,4 @@ function attemptTrace(item:WorkTraceItem,groupTitle:string):{id:string;title:str
  if(output?.kind==='addon')return {id:item.id,title:output.title,status:item.status,output:output.error??output.resource?.content??''}
  return {id:item.id,title:toolLabel(item),status:item.status,output:!output?'':output.kind==='file'?output.content:output.kind==='terminal'?output.command+'\n'+output.output:output.kind==='integration'?output.results.map(result=>result.kind==='mail'?result.subject:result.title).join('\n'):output.summary}
 }
-export function attemptViews(task:Task){return (task.attemptHistory??[]).map(attempt=>{const answer=recordedAnswerView(attempt,attempt.answer??'');return {attempt:attempt.attempt,status:attempt.status,artifactId:attempt.artifactId,searchSources:answerSearchSources(taskAtAttempt(task,attempt.attempt)!),files:[...new Map([...contentFiles(attempt.contentStream),...answerFiles(answer.contents)].map(file=>[file.id,file])).values()],answer:answer.text,answerCreditNotice:attempt.contentStream?.items.find(item=>item.type==='answer')?.creditNotice,trace:(attempt.contentStream?contentWorkGroups(attempt.contentStream):attempt.workTrace?.groups??[]).flatMap(group=>group.items.map(item=>attemptTrace(item,group.title)))}})}
+export function attemptViews(task:Task){return (task.attemptHistory??[]).map(attempt=>{const answer=recordedAnswerView(attempt);return {attempt:attempt.attempt,status:attempt.status,artifactId:attempt.artifactId,searchSources:answerSearchSources(taskAtAttempt(task,attempt.attempt)!),files:[...new Map([...contentFiles(attempt.contentStream),...answerFiles(answer.contents)].map(file=>[file.id,file])).values()],answer:answer.text,answerCreditNotice:attempt.contentStream.items.find(item=>item.type==='answer')?.creditNotice,trace:contentWorkGroups(attempt.contentStream).flatMap(group=>group.items.map(item=>attemptTrace(item,group.title)))}})}

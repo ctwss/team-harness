@@ -1,3 +1,4 @@
+import {seed as baseFixture} from './fixtures/base-snapshot'
 import assert from 'node:assert/strict'
 import { DemoModel, STORAGE_KEY, executionBlock, runtimeFor, preferredMachine, type StoragePort, type Task } from '../packages/demo/model'
 import { answerActionsAllowed } from '../packages/demo/conversation/presentation'
@@ -55,40 +56,59 @@ for(const key of ['tasks','artifacts','shares','feedback','messages','conversati
 const emptyReload=new DemoModel(storage,()=>now,false,false)
 for(const key of ['tasks','artifacts','shares','feedback','messages','conversations','conversationWork'] as const)assert.equal(emptyReload.getSnapshot()[key].length,0,'reset must persist an empty '+key)
 emptyReload.dispose()
-const malformed=memory();malformed.setItem(STORAGE_KEY,'{"schema":2}')
+const malformed=memory();malformed.setItem(STORAGE_KEY,'{"schema":5}')
 assert.throws(()=>new DemoModel(malformed,()=>now,false,false))
 assert.doesNotThrow(()=>assertGraphDependencies([{id:'a',inject:[]},{id:'b',inject:['a']}]))
 assert.throws(()=>assertGraphDependencies([{id:'a',inject:['missing']}]),/Missing plugin dependency/)
 assert.throws(()=>assertGraphDependencies([{id:'a',inject:['b']},{id:'b',inject:['a']}]),/cycle/)
 
-// Answer delivery is optional event data; unknown values must fail at the model boundary.
-const deliveryStorage=memory(),deliveryModel=new DemoModel(deliveryStorage,()=>now,false,false)
+// Answer content and delivery share one attempt-scoped entity, validated at the model boundary.
+const deliveryStorage=memory();deliveryStorage.setItem(STORAGE_KEY,JSON.stringify(baseFixture()))
+const deliveryModel=new DemoModel(deliveryStorage,()=>now,false,false)
 const deliveryBase=JSON.parse(JSON.stringify(deliveryModel.getSnapshot())),deliveryTask=deliveryBase.tasks[0]
 for(const kind of [undefined,'opening','progress','provisional','result']){
  const data=structuredClone(deliveryBase)
- if(kind===undefined)delete data.tasks[0].answerDeliveryKind
- else data.tasks[0].answerDeliveryKind=kind
+ if(kind===undefined)delete data.tasks[0].answer.deliveryKind
+ else data.tasks[0].answer.deliveryKind=kind
  deliveryStorage.setItem(STORAGE_KEY,JSON.stringify(data))
  const loaded=new DemoModel(deliveryStorage,()=>now,false,false)
- assert.equal(loaded.getSnapshot().tasks[0].answerDeliveryKind,kind,'delivery kind must round-trip: '+String(kind))
+ assert.equal(loaded.getSnapshot().tasks[0].answer.deliveryKind,kind,'delivery kind must round-trip: '+String(kind))
  loaded.dispose()
 }
 for(const kind of ['other-kind',42,null]){
  const data=structuredClone(deliveryBase)
- data.tasks[0].answerDeliveryKind=kind
+ data.tasks[0].answer.deliveryKind=kind
  deliveryStorage.setItem(STORAGE_KEY,JSON.stringify(data))
  assert.throws(()=>new DemoModel(deliveryStorage,()=>now,false,false),{message:'本地数据格式不兼容，请重置演示。'},'malformed delivery kind must be rejected')
 }
-assert.equal(answerActionsAllowed({answerDeliveryKind:undefined} as Task),true,'legacy delivery keeps result actions')
-assert.equal(answerActionsAllowed({answerDeliveryKind:'result'} as Task),true,'result delivery keeps result actions')
-for(const kind of ['opening','progress','provisional'])assert.equal(answerActionsAllowed({answerDeliveryKind:kind} as Task),false,'non-result delivery hides result actions')
+assert.equal(answerActionsAllowed({answer:{text:''}} as Task),true,'unspecified delivery keeps result actions')
+assert.equal(answerActionsAllowed({answer:{text:'',deliveryKind:'result'}} as Task),true,'result delivery keeps result actions')
+for(const kind of ['opening','progress','provisional'])assert.equal(answerActionsAllowed({answer:{text:'',deliveryKind:kind}} as Task),false,'non-result delivery hides result actions')
+for(const invalid of [undefined,'legacy text',{text:3},{text:'ok',deliveryKind:'other'},{text:'ok',legacyText:'other'}]){
+ const data=structuredClone(deliveryBase);data.tasks[0].answer=invalid
+ deliveryStorage.setItem(STORAGE_KEY,JSON.stringify(data))
+ assert.throws(()=>new DemoModel(deliveryStorage,()=>now,false,false),/格式/,'invalid answer entity must be rejected')
+}
+for(const field of ['answerContents','answerDeliveryKind']){
+ const data=structuredClone(deliveryBase);data.tasks[0][field]='obsolete'
+ deliveryStorage.setItem(STORAGE_KEY,JSON.stringify(data))
+ assert.throws(()=>new DemoModel(deliveryStorage,()=>now,false,false),/格式/,'obsolete parallel fields must be rejected')
+}
+for(const missing of ['answer','contentStream']){
+ const data=structuredClone(deliveryBase),task=data.tasks[0]
+ task.attempt=2;task.attemptHistory=[{attempt:1,status:'failed',started:0,step:2,answer:{text:'original'},contentStream:{schema:1,items:[]}}]
+ delete task.attemptHistory[0][missing]
+ deliveryStorage.setItem(STORAGE_KEY,JSON.stringify(data))
+ assert.throws(()=>new DemoModel(deliveryStorage,()=>now,false,false),/格式/,'an incomplete archived attempt cannot inherit current answer or events')
+}
 deliveryModel.dispose()
 model.dispose();restored.dispose()
 console.log('PASS mock transitions, duplicate handling, stop/retry, failure, frozen sharing, capability gates, refresh, reset and plugin graph failures')
 
 
 // Review is version-bound, repeatable and does not mutate an earlier shared artifact.
-const reviewStorage=memory(),review=new DemoModel(reviewStorage,()=>now,false,false)
+const reviewStorage=memory();reviewStorage.setItem(STORAGE_KEY,JSON.stringify(baseFixture()))
+const review=new DemoModel(reviewStorage,()=>now,false,false)
 const v1=review.getSnapshot().artifacts[0]
 const original=JSON.stringify(v1)
 const frozenShare=await review.share(v1.id)
@@ -176,7 +196,7 @@ for(const machine of legacy.machines){delete machine.host;delete machine.link}
 for(const task of legacy.tasks)delete task.runtimeId
 connectionStorage.setItem(STORAGE_KEY,JSON.stringify(legacy))
 const upgraded=new DemoModel(connectionStorage,()=>now,false,false)
-assert.equal(upgraded.getSnapshot().tasks.find(t=>t.id==='task-demo')?.runtimeId,'runtime-local-codex')
+assert.equal(upgraded.getSnapshot().tasks.find(t=>t.id===remoteReview)?.runtimeId,'runtime-remote-claude')
 assert.equal(upgraded.getSnapshot().machines.length,legacy.machines.length)
 connections.dispose();upgraded.dispose()
 console.log('PASS per-machine Agent runtimes, readiness gates, remote binding, duplicate connections, input boundaries and legacy runtime inference')
@@ -184,6 +204,7 @@ console.log('PASS per-machine Agent runtimes, readiness gates, remote binding, d
 await import('./test_stream')
 await import('./test_message_content')
 await import('./test_chat')
+await import('./test_generic_content_stream')
 await import('./test_work_trace')
 await import('./test_workspace_interactions')
 
@@ -237,5 +258,6 @@ await import('./test_voice_simulation')
 await import('./test_latex_preview')
 await import('./test_archive_preview')
 await import('./test_expense_demo')
-await import('./test_manus_scenarios')
-await import('./test_recorded_rebuild')
+await import('./test_component_fixtures')
+
+await import('./test_expense_replay')

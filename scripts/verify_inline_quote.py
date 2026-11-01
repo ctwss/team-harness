@@ -1,11 +1,11 @@
 """Inline quotes use their fixed stored source and do not duplicate trailing references."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_inline_quote(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
-    command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32'
     evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+"),source=task.references[0];if(!source)throw Error('missing reference');const parts=[{kind:'text',text:'依据 '},{kind:'quote',referenceId:source.id,label:'当前摘录',quote:source.summary,source:{prefix:'前'.repeat(30),suffix:'后'.repeat(30)}},{kind:'text',text:' 和 '},{kind:'quote',referenceId:'missing',label:'失效摘录',quote:'没有来源'},{kind:'text',text:'。'}];task.prompt='依据 当前摘录 和 失效摘录。';task.inlineContents={schema:1,parts};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
     command('reload');wait('window.__TEAM_APP__?.ready === true')

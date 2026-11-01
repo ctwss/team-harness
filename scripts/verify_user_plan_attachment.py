@@ -2,12 +2,12 @@
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_user_plan_attachment(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
-    command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32'
     content='# 本地实施计划\n\n第一步：确认需求。'
     plan={'id':'user-plan','name':'实施计划.md','size':len(content.encode()),'type':'text/markdown','excerpt':content,'reconstructedText':True,'userPlan':{'createdAt':1793420000000}}

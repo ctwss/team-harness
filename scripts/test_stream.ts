@@ -46,10 +46,10 @@ assert.equal(markdownChunks('```js\nconst x = `')[0].source,'```js\nconst x = `'
 const refs=markdownChunks('[引用][target]\n\n> [target]: https://example.com')
 assert.equal(markdownDocument(refs[0].source)[0].children[0].href,'https://example.com/')
 assert.equal(markdownChunks('**未完成',false)[0].source,'**未完成','settled source is never rewritten')
-const base={id:'turn',attempt:2,status:'succeeded',answer:'最终正文',answerDeliveryKind:'result'} as Task
+const base={id:'turn',attempt:2,status:'succeeded',answer:{text:'最终正文',deliveryKind:'result'},contentStream:{schema:1,items:[{id:'answer',type:'answer'}]}} as Task
 assert.equal(projectTurnDelivery(base).canCollapse,true)
-assert.equal(projectTurnDelivery({...base,answerDeliveryKind:'progress'}).canCollapse,false)
-assert.equal(projectTurnDelivery({...base,answer:''}).canCollapse,false)
+assert.equal(projectTurnDelivery({...base,answer:{...base.answer,deliveryKind:'progress'}}).canCollapse,false)
+assert.equal(projectTurnDelivery({...base,answer:{...base.answer,text:''}}).canCollapse,false)
 assert.equal(projectTurnDelivery({...base,status:'cancelled'}).canCollapse,false)
 assert.equal(projectTurnDelivery({...base,status:'failed'}).canCollapse,false)
 assert.equal(projectTurnDelivery({...base,status:'running'}).isRunEnded,false)

@@ -1,5 +1,7 @@
+import {seed} from './fixtures/base-snapshot'
+import {installLongFixture} from './fixtures/legacy-showcases'
 import assert from 'node:assert/strict'
-import {DemoModel,STORAGE_KEY,seed,artifactVersions,readPortableArtifact,type Snapshot} from '../packages/demo/model'
+import {DemoModel,STORAGE_KEY,artifactVersions,readPortableArtifact,type Snapshot} from '../packages/demo/model'
 import {presentConversation} from '../packages/demo/conversation/presentation'
 import {conversationScope} from '../packages/demo/collaboration'
 import {conversationList} from '../packages/demo/workspace-navigation'
@@ -7,11 +9,11 @@ import {developmentArtifact,isDevelopmentTurn} from '../packages/demo/developmen
 import {advanceFamilyGame,familyRoundEntries} from '../packages/demo/artifacts/family-game'
 import {developmentViewState} from '../packages/demo/artifacts/view-state'
 import {resolveReferences} from '../packages/demo/conversation/context'
-import {appendLegacyShowcases} from '../packages/demo/showcase-legacy'
 import {text} from '../packages/demo/i18n'
 
 const now=1800000000000,values=new Map<string,string>()
 const storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value)}}
+installLongFixture(storage)
 const model=new DemoModel(storage,()=>now,false),data=model.getSnapshot()
 const project=presentConversation(data,'example-project-32'),turns=project.turns
 assert.equal(turns.length,32)
@@ -87,34 +89,14 @@ assert.equal(later.getSnapshot().tasks.find(task=>task.id===revision)?.previousA
 assert.equal(later.getSnapshot().tasks.find(task=>task.id===revision)?.development?.familyRelease,3)
 assert.deepEqual(later.getSnapshot().shares.find(share=>share.id===shared.id),shared)
 later.dispose();model.dispose()
-// Frozen v2 fixtures gain the current catalog without rewriting existing project data.
-const old:Snapshot=seed()
-appendLegacyShowcases(old,now)
-old.tasks=old.tasks.filter(task=>conversationScope(old,task.id)!=='example-project')
-old.artifacts=old.artifacts.filter(artifact=>!artifacts.some(item=>item.id===artifact.id))
-old.conversations=old.conversations.filter(conversation=>conversation.id!=='example-project')
-old.conversationWork=old.conversationWork.filter(work=>work.rootTaskId!=='example-project')
-old.feedback=old.feedback.filter(feedback=>feedback.id!=='example-project-13-annotation')
-old.shares=old.shares.filter(share=>share.id!=='example-project-share')
-old.showcaseInitialized=true
-old.showcaseCatalogVersion=2
-old.tasks.find(task=>task.id==='example-family')!.answer='用户已编辑，保留此内容'
-storage.setItem(STORAGE_KEY,JSON.stringify(old))
-const upgraded=new DemoModel(storage,()=>now,false),after=upgraded.getSnapshot()
-assert.equal(conversationList(after).length,6)
-for(const key of ['tasks','artifacts','shares','conversations','conversationWork'] as const)for(const record of old[key])assert.ok(after[key].some(item=>JSON.stringify(item)===JSON.stringify(record)))
-assert.ok(conversationList(after).some(item=>item.id==='example-project'))
-const roundtrip=new DemoModel(storage,()=>now,false)
-assert.deepEqual(roundtrip.getSnapshot(),after)
-roundtrip.dispose();upgraded.dispose()
 for(const mutate of [
  (value:Snapshot)=>{value.tasks.find(task=>task.id==='example-project')!.milestone={title:'x',summary:'x',plan:{revision:0,summary:'bad',items:[]}}},
  (value:Snapshot)=>{value.tasks.find(task=>task.id==='example-project')!.dependsOn=['example-business-review']},
  (value:Snapshot)=>{value.tasks.find(task=>task.id==='example-project-5')!.dependsOn=['example-project-6'];value.tasks.find(task=>task.id==='example-project-6')!.dependsOn=['example-project-5']},
  (value:Snapshot)=>{value.tasks.find(task=>task.id==='example-project')!.initiator={id:'x',name:'x',kind:'invalid' as 'bot'}},
 ]){const bad=structuredClone(before);mutate(bad);storage.setItem(STORAGE_KEY,JSON.stringify(bad));assert.throws(()=>new DemoModel(storage,()=>now,false),{message:text('schemaError')})}
-const empty=seed();empty.tasks=[];empty.artifacts=[];empty.conversations=[];empty.messages=[];empty.conversationWork=[];empty.showcaseInitialized=true;empty.showcaseCatalogVersion=2
+const empty=seed();empty.tasks=[];empty.artifacts=[];empty.conversations=[];empty.messages=[];empty.conversationWork=[];
 storage.setItem(STORAGE_KEY,JSON.stringify(empty))
 const emptyReload=new DemoModel(storage,()=>now,false)
 assert.equal(emptyReload.getSnapshot().tasks.length,0);emptyReload.dispose()
-console.log('PASS complete project: 32 turns, 8 chapters, Bot handoffs, dependencies, independent version families, reproducible defect/fix, skip/review, immutable share, continuation and additive v2 upgrade')
+console.log('PASS complete project: 32 turns, 8 chapters, Bot handoffs, dependencies, independent version families, reproducible defect/fix, skip/review, immutable share, continuation')

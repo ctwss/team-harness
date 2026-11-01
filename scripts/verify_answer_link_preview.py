@@ -15,7 +15,7 @@ def verify_answer_link_preview(command,evaluate,wait,desktop,mobile,no_overflow,
             return {'kind':'deploy','title':name,'url':'https://example.com/'+name,'status':'unpublished','visibility':'invisible','simulated':True,**({'preview':preview} if preview else {})}
         values=[link('缺失'),link('加载',{'status':'loading'}),link('失败',{'status':'error'}),link('截图',{'status':'ready','image':image}),link('损坏',{'status':'ready','image':'data:image/png;base64,AAAA'})]
         blocks=[{'id':'link-'+str(i),'type':'link','link':value} for i,value in enumerate(values)]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks[0];task.contentStream={schema:1,items:[{id:'answer-event',type:'answer'}]};task.answerContents={schema:1,blocks:"+json.dumps(blocks,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks[0];task.contentStream={schema:1,items:[{id:'answer-event',type:'answer'}]};task.answer.contents={schema:1,blocks:"+json.dumps(blocks,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
         command('reload');turn='[data-turn-id='+json.dumps(task)+']';cards=turn+' [data-answer-link=deploy]';wait('document.querySelectorAll('+json.dumps(cards)+').length===5')
         for idx,state in [(0,'missing'),(1,'loading'),(2,'error'),(3,'ready'),(4,'broken')]:
             card=turn+' [data-answer-block-id="link-'+str(idx)+'"]'

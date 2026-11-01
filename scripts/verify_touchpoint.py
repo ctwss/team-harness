@@ -15,7 +15,7 @@ def verify_touchpoint(command,evaluate,wait,desktop,mobile,no_overflow,check):
             event_id='touchpoint-'+choice
             request={'kind':'touchpoint','action':'sms' if choice=='always' else 'call','targets':['虚构号码 001','虚构号码 002']}
             question={'schema':1,'id':event_id,'prompt':'确认模拟联系操作','multiple':False,'selectSends':True,'options':[{'id':'allow','label':'模拟允许一次'},{'id':'deny','label':'不允许'},{'id':'always','label':'模拟始终允许'}],'approval':request}
-            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.answer='';task.answerDeliveryKind='progress';delete task.question;delete task.workTrace;task.contentStream={schema:1,items:[{id:"+json.dumps(event_id)+",type:'question',question:"+json.dumps(question,ensure_ascii=False)+"}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.answer.text='';task.answer.deliveryKind='progress';task.contentStream={schema:1,items:[{id:"+json.dumps(event_id)+",type:'question',question:"+json.dumps(question,ensure_ascii=False)+"}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
             command('reload');card='[data-testid=touchpoint-card]';wait('!!document.querySelector('+json.dumps(card)+')')
             assert evaluate('document.querySelector('+json.dumps(card)+').textContent.includes("虚构号码 002") && document.querySelector('+json.dumps(card)+').textContent.includes("不更改真实偏好")')
             draft='联系确认后保留的草稿';command('fill','[data-primary-editor=true]',draft)

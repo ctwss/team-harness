@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {changeExpenseDemo,expenseBudget,expenseCents,expenseDemoInitial,expenseDemoRisk,loadExpenseDemo,saveExpenseDemo} from '../packages/demo/artifacts/expense-demo'
 import {DemoModel,STORAGE_KEY} from '../packages/demo/model'
-import {upgradeRecordedExpense} from '../packages/demo/mock/recorded-expense-upgrade'
-import {taskActivity} from '../packages/demo/conversation/presentation'
+import {activityForContent,presentConversation,taskActivity} from '../packages/demo/conversation/presentation'
 import {workspaceResource,rememberWorkspaceResource} from '../packages/demo/conversation/workspace-resources'
+import {conversationKey} from '../packages/demo/conversation/queries'
 import {artifactComparison} from '../packages/demo/artifacts/content'
 
 let state=expenseDemoInitial()
@@ -45,12 +45,15 @@ const memory=new Map<string,string>(),storage={getItem:(key:string)=>memory.get(
 saveExpenseDemo(storage,'a',state)
 assert.deepEqual(loadExpenseDemo(storage,'a'),state);assert.deepEqual(loadExpenseDemo(storage,'b'),expenseDemoInitial())
 
-const model=new DemoModel(storage,()=>100000,false,false)
-await model.openRecordedLongHistory('manus-long-expense')
+const model=new DemoModel(storage,()=>100000,false)
 const failedTurn=model.getSnapshot().tasks.find(task=>task.id==='example-manus-long-expense-4')!
 assert.equal(taskActivity(failedTurn).title,'工作了 9m 58s','the recorded failed run retains its observed process duration')
 assert.equal(taskActivity(failedTurn).state,'failed','the duration does not conceal the failed run state')
 assert.equal(taskActivity(failedTurn).compact,true,'a finished process uses the shared compact header on both clients')
+const failedView=presentConversation(model.getSnapshot(),failedTurn.id).turns.find(turn=>turn.task.id===failedTurn.id)!
+const failedProcess=failedView.contents.find(item=>item.kind==='activity')!
+assert.equal(failedProcess.kind,'activity')
+if(failedProcess.kind==='activity')assert.equal(activityForContent(failedView.activity,failedProcess).title,'工作了 9m 58s','a failed whole turn retains its recorded duration even when its last tool succeeded')
 const recording=model.getSnapshot(),recordingScope='example-manus-long-expense-5'
 const version2=recording.artifacts.find(artifact=>artifact.taskId==='example-manus-long-expense-3'&&artifact.development?.expenseRelease===2)!
 const version3=recording.artifacts.find(artifact=>artifact.taskId==='example-manus-long-expense-5'&&artifact.development?.expenseRelease===3)!
@@ -68,23 +71,6 @@ assert.equal(rememberWorkspaceResource([previewTab],latestTab)[0].target.kind,'a
 assert.deepEqual(rememberWorkspaceResource([previewTab],latestTab)[0].target,latestTab.target,'the shared tab opens the selected fixed version')
 assert.equal(workspaceResource(recording,'missing',policyTab.target),undefined,'the shared reader remains bound to its conversation')
 const withoutVersion=structuredClone(recording);withoutVersion.artifacts=withoutVersion.artifacts.filter(item=>item.id!==version2.id)
-assert.equal(workspaceResource(withoutVersion,recordingScope,policyTab.target)?.id,'expense-code','the recorded code remains readable when its preview is unavailable')
-const legacy=structuredClone(model.getSnapshot()),root='example-manus-long-expense'
-legacy.artifacts=legacy.artifacts.filter(item=>!item.taskId.startsWith(root))
-for(const task of legacy.tasks.filter(item=>[root+'-2',root+'-3',root+'-5'].includes(item.id))){delete task.artifactId;delete task.development;delete task.output;delete task.previousArtifactId;task.chatOnly=true}
-const unrelated=JSON.stringify(legacy.tasks.filter(item=>!item.id.startsWith(root)))
-const edited=structuredClone(legacy);edited.tasks.find(task=>task.id===root+'-2')!.answer='用户修改的回答'
-const editedBefore=JSON.stringify(edited)
-assert.equal(upgradeRecordedExpense(edited),false);assert.equal(JSON.stringify(edited),editedBefore,'edited recordings are never rewritten')
-storage.setItem(STORAGE_KEY,JSON.stringify(legacy))
-const migrated=new DemoModel(storage,()=>100000,false)
-assert.equal(migrated.getSnapshot().artifacts.filter(item=>item.taskId.startsWith(root)).length,3,'loading an exact prior recording adds its preview versions')
-const migratedAgain=new DemoModel(storage,()=>100000,false)
-assert.equal(migratedAgain.getSnapshot().artifacts.filter(item=>item.taskId.startsWith(root)).length,3,'the upgraded snapshot remains valid after reload')
-migrated.dispose();migratedAgain.dispose()
-assert.equal(upgradeRecordedExpense(legacy),true)
-assert.deepEqual(legacy.artifacts.filter(item=>item.taskId.startsWith(root)).map(item=>item.version),[1,2,3])
-assert.equal(JSON.stringify(legacy.tasks.filter(item=>!item.id.startsWith(root))),unrelated)
-assert.equal(upgradeRecordedExpense(legacy),false,'the additive upgrade is idempotent')
+assert.equal(workspaceResource(withoutVersion,recordingScope,policyTab.target)?.id,'project-code:'+JSON.stringify([conversationKey(withoutVersion,failedTurn.id),'expense-project']),'the recorded code remains readable when its preview is unavailable')
 model.dispose()
-console.log('PASS expense demo: reviewed fictional receipt, budget reservation/release, approvals, duplicate protection, storage and guarded legacy upgrade')
+console.log('PASS expense demo: reviewed fictional receipt, budget reservation/release, approvals, duplicate protection, storage and recorded preview versions')

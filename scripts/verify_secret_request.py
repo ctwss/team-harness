@@ -16,7 +16,7 @@ def verify_secret_request(command,evaluate,wait,desktop,mobile,no_overflow,check
         draft='普通草稿保持不变'+('草'*1050)
         base={'schema':1,'id':'secret-demo','prompt':'请求本地示例密钥','multiple':False,'selectSends':True,'options':[{'id':'allow','label':'模拟保存'},{'id':'deny','label':'取消'}],'secret':{'mode':'add','stage':'request','keys':['DEMO_TOKEN','DEMO_KEY']}}
         def inject(question):
-            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.pausedAt=Date.now();task.answer='';task.answerDeliveryKind='progress';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:[{id:'secret-demo',type:'question',question:"+json.dumps(question,ensure_ascii=False)+"}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.pausedAt=Date.now();task.answer.text='';task.answer.deliveryKind='progress';delete task.answer.contents;task.contentStream={schema:1,items:[{id:'secret-demo',type:'question',question:"+json.dumps(question,ensure_ascii=False)+"}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
             command('reload');wait('!!document.querySelector("[data-testid=secret-request]")')
         inject(base)
         card='[data-testid=secret-request]';save=card+' [data-secret-choice=allow]';first=card+' [data-secret-ack=DEMO_TOKEN]';second=card+' [data-secret-ack=DEMO_KEY]'

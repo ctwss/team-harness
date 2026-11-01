@@ -6,6 +6,7 @@ import {conversationArtifact,conversationTasks,conversationKey} from '../../../p
 import type {ChatAttachment} from '../../../packages/demo/attachments'
 import {trapDialog} from '../../../packages/demo/web-ui'
 import {jobDetail,jobGroupDetail} from '../../../packages/demo/conversation/job-detail'
+import {workflowListAnchor} from '../../../packages/demo/conversation/job-panel'
 import {questionPreview} from '../../../packages/demo/conversation/question-preview'
 import {attachmentDetail,type AttachmentSelection} from '../../../packages/demo/conversation/attachment-reader'
 import type {DocumentRange} from '../../../packages/demo/artifacts/content'
@@ -57,11 +58,11 @@ export function useConversationContext({modal,covered,data,task,work,files,panel
  watch(()=>conversationKey(data.value,scope.value),()=>{panel.value='';panelTaskId.value='';toolSelection.value=undefined;attachmentSelection.value=undefined;attachmentSource.value=undefined;attachmentShareRequest.value=0;returnFocus=null},{flush:'sync'})
  onUnmounted(()=>{release?.();release=undefined})
  function selectTool(selection:ToolSelection){toolSelection.value=selection;open('tool',null,selection.taskId)}
- function selectJob(selection:ToolSelection){toolSelection.value=selection;open('job',null,selection.taskId)}
+ function selectJob(selection:ToolSelection,trigger:EventTarget|null=null){toolSelection.value=selection;open('job',trigger,selection.taskId)}
  function selectQuestion(selection:ToolSelection){toolSelection.value=selection;open('question',null,selection.taskId)}
  function selectSources(selection:ToolSelection,trigger:EventTarget|null=null){toolSelection.value=selection;open('sources',trigger,selection.taskId)}
  function selectLink(selection:ToolSelection,trigger:EventTarget|null=null){toolSelection.value=selection;open('link',trigger,selection.taskId)}
  function selectAttachment(selection:AttachmentSelection,trigger:EventTarget|null=null,range?:DocumentRange,openShare=false){attachmentSource.value=range?{selection,range,request:(attachmentSource.value?.request??0)+1}:undefined;attachmentShareRequest.value=openShare?attachmentShareRequest.value+1:0;attachmentSelection.value=selection;open('attachment',trigger,selection.taskId)}
- function openTool(taskId:string,itemId:string,trigger:EventTarget|null,attempt?:number){toolSelection.value={taskId,itemId,attempt:attempt??data.value.tasks.find(task=>task.id===taskId)?.attempt};open(questionPreview(data.value,scope.value,toolSelection.value)?'question':jobDetail(data.value,scope.value,toolSelection.value)||jobGroupDetail(data.value,scope.value,toolSelection.value)?'job':'tool',trigger,taskId)}
- return {selectedTool,selectedJob,selectedGroup,selectedQuestion,selectedAttachment,selectedSources,selectedLink,attachmentSelection,attachmentSource,attachmentShareRequest,history:computed(()=>toolNavigation(data.value,scope.value,toolSelection.value)),selectTool,selectJob,selectQuestion,selectSources,selectLink,selectAttachment,resources,openTool,selectedTask,panel,tabs,pluginPanels,open,close,insert,toggleGoal,toggleTodo}
+ function openTool(taskId:string,itemId:string,trigger:EventTarget|null,attempt?:number,jobPanel?:'list'){toolSelection.value={taskId,itemId,attempt:attempt??data.value.tasks.find(task=>task.id===taskId)?.attempt,jobPanel:jobPanel??undefined};open(questionPreview(data.value,scope.value,toolSelection.value)?'question':jobDetail(data.value,scope.value,toolSelection.value)||jobGroupDetail(data.value,scope.value,toolSelection.value)||workflowListAnchor(data.value,scope.value,toolSelection.value)?'job':'tool',trigger,taskId)}
+ return {toolSelection,selectedTool,selectedJob,selectedGroup,selectedQuestion,selectedAttachment,selectedSources,selectedLink,attachmentSelection,attachmentSource,attachmentShareRequest,history:computed(()=>toolNavigation(data.value,scope.value,toolSelection.value)),selectTool,selectJob,selectQuestion,selectSources,selectLink,selectAttachment,resources,openTool,selectedTask,panel,tabs,pluginPanels,open,close,insert,toggleGoal,toggleTodo}
 }

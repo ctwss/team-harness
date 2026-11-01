@@ -1,6 +1,7 @@
 """Follow the complete project through both compiled clients, including fixed behavior versions."""
-from verify_helpers import STORE, open_execution_details, role_clicker
+from verify_helpers import STORE, open_execution_details, role_clicker, install_long_fixture
 def verify_complete_project(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+    install_long_fixture(command,evaluate,wait)
     store=STORE
     click = role_clicker(command)
     def read(code):return evaluate(store+code)

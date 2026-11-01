@@ -1,3 +1,4 @@
+import {installLongFixture} from './fixtures/legacy-showcases'
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,type Snapshot} from '../packages/demo/model'
 import {presentConversation,presentChatTurn} from '../packages/demo/conversation/presentation'
@@ -14,6 +15,7 @@ import {conversationScope} from '../packages/demo/collaboration'
 
 let now=100000
 const values=new Map<string,string>(),storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value)}}
+installLongFixture(storage)
 const model=new DemoModel(storage,()=>now,false),initial=model.getSnapshot()
 const fileSnapshot=structuredClone(initial),fileTask=fileSnapshot.tasks.find(task=>task.id==='example-project-32')!
 const codeFile={id:'annotation-code',name:'report.py',size:15,type:'text/plain',excerpt:'hello\nworld\n'}
@@ -92,14 +94,7 @@ const annotationModel=new DemoModel(annotationStorage,()=>now,false)
 const annotationTurn=await annotationModel.converse(fileTask.id,'请解释这段代码','developer','workstation',[],[],[annotation],'auto')
 assert.equal(annotationModel.getSnapshot().tasks.find(task=>task.id===annotationTurn)?.references?.[0].kind,'file','a file annotation follows the normal submission path')
 annotationModel.dispose()
-const legacy=structuredClone(initial);legacy.showcaseCatalogVersion=5
-const final=legacy.tasks.find(task=>task.id==='example-project-32')!
-final.suggestion={schema:1,id:'r04b-provided-suggestions',commands:[{content:'将访谈整理为清晰的行动清单',commandType:'followup_requirement'},{content:'对比方案中的风险与约束'},{content:'为下次讨论准备材料'}]}
-storage.setItem(STORAGE_KEY,JSON.stringify(legacy));const upgraded=new DemoModel(storage,()=>now,false)
-assert.ok(upgraded.getSnapshot().tasks.find(task=>task.id===final.id)!.suggestion!.commands[0].content.includes('本项目'))
-final.suggestion.commands[0].content='用户自己的追问';storage.setItem(STORAGE_KEY,JSON.stringify(legacy));const edited=new DemoModel(storage,()=>now,false)
-assert.equal(edited.getSnapshot().tasks.find(task=>task.id===final.id)!.suggestion!.commands[0].content,'用户自己的追问')
-storage.setItem(STORAGE_KEY,JSON.stringify(initial));upgraded.dispose();edited.dispose()
+storage.setItem(STORAGE_KEY,JSON.stringify(initial))
 const history=presentConversation(initial,'example-release-project-19'),messages=history.timeline.filter(item=>item.kind==='message').map(item=>item.id)
 const skill={name:'模拟技能',version:'2',file:{id:'skill-file',name:'skill.md',size:4,type:'text/plain',excerpt:'data',reconstructedText:true as const},targets:[{scope:'personal' as const,installedVersion:'2'}],defaultScope:'personal' as const,simulated:true as const}
 const skillDraft=trySkillComposer({...emptyComposer(),draft:'保留新任务草稿'},skill)
@@ -165,15 +160,15 @@ assert.ok(!validReferences([{...reference,range:{start:-1,end:2}}]))
 const copied=cloneReference(reference);copied.range!.end=1
 assert.equal(reference.range.end,prompt.length)
 const old=structuredClone(failed)
-const oldAnswer=messagePlainText(failed.answer??'')
+const oldAnswer=messagePlainText(failed.answer.text??'')
 assert.ok(oldAnswer.length>0)
 const answerReference=messageReference(id,failed,'assistant',{start:0,end:Math.min(600,oldAnswer.length)})
 await model.retry(id)
 const retried=model.getSnapshot().tasks.find(task=>task.id===id)!
 assert.equal(retried.attempt,2)
-assert.equal(retried.answer,'')
-assert.equal(taskAtAttempt(retried,1)!.answer,old.answer)
-assert.deepEqual(taskAtAttempt(retried,1)!.workTrace,old.workTrace)
+assert.equal(retried.answer.text,'')
+assert.equal(taskAtAttempt(retried,1)!.answer.text,old.answer.text)
+assert.deepEqual(taskAtAttempt(retried,1)!.contentStream,old.contentStream)
 assert.deepEqual(taskAtAttempt(retried,1)!.events,old.events)
 assert.deepEqual(resolveReferences(model.getSnapshot(),id,[reference]),[],'old attempt references remain fixed after retry')
 assert.deepEqual(resolveReferences(model.getSnapshot(),id,[answerReference]),[],'an assistant quote still resolves to the original attempt while the retry runs')
@@ -182,11 +177,11 @@ const complete=model.getSnapshot().tasks.find(task=>task.id===id)!
 assert.equal(complete.status,'succeeded')
 assert.equal(complete.attemptHistory!.length,1)
 assert.deepEqual(complete.attemptHistory![0].events,old.events,'new execution does not mutate the archived event array')
-assert.equal(presentChatTurn(model.getSnapshot(),complete).attempts[0].answer,old.answer)
+assert.equal(presentChatTurn(model.getSnapshot(),complete).attempts[0].answer,old.answer.text)
 const restored=new DemoModel(storage,()=>now,false)
 assert.deepEqual(restored.getSnapshot().tasks.find(task=>task.id===id)!.attemptHistory,complete.attemptHistory)
 assert.deepEqual(resolveReferences(restored.getSnapshot(),id,[answerReference]),[],'an assistant quote survives retry and storage restoration')
-const corrupt=structuredClone(restored.getSnapshot());corrupt.tasks.find(task=>task.id===id)!.attemptHistory![0].workTrace={schema:1,groups:[{id:'x',title:'x',items:[{id:'x',type:'tool',tool:'terminal',title:'x',status:'failed',output:{kind:'terminal',command:'x',output:42}}]}]} as unknown as typeof complete.workTrace
+const corrupt=structuredClone(restored.getSnapshot());corrupt.tasks.find(task=>task.id===id)!.attemptHistory![0].contentStream={schema:1,items:[{id:'x',type:'tool',tool:'terminal',title:'x',status:'failed',output:{kind:'terminal',command:'x',output:42}}]} as unknown as typeof complete.contentStream
 storage.setItem(STORAGE_KEY,JSON.stringify(corrupt));assert.throws(()=>new DemoModel(storage,()=>now,false),/格式/)
 storage.setItem(STORAGE_KEY,JSON.stringify(restored.getSnapshot()))
 

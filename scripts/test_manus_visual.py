@@ -3,22 +3,6 @@ from tempfile import TemporaryDirectory
 import hashlib
 from verify_manus_reference import write_png
 from verify_manus_conversation import compare
-from capture_manus_fixture import expected_answer, invoke, ref_for
-from types import SimpleNamespace
-from unittest.mock import patch
-
-assert ref_for('@e1 button "发送" [disabled]\n  @e2 button "发送 ↑"', '发送') == '@e2', 'capture uses the enabled control from the current observation'
-try:
-    ref_for('@e1 button "发送" [disabled]', '发送')
-    raise AssertionError('a disabled send control must not be selected')
-except RuntimeError:
-    pass
-assert expected_answer({'blocks':[{'type':'text','content':'说明'}, {'type':'code','language':'Python','content':'print(1)'}]}) == '说明\n\nPython\nprint(1)', 'captured text and code retain their order'
-with patch('capture_manus_fixture.subprocess.run',return_value=SimpleNamespace(returncode=0,stdout='{"code":"Enter"}')):
-    assert invoke('bsk','press','Enter')['code']=='Enter', 'a successful key event code is not an error'
-with patch('capture_manus_fixture.subprocess.run',return_value=SimpleNamespace(returncode=3,stdout='{"code":"cdp_failed","message":"focus lost","exit_code":3}')):
-    try:invoke('bsk','fill');raise AssertionError('a failed browser action must not be treated as successful')
-    except RuntimeError:pass
 
 with TemporaryDirectory(prefix='th-manus-pixels-') as temporary:
     root=Path(temporary)

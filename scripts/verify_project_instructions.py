@@ -1,11 +1,11 @@
 """Project instruction history is scoped, versioned and accessible on both clients."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_project_instructions(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
-    command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task_id='example-project-32'
     versions=[{'id':'v2','createdAt':2000,'author':'成员','instruction':'新指令内容'},{'id':'v1','createdAt':1000,'author':'成员','instruction':'旧指令内容'}]
     history={'projectId':'local-project','status':'ready','canView':True,'canEdit':True,'simulated':True,'versions':versions}

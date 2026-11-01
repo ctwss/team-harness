@@ -81,7 +81,7 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     assert evaluate("document.querySelector('aside [data-testid=nav-tasks]').textContent==='全部任务' && document.querySelector('aside').textContent.includes('任务')")
     assert evaluate("Array.from(document.querySelector('aside nav').querySelectorAll('button')).map(e=>e.textContent.trim()).join('|')==='成果'")
     assert evaluate("document.querySelectorAll('aside [aria-label=设置]').length===1 && !document.querySelector('#workspace-launcher') && !document.querySelector('[aria-label=选择项目]')")
-    # Rebuild only known examples and keep the user's task and the unsent draft.
+    # A user-created task and its draft coexist with the single reference.
     command('set','viewport','1416','827')
     command('fill','[data-primary-editor=true]','111')
     command('click','[data-testid=composer-send]')
@@ -89,16 +89,13 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     task_id=evaluate(f"{STORE}.tasks.find(t=>t.prompt==='111').id")
     click('新任务')
     command('fill','[data-primary-editor=true]','待保留的首页草稿')
-    evaluate("sessionStorage.setItem('verification-pre-rebuild',localStorage.getItem('team-harness.demo.v1'));true")
-    command('click','[data-testid=reference-rebuild]')
-    wait(f"{STORE}.recordedCatalog==='manus-long-v1'")
-    assert evaluate(f"{STORE}.tasks.some(t=>t.id==="+json.dumps(task_id)+")"), 'ordinary user history remains'
-    assert evaluate(f"!{STORE}.tasks.some(t=>t.id==='example-project') && {STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-')).length===18")
-    assert evaluate("!document.querySelector('[data-testid=reference-rebuild]') && !document.querySelector('[data-testid=reference-tasks]')")
-    selector='[data-testid="conversation-example-manus-long-knowledge-4"]'
+    assert evaluate(f"{STORE}.tasks.some(t=>t.id==="+json.dumps(task_id)+")")
+    assert evaluate(f"{STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-expense')).length===5")
+    assert evaluate("!document.querySelector('[data-testid=reference-rebuild], [data-testid=expense-replay]')")
+    selector='[data-testid="conversation-example-manus-long-expense-5"]'
     command('click',selector)
     wait('!!document.querySelector('+json.dumps(selector+'[aria-current=page]')+')')
-    assert evaluate('document.querySelector('+json.dumps(selector)+').textContent')=='梳理需求并为20人产品团队选择知识库'
+    assert evaluate('document.querySelector('+json.dumps(selector)+').textContent')=='构建移动端报销审批与预算管理应用'
     command('hover','aside [data-testid=nav-tasks]')
     command('focus','aside [data-testid=nav-tasks]')
     assert evaluate('''(()=>{const row=document.querySelector('''+json.dumps(selector)+''').parentElement,button=row.firstElementChild,icon=button.querySelector('svg');return row.getBoundingClientRect().height===36&&row.getBoundingClientRect().width===284&&getComputedStyle(button).fontSize==='14px'&&icon.getBoundingClientRect().width===18&&row.lastElementChild.getBoundingClientRect().width===0})()'''), 'unhovered task rows match the reference geometry and give the title the full width'
@@ -109,7 +106,7 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     wait("!!document.querySelector('[role=menuitem]')")
     command('find','role','menuitem','click','--name','重命名任务','--exact')
     wait("!!document.querySelector('[role=dialog] input')")
-    assert evaluate("document.querySelector('[role=dialog] input').value")=='梳理需求并为20人产品团队选择知识库'
+    assert evaluate("document.querySelector('[role=dialog] input').value")=='构建移动端报销审批与预算管理应用'
     command('fill','[role=dialog] input','我的对照任务')
     click('保存')
     wait('document.querySelector('+json.dumps(selector)+').textContent.includes("我的对照任务")')
@@ -117,16 +114,16 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     wait('document.querySelector('+json.dumps(selector)+')?.textContent.includes("我的对照任务")')
     click('新任务');wait("document.querySelector('[data-primary-editor=true]')?.dataset.editorSource==='待保留的首页草稿'")
     command('click',selector)
-    wait("!!document.querySelector('[data-turn-id=example-manus-long-knowledge-4]')")
-    assert evaluate(f"{STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-knowledge')).length===4")
-    assert evaluate(f"{STORE}.tasks.find(t=>t.id==='example-manus-long-knowledge').answer.includes('先不急着比较产品')")
-    command('reload');wait("!!document.querySelector('[data-turn-id=example-manus-long-knowledge-4]')")
-    assert evaluate(f"{STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-knowledge')).length===4")
-    check('desktop rebuild replaces old examples with recorded histories and preserves ordinary history, keyboard actions, rename, reload and draft')
-    # Restore this isolated test's pre-migration fixture for the remaining legacy navigation checks.
-    evaluate("localStorage.setItem('team-harness.demo.v1',sessionStorage.getItem('verification-pre-rebuild'));sessionStorage.removeItem('verification-pre-rebuild');true")
-    command('reload');wait('window.__TEAM_APP__?.ready === true')
+    wait("!!document.querySelector('[data-turn-id=example-manus-long-expense-5]')")
+    assert evaluate(f"{STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-expense')).length===5")
+    assert evaluate(f"{STORE}.tasks.find(t=>t.id==='example-manus-long-expense').prompt.includes('构建一个报销及审批应用')")
+    command('reload');wait("!!document.querySelector('[data-turn-id=example-manus-long-expense-5]')")
+    assert evaluate(f"{STORE}.tasks.filter(t=>t.id.startsWith('example-manus-long-expense')).length===5")
+    check('desktop reference task and user history preserve keyboard actions, rename, reload and draft')
     reset_desktop(desktop,click,wait)
+    # Populate test-only rows for the short-viewport scrolling checks.
+    evaluate("""(()=>{const data="""+STORE+""",base=data.tasks[0];for(let i=0;i<9;i++){const task=structuredClone(base);task.id='navigation-fixture-'+i;task.title='导航测试 '+i;task.prompt=task.title;task.started+=i+1;task.contentStream={schema:1,items:[]};data.tasks.push(task)}localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()""")
+    command('reload');wait('window.__TEAM_APP__?.ready === true')
     command('set','viewport','1440','400')
     assert evaluate("(()=>{const h=document.querySelector('aside [class*=history]');return h.scrollHeight>h.clientHeight&&h.scrollWidth<=h.clientWidth})()"), 'short desktop history has one vertical scroll region'
     footer_top=evaluate("document.querySelector('aside footer').getBoundingClientRect().top")
@@ -164,7 +161,7 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     desktop('machines/workstation');wait("document.querySelector('[data-capabilities]').textContent.includes('开发工作站')")
     command('press','Escape')
     desktop('tasks');assert evaluate("!document.querySelector('[class*=sectionNavigation]')")
-    command('click','[data-conversation-id=example-project]');wait("location.hash==='#/task/example-project-32'")
+    command('click','[data-conversation-id=example-manus-long-expense]');wait("location.hash==='#/task/example-manus-long-expense-5'")
     click('返回');wait("location.hash==='#/tasks'")
     click('新任务');command('fill','[data-primary-editor=true]','')
     composer_tool(command,evaluate,wait,'执行位置')
@@ -182,15 +179,17 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     assert evaluate("Array.from(document.querySelectorAll('main [data-artifact-version-count]')).some(e=>Number(e.dataset.artifactVersionCount)>1&&e.textContent.includes('个版本'))")
     # Cards are direct preview targets; secondary navigation stays in a keyboard/touch menu.
     assert evaluate("document.querySelectorAll('main [data-artifact-family]').length===document.querySelectorAll('main [data-artifact-family] [data-preview-open]').length")
-    click('成果类型');command('find','role','menuitem','click','--name','文档','--exact')
+    click('成果类型');command('find','role','menuitem','click','--name','网页','--exact')
     wait("document.querySelectorAll('main [data-artifact-family]').length>0")
-    assert evaluate("document.querySelectorAll('main [data-artifact-family]').length===document.querySelectorAll('[data-artifact-cover=document]').length")
+    assert evaluate("document.querySelectorAll('main [data-artifact-family]').length===document.querySelectorAll('main [class*=webThumb]').length")
     command('fill','input[aria-label=搜索成果]','不存在的成果')
     wait("document.body.textContent.includes('没有符合条件的成果')")
     click('清除筛选')
     command('focus','main [data-artifact-family] [data-preview-open]');command('press','Enter')
-    wait("!!document.querySelector('aside[data-open=true] [data-testid=artifact-provenance]')")
-    command('click','aside[data-open=true] header [aria-label=关闭]')
+    wait("!!document.querySelector('aside[data-open=true] [data-testid=expense-options]')")
+    command('click','aside[data-open=true] [data-testid=expense-options]')
+    wait("document.querySelector('aside[data-open=true] [data-testid=artifact-provenance]')?.getClientRects().length>0")
+    command('click','aside[data-open=true] header:not([hidden]) [aria-label=关闭]')
     wait("!!document.activeElement?.hasAttribute('data-preview-open')")
     check('desktop workspace identity, single settings entry, configuration aliases, grouped navigation, search, artifact families and draft retention')
 
@@ -250,7 +249,7 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     click('新任务');wait("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='手机导航保留草稿'")
     click('主导航');click('全部任务');wait("!!document.querySelector('#mobile-conversation-search')")
     assert evaluate("!document.querySelector('.conversation-categories')")
-    command('click','[data-conversation-id=example-project]');wait("location.hash.includes('id=example-project-32')")
+    command('click','[data-conversation-id=example-manus-long-expense]');wait("location.hash.includes('id=example-manus-long-expense-5')")
     click('返回');wait("location.hash.includes('/pages/tasks/index')")
     for page,label in [('team','协作成员'),('machines','运行环境'),('infrastructure','运行环境')]:
         mobile(page)

@@ -1,10 +1,10 @@
 """Video reference tooltips use local records and work across keyboard, mouse and touch."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_video_reference(command,evaluate,wait,desktop,mobile,no_overflow,check):
-    click=role_clicker(command);command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    click=role_clicker(command);command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32';image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jM1sAAAAASUVORK5CYII='
     model={'kind':'video-reference','id':'model','title':'视频模型','referenceKind':'video-model','thumbnail':image,'simulated':True}
     motion={'kind':'video-reference','id':'motion','title':'动态图形','referenceKind':'motion-graphics','simulated':True}

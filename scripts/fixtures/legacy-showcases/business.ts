@@ -1,4 +1,4 @@
-import type {ShowcaseExample} from '../showcase-types'
+import type {ShowcaseExample} from '../../../packages/demo/showcase-types'
 import {reply,document,attachment,chapter} from './helpers'
 export const channelCsv='渠道,10月收入,9月收入,10月访问,10月注册\n自然,12000,10000,1000,120\n广告,14000,15000,2500,100\n推荐,12000,10000,600,120'
 export const septemberCsv='渠道,9月访问,9月注册\n自然,1000,100\n广告,2000,100\n推荐,500,100'

@@ -11,7 +11,7 @@ def verify_thought(command,evaluate,wait,desktop,mobile,no_overflow,check):
         command('fill','[data-primary-editor=true]','本地思考过程测试');command('click','[data-testid=composer-send]')
         wait(f"{STORE}.tasks[0].status==='succeeded'");task_id=evaluate(f'{STORE}.tasks[0].id')
         events=[{'id':'thought-1','type':'thought','text':'**检查资料**\n\n读取已记录的内容。\n\n**整理结果**\n\n准备回答。','streaming':True},{'id':'note','type':'chat','text':'继续执行。'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.executionStartedAt=task.started;task.pausedAt=task.started;task.step=1;delete task.answer;delete task.answerContents;delete task.workTrace;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.executionStartedAt=task.started;task.pausedAt=task.started;task.step=1;task.answer.text='';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
         command('reload');thought='[data-turn-id="'+task_id+'"] [data-testid=thought-process]';summary=thought+' > summary'
         wait('!!document.querySelector('+json.dumps(thought+'[data-thought-active=true]')+')')
         assert evaluate('!document.querySelector('+json.dumps(thought)+').open'),'the thought starts collapsed'

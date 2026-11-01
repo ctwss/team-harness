@@ -13,7 +13,7 @@ def verify_meeting_record(command,evaluate,wait,desktop,mobile,no_overflow,check
         wait(f"{STORE}.tasks[0].status==='succeeded'");task_id=evaluate(f'{STORE}.tasks[0].id')
         meeting={'id':'meeting','type':'meeting-record','sessionId':'local-meeting','status':'idle','durationSeconds':125,'maxDurationSeconds':3600,'soundDetected':False}
         events=[meeting,{'id':'answer','type':'answer'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer='本地演示完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';card=turn+' [data-meeting-id=meeting]';wait('!!document.querySelector('+json.dumps(card)+')')
         assert evaluate('document.querySelectorAll('+json.dumps(card)+').length===1 && !!document.querySelector('+json.dumps(turn+' [data-user-message] [data-meeting-id=meeting]')+')'),'meeting appears in the user message once'
         wave=card+' [data-meeting-waveform]';wait('document.querySelector('+json.dumps(wave)+')?.width>0')

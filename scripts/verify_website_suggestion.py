@@ -11,7 +11,7 @@ def verify_website_suggestion(command,evaluate,wait,desktop,mobile,no_overflow,c
         if client=='mobile':mobile()
         command('fill','[data-primary-editor=true]','本地网站建议测试');command('click','[data-testid=composer-send]')
         wait(f"{STORE}.tasks[0].status==='succeeded'");task_id=evaluate(f'{STORE}.tasks[0].id')
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.chatOnly=false;task.answer='已记录的成果。';task.answerDeliveryKind='result';delete task.answerContents;delete task.question;delete task.workTrace;task.contentStream={schema:1,items:[{id:'answer',type:'answer',isBuildWebsiteSuggestion:true,readOnly:true}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.chatOnly=false;task.answer.text='已记录的成果。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:[{id:'answer',type:'answer',isBuildWebsiteSuggestion:true,readOnly:true}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';wait('!!document.querySelector('+json.dumps(turn+' [data-testid=ai-answer]')+')')
         assert evaluate('!document.querySelector('+json.dumps(turn+' [data-testid=website-suggestion]')+')'),'read-only suggestions are hidden'
         evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.contentStream.items[0].readOnly=false;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")

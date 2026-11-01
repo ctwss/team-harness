@@ -1,12 +1,12 @@
 """Local message template snapshot: inline reference, dialog and keyboard behavior."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_game_template(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
     command('set','viewport','1440','900')
-    reset_desktop(desktop,click,wait)
+    reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32'
     image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
     template={'id':'local-game','title':'示例游戏模板','description':'本地示例详情','prompt':'创建一个棋盘游戏','thumbnail':image,'cover':image,'images':[image,'data:image/png;base64,YmFk'],'simulated':True}

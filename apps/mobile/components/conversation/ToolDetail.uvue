@@ -2,7 +2,7 @@
  <ImageGenerationWorkspace v-if="detail?.imageGeneration" :event="detail.imageGeneration" :videos="detail.canvasVideos" :scope="JSON.stringify([conversationScope,detail.task.id,detail.task.attempt,detail.imageGeneration.id])" :can-open="!!onOpenFile" :on-generate="onWorkCard?generateImage:undefined" :on-generate-video="onWorkCard?generateVideo:undefined" :on-mark="onWorkCard?onMark:undefined" :canvas-marks="canvasMarks" :draft="draft" @open="(file,trigger)=>onOpenFile?.(file,{taskId:detail.task.id,attempt:detail.task.attempt,origin:'reply'},trigger)"/>
  <ProjectIntegrationDetail v-else-if="detail?.projectIntegration" :event="detail.projectIntegration" :on-action="onWorkCard"/>
  <WideResearch v-else-if="detail?.wideResearch" :key="detail.item.id" :event="detail.wideResearch" workspace :on-action="onWorkCard"/>
- <ExpenseCodeWorkspace v-else-if="detail&&isRecordedExpensePolicy(detail.task.id,detail.recorded)" :recorded="detail.recorded" :can-preview="!!expensePreview" @preview="expensePreview&&emit('openArtifact',expensePreview)"/>
+ <ProjectCodeWorkspace v-else-if="detail&&projectCodeDetail(detail.recorded)" :workspace="detail.recorded.workspace" :can-preview="!!projectPreview" @preview="projectPreview&&emit('openArtifact',projectPreview)"/>
  <view v-else-if="detail?.recorded" class="th-recorded-computer" data-testid="tool-detail" :data-tool-id="detail.item.id" :data-tool-kind="detail.recorded.kind"><RecordedTerminal v-if="detail.recorded.kind==='terminal'" :recorded="detail.recorded"/><RecordedSearch v-else-if="detail.recorded.kind==='search'" :results="detail.recorded.results"/><RecordedEditor v-else :path="detail.recorded.path" :content="detail.recorded.content"/></view>
  <view v-else-if="detail" class="th-tool-detail" data-testid="tool-detail" :data-tool-id="detail.item.id" :data-tool-kind="detail.item.tool">
   <view class="th-tool-heading"><view class="th-tool-glyph"><Icon :name="toolDetailIcon(detail.item)" :size="20"/></view><view><text class="th-tool-title">{{toolLabel(detail.item)}}</text><text class="th-tool-status">{{detail.statusLabel}} · {{detail.group.title}}</text></view></view>
@@ -46,9 +46,9 @@ import {integrationResultFields,integrationResultTitle} from '../../../../packag
 import {text as t} from '../../../../packages/demo/i18n'
 import ConversationFiles from './ConversationFiles.uvue'
 import Icon from '../Icon.uvue'
-import {isRecordedExpensePolicy} from '../../../../packages/demo/mock/recorded-expense-tool'
-import ExpenseCodeWorkspace from './ExpenseCodeWorkspace.vue'
-const props=defineProps<{onOpenFile?:(file:ChatAttachment,source?:AttachmentSource,trigger?:EventTarget|null)=>boolean;detail:ReturnType<typeof toolDetail>;expensePreview?:Artifact;onWorkCard?:WorkCardHandler;conversationScope:string;onMark?:CanvasMarkPort;canvasMarks?:CanvasDraftMark[];draft?:string}>()
+import {projectCodeDetail} from '../../../../packages/demo/conversation/project-code'
+import ProjectCodeWorkspace from './ProjectCodeWorkspace.vue'
+const props=defineProps<{onOpenFile?:(file:ChatAttachment,source?:AttachmentSource,trigger?:EventTarget|null)=>boolean;detail:ReturnType<typeof toolDetail>;projectPreview?:Artifact;onWorkCard?:WorkCardHandler;conversationScope:string;onMark?:CanvasMarkPort;canvasMarks?:CanvasDraftMark[];draft?:string}>()
 const editSlide=(command:SlideEditCommand)=>{const id=props.detail?.item.id;return id?props.onWorkCard?.(id,{kind:'slide-edit',childId:id,command})??Promise.resolve(false):Promise.resolve(false)}
 const generateImage:CanvasGeneratorSend=(eventId,command)=>props.onWorkCard?.(eventId,{kind:'image-generation',childId:eventId,command})??Promise.resolve(false)
 const generateVideo:CanvasVideoGeneratorSend=(eventId,command)=>props.onWorkCard?.(eventId,{kind:'canvas-video-generation',childId:eventId,command})??Promise.resolve(false)

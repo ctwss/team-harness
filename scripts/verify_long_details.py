@@ -1,6 +1,7 @@
 """Long-history reading contracts, using actual controls in both compiled clients."""
-from verify_helpers import conversation_tool, open_execution_details, role_clicker
+from verify_helpers import conversation_tool, open_execution_details, role_clicker, install_long_fixture
 def verify_long_details(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
+    install_long_fixture(command,evaluate,wait)
     click = role_clicker(command)
     for client in clients:
         phone=client=='mobile'

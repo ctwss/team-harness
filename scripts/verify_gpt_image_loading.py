@@ -11,7 +11,7 @@ def verify_gpt_image_loading(command,evaluate,wait,desktop,mobile,no_overflow,ch
         command('fill','[data-primary-editor=true]','图片生成状态组件');command('click','[data-testid=composer-send]')
         wait(f"{STORE}.tasks[0].status==='succeeded'");task=evaluate(f'{STORE}.tasks[0].id')
         events=[{'id':'gpt-images','type':'image-generation','model':'gpt-image','images':[{'id':'running','status':'running'},{'id':'done','status':'succeeded'}]},{'id':'other-images','type':'image-generation','model':'other','images':[{'id':'other','status':'running'}]},{'id':'answer','type':'answer'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks[0];task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};task.answer='本地模拟完成';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks[0];task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};task.answer.text='本地模拟完成';task.answer.deliveryKind='result';delete task.answer.contents;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
         command('reload');turn='[data-turn-id='+json.dumps(task)+']';toggle=turn+' [data-testid=progress-toggle]';wait('!!document.querySelector('+json.dumps(toggle)+')')
         if evaluate('document.querySelector('+json.dumps(toggle)+').getAttribute("aria-expanded")==="false"'):command('scrollintoview',toggle);command('click',toggle)
         loader=turn+' [data-step-item-id=gpt-images] [data-image-id=running] [data-testid=image-generation-animation]'

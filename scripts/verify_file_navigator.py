@@ -18,7 +18,7 @@ def verify_file_navigator(command,evaluate,wait,desktop,mobile,no_overflow,check
             files.append({'id':file_id,'name':name,'size':len(content.encode()),'type':'text/plain','excerpt':content,'reconstructedText':True})
         files.append({'id':'gamma','name':'摘要.txt','size':99,'type':'text/plain','excerpt':'部分内容'})
         events=[{'id':'file-'+file['id'],'type':'resource','file':file} for file in files]+[{'id':'answer','type':'answer'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.answer='本地演示完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
         if client=='desktop':desktop('task/'+task_id)
         else:mobile('task','?id='+task_id)

@@ -18,15 +18,15 @@ const initial=new DemoModel(storage,()=>now,false,false),id=await initial.create
 now+=9000;initial.advance()
 const saved=JSON.parse(values.get(STORAGE_KEY)!),task=saved.tasks.find((item:{id:string})=>item.id===id)
 task.contentStream={schema:1,items:[{id:'skill-answer',type:'answer'}]}
-task.answerContents={schema:1,blocks:[{id:'skill-card',type:'skill',skill}]};values.set(STORAGE_KEY,JSON.stringify(saved));initial.dispose()
+task.answer.contents={schema:1,blocks:[{id:'skill-card',type:'skill',skill}]};values.set(STORAGE_KEY,JSON.stringify(saved));initial.dispose()
 const model=new DemoModel(storage,()=>now,false,false),snapshot=()=>model.getSnapshot(),current=()=>snapshot().tasks.find(item=>item.id===id)!
-assert.deepEqual(answerFiles(current().answerContents).map(file=>file.id),['skill-file'])
+assert.deepEqual(answerFiles(current().answer.contents).map(file=>file.id),['skill-file'])
 assert.equal(attachmentDetail(snapshot(),id,{taskId:id,attempt:1,fileId:'skill-file',origin:'reply'})?.file.name,'SKILL.md','the skill file opens from the exact answer and attempt')
 const selection={taskId:id,attempt:1,fileId:'skill-file',origin:'reply' as const}
 assert.equal(answerSkillReader(snapshot(),id,selection)?.actionEventId,'skill-answer')
 assert.equal(answerSkillReader(snapshot(),id,{...selection,origin:'upload'}),undefined)
 const ambiguous=structuredClone(snapshot()),ambiguousTask=ambiguous.tasks.find(item=>item.id===id)!
-ambiguousTask.answerContents!.blocks.push({id:'skill-card-duplicate',type:'skill',skill:structuredClone(skill)})
+ambiguousTask.answer.contents!.blocks.push({id:'skill-card-duplicate',type:'skill',skill:structuredClone(skill)})
 assert.equal(answerSkillReader(ambiguous,id,selection),undefined,'a file shared by two skill blocks cannot select an action')
 const multipleAnswers=structuredClone(snapshot()),multipleTask=multipleAnswers.tasks.find(item=>item.id===id)!
 multipleTask.contentStream!.items.push({id:'second-answer',type:'answer'})
@@ -34,16 +34,16 @@ assert.equal(answerSkillReader(multipleAnswers,id,selection)?.actionEventId,unde
 assert.ok(conversationResources(snapshot(),id).replies.some(item=>item.file.id==='skill-file'),'the same recorded file is in the task file library')
 await assert.rejects(model.updateWorkCard(id,1,'skill-answer',{kind:'answer-skill',childId:'skill-card',scope:'invalid' as 'personal'}))
 await model.updateWorkCard(id,1,'skill-answer',{kind:'answer-skill',childId:'skill-card',scope:'personal'})
-const savedSkill=(current().answerContents!.blocks[0] as {skill:AnswerSkill}).skill
+const savedSkill=(current().answer.contents!.blocks[0] as {skill:AnswerSkill}).skill
 assert.equal(answerSkillView(savedSkill).installed?.scope,'personal')
 await assert.rejects(model.updateWorkCard(id,1,'skill-answer',{kind:'answer-skill',childId:'skill-card',scope:'team'}),'an already-added version cannot be added again')
 await model.updateWorkCard(id,1,'skill-answer',{kind:'answer-skill',childId:'skill-card',scope:'personal',enabled:false})
-assert.equal((current().answerContents!.blocks[0] as {skill:AnswerSkill}).skill.targets[0].enabled,false)
+assert.equal((current().answer.contents!.blocks[0] as {skill:AnswerSkill}).skill.targets[0].enabled,false)
 await assert.rejects(model.updateWorkCard(id,1,'skill-answer',{kind:'answer-skill',childId:'skill-card',scope:'team',enabled:true}),'only the installed version can be toggled')
 const reloaded=new DemoModel(storage,()=>now,false,false)
-assert.equal(((reloaded.getSnapshot().tasks.find(item=>item.id===id)!.answerContents!.blocks[0]) as {skill:AnswerSkill}).skill.targets[0].installedVersion,'2')
-assert.equal(((reloaded.getSnapshot().tasks.find(item=>item.id===id)!.answerContents!.blocks[0]) as {skill:AnswerSkill}).skill.targets[0].enabled,false,'the local enabled state survives reload')
-const required=structuredClone(saved),requiredSkill=required.tasks.find((item:{id:string})=>item.id===id).answerContents.blocks[0].skill
+assert.equal(((reloaded.getSnapshot().tasks.find(item=>item.id===id)!.answer.contents!.blocks[0]) as {skill:AnswerSkill}).skill.targets[0].installedVersion,'2')
+assert.equal(((reloaded.getSnapshot().tasks.find(item=>item.id===id)!.answer.contents!.blocks[0]) as {skill:AnswerSkill}).skill.targets[0].enabled,false,'the local enabled state survives reload')
+const required=structuredClone(saved),requiredSkill=required.tasks.find((item:{id:string})=>item.id===id).answer.contents.blocks[0].skill
 requiredSkill.targets[0]={scope:'personal',installedVersion:'2',required:true}
 const requiredModel=new DemoModel({getItem:()=>JSON.stringify(required),setItem:()=>{}},()=>now,false,false)
 await assert.rejects(requiredModel.updateWorkCard(id,1,'skill-answer',{kind:'answer-skill',childId:'skill-card',scope:'personal',enabled:false}),'a recorded required skill cannot be disabled')

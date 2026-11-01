@@ -1,12 +1,12 @@
 """Fork workspace options are explicitly recorded, scoped and simulation-only."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker,message_tool
+from verify_helpers import STORE,reset_desktop,role_clicker,message_tool, install_long_fixture
 
 
 def verify_fork_workspace(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command);task='example-project-32';turn='[data-turn-id="'+task+'"]'
     for client,width,height in [('desktop',1440,900),('mobile',390,844),('mobile',320,700)]:
-        command('set','viewport',str(width),str(height));reset_desktop(desktop,click,wait)
+        command('set','viewport',str(width),str(height));reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
         evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.forkWorkspace={deviceName:'本地设备',state:'ready',simulated:true};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
         command('reload')
         if client=='desktop':desktop('task/'+task)
@@ -31,7 +31,7 @@ def verify_fork_workspace(command,evaluate,wait,desktop,mobile,no_overflow,check
         no_overflow();check(client+' '+str(width)+': local workspace choice, branch context and refresh')
     command('set','viewport','1440','900')
     for state,expected,reuse in [('checking','正在检查 Git 工作区',True),('not-git','不是 Git 仓库',True),('unsupported','不支持创建工作树',True),('missing','找不到此任务的工作区',True),('error','无法检查工作区',True),('offline','连接任务设备',False)]:
-        reset_desktop(desktop,click,wait)
+        reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
         evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.forkWorkspace={deviceName:'本地设备',state:"+json.dumps(state)+",simulated:true};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
         command('reload');desktop('task/'+task);wait('!!document.querySelector('+json.dumps(turn)+')')
         message_tool(command,evaluate,wait,'在新任务中继续');wait('!!document.querySelector('+json.dumps(dialog)+')')
@@ -45,7 +45,7 @@ def verify_fork_workspace(command,evaluate,wait,desktop,mobile,no_overflow,check
 def verify_fork_website(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command);task='example-project-32';turn='[data-turn-id="'+task+'"]'
     for client,width,height in [('desktop',1440,900),('mobile',390,844)]:
-        command('set','viewport',str(width),str(height));reset_desktop(desktop,click,wait)
+        command('set','viewport',str(width),str(height));reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
         evaluate("""(()=>{const data=STORE;for(const artifact of data.artifacts){if(artifact.taskId.startsWith('example-project-')&&artifact.development?.stage==='build')artifact.development.projectPlatform='web'}data.tasks.find(item=>item.id==='example-project-32').forkWorkspace={deviceName:'本地设备',state:'ready',simulated:true};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()""".replace('STORE',STORE))
         command('reload')
         if client=='desktop':desktop('task/'+task)

@@ -4,7 +4,7 @@ import {conversationScope} from '../packages/demo/collaboration'
 import {fileShareScopes,recordedFileShare,validFileShares,type FileShareRecord} from '../packages/demo/conversation/file-share'
 import {recordedFileFavorite,validFileFavorites,type FileFavoriteRecord} from '../packages/demo/conversation/file-favorite'
 import {appendExamples} from '../packages/demo/showcases/assemble'
-import {knowledgeProject} from '../packages/demo/showcases/knowledge'
+import {knowledgeProject} from './fixtures/legacy-showcases/knowledge'
 
 const values=new Map<string,string>(),storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value)}}
 const original=new DemoModel(storage,()=>10000,false,false),id=await original.create('文件分享测试','developer','workstation'),data=structuredClone(original.getSnapshot()),scope=conversationScope(data,id)

@@ -1,8 +1,9 @@
+import {seed} from './fixtures/base-snapshot'
 import assert from 'node:assert/strict'
-import {seed,type Task} from '../packages/demo/model'
+import {type Task} from '../packages/demo/model'
 import {conversationList,taskListIcon,customizeSection,isCustomizePage,primaryNavigation,routePages} from '../packages/demo/workspace-navigation'
 const data=seed(),sample=data.tasks[0]
-const task=(id:string,parentTaskId:string|undefined,started:number,prompt=id):Task=>({...sample,id,title:id,prompt,parentTaskId,started,events:[],answer:'回复 '+id})
+const task=(id:string,parentTaskId:string|undefined,started:number,prompt=id):Task=>({...sample,id,title:id,prompt,parentTaskId,started,events:[],answer:{text:'回复 '+id}})
 const turns=[task('followup','root',30,'修改登录页面'),task('root',undefined,10,'设计首页'),task('branch','root',40),task('other',undefined,20)]
 const list=conversationList({tasks:turns})
 assert.equal(list.length,2)
@@ -49,7 +50,7 @@ console.log('PASS shared settings option search and hierarchy metadata')
 
 assert.equal(taskListIcon({...sample,development:undefined,output:'document'}),'tasks')
 assert.equal(taskListIcon({...sample,development:undefined,output:'website'}),'browser')
-assert.equal(taskListIcon({...sample,development:undefined,output:undefined,chatOnly:undefined,delegations:undefined,workTrace:undefined}),'tasks','missing metadata keeps a generic task icon')
+assert.equal(taskListIcon({...sample,development:undefined,output:undefined,chatOnly:undefined,delegations:undefined,contentStream:{schema:1,items:[]}}),'tasks','missing metadata keeps a generic task icon')
 const pausedTask={...sample,status:'running' as const,pausedAt:100,development:undefined,output:'document' as const}
 assert.equal(conversationList({tasks:[pausedTask]})[0].activity,'waiting','taking control is a waiting state, independent of task identity')
 assert.equal(conversationList({tasks:[pausedTask]})[0].icon,'tasks')

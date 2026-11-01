@@ -4,10 +4,11 @@ Conversation journeys and general overlay lifecycles remain in assistant-ui and
 motion. This suite owns navigation layering and responsive turn panels.
 """
 import json
-from verify_helpers import role_clicker
+from verify_helpers import role_clicker, install_long_fixture
 
 
 def verify_ui_states(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+    install_long_fixture(command,evaluate,wait)
     click = role_clicker(command)
 
     def settled():

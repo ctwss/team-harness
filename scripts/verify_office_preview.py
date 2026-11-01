@@ -82,7 +82,7 @@ def verify_office_preview(command,evaluate,wait,desktop,mobile,no_overflow,check
         close_file()
         summary={'id':'recorded-workbook','name':'摘要.xlsx','size':128,'type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','excerpt':'# 状态统计（本地摘要）\n\n| 状态 | 数量 |\n| --- | --- |\n| 完成 | 2 |'}
         events=[{'id':'summary-resource','type':'resource','file':summary},{'id':'answer','type':'answer'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.answer='本地演示完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');wait("!!document.querySelector('[data-testid=content-resource]')");click('摘要.xlsx')
         wait("document.querySelector('[data-testid=attachment-reader-body]')?.textContent.includes('状态统计（本地摘要）')")
         assert evaluate("document.querySelector('[data-testid=attachment-reader-body]').textContent.includes('原文件未保留')"),'legacy recorded summaries remain visible without claiming an original workbook'

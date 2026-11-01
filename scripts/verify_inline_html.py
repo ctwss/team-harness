@@ -36,7 +36,7 @@ def verify_inline_html(command,evaluate,wait,desktop,mobile,no_overflow,check):
         assert evaluate('!document.querySelector('+json.dumps(menu)+').textContent.includes("下载")'),'the missing original is not downloadable after reload'
         command('press','Escape');wait('!document.querySelector('+json.dumps(menu)+')')
         reply='<!doctype html><p>本地完整页面</p>'
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.answerContents={schema:1,blocks:[{id:'html-answer',type:'attachment',attachment:{id:'html-reply',name:'页面回复.html',type:'text/html',size:new TextEncoder().encode("+json.dumps(reply,ensure_ascii=False)+").length,excerpt:"+json.dumps(reply,ensure_ascii=False)+",reconstructedText:true}}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.answer.contents={schema:1,blocks:[{id:'html-answer',type:'attachment',attachment:{id:'html-reply',name:'页面回复.html',type:'text/html',size:new TextEncoder().encode("+json.dumps(reply,ensure_ascii=False)+").length,excerpt:"+json.dumps(reply,ensure_ascii=False)+",reconstructedText:true}}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
         command('reload')
         result='[data-answer-block-id=html-answer] [data-testid=inline-html-card]'
         wait('!!document.querySelector('+json.dumps(result+' iframe')+')')
@@ -47,14 +47,14 @@ def verify_inline_html(command,evaluate,wait,desktop,mobile,no_overflow,check):
         command('click',result+' [aria-label="网页文件操作"]')
         with TemporaryDirectory(prefix='team-harness-html-card-') as directory:
             destination=Path(directory)/'reconstructed.html';command('download',option,str(destination));assert destination.read_text()==reply,'menu exports only the complete recorded text'
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");delete task.answerContents.blocks.find(block=>block.id==='html-answer').attachment.reconstructedText;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");delete task.answer.contents.blocks.find(block=>block.id==='html-answer').attachment.reconstructedText;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');wait('!!document.querySelector('+json.dumps(result+' [aria-label="网页文件操作"]')+')')
         command('scrollintoview',result+' [aria-label="网页文件操作"]');command('click',result+' [aria-label="网页文件操作"]')
         menu_panel='[role=menu]' if client=='desktop' else '.ms-sheet'
         wait('!!document.querySelector('+json.dumps(menu_panel)+')')
         assert evaluate('!document.querySelector('+json.dumps(menu_panel)+').textContent.includes("发布为网站")'),'an incomplete excerpt is not offered as a publishable HTML file'
         command('press','Escape');wait('!document.querySelector('+json.dumps(menu_panel)+')')
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+"),file=task.answerContents.blocks.find(block=>block.id==='html-answer').attachment;file.reconstructedText=true;let c=data.conversations.find(item=>item.id===task.id);if(!c){c={id:task.id,title:task.title,coordinatorId:task.botId};data.conversations.push(c)}c.projectId='html-mock-project';data.fileShares=[{taskId:task.id,attempt:task.attempt,fileId:file.id,origin:'reply',file:{...file},owner:true,teamAccount:true,maxScope:'public',scope:'task',status:'ready',simulated:true}];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+"),file=task.answer.contents.blocks.find(block=>block.id==='html-answer').attachment;file.reconstructedText=true;let c=data.conversations.find(item=>item.id===task.id);if(!c){c={id:task.id,title:task.title,coordinatorId:task.botId};data.conversations.push(c)}c.projectId='html-mock-project';data.fileShares=[{taskId:task.id,attempt:task.attempt,fileId:file.id,origin:'reply',file:{...file},owner:true,teamAccount:true,maxScope:'public',scope:'task',status:'ready',simulated:true}];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');wait('!!document.querySelector('+json.dumps(result+' [aria-label="网页文件操作"]')+')')
         menu=result+' [aria-label="网页文件操作"]'
         def action(label):

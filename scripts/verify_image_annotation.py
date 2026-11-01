@@ -3,7 +3,7 @@ import base64
 import json
 import struct
 import zlib
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def png(red,green,blue,width=4,height=2):
@@ -15,7 +15,7 @@ def png(red,green,blue,width=4,height=2):
 
 def verify_image_annotation(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
-    command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32'
     annotation={'kind':'image-annotation','id':'mark-1','name':'票据标注','image':png(80,120,160),'markedImage':png(220,90,40),'index':1,'bounds':{'x':0,'y':0,'width':1,'height':1,'imageWidth':4,'imageHeight':2},'simulated':True}
     bad={'kind':'image-annotation','id':'mark-bad','name':'损坏标注','image':'data:image/png;base64,YmFk','simulated':True}

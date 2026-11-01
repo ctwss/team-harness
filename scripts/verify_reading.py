@@ -1,5 +1,5 @@
 """Reader hierarchy and bounded chapter navigation through compiled product controls."""
-from verify_helpers import role_clicker
+from verify_helpers import role_clicker, install_long_fixture
 
 
 def verify_related_menu(command,evaluate,wait,screenshot,no_overflow,phone):
@@ -51,6 +51,7 @@ def verify_related_menu(command,evaluate,wait,screenshot,no_overflow,phone):
 
 
 def verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+    install_long_fixture(command,evaluate,wait)
     click = role_clicker(command)
     for phone in [False,True]:
         client='mobile' if phone else 'desktop'

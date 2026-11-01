@@ -1,9 +1,8 @@
-import type {Snapshot,Task,Artifact,Message,ConversationWork} from '../model'
+import type {Snapshot,Task,TaskAnswer,Artifact,Message,ConversationWork} from '../model'
 import {developmentTodos} from '../development'
 import {text} from '../i18n'
 import type {ShowcaseExample as Example} from '../showcase-types'
 import {fixedArtifactReference} from '../conversation/context'
-import {recordedPromptTime} from '../mock/recorded-long-metadata'
 import {taskAttachmentDetail} from '../conversation/attachment-reader'
 import type {RecordedFileIdentity} from '../conversation/file-record'
 
@@ -13,19 +12,7 @@ export function appendExamples(data:Snapshot,now:number,entries:readonly {key:st
  let added=0
  for(const [index,example] of entries.entries()){
   const root='example-'+example.key,body=bodies[example.key]
-  if(existing.has(root)){
-   for(const [turnIndex,turn] of body.turns.entries()){
-    const target=data.tasks.find(item=>item.id===(turnIndex?root+'-'+(turnIndex+1):root))
-    // Catalog 6 replaces only the exact obsolete default commands, preserving edits.
-    const legacy={schema:1,id:'r04b-provided-suggestions',commands:[{content:'将访谈整理为清晰的行动清单',commandType:'followup_requirement'},{content:'对比方案中的风险与约束'},{content:'为下次讨论准备材料'}]}
-    if((data.showcaseCatalogVersion??0)<6&&example.key==='project'&&turn.key==='close'&&target?.prompt===turn.prompt&&JSON.stringify(target.suggestion)===JSON.stringify(legacy))target.suggestion=structuredClone(turn.suggestion)
-    if(!turn.recoveryOf)continue
-    const sourceIndex=body.turns.findIndex(item=>item.key===turn.recoveryOf),sourceId=sourceIndex?root+'-'+(sourceIndex+1):root
-    const source=data.tasks.find(item=>item.id===sourceId)
-    if(sourceIndex>=0&&target&&!target.recoveryOf&&source&&target.prompt===turn.prompt&&source.prompt===body.turns[sourceIndex].prompt)target.recoveryOf=sourceId
-   }
-   continue
-  }
+  if(existing.has(root))continue
   const tasks:Task[]=[],artifacts:Artifact[]=[]
   const title=example.title
   const byKey=new Map<string,Task>(),deliveries=new Map<string,Artifact>()
@@ -37,17 +24,14 @@ export function appendExamples(data:Snapshot,now:number,entries:readonly {key:st
    const finished=started+(turn.duration??8000)
    const status=turn.status??'succeeded',complete=status==='succeeded'||status==='approved'
    const previous=turn.deliverable?deliveries.get(turn.deliverable.key):artifacts.at(-1)
-   const task:Task={id,title:turnIndex?turn.prompt:title,prompt:turn.prompt,botId:bot.id,machineId:runtime.machineId,runtimeId:runtime.id,status,started,step:complete?4:2,attempt:1,failFirst:status==='failed',answer:turn.answer,chatOnly:!turn.document&&!turn.development,events:[{status:'queued',at:started},{status:'running',at:started+2000},{status,at:finished}],...(turnIndex?{parentTaskId:tasks.at(-1)!.id}:{})}
-   const recordedAt=recordedPromptTime(task);if(recordedAt!==undefined)task.recordedPromptAt=recordedAt
+   const task:Task={id,title:turnIndex?turn.prompt:title,prompt:turn.prompt,botId:bot.id,machineId:runtime.machineId,runtimeId:runtime.id,status,started,step:complete?4:2,attempt:1,failFirst:status==='failed',answer:structuredClone(turn.answer) as TaskAnswer,chatOnly:!turn.document&&!turn.development,contentStream:structuredClone(turn.contentStream??{schema:1,items:[]}),events:[{status:'queued',at:started},{status:'running',at:started+2000},{status,at:finished}],...(turnIndex?{parentTaskId:tasks.at(-1)!.id}:{})}
    if(turn.key)byKey.set(turn.key,task)
    if(turn.initiator){const author=data.bots.find(b=>b.id===turn.initiator);if(!author)throw new Error(text('missing'));task.initiator={id:author.id,name:author.name,kind:'bot'}}
    if(turn.recoveryOf){const source=byKey.get(turn.recoveryOf);if(!source)throw new Error(text('missing'));task.recoveryOf=source.id}
    if(turn.dependsOn)task.dependsOn=turn.dependsOn.map(key=>{const source=byKey.get(key);if(!source)throw new Error(text('missing'));return source.id})
    if(turn.milestone)task.milestone=turn.milestone
    if(turn.sources)task.references=turn.sources.map(key=>{const source=byKey.get(key),artifact=artifacts.find(a=>a.id===source?.artifactId);if(!artifact)throw new Error(text('noArtifact'));return fixedArtifactReference(root,artifact)})
-   if(turn.answerContents)task.answerContents=turn.answerContents
-   if(turn.workTrace)task.workTrace=structuredClone(turn.workTrace)
-   if(turn.contentStream)task.contentStream=structuredClone(turn.contentStream)
+   if((turn.answer.text||turn.answer.contents?.blocks.length)&&!task.contentStream.items.some(item=>item.type==='answer'))task.contentStream.items.push({id:id+':1:answer',type:'answer'})
    if(turn.messageFeature)task.messageFeature=turn.messageFeature
    if(turn.suggestion)task.suggestion=structuredClone(turn.suggestion)
    if(turn.attachments)task.attachments=turn.attachments.map(file=>({...file,size:new TextEncoder().encode(file.excerpt??'').length}))
@@ -62,9 +46,10 @@ export function appendExamples(data:Snapshot,now:number,entries:readonly {key:st
     task.output=turn.development?'website':'document';task.reviewRequired=turn.review===true
     if(previous)task.previousArtifactId=previous.id
     if(complete){
-     const artifact:Artifact={id:'artifact-'+id,taskId:id,title:turn.deliverable?.title??turn.development?.name??example.title,kind:task.output,reviewRequired:turn.review===true,version:turn.deliverable?(previous?.version??0)+1:artifacts.length+1,approved:status==='approved',content:turn.document??turn.answer,created:finished,...(previous?{previousArtifactId:previous.id}:{}),...(turn.development?{development:turn.development}:{})}
+     const artifact:Artifact={id:'artifact-'+id,taskId:id,title:turn.deliverable?.title??turn.development?.name??example.title,kind:task.output,reviewRequired:turn.review===true,version:turn.deliverable?(previous?.version??0)+1:artifacts.length+1,approved:status==='approved',content:turn.document??turn.answer.text,created:finished,...(previous?{previousArtifactId:previous.id}:{}),...(turn.development?{development:turn.development}:{}),...(turn.projectCode?{projectCode:structuredClone(turn.projectCode)}:{})}
      if(task.references)artifact.references=task.references
      task.artifactId=artifact.id;artifacts.push(artifact)
+     if(!task.contentStream.items.some(item=>item.type==='artifact'&&item.artifactId===artifact.id))task.contentStream.items.push({id:id+':1:artifact',type:'artifact',artifactId:artifact.id})
      if(turn.deliverable)deliveries.set(turn.deliverable.key,artifact)
     }
    }

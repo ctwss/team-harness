@@ -1,9 +1,10 @@
 """Read, quote, branch and recover through the two compiled conversation clients."""
 import json
-from verify_helpers import STORE, role_clicker, message_tool, open_composer_context
+from verify_helpers import STORE, role_clicker, message_tool, open_composer_context, install_long_fixture
 
 
 def verify_conversation_tools(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+    install_long_fixture(command,evaluate,wait)
     click = role_clicker(command)
     for client, width in [('desktop', 1440), ('mobile', 390)]:
         command('set', 'viewport', str(width), '900' if client == 'desktop' else '844')
@@ -65,13 +66,13 @@ def verify_conversation_tools(command, evaluate, wait, desktop, mobile, screensh
         wait(f"{STORE}.tasks[0].status==='succeeded'")
         assert evaluate(f"{STORE}.tasks[0].references.some(ref=>ref.kind==='message'&&ref.taskId==='example-project-32'&&ref.version===1&&ref.range.end>ref.range.start)")
         latest = evaluate(f'{STORE}.tasks[0].id')
-        evaluate("(()=>{const data=" + STORE + ";const task=data.tasks.find(task=>task.id===" + json.dumps(latest) + ");task.status='failed';task.failFirst=true;task.answer='保留失败时的部分回答';task.answerDeliveryKind='progress';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data=" + STORE + ";const task=data.tasks.find(task=>task.id===" + json.dumps(latest) + ");task.status='failed';task.failFirst=true;task.answer.text='保留失败时的部分回答';task.answer.deliveryKind='progress';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
         wait("!!document.querySelector('[data-testid=turn-retry]')")
         click('重新执行本轮')
         wait(f"{STORE}.tasks[0].attempt===2 && {STORE}.tasks[0].attemptHistory.length===1")
         wait("!!document.querySelector('[data-testid=attempt-history]')")
-        assert evaluate(f"{STORE}.tasks[0].attemptHistory[0].answer==='保留失败时的部分回答'")
+        assert evaluate(f"{STORE}.tasks[0].attemptHistory[0].answer.text==='保留失败时的部分回答'")
         wait(f"{STORE}.tasks[0].status==='succeeded'")
         click('查找对话')
         command('fill', '[data-testid=conversation-find-input]', '保留失败时的部分回答')
@@ -117,7 +118,7 @@ def verify_conversation_tools(command, evaluate, wait, desktop, mobile, screensh
         no_overflow()
         # A sibling in the same conversation can cite a message outside its own ancestry.
         sibling='conversation-tools-sibling'
-        evaluate("(()=>{const data="+STORE+";const source=data.tasks.find(task=>task.id==='example-project-32'),reference=data.tasks.find(task=>task.id==="+json.dumps(latest)+").references.find(ref=>ref.kind==='message');data.tasks=data.tasks.filter(task=>task.id!=="+json.dumps(sibling)+");data.tasks.unshift({id:"+json.dumps(sibling)+",title:'旁支来源核对',prompt:'引用另一条消息链中的回答',answer:'沿固定引用核对原文',botId:source.botId,machineId:source.machineId,runtimeId:source.runtimeId,conversationId:source.conversationId,parentTaskId:'example-project',references:[reference],status:'succeeded',attempt:1,step:4,started:Date.now()-1000,failFirst:false,chatOnly:true});localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+";const source=data.tasks.find(task=>task.id==='example-project-32'),reference=data.tasks.find(task=>task.id==="+json.dumps(latest)+").references.find(ref=>ref.kind==='message');data.tasks=data.tasks.filter(task=>task.id!=="+json.dumps(sibling)+");data.tasks.unshift({id:"+json.dumps(sibling)+",title:'旁支来源核对',prompt:'引用另一条消息链中的回答',answer:{text:'沿固定引用核对原文'},contentStream:{schema:1,items:[{id:'sibling-answer',type:'answer'}]},botId:source.botId,machineId:source.machineId,runtimeId:source.runtimeId,conversationId:source.conversationId,parentTaskId:'example-project',references:[reference],status:'succeeded',attempt:1,step:4,started:Date.now()-1000,failFirst:false,chatOnly:true});localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         if client=='desktop': desktop('task/'+sibling)
         else: mobile('task','?id='+sibling)
         command('reload')
@@ -167,7 +168,7 @@ def verify_conversation_tools(command, evaluate, wait, desktop, mobile, screensh
             wait("!!document.querySelector('[data-turn-id=history-160]') && !document.querySelector('[data-turn-id=history-1]')")
         marker='定位深处的同一命中词'
         long_answer='\n\n'.join(part for group in range(3) for part in [*[f'这是长消息的第 {group*16+index+1} 段阅读材料，用于核对屏幕之外的匹配文字是否真正进入可见区域。' for index in range(16)],marker])
-        evaluate("(()=>{const data="+STORE+";const task=data.tasks.find(task=>task.id==='history-160');task.answer="+json.dumps(long_answer)+";delete task.answerContents;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+";const task=data.tasks.find(task=>task.id==='history-160');task.answer.text="+json.dumps(long_answer)+";delete task.answer.contents;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
         wait("document.querySelector('[data-turn-id=history-160] [data-message-role=assistant]')?.textContent.split("+json.dumps(marker)+").length===4")
         click('查找对话')

@@ -27,7 +27,7 @@ def verify_integration_read(command,evaluate,wait,desktop,mobile,no_overflow,che
             event('mail-error','outlook-mail','search','failed',[],'本地模拟检索失败'),
         ]
         stream=[{'id':'integration-intro','type':'chat','text':'准备查看本地模拟数据。'},*events,{'id':'integration-wait','type':'question','question':{'schema':1,'id':'integration-wait','prompt':'请选择下一步','multiple':False,'options':[{'id':'continue','label':'继续'}]}}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.answer='';task.answerDeliveryKind='progress';delete task.workTrace;delete task.answerContents;task.contentStream={schema:1,items:"+json.dumps(stream,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.answer.text='';task.answer.deliveryKind='progress';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(stream,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
         turn='[data-turn-id="'+task_id+'"]';toggle=turn+' [data-testid=progress-toggle]'
         wait('!!document.querySelector('+json.dumps(toggle)+')')

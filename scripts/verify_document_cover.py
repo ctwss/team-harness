@@ -1,6 +1,6 @@
 """A long Markdown delivery remains a bounded, clickable conversation card."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker,open_composer_context
+from verify_helpers import STORE,reset_desktop,role_clicker,install_component_fixture,open_composer_context
 
 
 def verify_document_cover(command,evaluate,wait,desktop,mobile,no_overflow,check):
@@ -9,14 +9,10 @@ def verify_document_cover(command,evaluate,wait,desktop,mobile,no_overflow,check
         command('set','viewport',str(width),str(height))
         reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()
-        example='[data-testid=assistant-example-demo-research]'
-        if client=='desktop':command('click','details:has('+example+') > summary')
-        else:command('click','.mobile-examples-toggle')
-        command('scrollintoview',example);command('click',example)
-        wait("!!document.querySelector('[data-primary-editor=true]')?.dataset.editorSource")
-        command('focus','[data-primary-editor=true]');command('press','Enter')
-        wait(f"{STORE}.tasks[0].manusScenario==='research' && {STORE}.tasks[0].status==='succeeded'")
-        task=evaluate(f'{STORE}.tasks[0].id');card='[data-turn-id='+json.dumps(task)+'] [data-answer-block-id$=":block:0"]'
+        task=install_component_fixture(command,evaluate,wait,'research')
+        if client=='desktop':desktop('task?id='+task)
+        else:mobile('task','?id='+task)
+        card='[data-turn-id='+json.dumps(task)+'] [data-answer-block-id$=":block:0"]'
         wait('!!document.querySelector('+json.dumps(card+' [data-document-cover-open]')+')')
         assert evaluate('(()=>{const c=document.querySelector('+json.dumps(card)+'),b=c.querySelector(":scope > [aria-hidden=true]"),r=b.getBoundingClientRect();return b.inert&&Math.abs(r.width/r.height-16/9)<.02&&b.scrollHeight>b.clientHeight})()'),'long content is visually clipped to a bounded preview while its duplicate is inert'
         cover=card+' [data-document-cover-open]';command('scrollintoview',cover);command('click',cover)
@@ -61,7 +57,7 @@ def verify_document_cover(command,evaluate,wait,desktop,mobile,no_overflow,check
         assert evaluate("(()=>{const b=[...document.querySelectorAll('[role=menuitem],.ms-option')].find(item=>item.textContent.includes('只有完整的本地演示文本'));return !!b&&(b.disabled||b.hasAttribute('disabled')||b.getAttribute('aria-disabled')==='true')})()"),'an excerpt cannot be saved as a complete project file'
         command('press','Escape')
         full='# 本地项目文档\n\n这是可保存和回看的完整模拟文本。'
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+"),file=task.answerContents.blocks.find(block=>block.type==='attachment').attachment;file.excerpt="+json.dumps(full,ensure_ascii=False)+";file.size=new TextEncoder().encode(file.excerpt).length;file.reconstructedText=true;data.fileShares=[{taskId:task.id,attempt:task.attempt,fileId:file.id,origin:'reply',file:{...file},owner:true,teamAccount:true,maxScope:'public',scope:'task',status:'ready',simulated:true}];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+"),file=task.answer.contents.blocks.find(block=>block.type==='attachment').attachment;file.excerpt="+json.dumps(full,ensure_ascii=False)+";file.size=new TextEncoder().encode(file.excerpt).length;file.reconstructedText=true;data.fileShares=[{taskId:task.id,attempt:task.attempt,fileId:file.id,origin:'reply',file:{...file},owner:true,teamAccount:true,maxScope:'public',scope:'task',status:'ready',simulated:true}];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');wait('!!document.querySelector('+json.dumps(menu)+')')
         def action(name):
             command('scrollintoview',menu);command('click',menu)
@@ -89,7 +85,8 @@ def verify_document_cover(command,evaluate,wait,desktop,mobile,no_overflow,check
         assert evaluate("document.querySelector('[data-testid=project-file-list]').textContent.includes('不会写入真实项目')"),'the copied file is visibly marked as a local simulation'
         command('press','Escape');wait("!document.querySelector('[data-testid=task-files-dialog]')")
         other='project-copy-view-'+task
-        evaluate("(()=>{const data="+STORE+",source=data.tasks.find(item=>item.id==="+json.dumps(task)+"),id="+json.dumps(other)+";data.tasks.unshift({id,title:'同项目无附件会话',prompt:'本地普通问题',botId:source.botId,machineId:source.machineId,status:'succeeded',started:Date.now(),step:1,attempt:1,failFirst:false,chatOnly:true,answer:'普通本地回答',answerDeliveryKind:'result'});data.conversations.push({id,title:'同项目无附件会话',coordinatorId:source.botId,projectId:'document-cover-mock-project'});localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",source=data.tasks.find(item=>item.id==="+json.dumps(task)+"),id="+json.dumps(other)+";data.tasks.unshift({id,title:'同项目无附件会话',prompt:'本地普通问题',botId:source.botId,machineId:source.machineId,status:'succeeded',started:Date.now(),step:1,attempt:1,failFirst:false,chatOnly:true,answer:{text:'普通本地回答',deliveryKind:'result'},contentStream:{schema:1,items:[{id:id+':answer',type:'answer'}]}});data.conversations.push({id,title:'同项目无附件会话',coordinatorId:source.botId,projectId:'document-cover-mock-project'});localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload');wait(f"{STORE}.tasks.some(item=>item.id==={json.dumps(other)})")
         if client=='desktop':desktop('task/'+other)
         else:mobile('task','?id='+other)
         wait('!!document.querySelector('+json.dumps('[data-turn-id="'+other+'"]')+')')

@@ -18,7 +18,9 @@ import {answerFiles} from './answer-text'
 import type {AnswerLink} from './answer-link'
 import type {MediaGenerationEvent} from './media-generation'
 
-export interface ToolSelection {taskId:string;itemId:string;attempt?:number;followLatest?:boolean}
+/** UI navigation belongs to the selected recorded event; it is never persisted as task data. */
+export interface JobNavigation {taskId:string;itemId:string;attempt?:number;jobPanel?:'list'|'detail';jobBack?:JobNavigation}
+export interface ToolSelection extends JobNavigation {followLatest?:boolean}
 export function toolRecords(data:Snapshot,scope:string):ToolSelection[]{
  return conversationTasks(data,scope).flatMap(task=>[...(task.attemptHistory??[]).map(item=>item.attempt),task.attempt].sort((a,b)=>a-b).flatMap(attempt=>{
   const recorded=taskAtAttempt(task,attempt)
@@ -82,13 +84,13 @@ export function conversationResources(data:Snapshot,scope:string){
  const attempts=tasks.flatMap(task=>[...(task.attemptHistory??[]).map(item=>item.attempt),task.attempt].sort((a,b)=>a-b).map(attempt=>({task,attempt,recorded:taskAtAttempt(task,attempt)})))
  const replies:ReplyFile[]=attempts.flatMap(({task,attempt,recorded})=>{
   const seen=new Set<string>()
-  const files=[...contentFiles(recorded?.contentStream),...answerFiles(recorded?.answerContents)]
+  const files=[...contentFiles(recorded?.contentStream),...answerFiles(recorded?.answer.contents)]
   return files.flatMap(file=>{if(seen.has(file.id))return [];seen.add(file.id);return [{key:JSON.stringify([task.id,attempt,file.id]),taskId:task.id,taskTitle:task.title,attempt,file}]})
  })
  const links:ReplyLink[]=attempts.flatMap(({task,attempt,recorded})=>{
   const events=recorded?.contentStream?.items.filter(item=>item.type==='answer')??[],event=events.length===1?events[0]:undefined
   const actionEventId=task.id===tasks.at(-1)?.id&&task.attempt===attempt&&!['failed','cancelled'].includes(task.status)&&event?.type==='answer'&&!event.readOnly?event.id:undefined
-  return (recorded?.answerContents?.blocks??[]).flatMap(block=>block.type==='link'?[{key:JSON.stringify([task.id,attempt,block.id]),taskId:task.id,taskTitle:task.title,attempt,blockId:block.id,link:block.link,...(actionEventId?{actionEventId}:{})}]:[])
+  return (recorded?.answer.contents?.blocks??[]).flatMap(block=>block.type==='link'?[{key:JSON.stringify([task.id,attempt,block.id]),taskId:task.id,taskTitle:task.title,attempt,blockId:block.id,link:block.link,...(actionEventId?{actionEventId}:{})}]:[])
  })
  return {uploads:conversationFiles(data,scope),replies,links,families:latestArtifactFamilies(data.artifacts.filter(artifact=>ids.has(artifact.taskId)))}
 }

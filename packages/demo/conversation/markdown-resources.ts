@@ -7,8 +7,8 @@ import {answerFiles} from './answer-text'
 export interface MarkdownResources {attachments?:readonly ChatAttachment[];references?:readonly ContextReference[]}
 export type MarkdownResource={kind:'attachment';file:ChatAttachment}|{kind:'reference';reference:ContextReference}
 /** Resolve only resources belonging to this attempt, including files emitted during its process. */
-export function taskMarkdownResources(task:Pick<Task,'attachments'|'references'|'contentStream'|'answerContents'>,sources:readonly ContextReference[]=[]):MarkdownResources {
- const files=[...(task.attachments??[]),...contentFiles(task.contentStream),...answerFiles(task.answerContents)]
+export function taskMarkdownResources(task:Pick<Task,'attachments'|'references'|'contentStream'|'answer'>,sources:readonly ContextReference[]=[]):MarkdownResources {
+ const files=[...(task.attachments??[]),...contentFiles(task.contentStream),...answerFiles(task.answer.contents)]
  const byId=new Map<string,ChatAttachment>(),conflicts=new Set<string>()
  for(const file of files){
   if(conflicts.has(file.id))continue

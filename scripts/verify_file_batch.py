@@ -3,13 +3,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 import zipfile
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_file_batch(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
     for client in ('desktop','mobile'):
-        command('set','viewport','1416','827');reset_desktop(desktop,click,wait)
+        command('set','viewport','1416','827');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
         if client=='desktop':desktop('task/example-project-32')
         else:command('set','viewport','390','844');mobile('task','?id=example-project-32')
         upload_text='const value = 1;\n';reply_text='本地回复全文\n'

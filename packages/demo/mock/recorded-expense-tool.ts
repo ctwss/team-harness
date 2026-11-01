@@ -1,16 +1,7 @@
-import type {RecordedTraceAction,RecordedTraceDetail} from '../model'
+import type {RecordedTraceAction} from '../model'
 
-/** Only the visible code and action names from the captured official panel. */
-export const recordedExpensePolicyActions:RecordedTraceAction[]=[
- {title:'读取示例策略与预算口径',icon:'file',detail:{kind:'file',path:'lib/expense-policy.ts',content:'// 以下仅为官方画面可见的文件片段，并非完整文件。\nimport type { Expense } from "@/lib/expense-store";\n\n/** 固定演示预算：20,000 元；不代表真实公司的报销政策。 */\nexport const MONTHLY_BUDGET_CENTS = 2_000_000;\n\nexport type BudgetSummary = {\n  limitCents: number;\n  approvedCents: number;\n  pendingCents: number;\n  occupiedCents: number;\n  availableCents: number;\n  overBudgetCents: number;\n};'}},
- {title:'读取当前表单、数据与审批界面',icon:'file'},
-]
-export const recordedExpensePolicy=recordedExpensePolicyActions[0].detail as Extract<RecordedTraceDetail,{kind:'file'}>
-/** The provenance notice belongs outside the code; preserve only the observed source lines in the editor. */
-export function recordedExpenseSource(detail:Extract<RecordedTraceDetail,{kind:'file'}>):string{
- const notice='// 以下仅为官方画面可见的文件片段，并非完整文件。\n'
- return detail.content.startsWith(notice)?detail.content.slice(notice.length):detail.content
-}
+import type {ProjectCodeWorkspace} from '../conversation/project-code'
+
 export const recordedExpenseTree=['.expo','.gitignore','.manus-starter-init…','.npmrc','.watchmanconfig','TODO.md','app','app.config.ts','assets','babel.config.js','components','constants','drizzle','drizzle.config.ts','eslint.config.js','expo-env.d.ts','global.css','hooks','lib','metro.config.js','nativewind-env.d.ts','package.json','plan.md','pnpm-lock.yaml','scripts','server']
 /** Reconstructed from the visible v3 Markdown preview and source view; not the original file. */
 export const recordedExpenseTodo=[
@@ -30,4 +21,42 @@ export const recordedExpenseTodo=[
  '- [x] 本机数据持久化与恢复：本机保存记录和收据小图，展示演示范围、加载、空状态、权限错误、操作反馈，以及存储失败时的重试提示。',
  '- [ ] 响应式、无障碍且精致的移动界面；已配置原生品牌图标并验证 Expo Web 服务和 TypeScript，但相机、权限及原生设备交互尚需真机验证。',
 ].join('\n')
-export function isRecordedExpensePolicy(taskId:string,detail:RecordedTraceDetail|undefined):detail is Extract<RecordedTraceDetail,{kind:'file'}>{const captured=recordedExpensePolicyActions[0].detail;return taskId==='example-manus-long-expense-4'&&detail?.kind==='file'&&captured?.kind==='file'&&detail.path===captured.path&&detail.content===captured.content}
+
+/** Captured project structure and the explicitly partial/reconstructed files. */
+// The ellipsis marks the identifier clipped by the edge of the official screenshot.
+const capturedSource=`// 以下仅为官方画面可见的文件片段，并非完整文件。
+import type { Expense } from "@/lib/expense-store";
+
+/** 固定演示预算：20,000 元；不代表真实公司的报销政策。 */
+export const MONTHLY_BUDGET_CENTS = 2_000_000;
+
+export type BudgetSummary = {
+  limitCents: number;
+  approvedCents: number;
+  pendingCents: number;
+  occupiedCents: number;
+  availableCents: number;
+  overBudgetCents: number;
+};
+
+export type PolicyFinding = {
+  code: "duplicate" | "over_budget" | "missing_rece…";
+  message: string;
+};
+
+export type PolicyEvaluation = {
+  /** 当前月份已占用的预算，不包含正在评估的记录。 */
+  budget: BudgetSummary;
+  projectedCents: number;
+  duplicateIds: string[];
+  findings: PolicyFinding[];
+};`
+const folders=new Set(['.expo','app','assets','components','constants','drizzle','hooks','lib','scripts','server'])
+export const recordedExpenseProjectCode:ProjectCodeWorkspace={id:'expense-project',title:'费阅 · 报销与审批',tree:recordedExpenseTree.map(name=>({name,folder:folders.has(name)})),files:[
+ {id:'policy',path:'lib/expense-policy.ts',content:capturedSource.replace('// 以下仅为官方画面可见的文件片段，并非完整文件。\n',''),language:'typescript',notice:'本地回放：仅记录官方画面中的代码片段，省略号表示截断，并非完整文件。',embeddedNotice:'官方录屏中 v2 的片段，省略号表示截断，并非当前版本的完整文件。'},
+ {id:'todo',path:'TODO.md',content:recordedExpenseTodo,language:'markdown',notice:'根据官方可见内容重建的 v3 本地模拟，未取得原文件。',minVersion:3},
+]}
+export const recordedExpensePolicyActions:RecordedTraceAction[]=[
+ {title:'读取示例策略与预算口径',icon:'file',detail:{kind:'file',path:'lib/expense-policy.ts',content:capturedSource,workspace:recordedExpenseProjectCode,workspaceVersion:2}},
+ {title:'读取当前表单、数据与审批界面',icon:'file'},
+]

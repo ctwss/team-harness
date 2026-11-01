@@ -1,7 +1,7 @@
 """Decode the displayed local QR and verify the publication record boundary."""
 import json
 import subprocess
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker,install_component_fixture
 
 
 def verify_project_qr(command,evaluate,wait,desktop,mobile,no_overflow,check):
@@ -9,11 +9,10 @@ def verify_project_qr(command,evaluate,wait,desktop,mobile,no_overflow,check):
     for client,width,height in [('desktop',1440,900),('mobile',390,844),('mobile',320,700)]:
         command('set','viewport',str(width),str(height));reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()
-        example='[data-testid=assistant-example-demo-website]'
-        command('click','details:has('+example+') > summary' if client=='desktop' else '.mobile-examples-toggle')
-        command('scrollintoview',example);command('click',example);wait("!!document.querySelector('[data-primary-editor=true]')?.dataset.editorSource")
-        command('click','[data-testid=composer-send]');wait(f"{STORE}.tasks[0].manusScenario==='website' && {STORE}.tasks[0].status==='succeeded'")
-        artifact=evaluate(f'{STORE}.tasks[0].artifactId');card='[data-project-card='+json.dumps(artifact)+']'
+        task=install_component_fixture(command,evaluate,wait,'website')
+        if client=='desktop':desktop('task?id='+task)
+        else:mobile('task','?id='+task)
+        artifact=evaluate(f'{STORE}.tasks.find(t=>t.id==='+json.dumps(task)+').artifactId');card='[data-project-card='+json.dumps(artifact)+']'
         wait('document.querySelector('+json.dumps(card)+')?.dataset.projectPlatform==="web"')
         evaluate("(()=>{const data="+STORE+",id="+json.dumps(artifact)+",artifact=data.artifacts.find(x=>x.id===id);if(artifact.previousArtifactId)throw Error('fixture must be the root project');data.projectDeliveries=[...(data.projectDeliveries||[]).filter(x=>x.familyId!==id),{familyId:id,headArtifactId:id,activeArtifactId:id,publishedArtifactId:id,visibility:'public'}];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');wait('!!document.querySelector('+json.dumps(card+' .th-web-project-menu summary')+')')

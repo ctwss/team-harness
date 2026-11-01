@@ -1,5 +1,5 @@
 import type {ChatAttachment} from '../attachments'
-import type {JobStatus,WorkTraceGroup,WorkTraceItem} from '../model'
+import type {JobTraceItem,WorkTraceGroup,WorkTraceItem} from '../model'
 import type {TaskQuestion} from './question'
 import type {MediaGenerationEvent} from './media-generation'
 import type {MemoryUpdateEvent} from './memory-update'
@@ -18,7 +18,7 @@ import type {BrowserSuggestionEvent} from './browser-suggestion'
 import type {MarketingModeEvent} from './marketing-mode'
 import type {SearchSources} from './search-sources'
 import type {CreditNotice} from './credit-notice'
-import {text,type Word} from '../i18n'
+import {text} from '../i18n'
 
 /** Public demo content in its recorded order, scoped to one task attempt. */
 export type ContentEvent=WorkTraceItem
@@ -47,8 +47,7 @@ export type ContentEvent=WorkTraceItem
 export interface ContentStream {schema:1;items:ContentEvent[]}
 /** Only files actually recorded in this attempt are available to its readers. */
 export function contentFiles(stream?:ContentStream):ChatAttachment[]{return stream?.items.flatMap(item=>item.type==='resource'?[item.file]:item.type==='media-generation'&&item.file?[item.file]:item.type==='image-generation'?item.images.flatMap(image=>image.file?[image.file]:[]):item.type==='social-search'?item.results.flatMap(result=>result.media?[result.media]:[]):item.type==='social-post'?item.media:[])??[]}
-const jobStatusLabels:Record<JobStatus,Word>={running:'running',succeeded:'doneTask',failed:'failed',stopped:'cancelled'}
-export function jobStatusWord(status:JobStatus):Word{return jobStatusLabels[status]}
+export {jobStatusWord} from './job-status'
 function sameRecordedValue(left:unknown,right:unknown):boolean {
  if(Object.is(left,right))return true
  if(!left||!right||typeof left!=='object'||typeof right!=='object')return false
@@ -61,6 +60,13 @@ export function isWorkEvent(item:ContentEvent):item is WorkTraceItem {
  return item.type==='chat'||item.type==='status-update'||item.type==='tool'||item.type==='card'||item.type==='feature-plan'||item.type==='project-integration'||item.type==='shopify-delete'||item.type==='browser-choice'||item.type==='quality-advice'||item.type==='social-search'||item.type==='social-post'||item.type==='marketing'||item.type==='wide-research'||item.type==='job'||item.type==='job-group'||item.type==='job-summary'||item.type==='connector-inspection'||item.type==='resource-access'||item.type==='media-generation'||item.type==='image-generation'||item.type==='email-drafts'||item.type==='calendar-cards'
 }
 
+function preserveJobActivity(previous:JobTraceItem,next:JobTraceItem):void {
+ if(!previous.activity)return
+ if(!next.activity||previous.activity.some((event,index)=>next.activity?.[index]?.id!==event.id))throw new Error('Content event identity changed child activity')
+ const history:ContentStream={schema:1,items:[...previous.activity]}
+ for(const event of next.activity.slice(0,previous.activity.length))updateContentEvent(history,event)
+}
+
 /** Update an existing item without moving it; new identities append in source order. */
 export function updateContentEvent(stream:ContentStream,item:ContentEvent):void {
  const index=stream.items.findIndex(current=>current.id===item.id)
@@ -68,7 +74,10 @@ export function updateContentEvent(stream:ContentStream,item:ContentEvent):void 
  const previous=stream.items[index]
  if(previous.type!==item.type)throw new Error('Content event identity changed type')
  if((item.type==='job'||item.type==='job-summary')&&(previous.type==='job'||previous.type==='job-summary')&&item.jobId!==previous.jobId)throw new Error('Content event identity changed job')
+ if(item.type==='job'&&previous.type==='job')preserveJobActivity(previous,item)
  if(item.type==='job-group'&&previous.type==='job-group'&&previous.jobs.some((job,index)=>item.jobs[index]?.id!==job.id||item.jobs[index]?.jobId!==job.jobId))throw new Error('Content event identity changed child job')
+ if(item.type==='job-group'&&previous.type==='job-group'&&previous.identity&&(item.identity?.parentJobId!==previous.identity.parentJobId||item.identity.groupKey!==previous.identity.groupKey))throw new Error('Content event identity changed job group')
+ if(item.type==='job-group'&&previous.type==='job-group')previous.jobs.forEach((job,index)=>preserveJobActivity(job,item.jobs[index]))
  if(item.type==='tool'&&previous.type==='tool'&&previous.skill&&(item.tool!=='file'||!item.skill||item.skill.name!==previous.skill.name||item.skill.owner!==previous.skill.owner||item.skill.duplicateName!==previous.skill.duplicateName))throw new Error('Content event identity changed skill')
  if(item.type==='tool'&&previous.type==='tool'&&previous.presentation&&(item.presentation?.source!==previous.presentation.source||previous.presentation.operation!==undefined&&item.presentation?.operation!==previous.presentation.operation||previous.presentation.fromOwnBrowser!==undefined&&item.presentation?.fromOwnBrowser!==previous.presentation.fromOwnBrowser))throw new Error('Content event identity changed recorded tool source')
  if(item.type==='tool'&&previous.type==='tool'&&previous.output?.kind==='integration'&&(item.tool!=='integration'||item.output?.kind!=='integration'||item.output.provider!==previous.output.provider||item.output.operation!==previous.output.operation||previous.output.results.some((result,index)=>item.output?.kind!=='integration'||item.output.results[index]?.id!==result.id)))throw new Error('Content event identity changed integration result')

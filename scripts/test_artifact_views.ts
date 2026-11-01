@@ -1,5 +1,6 @@
+import {seed} from './fixtures/base-snapshot'
 import assert from 'node:assert/strict'
-import {seed,type Task,type Artifact} from '../packages/demo/model'
+import {type Task,type Artifact} from '../packages/demo/model'
 import {artifactDocumentPreview,artifactResultMetadata,artifactLibrarySummary,artifactCapabilities,developmentWorkspaceView} from '../packages/demo/artifacts/presentation'
 
 const data=seed(),base=data.tasks[0]

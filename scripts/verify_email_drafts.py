@@ -15,7 +15,7 @@ def verify_email_drafts(command,evaluate,wait,desktop,mobile,no_overflow,check):
         task_id=evaluate(f'{STORE}.tasks[0].id')
         def draft(ident,subject):return {'id':ident,'status':'editing','to':ident+'@example.invalid','cc':'','bcc':'','subject':subject,'body':'本地示例正文','attachments':[]}
         event={'id':'email-drafts-event','type':'email-drafts','provider':'gmail','drafts':[draft('draft-a','第一封'),draft('draft-b','第二封'),draft('draft-c','第三封')]}
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer='本地示例完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:[{id:'email-intro',type:'chat',text:'准备本地邮件。'},"+json.dumps(event,ensure_ascii=False)+",{id:'email-answer',type:'answer'}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer.text='本地示例完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:[{id:'email-intro',type:'chat',text:'准备本地邮件。'},"+json.dumps(event,ensure_ascii=False)+",{id:'email-answer',type:'answer'}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
         turn='[data-turn-id="'+task_id+'"]';toggle=turn+' [data-testid=progress-toggle]'
         wait('!!document.querySelector('+json.dumps(toggle)+')')

@@ -1,10 +1,10 @@
 """Recorded message times show their full value on hover, focus and touch."""
 import json
-from verify_helpers import reset_desktop,role_clicker
+from verify_helpers import reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_time_tooltip(command,evaluate,wait,desktop,mobile,no_overflow,check):
-    click=role_clicker(command);command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    click=role_clicker(command);command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32';times='[data-turn-id="'+task+'"] time[data-timeline-tooltip]';tooltip='[data-testid=timeline-time-tooltip]'
     for client,width,height in [('desktop',1440,900),('mobile',390,844),('mobile',320,700)]:
         command('set','viewport',str(width),str(height))

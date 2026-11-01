@@ -1,11 +1,11 @@
 """A recorded target request is inspectable without accessing a device."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_execution_target(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
-    command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32'
     fixture={'kind':'device','deviceId':'local-device','deviceName':'示例设备','folderPath':'/demo/project','simulated':True}
     evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.executionTargetRequest="+json.dumps(fixture,ensure_ascii=False)+";localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")

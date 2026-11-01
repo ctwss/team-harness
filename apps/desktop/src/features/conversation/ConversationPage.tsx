@@ -14,6 +14,7 @@ import { Composer } from './Composer'
 import { ConversationExtension,ConversationExtensionBoundary } from './ConversationExtension'
 import { ConversationContentView } from './ConversationContent'
 import {jobDetail,jobGroupDetail} from '../../../../../packages/demo/conversation/job-detail'
+import {workflowListAnchor} from '../../../../../packages/demo/conversation/job-panel'
 import {resolveAttachmentSelection} from '../../../../../packages/demo/conversation/attachment-reader'
 import {recordedFileShare} from '../../../../../packages/demo/conversation/file-share'
 import {projectFileSaveState} from '../../../../../packages/demo/conversation/project-files'
@@ -89,7 +90,7 @@ export function ConversationPage({task,data,id,...props}:UIProps&PropsRenderSlot
     onCreateReply={createFromReply}
     onFollowup={prompt=>{try{actions.draft(appendComposerPrompt(composerFor(view.composers,conversation.key).draft,prompt),conversation.key)}catch(error){props.notify(error instanceof Error?error.message:String(error));return}requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}}
     onContinue={()=>{try{actions.draft(appendComposerPrompt(composerFor(view.composers,conversation.key).draft,t('turnContinuePrompt')),conversation.key)}catch(error){props.notify(error instanceof Error?error.message:String(error));return}requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}}
-    onTool={(taskId,itemId)=>{const selection={taskId,itemId,attempt:data.tasks.find(task=>task.id===taskId)?.attempt};if(jobDetail(data,id,selection)||jobGroupDetail(data,id,selection))actions.job(selection);else actions.tool(selection)}}
+    onTool={(taskId,itemId,jobPanel)=>{const selection={taskId,itemId,attempt:data.tasks.find(task=>task.id===taskId)?.attempt,jobPanel};if(jobDetail(data,id,selection)||jobGroupDetail(data,id,selection)||workflowListAnchor(data,id,selection))actions.job(selection);else actions.tool(selection)}}
     onWorkCard={(taskId,attempt,eventId,action)=>props.updateWorkCard(taskId,attempt,eventId,action)}
     onDetails={taskId=>actions.workPanel('details',taskId)}
     onFiles={()=>setFilesOpen(true)}

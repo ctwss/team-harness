@@ -1,5 +1,5 @@
 """Live response motion and width changes through the compiled Web clients."""
-from verify_helpers import composer_tool
+from verify_helpers import composer_tool, install_long_fixture
 import json
 from verify_helpers import STORE, reset_desktop, role_clicker
 
@@ -112,6 +112,7 @@ def verify_flow_polish(command, evaluate, wait, desktop, mobile, screenshot, no_
                     no_overflow()
                     screenshot(f'flow-polish/tablet-{width}-{page}.png')
             check('tablet portrait/landscape home, conversations, pending work, artifacts, settings and assistant capabilities')
+            install_long_fixture(command,evaluate,wait)
             for width,height in [(390,844),(834,1194)]:
                 command('set','viewport',str(width),str(height))
                 mobile('task','?id=example-project-32')
@@ -150,6 +151,7 @@ def verify_composer_details(command, evaluate, wait, desktop, mobile, screenshot
     for client in ('desktop','mobile'):
         command('set','viewport','1440','900')
         reset_desktop(desktop,click,wait)
+        install_long_fixture(command,evaluate,wait)
         if client=='desktop':desktop('task/example-project-32')
         else:mobile('task','?id=example-project-32')
         field='[data-primary-editor=true]'

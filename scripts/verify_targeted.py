@@ -184,9 +184,6 @@ def load_suite(name, visual_scope="full"):
     if name == "file-batch":
         from verify_file_batch import verify_file_batch
         return lambda: verify_file_batch(command, evaluate, wait, desktop, mobile, no_overflow, check)
-    if name == "manus-examples":
-        from verify_work_trace import verify_manus_examples
-        return lambda: [verify_manus_examples(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, client) for client in ('desktop','mobile')]
     if name == "inline-audio":
         from verify_inline_audio import verify_inline_audio
         return lambda: verify_inline_audio(command, evaluate, wait, desktop, mobile, no_overflow, check)
@@ -387,7 +384,7 @@ def load_suite(name, visual_scope="full"):
         return lambda: verify_feature_plan(command, evaluate, wait, desktop, mobile, no_overflow, check)
     if name == "workflow-cards":
         from verify_workflow_cards import verify_workflow_cards
-        return lambda: verify_workflow_cards(command, evaluate, wait, desktop, mobile, no_overflow, check)
+        return lambda: verify_workflow_cards(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "interaction-cards":
         from verify_interaction_cards import verify_interaction_cards
         return lambda: verify_interaction_cards(command, evaluate, wait, desktop, mobile, no_overflow, check)
@@ -523,6 +520,9 @@ def load_suite(name, visual_scope="full"):
     if name == "refinement":
         from verify_refinement import verify_refinement
         return lambda: verify_refinement(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "expense-replay":
+        from verify_expense_replay import verify_expense_replay
+        return lambda: verify_expense_replay(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "showcase":
         from verify_showcase import verify_showcase
         return lambda: verify_showcase(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)

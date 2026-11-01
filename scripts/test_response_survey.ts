@@ -53,7 +53,7 @@ const reacted=structuredClone(original);reacted.tasks.find((item:{id:string})=>i
 const reactedModel=read(reacted)
 assert.equal(presentConversation(reactedModel.getSnapshot(),id).turns.find(item=>item.task.id===id)?.showResponseSurvey,false)
 await assert.rejects(reactedModel.updateResponseSurvey(id,1,{kind:'rate',score:1}))
-const missing=structuredClone(original);missing.tasks.find((item:{id:string})=>item.id===id).answer=''
+const missing=structuredClone(original);missing.tasks.find((item:{id:string})=>item.id===id).answer.text=''
 const missingModel=read(missing)
 assert.equal(presentConversation(missingModel.getSnapshot(),id).turns.find(item=>item.task.id===id)?.showResponseSurvey,false,'a synthesized legacy reply does not authorize a survey without a stored final answer')
 await assert.rejects(missingModel.updateResponseSurvey(id,1,{kind:'rate',score:1}))

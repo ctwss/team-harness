@@ -22,7 +22,7 @@ def verify_plan_card(command,evaluate,wait,desktop,mobile,no_overflow,check):
         todo=plan('plan-todo','待办计划');todo['output']['content']='- [ ] 准备\n- [x] 完成'
         wrapped=plan('plan-wrapped','自动换行计划');wrapped['output']['content']='短段落自动换行'*90
         events=[{'id':'plan-intro','type':'chat','text':'整理模拟计划。'},plan('plan-one','第一份计划'),plan('plan-two','第二份计划'),plan('plan-failed','失败计划','failed','failed'),plan('plan-stale','失败但保留的计划','pending','failed'),plan('plan-stopped','停止但保留的计划','pending','running'),rich,paste,todo,wrapped,{'id':'plan-answer','type':'answer'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer='本地演示完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';toggle=turn+' [data-testid=progress-toggle]';wait('!!document.querySelector('+json.dumps(toggle)+')')
         if evaluate('document.querySelector('+json.dumps(toggle)+').getAttribute("aria-expanded")==="false"'):
             command('scrollintoview',toggle);command('click',toggle)

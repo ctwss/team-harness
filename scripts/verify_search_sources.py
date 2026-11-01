@@ -1,6 +1,6 @@
 """Saved search metadata opens its own attempt-scoped reader on both clients."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker,install_component_fixture
 
 
 def verify_search_sources(command,evaluate,wait,desktop,mobile,no_overflow,check):
@@ -9,14 +9,9 @@ def verify_search_sources(command,evaluate,wait,desktop,mobile,no_overflow,check
         command('set','viewport',*(['1416','827'] if client=='desktop' else ['390','844']))
         reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()
-        example='[data-testid=assistant-example-demo-research]'
-        if client=='desktop':command('click','details:has('+example+') > summary')
-        else:command('click','.mobile-examples-toggle')
-        command('scrollintoview',example);command('click',example)
-        wait("!!document.querySelector('[data-primary-editor=true]')?.dataset.editorSource")
-        command('focus','[data-primary-editor=true]');command('press','Enter')
-        wait(f"{STORE}.tasks[0].manusScenario==='research' && {STORE}.tasks[0].status==='succeeded'")
-        task=evaluate(f'{STORE}.tasks[0].id')
+        task=install_component_fixture(command,evaluate,wait,'research')
+        if client=='desktop':desktop('task?id='+task)
+        else:mobile('task','?id='+task)
         trigger='[data-turn-id='+json.dumps(task)+'] [data-testid=search-sources-trigger]'
         wait('!!document.querySelector('+json.dumps(trigger)+')')
         command('scrollintoview',trigger)
@@ -43,7 +38,7 @@ def verify_search_sources(command,evaluate,wait,desktop,mobile,no_overflow,check
             else:assert evaluate('document.querySelector('+json.dumps(panel)+').textContent.includes('+json.dumps(text,ensure_ascii=False)+')')
             command('press','Escape');wait('!document.querySelector('+json.dumps(panel)+')')
         # A later attempt must not make the old reply open the new result list.
-        evaluate("""(()=>{const data=STORE,task=data.tasks.find(item=>item.id===TASK),answer=task.contentStream.items.find(item=>item.type==='answer');answer.searchSources.state='ready';task.attemptHistory=[structuredClone(Object.fromEntries(['attempt','status','started','step','answer','answerDeliveryKind','answerContents','contentStream','events'].filter(key=>task[key]!==undefined).map(key=>[key,task[key]])))];task.attempt=2;answer.id+='-retry';answer.searchSources.results[0].title='第二次尝试的来源';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()""".replace('STORE',STORE).replace('TASK',json.dumps(task)))
+        evaluate("""(()=>{const data=STORE,task=data.tasks.find(item=>item.id===TASK),answer=task.contentStream.items.find(item=>item.type==='answer');answer.searchSources.state='ready';task.attemptHistory=[structuredClone(Object.fromEntries(['attempt','status','started','step','answer','contentStream','events'].filter(key=>task[key]!==undefined).map(key=>[key,task[key]])))];task.attempt=2;answer.id+='-retry';answer.searchSources.results[0].title='第二次尝试的来源';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()""".replace('STORE',STORE).replace('TASK',json.dumps(task)))
         command('reload');wait("!!document.querySelector('[data-testid=attempt-history]')")
         command('click','[data-testid=attempt-history]>summary');command('click','[data-attempt-history="1"]>summary')
         old='[data-attempt-history="1"] [data-testid=search-sources-trigger]'

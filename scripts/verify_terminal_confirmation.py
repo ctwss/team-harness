@@ -17,7 +17,7 @@ def verify_terminal_confirmation(command,evaluate,wait,desktop,mobile,no_overflo
             if folder:options.append({'id':'folder','label':'挂载文件夹时始终允许'})
             q={'schema':1,'id':'terminal-question','prompt':'确认模拟命令','multiple':False,'selectSends':True,'options':options,'approval':{'kind':'terminal','device':'本地模拟设备','target':'python demo.py','purpose':'核对示例'},'terminalConfirmation':{'toolEventId':'terminal-tool','folder':'示例目录','folderAttached':folder,'readOnly':readonly}}
             items=[{'id':'terminal-tool','type':'tool','tool':'terminal','title':'运行示例','status':'running','output':{'kind':'terminal','command':'python demo.py','output':''}},{'id':'terminal-question','type':'question','question':q}]
-            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.answer='';task.answerDeliveryKind='progress';delete task.question;delete task.workTrace;task.contentStream={schema:1,items:"+json.dumps(items,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.answer.text='';task.answer.deliveryKind='progress';task.contentStream={schema:1,items:"+json.dumps(items,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
             command('reload')
             wait("!!document.querySelector('[data-testid=terminal-confirmation]')")
         fixture()

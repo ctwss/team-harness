@@ -4,7 +4,6 @@ import {executionBlock,preferredMachine,type Snapshot,type Task} from './model'
 import {projectTurnDelivery} from './conversation/delivery'
 import {taskActivity} from './conversation/presentation'
 import {taskWorkGroups,toolIcon} from './conversation/work-trace'
-import {answerFor} from './mock/replies'
 import {recordedAnswerView} from './conversation/answer-text'
 import {conversationInfo,conversationTask,resolveRecipient} from './collaboration'
 import {text} from './i18n'
@@ -29,7 +28,7 @@ export function composerContextSummary(files:readonly {name:string}[],references
 /** The dock reflects the latest execution, independently of the recipient being drafted. */
 export function composerActivity(data:Snapshot,task?:Task){
  if(!task)return undefined
- const delivery=projectTurnDelivery(task,recordedAnswerView(task,answerFor(data,task)).text),activity=taskActivity(task,delivery)
+ const delivery=projectTurnDelivery(task,recordedAnswerView(task).text),activity=taskActivity(task,delivery)
  const openable=activity.visible||activity.paused||waitingForAnswer(task)
  if(!openable&&(activity.state!=='completed'||!delivery.hasFinalMessage))return undefined
  const tools=taskWorkGroups(task).flatMap(group=>group.items).filter(item=>item.type==='tool')

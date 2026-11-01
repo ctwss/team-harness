@@ -1,4 +1,4 @@
-import type {AnswerContents,ConversationWork,Task,TaskSuggestion,WorkTrace} from './model'
+import type {ConversationWork,Task,TaskAnswer,TaskSuggestion} from './model'
 import type {ChatAttachment} from './attachments'
 import type {DevelopmentTurn,DevelopmentAnchor} from './development'
 import type {ContentStream} from './conversation/content-stream'
@@ -6,6 +6,7 @@ import type {MessageFeature} from './model'
 import type {FileShareRecord} from './conversation/file-share'
 import type {FileFavoriteRecord} from './conversation/file-favorite'
 import type {FileHistoryRecord} from './conversation/file-history'
+import type {ProjectCodeWorkspace} from './conversation/project-code'
 import type {FileBriefRecord} from './conversation/file-brief'
 
 export interface ShowcaseTurn {
@@ -15,7 +16,7 @@ export interface ShowcaseTurn {
  startedAt?:number
  duration?:number
  prompt:string
- answer:string
+ answer:TaskAnswer
  bot?:string
  initiator?:string
  recoveryOf?:string
@@ -25,6 +26,7 @@ export interface ShowcaseTurn {
  status?:'succeeded'|'failed'|'cancelled'|'approved'
  document?:string
  development?:DevelopmentTurn
+ projectCode?:ProjectCodeWorkspace
  /** Independent deliverables never become revisions of each other. */
  deliverable?:{key:string;title:string}
  annotation?:{source:string;content:string;anchor:DevelopmentAnchor}
@@ -35,8 +37,6 @@ export interface ShowcaseTurn {
  fileFavorites?:Omit<FileFavoriteRecord,'taskId'|'attempt'|'file'>[]
  fileHistories?:Omit<FileHistoryRecord,'taskId'|'attempt'|'file'>[]
  fileBriefs?:Omit<FileBriefRecord,'taskId'|'attempt'|'file'>[]
- answerContents?:AnswerContents
- workTrace?:WorkTrace
  contentStream?:ContentStream
  messageFeature?:MessageFeature
  suggestion?:TaskSuggestion

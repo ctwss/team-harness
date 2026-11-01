@@ -19,7 +19,7 @@ def verify_file_history(command,evaluate,wait,desktop,mobile,no_overflow,check):
         policy={'taskId':task_id,'attempt':1,'fileId':'file','origin':'reply','file':original,'status':'ready','canRestore':True,'changed':False,'currentVersionId':'v2','versions':versions,'simulated':True}
         events=[{'id':'file-event','type':'resource','file':original},{'id':'answer','type':'answer'}]
         def inject(record):
-            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.answer='本地演示完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};data.fileHistories=["+json.dumps(record,ensure_ascii=False)+"];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};data.fileHistories=["+json.dumps(record,ensure_ascii=False)+"];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
             command('reload')
             if client=='desktop':desktop('task/'+task_id)
             else:mobile('task','?id='+task_id)
@@ -62,7 +62,7 @@ def verify_file_history(command,evaluate,wait,desktop,mobile,no_overflow,check):
         if changes.get('canRestore') is False:assert evaluate('document.querySelector("[data-history-restore=v1]").disabled')
         command('press','Escape');wait('!document.querySelector("[data-testid=file-history]")');wait('document.activeElement===document.querySelector("[data-testid=attachment-more] > summary")');command('press','Escape');wait("!document.querySelector('[data-testid=workspace-attachment]')")
     inject(policy)
-    evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+"),at=Date.now()+60000,next={...structuredClone(task),id:task.id+'-running',parentTaskId:task.id,status:'running',started:at,executionStartedAt:at,step:0,answer:'',contentStream:undefined,attachments:undefined,events:[{status:'running',at}]};delete next.artifactId;data.tasks.push(next);localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+    evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+"),at=Date.now()+60000,next={...structuredClone(task),id:task.id+'-running',parentTaskId:task.id,status:'running',started:at,executionStartedAt:at,step:0,answer:{text:'',deliveryKind:'progress'},contentStream:{schema:1,items:[]},attachments:undefined,events:[{status:'running',at}]};delete next.artifactId;data.tasks.push(next);localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
     command('reload');mobile('task','?id='+task_id);wait('!!document.querySelector('+json.dumps('[data-turn-id="'+task_id+'"] [data-testid=content-resource]')+')')
     open_file();open_history()
     assert evaluate('document.querySelector("[data-history-restore=v1]").disabled && document.querySelector("[data-history-restore=v1]").title.includes("任务运行时")'),'a newer running turn blocks restoration from an older task route'

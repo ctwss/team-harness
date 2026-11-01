@@ -1,7 +1,8 @@
 """Composer, settings and workspace interactions added in the detail design pass."""
-from verify_helpers import composer_tool
+from verify_helpers import composer_tool, install_long_fixture
 
 def verify_ui_detail(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+    install_long_fixture(command,evaluate,wait)
     command('set','viewport','1440','900')
     desktop()
     assert evaluate("!document.querySelector('[aria-label=模型与模式]') && !document.querySelector('[data-testid=composer-mode-tag]')")

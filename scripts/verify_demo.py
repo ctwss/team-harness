@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Verify the compiled static product in an isolated agent-browser session."""
-from verify_helpers import composer_tool, replace_chat_editor
+from verify_helpers import composer_tool, replace_chat_editor, install_long_fixture
 from functools import partial
 from http.server import ThreadingHTTPServer
 import json
@@ -18,8 +18,19 @@ if PROFILE not in {"full", "smoke"}:
     raise SystemExit("TEAM_VERIFY_PROFILE must be full or smoke")
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORTS = ROOT / "reports"
-REPORTS.mkdir(exist_ok=True)
+REPORTS_BASE = (ROOT / "reports").resolve()
+REPORTS = Path(os.environ.get("TEAM_VERIFY_REPORT_ROOT", str(REPORTS_BASE))).resolve()
+if not REPORTS.is_relative_to(REPORTS_BASE):
+    raise SystemExit("TEAM_VERIFY_REPORT_ROOT must be within the project reports directory")
+DELIVERY = Path(os.environ.get("TEAM_VERIFY_DELIVERY", str(ROOT / "dist"))).resolve()
+if not all((DELIVERY / name / "index.html").is_file() for name in ("desktop", "mobile")):
+    raise SystemExit("Delivery must contain desktop/index.html and mobile/index.html")
+stamp = DELIVERY / ".build-stamp.json"
+try:
+    build_stamp = json.loads(stamp.read_text()) if stamp.is_file() else None
+except (OSError, ValueError) as error:
+    raise SystemExit("Invalid delivery build stamp: " + str(error)) from error
+REPORTS.mkdir(parents=True, exist_ok=True)
 (REPORTS / "eazo").mkdir(exist_ok=True)
 (REPORTS / "conversation-polish").mkdir(exist_ok=True)
 (REPORTS / "reading-refinement").mkdir(exist_ok=True)
@@ -31,13 +42,13 @@ class QuietHandler(Handler):
         if isinstance(sys.exc_info()[1], ConnectionError):
             return
         super().handle_error(request, client_address)
-server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT / "dist")))
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(DELIVERY)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:" + str(server.server_port)
 SESSION = "team-harness-regression-" + str(os.getpid())
 session = SESSION
 sessions = {SESSION}
-report = {"profile": PROFILE, "checks": [], "base": BASE, "screenshots": [], "result": "RUNNING"}
+report = {"profile": PROFILE, "checks": [], "base": BASE, "delivery": str(DELIVERY), "build": build_stamp, "screenshots": [], "result": "RUNNING"}
 if PROFILE == "full": report["visual_scope"] = "full"
 def command(*args):
     if args[0] == 'fill' and '[data-primary-editor=true]' in args[1]:
@@ -56,6 +67,12 @@ def wait(expression):
     command("wait", "--fn", expression)
 def click(name):
     command("find", "role", "button", "click", "--name", name, "--exact")
+def click_visible(selector):
+    target = json.dumps(selector)
+    wait("!!document.querySelector(" + target + ")")
+    evaluate("document.querySelector(" + target + ").scrollIntoView({block:'center',inline:'nearest'})")
+    wait("(()=>{const n=document.querySelector(" + target + "),r=n.getBoundingClientRect();return r.width>0&&r.height>0&&n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()")
+    command("click", selector)
 def check(name):
     report["checks"].append(name)
     if not report.get("normal_flows_verified") and "first_console_error" not in report:
@@ -124,7 +141,7 @@ try:
     click("发送 ↑")
     wait("location.hash.startsWith('#/task/')")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'running'")
-    running_indicator="[data-step-group-id][data-state=running] [data-testid=step-status-indicator]"
+    running_indicator="[data-step-group-id][data-state=running] [data-tool-status=running]"
     wait("!!document.querySelector('"+running_indicator+"')")
     wait("document.querySelector('"+running_indicator+"')?.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getTiming().iterations===Infinity)")
     command("set", "media", "light", "reduced-motion")
@@ -157,7 +174,7 @@ try:
     assert evaluate("!document.querySelector('aside[data-open=true]')")
     created_artifact=evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].artifactId")
     created_preview='[data-preview-open='+json.dumps(created_artifact)+']'
-    command("click", created_preview)
+    click_visible(created_preview)
     wait("!!document.querySelector('aside[data-open=true]')")
     click("打开审核反馈")
     click("快速通过这一版")
@@ -172,11 +189,11 @@ try:
     command("press", "Escape")
     wait("!document.querySelector('aside[data-open=true]') && (!document.querySelector('aside[data-open=false]') || document.querySelector('aside[data-open=false]').getBoundingClientRect().width === 0)")
     assert evaluate("!document.querySelector('aside[data-open=false]') || document.querySelector('aside[data-open=false]').inert")
-    command("click", created_preview);wait("!!document.querySelector('aside[data-open=true]')")
+    click_visible(created_preview);wait("!!document.querySelector('aside[data-open=true]')")
     command("click", 'aside[data-open=true] header button[aria-label="关闭"]')
     wait("!document.querySelector('aside[data-open=true]') && (!document.querySelector('aside[data-open=false]') || document.querySelector('aside[data-open=false]').getBoundingClientRect().width === 0)")
     assert evaluate("document.activeElement.hasAttribute('data-preview-open')")
-    command("click", created_preview);wait("document.querySelector('aside[data-open=true]')?.getBoundingClientRect().width>0")
+    click_visible(created_preview);wait("document.querySelector('aside[data-open=true]')?.getBoundingClientRect().width>0")
     click("更多操作");wait("!!document.querySelector('[role=menu] [role=menuitem]')")
     evaluate("Array.from(document.querySelectorAll('[role=menuitem]')).find(item=>item.textContent.includes('下载')).setAttribute('data-download-item','')")
     command("download", '[role=menuitem][data-download-item]', str(REPORTS / "download.txt"))
@@ -263,8 +280,9 @@ try:
     click("发送 ↑")
     wait("location.hash.includes('/pages/task/index')")
     wait("!!document.querySelector('"+running_indicator+"')")
-    assert evaluate("!!document.querySelector('[data-testid=turn-activity] [data-testid=execution-details]')")
+    assert evaluate("!!document.querySelector('[data-testid=turn-activity] [data-testid=progress-live]') && !!document.querySelector('[data-testid=turn-activity] [data-testid=process-thinking]') && !document.querySelector('[data-testid=turn-activity] [data-testid=execution-details]')")
     wait("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].status === 'succeeded'")
+    wait("!!document.querySelector('[data-testid=turn-activity] [data-testid=execution-details]')")
     wait("!document.querySelector('"+running_indicator+"') && (window.lottie?.getRegisteredAnimations()??[]).length === 0")
     assert evaluate("JSON.parse(localStorage.getItem('team-harness.demo.v1')).tasks[0].botId") == "designer"
     screenshot("mobile-task.png")
@@ -349,6 +367,7 @@ try:
     command("press","Escape")
     check("Bot profile, machine files/logs/screen, connection failure, inbox and takeover lifecycle")
 
+    install_long_fixture(command,evaluate,wait)
     desktop("task/task-demo")
     command("click", '[data-preview-open="artifact-demo"]')
     wait("!document.querySelector('aside[data-open=true]')?.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity)")

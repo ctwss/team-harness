@@ -17,5 +17,5 @@ export function messageSource(task:Task,role:MessageRole,attempt=task.attempt):s
  const source=taskAtAttempt(task,attempt)
  if(!source)return
  if(role==='user')return source.prompt
- return recordedAnswerView(source,source.answer??'').text
+ return recordedAnswerView(source).text
 }

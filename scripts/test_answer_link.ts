@@ -49,10 +49,10 @@ const initial=new DemoModel(storage,()=>now,false,false),id=await initial.create
 now+=9000;initial.advance()
 const saved=JSON.parse(values.get(STORAGE_KEY)!),task=saved.tasks.find((item:{id:string})=>item.id===id)
 task.contentStream={schema:1,items:[{id:'answer-event',type:'answer'}]}
-task.answerContents={schema:1,blocks:[{id:'before',type:'text',value:'说明'},{id:'temporary',type:'link',link:sandbox},{id:'space',type:'link',link:space},{id:'deploy',type:'link',link:deploy},{id:'after',type:'text',value:'结束'}]}
+task.answer.contents={schema:1,blocks:[{id:'before',type:'text',value:'说明'},{id:'temporary',type:'link',link:sandbox},{id:'space',type:'link',link:space},{id:'deploy',type:'link',link:deploy},{id:'after',type:'text',value:'结束'}]}
 values.set(STORAGE_KEY,JSON.stringify(saved));initial.dispose()
 const model=new DemoModel(storage,()=>now,false,false),current=()=>model.getSnapshot().tasks.find(item=>item.id===id)!
-assert.deepEqual(answerDisplayBlocks(current().answerContents!.blocks).map(block=>block.id),['before','temporary','space','deploy','after'],'link cards preserve recorded order')
+assert.deepEqual(answerDisplayBlocks(current().answer.contents!.blocks).map(block=>block.id),['before','temporary','space','deploy','after'],'link cards preserve recorded order')
 assert.ok(messageSource(current(),'assistant')?.includes('临时示例'),'copy and search retain a link title')
 const selection={taskId:id,attempt:1,itemId:'deploy'}
 assert.equal(answerLinkDetail(model.getSnapshot(),id,selection)?.link.title,'部署示例')
@@ -63,13 +63,13 @@ assert.equal(conversationResources(ambiguous,id).links.find(item=>item.blockId==
 assert.equal(answerLinkDetail(model.getSnapshot(),id,{...selection,itemId:'missing'}),undefined)
 assert.equal(workspaceResource(model.getSnapshot(),id,{kind:'link',selection})?.label,'部署示例','the workspace tab belongs to the recorded link')
 await model.updateWorkCard(id,1,'answer-event',{kind:'answer-link',childId:'temporary',command:'wake'})
-assert.equal((current().answerContents!.blocks[1] as {link:{status:string}}).link.status,'active')
+assert.equal((current().answer.contents!.blocks[1] as {link:{status:string}}).link.status,'active')
 await model.updateWorkCard(id,1,'answer-event',{kind:'answer-link',childId:'space',command:'make-private'})
 await assert.rejects(model.updateWorkCard(id,1,'answer-event',{kind:'answer-link',childId:'space',command:'make-private'}),'stale actions cannot apply twice')
 await model.updateWorkCard(id,1,'answer-event',{kind:'answer-link',childId:'deploy',command:'publish'})
 await assert.rejects(model.updateWorkCard(id,2,'answer-event',{kind:'answer-link',childId:'deploy',command:'make-public'}),'actions remain bound to the recorded attempt')
 const reloaded=new DemoModel(storage,()=>now,false,false)
-assert.equal((reloaded.getSnapshot().tasks.find(item=>item.id===id)!.answerContents!.blocks[2] as {link:{status:string}}).link.status,'invisible','mock state persists locally')
+assert.equal((reloaded.getSnapshot().tasks.find(item=>item.id===id)!.answer.contents!.blocks[2] as {link:{status:string}}).link.status,'invisible','mock state persists locally')
 const readonly=JSON.parse(values.get(STORAGE_KEY)!);readonly.tasks.find((item:{id:string})=>item.id===id).contentStream.items[0].readOnly=true
 const readOnlyModel=new DemoModel({getItem:()=>JSON.stringify(readonly),setItem:()=>{}},()=>now,false,false)
 await assert.rejects(readOnlyModel.updateWorkCard(id,1,'answer-event',{kind:'answer-link',childId:'space',command:'make-public'}),'read-only answers cannot change a card')

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,type StoragePort,type Task} from '../packages/demo/model'
-import {answerFor} from '../packages/demo/mock/replies'
 import {presentConversation,presentChatTurn,taskActivity,followUpSuggestions} from '../packages/demo/conversation/presentation'
 import {timelineClock,timelineFullTime,timelineTimeDividers,timelineTimeLabel} from '../packages/demo/conversation/timeline-time'
 import {conversationTasks,conversationWork,conversationFiles,conversationKey} from '../packages/demo/conversation/queries'
@@ -10,11 +9,11 @@ import {composerActivity,composerContextSummary,conversationComposer} from '../p
 import {validateAttachments} from '../packages/demo/attachments'
 import {createConversationPanels,reviewConversationPanel} from '../packages/demo/conversation-panels'
 import {markdownDocument,markdownHref} from '../packages/demo/markdown'
-import {recordedLongConversations} from '../packages/demo/mock/recorded-long-conversations'
+import {seed as baseFixture} from './fixtures/base-snapshot'
 import {composerShortcut} from '../packages/demo/web-ui'
 import {mobileComposer,saveMobileComposer,clearMobileComposers} from '../apps/mobile/model'
 import {fixedArtifactReference,referencePrompt} from '../packages/demo/conversation/context'
-const capturedLoginCode=markdownDocument(recordedLongConversations.login.turns[1].answer).filter(node=>node.tag==='pre')
+const capturedLoginCode=markdownDocument('```text\n授权服务器\n```\n\n```JSX\nuseEffect(() => {})\n```').filter(node=>node.tag==='pre')
 assert.equal(capturedLoginCode[0]?.language,'text')
 assert.match(capturedLoginCode[0]?.text??'',/授权服务器/)
 assert.ok(capturedLoginCode.some(node=>node.language==='JSX'&&node.text?.includes('useEffect')),'captured code retains its visible language and source')
@@ -30,6 +29,7 @@ assert.equal(appendComposerPrompt('','建议'),'建议')
 assert.equal(appendComposerPrompt('原有草稿\n','建议'),'原有草稿\n\n建议')
 assert.throws(()=>appendComposerPrompt('x'.repeat(1999),'123'),/输入上限/)
 const values=new Map<string,string>(),storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
+values.set(STORAGE_KEY,JSON.stringify(baseFixture()))
 const model=new DemoModel(storage,()=>now,false,false)
 const files=await readChatFiles([new File(['标题与验收条件'], 'brief.md',{type:'text/markdown',lastModified:1})])
 assert.equal(files[0].excerpt,'标题与验收条件')
@@ -46,13 +46,13 @@ assert.ok(conversationWork(model.getSnapshot(),id)?.goal)
 assert.equal(conversationFiles(model.getSnapshot(),id)[0].name,'brief.md')
 assert.equal(await model.create('请生成需求文档','developer','workstation',false,undefined,files),id)
 assert.equal(model.getSnapshot().tasks[0].attachments?.[0].name,'brief.md')
-assert.equal(answerFor(model.getSnapshot(),model.getSnapshot().tasks[0]),'')
+assert.equal(model.getSnapshot().tasks[0].answer.text,'')
 now+=1200;model.advance()
-const partial=model.getSnapshot().tasks[0].answer!
+const partial=model.getSnapshot().tasks[0].answer.text!
 assert.ok(partial.length>0)
 assert.equal(partial.includes('已完成本轮处理'),false,'running replies must not claim completion')
 assert.equal(partial.includes('已生成固定版本'),false,'running replies must not claim a delivered artifact')
-now+=1000;model.advance();assert.ok(model.getSnapshot().tasks[0].answer!.length>partial.length)
+now+=1000;model.advance();assert.ok(model.getSnapshot().tasks[0].answer.text!.length>partial.length)
 await assert.rejects(model.followup(id,'还在运行'),/执行/)
 await model.control('workstation','request')
 const pausedTurn=presentChatTurn(model.getSnapshot(),model.getSnapshot().tasks[0])
@@ -63,25 +63,25 @@ assert.equal(pausedTurn.activity.generating,false)
 assert.equal(pausedTurn.activity.defaultExpanded,true)
 assert.equal(taskActivity({...model.getSnapshot().tasks[0],pausedAt:undefined,status:'running'}).defaultExpanded,true)
 assert.equal(pausedTurn.activity.events.at(-1)?.status,'waitingControl')
-const paused=model.getSnapshot().tasks[0].answer
-now+=10000;model.advance();assert.equal(model.getSnapshot().tasks[0].answer,paused)
+const paused=model.getSnapshot().tasks[0].answer.text
+now+=10000;model.advance();assert.equal(model.getSnapshot().tasks[0].answer.text,paused)
 await model.control('workstation','release')
 await model.stop(id)
-const stopped=model.getSnapshot().tasks[0].answer
-now+=12000;model.advance();assert.equal(model.getSnapshot().tasks[0].answer,stopped)
+const stopped=model.getSnapshot().tasks[0].answer.text
+now+=12000;model.advance();assert.equal(model.getSnapshot().tasks[0].answer.text,stopped)
 assert.equal(taskActivity(model.getSnapshot().tasks[0]).events.at(-1)?.status,'cancelled')
 const restored=new DemoModel(storage,()=>now,false,false)
-assert.equal(restored.getSnapshot().tasks[0].answer,stopped)
-await restored.retry(id);assert.equal(restored.getSnapshot().tasks[0].answer,'')
+assert.equal(restored.getSnapshot().tasks[0].answer.text,stopped)
+await restored.retry(id);assert.equal(restored.getSnapshot().tasks[0].answer.text,'')
 const queuedRetry=taskActivity(restored.getSnapshot().tasks[0])
 assert.equal(queuedRetry.durationSeconds,undefined,'a retry must not reuse the previous attempt terminal event')
 assert.equal(queuedRetry.completedAt,undefined)
 now+=8100;restored.advance()
 const done=restored.getSnapshot().tasks[0]
-assert.ok(done.answer?.includes('标题与验收条件'))
-assert.ok(done.answer?.includes('以下为本轮结果摘要'))
-assert.ok(done.answer?.includes('执行与交付'))
-assert.ok(done.answer?.includes('已生成固定版本'))
+assert.ok(done.answer.text?.includes('标题与验收条件'))
+assert.ok(done.answer.text?.includes('以下为本轮结果摘要'))
+assert.ok(done.answer.text?.includes('执行与交付'))
+assert.ok(done.answer.text?.includes('已生成固定版本'))
 const doneActivity=taskActivity(done)
 assert.equal(doneActivity.visible,true)
 assert.equal(doneActivity.defaultExpanded,false)
@@ -92,7 +92,7 @@ assert.equal(noEvents.completedAt,undefined)
 const zeroStarted=taskActivity({...done,started:0,status:'succeeded',events:[{status:'queued',at:0},{status:'running',at:2000},{status:'succeeded',at:8000}]})
 assert.equal(zeroStarted.durationSeconds,8,'timestamp zero is a valid start time')
 for(const [seconds,title] of [[0,'工作了 0s'],[8,'工作了 8s'],[60,'工作了 1m'],[80,'工作了 1m 20s'],[3660,'工作了 1h 1m'],[90000,'工作了 1d 1h']] as const){
- const view=taskActivity({...done,contentStream:undefined,started:0,executionStartedAt:0,events:[{status:'queued',at:0},{status:'succeeded',at:seconds*1000}]})
+ const view=taskActivity({...done,started:0,executionStartedAt:0,events:[{status:'queued',at:0},{status:'succeeded',at:seconds*1000}]})
  assert.equal(view.title,title,'completed work uses the compact recorded duration')
 }
 assert.equal(doneActivity.events.at(-1)?.status,'succeeded')
@@ -113,7 +113,7 @@ const foreign=restored.getSnapshot().artifacts.find(artifact=>artifact.taskId!==
 assert.equal(presentChatTurn(restored.getSnapshot(),{...done,artifactId:foreign.id}).sources.length,0,'foreign artifacts must not leak into a turn')
 assert.equal(taskActivity({...done,status:'failed',step:2}).defaultExpanded,true)
 assert.equal(taskActivity({...done,status:'cancelled',step:1}).summary,'cancelled')
-const fixed=done.answer;restored.advance();assert.equal(restored.getSnapshot().tasks[0].answer,fixed)
+const fixed=done.answer.text;restored.advance();assert.equal(restored.getSnapshot().tasks[0].answer.text,fixed)
 assert.equal(restored.getSnapshot().artifacts.filter(artifact=>artifact.taskId===id).length,1)
 const artifactCount=restored.getSnapshot().artifacts.length
 for(const suggestion of doneTurn.followups.filter(item=>item.id!=='followImprove')){
@@ -149,48 +149,33 @@ assert.equal(mobileComposer(id).attachments[0].name,'brief.md')
 assert.equal(mobileComposer('other-conversation').draft,'会话 B 草稿')
 clearMobileComposers();assert.equal(mobileComposer(id).draft,'')
 assert.equal(await restored.followup(id,'请继续优化导航'),next)
-now+=8100;restored.advance();assert.ok(restored.getSnapshot().tasks[0].answer?.includes('接续上一轮后的结果摘要'))
+now+=8100;restored.advance();assert.ok(restored.getSnapshot().tasks[0].answer.text?.includes('接续上一轮后的结果摘要'))
 assert.equal(conversationWork(restored.getSnapshot(),next)?.goal?.status,'complete')
 const question=await restored.create('现在几点？')
 now+=8100;restored.advance()
 assert.equal(restored.getSnapshot().tasks.find(task=>task.id===question)?.status,'succeeded')
-assert.ok(restored.getSnapshot().tasks.find(task=>task.id===question)?.answer?.includes('暂未接入真实模型'))
+assert.ok(restored.getSnapshot().tasks.find(task=>task.id===question)?.answer.text.includes('暂未接入真实模型'))
 const corrupt=JSON.parse(values.get(STORAGE_KEY)!)
 const foreignArtifact=corrupt.artifacts.find((artifact:{taskId:string})=>artifact.taskId!==corrupt.tasks[0].id)
 corrupt.tasks[0].artifactId=foreignArtifact.id
 assert.throws(()=>new DemoModel({getItem:()=>JSON.stringify(corrupt),setItem:()=>{}},()=>now,false,false),/格式/,'task and artifact must belong to the same turn')
 const legacy=JSON.parse(values.get(STORAGE_KEY)!)
-for(const task of legacy.tasks){delete task.answer;delete task.attachments;delete task.chatOnly;delete task.events}
-delete legacy.conversationWork
+for(const task of legacy.tasks){task.answer={text:''};delete task.attachments;delete task.chatOnly;delete task.events}
 values.set(STORAGE_KEY,JSON.stringify(legacy))
 const upgrade=new DemoModel(storage,()=>now,false,false)
-assert.ok(answerFor(upgrade.getSnapshot(),upgrade.getSnapshot().tasks.find(task=>task.status==='succeeded')!))
+assert.equal(upgrade.getSnapshot().tasks.find(task=>task.status==='succeeded')!.answer.text,'','empty saved answer is not fabricated')
 const legacyDelivery=upgrade.getSnapshot().tasks.find(task=>task.status==='succeeded'&&!!task.artifactId)!
-assert.equal(presentChatTurn(upgrade.getSnapshot(),legacyDelivery).delivery.hasFinalMessage,true)
-assert.equal(composerActivity(upgrade.getSnapshot(),legacyDelivery)?.label,'任务已完成','legacy reply fallback is shared by the transcript and activity band')
-assert.equal(composerActivity(upgrade.getSnapshot(),{...legacyDelivery,answer:'',answerContents:undefined})?.label,'执行记录','an explicitly empty reply is not a final delivery')
+assert.equal(presentChatTurn(upgrade.getSnapshot(),legacyDelivery).delivery.hasFinalMessage,false)
+assert.equal(composerActivity(upgrade.getSnapshot(),legacyDelivery)?.label,'执行记录','a missing saved answer is not a delivered final reply')
+assert.equal(composerActivity(upgrade.getSnapshot(),{...legacyDelivery,answer:{text:''}})?.label,'执行记录','an explicitly empty reply is not a final delivery')
 assert.equal(upgrade.getSnapshot().tasks.length,legacy.tasks.length)
 const upgradedQuestion=upgrade.getSnapshot().tasks.find(task=>task.id===question)!
 assert.equal(upgradedQuestion.chatOnly,undefined,'legacy data stays additive without rewriting chatOnly')
 assert.equal(taskActivity(upgradedQuestion).visible,false,'legacy pure questions stay visually quiet')
-assert.ok(answerFor(upgrade.getSnapshot(),upgradedQuestion).includes('暂未接入真实模型'),'legacy pure questions infer chat-only replies')
+assert.equal(upgradedQuestion.answer.text,'','empty answers stay empty')
 assert.equal(upgrade.getSnapshot().tasks.some(task=>task.artifactId),true)
 assert.equal(conversationWork(upgrade.getSnapshot(),'task-demo')?.goal?.status,'complete')
 
-const legacyRunValues=new Map<string,string>()
-const legacyRunBase=new DemoModel({getItem:key=>legacyRunValues.get(key)??null,setItem:(key,value)=>{legacyRunValues.set(key,value)}},()=>now,false,false).getSnapshot()
-const sourceQuestion=legacyRunBase.tasks.find(task=>task.chatOnly)!
-const legacyRunTask={...sourceQuestion,id:'legacy-running-question',title:'现在几点？',prompt:'现在几点？',status:'running',started:now-8100,step:3,attempt:1,failFirst:false,chatOnly:undefined,artifactId:undefined,output:undefined,development:undefined,parentTaskId:undefined,conversationId:undefined,previousArtifactId:undefined,answer:'',events:[{status:'queued',at:now-8100},{status:'running',at:now-6000}]}
-legacyRunValues.set(STORAGE_KEY,JSON.stringify({...legacyRunBase,tasks:[legacyRunTask,...legacyRunBase.tasks]}))
-const legacyRunModel=new DemoModel({getItem:key=>legacyRunValues.get(key)??null,setItem:(key,value)=>{legacyRunValues.set(key,value)}},()=>now,false,false)
-const artifactCountBefore=legacyRunModel.getSnapshot().artifacts.length
-legacyRunModel.advance()
-const legacyRunDone=legacyRunModel.getSnapshot().tasks.find(task=>task.id==='legacy-running-question')!
-assert.equal(legacyRunDone.status,'succeeded')
-assert.equal(legacyRunDone.chatOnly,undefined,'running legacy data is not rewritten')
-assert.equal(legacyRunDone.artifactId,undefined,'a legacy question must not create an artifact')
-assert.equal(legacyRunModel.getSnapshot().artifacts.length,artifactCountBefore)
-assert.ok(legacyRunDone.answer?.includes('暂未接入真实模型'))
 assert.equal(markdownDocument('<script>alert(1)</script>')[0].tag,'text')
 assert.equal(markdownHref('javascript:alert(1)'),undefined)
 assert.equal(markdownHref('/private/file'),undefined)
@@ -260,6 +245,7 @@ assert.equal(agentSnapshot.tasks.find(task=>task.id===agentTask)?.chatOnly,false
 assert.ok(agentSnapshot.artifacts.some(artifact=>artifact.taskId===agentTask),'agent mode creates the requested artifact')
 const queueStorage:StoragePort={getItem:key=>queueValues.get(key)??null,setItem:(key,value)=>{queueValues.set(key,value)}}
 const queueValues=new Map<string,string>()
+queueStorage.setItem(STORAGE_KEY,JSON.stringify(baseFixture()))
 const queueModel=new DemoModel(queueStorage,()=>now,false,false)
 const queueParent=await queueModel.create('请生成需求文档','developer','workstation')
 const queuedId=await queueModel.queue(queueParent,'补充：先保留审核，不要发布','developer','workstation')
@@ -437,11 +423,11 @@ modeModel.dispose();queueModel.dispose()
 model.dispose();restored.dispose();upgrade.dispose()
 
 assert.equal(composerActivity(routedData),undefined)
-const chatCompletion=composerActivity(routedData,{...done,chatOnly:true,output:undefined,artifactId:undefined,development:undefined,dependsOn:undefined,delegations:undefined,workTrace:undefined})
+const chatCompletion=composerActivity(routedData,{...done,chatOnly:true,output:undefined,artifactId:undefined,development:undefined,dependsOn:undefined,delegations:undefined,contentStream:{schema:1,items:[{id:"answer",type:"answer"}]}})
 assert.equal(chatCompletion?.label,'任务已完成','a delivered chat exposes its completion status')
 assert.equal(chatCompletion?.openable,false,'a completion without work records does not invent an execution panel')
 assert.equal(composerActivity(routedData,done)?.label,'任务已完成')
-assert.equal(composerActivity(routedData,{...done,answerDeliveryKind:'progress'})?.label,'执行记录','a terminal progress snapshot must not claim final delivery')
+assert.equal(composerActivity(routedData,{...done,answer:{...done.answer,deliveryKind:'progress'}})?.label,'执行记录','a terminal progress snapshot must not claim final delivery')
 assert.equal(composerActivity(routedData,{...routedTask,status:'failed'})?.state,'failed')
 assert.equal(composerActivity(routedData,{...routedTask,status:'cancelled'})?.state,'stopped')
 
@@ -457,9 +443,9 @@ try{
   await controlModel.control('workstation','request')
   assert.equal(composerActivity(controlModel.getSnapshot(),current())?.state,'waiting','chat takeover retains a recovery band')
   assert.equal(composerActivity(controlModel.getSnapshot(),current())?.machineId,'workstation','recovery targets the original machine')
-  const partial=current().answer
+  const partial=current().answer.text
   controlNow+=1000;controlModel.advance()
-  assert.equal(current().answer,partial,'takeover freezes the current reply')
+  assert.equal(current().answer.text,partial,'takeover freezes the current reply')
   await controlModel.control('workstation','release')
   assert.equal(composerActivity(controlModel.getSnapshot(),current()),undefined,'released chat returns to its quiet layout')
   controlNow+=2200;controlModel.advance()

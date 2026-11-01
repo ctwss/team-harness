@@ -1,21 +1,22 @@
 import {activeQuestion,waitingForAnswer} from './question'
-import type {Task,WorkTraceGroup,WorkTraceItem} from '../model'
+import type {JobStatus,Task,WorkTraceGroup,WorkTraceItem} from '../model'
 import {text,type Word} from '../i18n'
 import {hideHistoryInvisible,projectTurnDelivery,type TurnDelivery} from './delivery'
 import {contentWorkGroups,isWorkEvent} from './content-stream'
-import {recordedExpensePolicyActions} from '../mock/recorded-expense-tool'
-import {qualityAdviceVisible} from './quality-advice'
-import {expenseTravelPrompt} from '../mock/recorded-expense-conversation'
 import {marketingActionable} from './marketing'
 import {sourceToolIcon} from './tool-presentation'
 import type {IconName} from '../icons'
+import {jobIsActive,jobStatusWord,singleLoadedGroupJob} from './job-status'
+import {embeddedWorkflowConfirmations,type WorkflowConfirmationEvent} from './workflow'
 
 export type WorkTraceState='running'|'waiting'|'stopped'|'failed'|'completed'
-export interface WorkTraceGroupView {id:string;title:string;items:WorkTraceItem[];state:WorkTraceState;statusLabel:string;defaultVisibleIds:string[];summaryTargets?:Readonly<Record<string,string>>}
+export interface WorkTraceGroupView {id:string;title:string;items:WorkTraceItem[];state:WorkTraceState;statusLabel:string;defaultVisibleIds:string[];summaryTargets?:Readonly<Record<string,string>>;confirmations?:ReadonlyMap<string,WorkflowConfirmationEvent>}
 const stateLabels:Record<WorkTraceState,Word>={running:'running',waiting:'waitingControl',stopped:'cancelled',failed:'failed',completed:'chatSettled'}
 function groupState(task:Task,group:WorkTraceGroup,latest:boolean,frontier=latest):WorkTraceState {
  const tools=group.items.filter((item):item is Extract<WorkTraceItem,{type:'tool'}>=>item.type==='tool')
- if(group.items.some(item=>item.type==='job'&&item.status==='running'||item.type==='job-group'&&item.jobs.some(job=>job.status==='running')))return 'running'
+ const jobs=group.items.flatMap(item=>item.type==='job'?[item]:item.type==='job-group'?item.jobs:[])
+ if(jobs.some(job=>job.status==='running'))return 'running'
+ if(jobs.some(job=>jobIsActive(job.status)))return 'waiting'
  if(group.items.some(item=>item.type==='media-generation'&&item.status==='running')&&['queued','running'].includes(task.status))return task.pausedAt!==undefined||waitingForAnswer(task)?'waiting':'running'
  if(group.items.some(item=>item.type==='image-generation'&&item.images.some(image=>image.status==='running'))&&['queued','running'].includes(task.status))return task.pausedAt!==undefined||waitingForAnswer(task)?'waiting':'running'
  if(tools.some(item=>item.status==='running')){
@@ -45,11 +46,8 @@ function groupState(task:Task,group:WorkTraceGroup,latest:boolean,frontier=lates
 }
 export function taskWorkGroups(task:Task,delivery:TurnDelivery=projectTurnDelivery(task)):WorkTraceGroup[] {
  const confirmation=waitingForAnswer(task)?activeQuestion(task)?.terminalConfirmation:undefined
- const groups=task.contentStream?contentWorkGroups(task.contentStream,hideHistoryInvisible(delivery)).map(group=>confirmation?{...group,items:group.items.filter(item=>item.id!==confirmation.toolEventId)}:group):(task.workTrace?.groups??[]).map(group=>({...group,items:group.items.filter(item=>(item.type!=='image-generation'||item.images.length>0)&&(item.type!=='shopify-delete'||!item.readOnly)&&(item.type!=='quality-advice'||qualityAdviceVisible(item))&&(item.type!=='tool'||item.output?.kind!=='addon'||!item.output.hidden))}))
- // Older saved copies predate this capture. Only supplement the exact recorded
- // event when it still has no actions; never rewrite the user's stored task.
- if(task.id!=='example-manus-long-expense-4'||task.prompt!==expenseTravelPrompt||task.attempt!==1)return groups
- return groups.map(group=>({...group,items:group.items.map(item=>item.type==='tool'&&item.id==='expense-recording:travel-1'&&item.status==='succeeded'&&item.title==='读取了 4 个文件 · 已运行 1 个命令 · 编辑了 1 个文件'&&!item.observedActions?{...item,observedActions:recordedExpensePolicyActions}:item)}))
+ const groups=contentWorkGroups(task.contentStream,hideHistoryInvisible(delivery)).map(group=>confirmation?{...group,items:group.items.filter(item=>item.id!==confirmation.toolEventId)}:group)
+ return groups
 }
 export function projectWorkTrace(task:Task,delivery:TurnDelivery=projectTurnDelivery(task)):WorkTraceGroupView[] {
  const groups=taskWorkGroups(task,delivery).filter(group=>group.items.length>0),latest=groups.length-1
@@ -60,8 +58,8 @@ export function projectWorkTrace(task:Task,delivery:TurnDelivery=projectTurnDeli
   else if(item.type==='job-group')for(const job of item.jobs)seen.add(job.jobId)
   else if(item.type==='job-summary'&&seen.has(item.jobId)){const id=jobs.get(item.jobId);if(id)summaryTargets[item.id]=id}
  }
- const final=delivery.canCollapse
- const tail=task.contentStream?.items.slice().reverse().find(item=>(item.type!=='image-generation'||item.images.length>0)&&!(item.type==='question'&&item.question.terminalConfirmation&&item.question.response)),frontier=!task.contentStream||!!tail&&isWorkEvent(tail)
+ const final=delivery.canCollapse,confirmations=embeddedWorkflowConfirmations(task.contentStream)
+ const tail=task.contentStream?.items.slice().reverse().find(item=>item.type!=='answer'&&item.type!=='artifact'&&(item.type!=='image-generation'||item.images.length>0)&&!(item.type==='question'&&item.question.terminalConfirmation&&item.question.response)),frontier=!!tail&&isWorkEvent(tail)
  return groups.map((group,index)=>{
   const state=groupState(task,group,index===latest,frontier)
   // A live or waiting frontier exposes the last action; older actions remain
@@ -69,34 +67,28 @@ export function projectWorkTrace(task:Task,delivery:TurnDelivery=projectTurnDeli
   const last=group.items.at(-1)
   const visible=index===latest&&frontier&&!final&&['running','waiting','completed'].includes(state)&&last?.type==='tool'?[last]:[]
   const items=group.items.map(item=>item.type==='marketing'&&task.contentStream&&!marketingActionable(item,task.contentStream.items.slice(task.contentStream.items.findIndex(event=>event.id===item.id)+1))?{...item,readOnly:true}:item)
-  return {id:group.id,title:group.title,items,state,statusLabel:text(stateLabels[state]),defaultVisibleIds:visible.map(item=>item.id),summaryTargets}
+  const waitingJobs=state==='waiting'&&task.pausedAt===undefined&&!waitingForAnswer(task)?items.flatMap(item=>item.type==='job'?[item]:item.type==='job-group'?item.jobs:[]).filter(job=>jobIsActive(job.status)):[]
+  const statusLabel=waitingJobs.length?text(waitingJobs.every(job=>job.status===waitingJobs[0].status)?jobStatusWord(waitingJobs[0].status):'jobWaiting'):text(stateLabels[state])
+  return {id:group.id,title:group.title,items,state,statusLabel,defaultVisibleIds:visible.map(item=>item.id),summaryTargets,confirmations}
  })
 }
 /** Only a uniquely recorded prior child in this attempt can back a summary link. */
 export function summaryJobTarget(group:WorkTraceGroupView,id:string):string|undefined{return group.summaryTargets&&Object.hasOwn(group.summaryTargets,id)?group.summaryTargets[id]:undefined}
 export type {WorkTraceGroup,WorkTraceItem}
 
-/** Split only at a recorded event identity; no ordering is inferred for old snapshots. */
-export function splitWorkTraceAtQuestion(task:Task,groups:WorkTraceGroupView[],anchor:string):[WorkTraceGroupView[],WorkTraceGroupView[]]|undefined {
- const before:WorkTraceGroupView[]=[],after:WorkTraceGroupView[]=[]
- let found=false
- for(const group of groups){
-  if(found){after.push(group);continue}
-  const index=group.items.findIndex(item=>item.id===anchor)
-  if(index<0){before.push(group);continue}
-  found=true
-  const left=group.items.slice(0,index+1),right=group.items.slice(index+1)
-  const state=groupState(task,{...group,items:left},false)
-  before.push({...group,items:left,state,statusLabel:text(stateLabels[state]),defaultVisibleIds:group.defaultVisibleIds.filter(id=>left.some(item=>item.id===id))})
-  if(right.length)after.push({...group,id:group.id+':after-question',items:right,defaultVisibleIds:group.defaultVisibleIds.filter(id=>right.some(item=>item.id===id))})
- }
- return found?[before,after]:undefined
-}
-
 type ToolItem=Extract<WorkTraceItem,{type:'tool'}>
 export function cardEntries(items:string[]){const seen=new Map<string,number>();return items.map(item=>{const count=seen.get(item)??0;seen.set(item,count+1);return {key:JSON.stringify([item,count]),text:item}})}
 export type WorkTraceBlock=Extract<WorkTraceItem,{type:'chat'|'status-update'|'card'|'feature-plan'|'project-integration'|'shopify-delete'|'browser-choice'|'quality-advice'|'social-search'|'social-post'|'marketing'|'wide-research'|'job'|'job-group'|'job-summary'|'connector-inspection'|'resource-access'|'media-generation'|'image-generation'|'email-drafts'|'calendar-cards'}>|{id:string;type:'integration-card';item:ToolItem}|{id:string;type:'addon-card';item:ToolItem}|{id:string;type:'slides-card';item:ToolItem}|{id:string;type:'markdown-write-card';item:ToolItem}|{id:string;type:'plan-card';item:ToolItem}|{id:string;type:'schedule-card';item:ToolItem}|{id:string;type:'automation-card';item:ToolItem}|{id:string;type:'recorded-summary';item:ToolItem;title:string}|{id:string;type:'tools';items:ToolItem[];summary:string;visibleIds:string[];canToggle:boolean}
-export function jobGroupCounts(item:Extract<WorkTraceItem,{type:'job-group'}>){return {total:item.jobs.length,done:item.jobs.filter(job=>job.status!=='running').length,failed:item.jobs.filter(job=>job.status==='failed').length}}
+export function jobGroupCounts(item:Extract<WorkTraceItem,{type:'job-group'}>){return {total:item.jobs.length,done:item.jobs.filter(job=>!jobIsActive(job.status)).length,failed:item.jobs.filter(job=>job.status==='failed').length}}
+/** Apply the recovered group-status precedence only to locally available rows. */
+export function jobGroupStatus(item:Extract<WorkTraceItem,{type:'job-group'}>):JobStatus {
+ const parent=item.parentStatus
+ if(parent==='paused'||parent==='failed'||parent==='stopped')return parent
+ const counts=jobGroupCounts(item)
+ if(!item.loadState&&counts.total>0&&counts.done===counts.total)return item.jobs.some(job=>job.status==='stopped')?'stopped':'succeeded'
+ if(item.jobs.some(job=>job.status==='running'))return 'running'
+ return parent==='succeeded'?'succeeded':'pending'
+}
 
 /** A child operation's status stays independent of the enclosing turn. */
 export {jobStatusWord} from './content-stream'
@@ -106,7 +98,7 @@ export function workTraceBlocks(group:WorkTraceGroupView):WorkTraceBlock[] {
  const blocks:WorkTraceBlock[]=[]
  let batches=0
  for(const item of group.items){
-  if(item.type==='job-group'&&item.jobs.length===1){blocks.push(item.jobs[0]);continue}
+  if(item.type==='job-group'){const single=singleLoadedGroupJob(item);if(single){blocks.push(single);continue}}
   if(item.type!=='tool'){blocks.push(item);continue}
   if(item.output?.kind==='integration'){blocks.push({id:item.id,type:'integration-card',item});continue}
   if(item.output?.kind==='addon'){blocks.push({id:item.id,type:'addon-card',item});continue}

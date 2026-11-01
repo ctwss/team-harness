@@ -1,6 +1,7 @@
+import {seed} from './fixtures/base-snapshot'
 import assert from 'node:assert/strict'
 import {conversationComposer} from '../packages/demo/composer'
-import {DemoModel,seed,STORAGE_KEY,type Snapshot} from '../packages/demo/model'
+import {DemoModel,STORAGE_KEY,type Snapshot} from '../packages/demo/model'
 import {conversationInfo,conversationScope,conversationMembers,resolveRecipient,WORKSPACE_CONVERSATION} from '../packages/demo/collaboration'
 import {conversationList} from '../packages/demo/workspace-navigation'
 import {presentConversation} from '../packages/demo/conversation/presentation'
@@ -97,7 +98,8 @@ assert.ok(!presentConversation(repeated,'task-demo').timeline.some(item=>item.id
 repeated.messages.at(-1)!.authorRef={id:'member',kind:'human',name:'你'}
 assert.ok(presentConversation(repeated,'task-demo').timeline.some(item=>item.id==='repeat-prompt'))
 // First-message addressing changes only the responder; parallel independent chats never deduplicate.
-const isolated=new DemoModel({getItem:()=>null,setItem:()=>{}},()=>now,false,false)
+const isolatedValues=new Map([[STORAGE_KEY,JSON.stringify(seed())]])
+const isolated=new DemoModel({getItem:key=>isolatedValues.get(key)??null,setItem:(key,value)=>{isolatedValues.set(key,value)}},()=>now,false,false)
 const addressed=await isolated.converse(undefined,'@Atlas 测试','developer','workstation')
 assert.equal(conversationInfo(isolated.getSnapshot(),addressed)?.coordinatorId,'developer')
 assert.equal(isolated.getSnapshot().tasks[0].botId,'reviewer')

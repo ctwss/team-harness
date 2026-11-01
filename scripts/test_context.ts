@@ -1,3 +1,4 @@
+import {seed as baseFixture} from './fixtures/base-snapshot'
 import {developmentViewState,commentDraft,acceptedComment,revealDevelopment} from '../packages/demo/artifacts/view-state'
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,readPortableArtifact,type StoragePort} from '../packages/demo/model'
@@ -8,6 +9,7 @@ import {createConversationPanels,reviewConversationPanel} from '../packages/demo
 
 const values=new Map<string,string>(),storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
 let clock=20000
+storage.setItem(STORAGE_KEY,JSON.stringify(baseFixture()))
 const model=new DemoModel(storage,()=>clock,false,false)
 const root=await model.create('直接开发一个亲子猜猜应用')
 clock+=8100;model.advance()

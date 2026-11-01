@@ -1,6 +1,6 @@
 <template>
   <view class="composer-stack" @keydown="closeBuildFromKeyboard">
-  <BuildPanel v-if="buildCatalog||buildType==='website'" :dark="dark" :kind="buildCatalog?'catalog':'website'" @pick="chooseBuild" @close="closeBuild" @idea="applyIdea"/>
+  <BuildPanel v-if="buildCatalog||buildType==='website'||buildType==='mobileApp'" :dark="dark" :kind="buildCatalog?'catalog':buildType==='mobileApp'?'mobile':'website'" @pick="chooseBuild" @close="closeBuild" @idea="applyIdea"/>
   <ComposerActivity :activity="activity" @open="trigger=>emit('activity',trigger)"/>
 
   <view class="task-composer" :data-mode="mode" data-testid="task-composer-editor" :class="{ 'followup-composer': locked, 'keyboard-open': keyboardOpen }" :data-keyboard-open="keyboardOpen">
@@ -214,10 +214,10 @@ let voiceMachine:ReturnType<typeof createVoiceSimulation>|undefined
 onMounted(()=>{voiceMachine=createVoiceSimulation(window,state=>voiceState.value=state,()=>{emit('notice',t('voiceNoAudio'));nextTick(()=>editor.value?.focus())})})
 watch(()=>props.voiceScope,()=>{voiceMachine?.reset();voiceState.value={...idleVoiceSimulation}},{flush:'sync'})
 function cancelVoice(){voiceMachine?.cancel();nextTick(()=>editor.value?.focus())}
-watch(()=>buildCatalog.value||buildType.value==='website',active=>emit('feature',active))
+watch(()=>buildCatalog.value||buildType.value==='website'||buildType.value==='mobileApp',active=>emit('feature',active))
 watch(buildCatalog,async active=>{if(active){await nextTick();const node=document.querySelector('[data-testid="build-type-website"]');if(node instanceof HTMLElement)node.focus()}})
 function focusBuild(){nextTick(()=>{const node=document.querySelector('[data-home-template-trigger="build"]')??document.querySelector('[data-testid="build-trigger"]');if(node instanceof HTMLElement)node.focus();else addMenu.value?.focus()})}
-function closeBuildFromKeyboard(event:KeyboardEvent){if(event.key!=='Escape'||event.defaultPrevented||!buildCatalog.value&&buildType.value!=='website')return;const target=event.target;if(target instanceof HTMLElement&&target.closest('[role="dialog"]'))return;event.preventDefault();event.stopPropagation();closeBuild()}
+function closeBuildFromKeyboard(event:KeyboardEvent){if(event.key!=='Escape'||event.defaultPrevented||!buildCatalog.value&&buildType.value!=='website'&&buildType.value!=='mobileApp')return;const target=event.target;if(target instanceof HTMLElement&&target.closest('[role="dialog"]'))return;event.preventDefault();event.stopPropagation();closeBuild()}
 defineExpose({openBuild:()=>{buildCatalog.value=true},openFile:()=>addFile()})
 function selectQueued(item:QueuedTurn){queueMenu.value=null;emit('editQueued',item);nextTick(()=>document.querySelector<HTMLElement>('[data-testid="task-composer-editor"] [data-primary-editor=true]')?.focus())}
 const sourceId='chat-source-'+getCurrentInstance()?.uid
@@ -270,7 +270,7 @@ function dismissFileIssues(){fileIssues.value=[];failedFiles.value=[]}
 function dropFiles(event:DragEvent){void addFiles(Array.from(event.dataTransfer?.files??[]))}
 function pasteFiles(event:ClipboardEvent){if(event.clipboardData?.files.length){event.preventDefault();void addFiles(Array.from(event.clipboardData.files))}}
 function submit(){
- if(!reading.value&&!props.sending&&(props.answering?props.canAnswer:!props.blocked&&!connectorError.value&&hasComposerContent(props)))emit('submit',!props.locked&&props.mode!=='chat'&&buildType.value==='website'?'website':undefined)
+ if(!reading.value&&!props.sending&&(props.answering?props.canAnswer:!props.blocked&&!connectorError.value&&hasComposerContent(props)))emit('submit',!props.locked&&props.mode!=='chat'?(buildType.value==='website'?'website':buildType.value==='mobileApp'?'mobile-app':undefined):undefined)
 }
 </script>
 <style scoped>

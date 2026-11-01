@@ -1,5 +1,5 @@
 /** One decision from supplied fictional evidence; no live product/pricing claims. */
-import type {ShowcaseExample} from '../showcase-types'
+import type {ShowcaseExample} from '../../../packages/demo/showcase-types'
 import {reply,document,attachment,chapter} from './helpers'
 const scope='# 知识库选型约束\n\n20人产品团队，资料散落在个人笔记。首批迁移100篇产品文档。\n\n必需：中文检索、页面权限、Markdown导出。试点预算每月1000元，必须有资料管理员。\n\n本案例所有供应商材料为虚构演示，不代表产品现行规格或价格。'
 const evidence='# 供应商资料摘录（虚构演示）\n\nA方案：托管文档，材料称有页面权限、Markdown导出；试点20人每月800元。未说明附件导出。\nB方案：托管知识库，材料称有中文搜索、审计；试点20人每月1200元。未说明Markdown导出。\nC方案：自托管，材料称可导出Markdown；云资源估算每月400元。需团队自行维护权限、备份和升级。\n\n全部数字仅用于本案例，尚未核验实际服务。'

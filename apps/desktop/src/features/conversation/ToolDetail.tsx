@@ -7,9 +7,9 @@ import {Icon} from '../../ui/Icon'
 import {ConversationFiles,type ConversationFilesProps} from './ConversationFiles'
 import {useEffect,useState} from 'react'
 import {terminalRuns} from '../../../../../packages/demo/conversation/terminal-runs'
-import {isRecordedExpensePolicy} from '../../../../../packages/demo/mock/recorded-expense-tool'
+import {projectCodeDetail} from '../../../../../packages/demo/conversation/project-code'
 import type {Artifact} from '../../../../../packages/demo/model'
-import {ExpenseCodeWorkspace} from './ExpenseCodeWorkspace'
+import {ProjectCodeWorkspace} from './ProjectCodeWorkspace'
 import {toolDetailIcon,toolLabel,toolSkillPath} from '../../../../../packages/demo/conversation/tool-label'
 import {integrationResultFields,integrationResultTitle} from '../../../../../packages/demo/conversation/integration-read'
 import {SlidesPreview} from './SlidesPreview'
@@ -24,12 +24,12 @@ import type {WorkCardHandler} from '../../../../../packages/demo/conversation/wo
 import type {CanvasDraftMark} from '../../../../../packages/demo/conversation/canvas-mark'
 import type {CanvasMarkPort} from '../../../../../packages/demo/browser/image-canvas-marks'
 
-export function ToolDetail({detail,expensePreview,onWorkCard,conversationScope,onMark,canvasMarks,draft,...files}:{detail:ReturnType<typeof toolDetail>;expensePreview?:Artifact;onWorkCard?:WorkCardHandler;conversationScope:string;onMark?:CanvasMarkPort;canvasMarks?:CanvasDraftMark[];draft?:string}&Omit<ConversationFilesProps,'uploads'|'families'>){
+export function ToolDetail({detail,projectPreview,onWorkCard,conversationScope,onMark,canvasMarks,draft,...files}:{detail:ReturnType<typeof toolDetail>;projectPreview?:Artifact;onWorkCard?:WorkCardHandler;conversationScope:string;onMark?:CanvasMarkPort;canvasMarks?:CanvasDraftMark[];draft?:string}&Omit<ConversationFilesProps,'uploads'|'families'>){
  if(!detail)return <p className="th-resource-empty">{t('toolUnavailable')}</p>
  if(detail.imageGeneration)return <ImageGenerationWorkspace event={detail.imageGeneration} videos={detail.canvasVideos} scope={JSON.stringify([conversationScope,detail.task.id,detail.task.attempt,detail.imageGeneration.id])} onOpen={files.onOpenFile?(file,trigger)=>{files.onOpenFile?.(file,{taskId:detail.task.id,attempt:detail.task.attempt,origin:'reply'},trigger)}:undefined} onGenerate={onWorkCard?(eventId,command)=>onWorkCard(eventId,{kind:'image-generation',childId:eventId,command}):undefined} onGenerateVideo={onWorkCard?(eventId,command)=>onWorkCard(eventId,{kind:'canvas-video-generation',childId:eventId,command}):undefined} onMark={onWorkCard?onMark:undefined} canvasMarks={canvasMarks} draft={draft}/>
  if(detail.projectIntegration)return <ProjectIntegrationDetail event={detail.projectIntegration} onAction={onWorkCard}/>
  if(detail.wideResearch)return <WideResearch key={detail.item.id} event={detail.wideResearch} workspace onAction={onWorkCard}/>
- if(isRecordedExpensePolicy(detail.task.id,detail.recorded))return <ExpenseCodeWorkspace recorded={detail.recorded} onPreview={expensePreview?()=>files.onOpenArtifact(expensePreview):undefined}/>
+ if(projectCodeDetail(detail.recorded))return <ProjectCodeWorkspace workspace={detail.recorded.workspace} onPreview={projectPreview?()=>files.onOpenArtifact(projectPreview):undefined}/>
  if(detail.recorded)return <RecordedToolDetail recorded={detail.recorded} id={detail.item.id}/>
  return <StandardToolDetail detail={detail} onWorkCard={onWorkCard} {...files}/>
 }

@@ -1,11 +1,11 @@
 """Message session tags navigate only to a still-existing local conversation."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_inline_session(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
-    command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32'
     parts=[{'kind':'text','text':'参考 '},{'kind':'session','sessionId':'example-login-project-17','title':'登录排障','summary':'本地任务摘要','available':True,'simulated':True},{'kind':'text','text':'、'},{'kind':'session','sessionId':'unavailable','title':'已移除','available':False,'simulated':True},{'kind':'text','text':'、'},{'kind':'session','sessionId':'stale-session','title':'过期会话','available':True,'simulated':True},{'kind':'text','text':'。'}]
     refs=[{'sessionId':'example-login-project-17','title':'独立任务引用','available':True,'simulated':True},{'sessionId':'unavailable','title':'已移除引用','available':False,'simulated':True},{'sessionId':'stale-session','title':'过期引用','available':True,'simulated':True}]

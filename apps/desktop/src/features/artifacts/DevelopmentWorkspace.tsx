@@ -13,11 +13,10 @@ import {DevelopmentToolbar} from './DevelopmentToolbar'
 import {DevelopmentBrief,DevelopmentGallery} from './DevelopmentStages'
 import {DevelopmentComment} from './DevelopmentComment'
 import {Icon} from '../../ui/Icon'
-import {ExpenseCodeWorkspace} from '../conversation/ExpenseCodeWorkspace'
+import {ProjectCodeWorkspace} from '../conversation/ProjectCodeWorkspace'
 import {ProjectAdminWorkspace} from './ProjectAdminWorkspace'
 import {ProjectDashboard} from './ProjectDashboard'
 import {projectDeliveryView,projectPlatform} from '../../../../../packages/demo/conversation/project-delivery'
-import {recordedExpensePolicy} from '../../../../../packages/demo/mock/recorded-expense-tool'
 import css from './Development.module.css'
 
 export function DevelopmentWorkspace({artifact,task,data,pinned,onDevelop,onFeedback,onRevise,onReference,onCodeReference,state,onState,source,onHistory}:{
@@ -45,10 +44,10 @@ export function DevelopmentWorkspace({artifact,task,data,pinned,onDevelop,onFeed
   {failed&&<p className={css.statusNote}>{t('devFailedHint')}</p>}
   {(dev.expenseRelease||platform==='web')&&<div className={css.adminPane} hidden={!admin}><ProjectAdminWorkspace mode={mode==='database'?'database':'settings'} name={dev.name} website={platform==='web'}/></div>}
   {dashboard&&<div className={css.adminPane} data-resource-scroll={artifact.id+':dashboard'}><ProjectDashboard published={!!projectDeliveryView(data,artifact)?.published}/></div>}
-  <div className={css.scroll} hidden={admin||dashboard} data-expense-code={mode==='code'&&!!dev.expenseRelease||undefined} data-resource-scroll={artifact.id+':'+mode+':'+overview} {...(source?{'data-resource-focus':true}:{})} data-testid="development-scroll">
+  <div className={css.scroll} hidden={admin||dashboard} data-project-code={mode==='code'&&!!artifact.projectCode||undefined} data-resource-scroll={artifact.id+':'+mode+':'+overview} {...(source?{'data-resource-focus':true}:{})} data-testid="development-scroll">
    <p className={css.disclosure}>{t(live?'devLiveHint':stage==='prototype'?'devPrototypeHint':'devFixtureHint')}</p>
    {referencing&&<p className={css.statusNote} role="status">{t('referenceSelectHint')}</p>}
-   {mode==='code'?dev.expenseRelease?<ExpenseCodeWorkspace recorded={recordedExpensePolicy} embedded release={dev.expenseRelease} view={state.expenseCode} onView={expenseCode=>onState({expenseCode})}/>:<CodePreview content={code} source={source} onSelection={codeCanReference?onCodeReference:undefined}/>:stage==='brief'?<DevelopmentBrief dev={dev} editable={editable} onDevelop={command=>onDevelop(task?.id??artifact.taskId,command)}/>:stage==='design'?<DevelopmentGallery dev={dev} direction={direction} onDirection={direction=>onState({direction})}/>:<>
+   {mode==='code'?artifact.projectCode?<ProjectCodeWorkspace workspace={artifact.projectCode} embedded version={artifact.version} view={state.codeWorkspace} onView={codeWorkspace=>onState({codeWorkspace})}/>:<CodePreview content={code} source={source} onSelection={codeCanReference?onCodeReference:undefined}/>:stage==='brief'?<DevelopmentBrief dev={dev} editable={editable} onDevelop={command=>onDevelop(task?.id??artifact.taskId,command)}/>:stage==='design'?<DevelopmentGallery dev={dev} direction={direction} onDirection={direction=>onState({direction})}/>:<>
     {overview&&!dev.expenseRelease?<div className={css.pagesGrid}>{developmentPages.map(page=><div key={page}><div className={css.pageLabel}>{t(pageLabel(page,display))}</div><DevelopmentApp development={display} focusKey={conversationScope(data,artifact.taskId)} initialPage={page} mini/></div>)}</div>:<div className={css.previewCanvas} data-device={device} data-expense={!!dev.expenseRelease||undefined}><DevelopmentApp key={artifact.id+':'+(live?'live':'ready')} development={display} focusKey={conversationScope(data,artifact.taskId)} state={state.app} onState={app=>onState({app})} annotating={referencing||annotating&&canModify} onPick={pick} reveal={state.reveal}/></div>}
     {anchor&&<DevelopmentComment editable={canModify} artifact={artifact} anchor={anchor} state={state} inputRef={feedbackInput} onState={onState} onFeedback={onFeedback} onQueue={request=>{if(onReference(anchor,request))onState(acceptedComment(state,anchor,request))}}/>}
     {Object.keys(dev.changes).length>0&&<details className={css.changes}><summary>{t('devChanges')}</summary>{developmentChanges(dev).map(change=><p key={change.element}><strong>{change.label}</strong><span>{change.value}</span></p>)}</details>}

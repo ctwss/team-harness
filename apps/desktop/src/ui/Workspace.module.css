@@ -16,7 +16,6 @@
 .sidebarFooter button{display:grid;place-items:center;width:30px;height:30px;border-radius:6px}
 .member{height:28px;width:28px;border-radius:50%;background:#e8dfcb;color:#62584b;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
 .content{min-width:0;flex:1;display:flex;flex-direction:column}
-.topbar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:16px}
 .row{display:flex;align-items:center;gap:10px}
 .topbar .row>span:not(.tag):not(.member){font-weight:550;font-size:14px}
 .topbar small{color:var(--muted);font-size:12px}
@@ -105,7 +104,7 @@
 .homeCenter{flex:1;min-height:400px;display:flex;flex-direction:column;justify-content:center;padding:64px 0 124px}.homeInput{flex:none;width:100%}.composerHint{text-align:center;font-size:13px;line-height:18px;color:var(--muted);margin:10px 0 0}.taskPage{height:100%;display:flex;flex-direction:column}.taskScroll{overflow:auto;min-height:0;flex:1}.taskInput{flex:none;padding:12px 24px 16px;width:100%;max-width:816px;align-self:center}.resizeHandle{width:6px;flex:none;cursor:col-resize;touch-action:none;background:transparent;z-index:1}.resizeHandle:hover,.resizeHandle:focus-visible{background:var(--surface3)}[data-dragging=true]{user-select:none;cursor:col-resize}[data-dragging=true] .preview{transition:none}.previewTabs{display:flex;flex:none;gap:20px;padding:0 16px;border-bottom:1px solid var(--line)}.previewTabs button{font-size:14px;line-height:22px;color:var(--muted);padding:12px 0;border-bottom:2px solid transparent}.previewTabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--text)}.webThumb{width:500px;transform:scale(.65);transform-origin:top left;pointer-events:none}.artThumb .result{border-radius:0;min-height:360px}.previewContent [hidden]{display:none}.design{margin:0;padding:0}.design h2{font-size:24px;line-height:32px}.design p{font-size:14px;line-height:22px}.annotationToolbar small{font-size:13px}.discussion p{font-size:14px;line-height:22px}
 
 @media(max-height:720px){.homeCenter{min-height:360px;padding-top:64px;padding-bottom:24px}.homePage{overflow:auto}}.workspaceTabbar{height:40px;display:flex;align-items:center;gap:4px;padding:4px 8px;border-bottom:1px solid var(--line);flex:none;min-width:0}.workspaceTabbar>div{min-width:0}.workspaceTabbar>button{flex-shrink:0;min-width:28px!important;height:28px!important;padding:0 8px!important;border-radius:6px!important;white-space:nowrap}.workspaceTabbar>button:last-child{width:28px!important;padding:0!important}.workspaceTab{display:flex;align-items:center;gap:8px;height:28px;min-width:120px;max-width:240px;padding:0 10px;border-radius:6px;background:var(--surface3);font-size:13px;color:var(--text)}.workspaceTab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.workspaceTab svg{flex:none}
-@container(max-width:460px){.homeCenter{min-height:520px;padding:64px 0 24px}.topbar{padding:0 8px}.workspaceTab{max-width:180px}}
+@container(max-width:460px){.homeCenter{min-height:520px;padding:64px 0 24px}.workspaceTab{max-width:180px}}
 
 .headerIcon{width:28px!important;min-width:28px!important;height:28px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:6px!important}
 .taskContext{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}.taskContext>summary{cursor:pointer;color:var(--muted);font-size:13px;line-height:22px;padding:8px 0}.taskContext>summary:hover{color:var(--text)}
@@ -374,6 +373,7 @@
 [data-compact=true] .sidebarScroll>.workspaceRow{display:none}
 .workspace[data-preview-only=true]>.main{flex:0;width:0;min-width:0;overflow:hidden;visibility:hidden}
 .workspace[data-preview-only=true]>.preview{max-width:100%;flex:none}
+.workspace[data-reader-expanded]>.preview{margin-left:auto}
 .navItem,.navActive,.history button{transition:background-color 150ms ease,color 150ms ease}
 .allConversations{margin-top:12px;border-top:1px solid var(--line);border-radius:0!important;padding-top:8px!important;height:40px!important}
 .demoConnections{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}.demoConnections h3{font-size:14px;font-weight:500}.demoConnections p{font-size:12px;color:var(--muted);line-height:20px}.demoConnections>button{margin:4px 8px 4px 0;font-size:12px!important}
@@ -397,7 +397,6 @@
 
 .history{margin:0 1px 0 2px}
 .historyHeading{display:flex;align-items:center;justify-content:space-between;flex:none;min-height:24px;padding:0 6px 4px}
-.history .referenceButton{width:auto;height:24px;padding:0 4px;font-size:11px;line-height:16px;color:var(--muted)}
 .historyRow{display:flex;align-items:center;flex:none;height:36px;gap:0;min-width:0;border-radius:10px}
 .historyRow:hover{background:var(--hover)}
 .history .historyConversation{flex:1;min-width:0;width:auto;height:36px;padding:0 8px;font-size:14px;line-height:21px;color:var(--text)}

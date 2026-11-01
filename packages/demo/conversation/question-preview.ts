@@ -10,6 +10,6 @@ export function questionPreview(data:Snapshot,scope:string,selection:ToolSelecti
  const task=source&&taskAtAttempt(source,selection.attempt??source.attempt)
  if(!task)return
  const event=task.contentStream?.items.find(item=>item.type==='question'&&item.question.id===selection.itemId)
- const question=event?.type==='question'?event.question:task.question?.id===selection.itemId?task.question:undefined
+ const question=event?.type==='question'?event.question:undefined
  return question?.preview?{task,question,preview:question.preview}:undefined
 }

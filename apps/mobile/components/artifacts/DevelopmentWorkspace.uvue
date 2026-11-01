@@ -8,7 +8,7 @@
   <view v-if="dashboard" class="admin-pane" :data-resource-scroll="artifact.id+':dashboard'"><ProjectDashboard :published="!!projectDeliveryView(data,artifact)?.published"/></view>
   <scroll-view v-show="!admin&&!dashboard" :data-resource-scroll="artifact.id+':'+mode+':'+overview" :data-resource-focus="source?true:undefined" class="dev-scroll" scroll-y>
    <view class="dev-content" :data-expense-preview="display.expenseRelease&&!showCode||undefined"><text class="disclosure">{{t(display.stage==='prototype'?'devPrototypeHint':'devFixtureHint')}}</text>
-    <ExpenseCodeWorkspace v-if="showCode&&display.expenseRelease" :recorded="recordedExpensePolicy" :embedded="true" :release="display.expenseRelease" :view="(state??local).expenseCode" @view="expenseCode=>applyState({expenseCode})"/>
+    <ProjectCodeWorkspace v-if="showCode&&artifact.projectCode" :workspace="artifact.projectCode" :embedded="true" :version="artifact.version" :view="(state??local).codeWorkspace" @view="codeWorkspace=>applyState({codeWorkspace})"/>
     <CodePreview v-else-if="showCode" :content="code" :source="source" :selectable="codeCanReference" @selection="(range,request)=>emit('codeReference',range,request)"/>
     <view v-else-if="display.stage==='brief'" class="brief"><Icon name="sparkles" :size="28"/><text class="eyebrow">{{t('devScopeTitle')}}</text><text class="title">{{display.name}}</text><text class="description">{{t('devScopeDescription')}}</text><view class="scope"><text>{{t('devScopePages')}}</text><text>{{t('devScopeFlow')}}</text></view><text class="description">{{t('devScopeNote')}}</text><view class="start-options"><button v-for="stage in startStages" :key="stage" role="button" tabindex="0" @keydown="activateWebButton" :disabled="!editable" :class="stage==='design'?'primary':'outline'" @click="advance(stage)">{{t(stage==='design'?'devStartDesign':stage==='prototype'?'devStartPrototype':'devStartBuild')}}</button></view></view>
     <view v-else-if="display.stage==='design'" class="designs"><text class="title">{{t('devCompare')}}</text><text class="description">{{t('devDirectionReady')}}</text><view v-for="d in directions" :key="d.id" class="design-tile" :data-selected="direction===d.id"><view class="design-specimen"><DevelopmentApp :development="{...display,direction:d.id}" :mini="true"/></view><button role="button" tabindex="0" @keydown="activateWebButton" :aria-pressed="direction===d.id" @click="direction=d.id"><text>{{d.number}}</text><view><text class="direction-title">{{t(d.title)}}</text><text class="description">{{t(d.description)}}</text></view><Icon :name="direction===d.id?'check':'plus'" :size="17"/></button></view></view>
@@ -29,11 +29,10 @@
 </template>
 <script setup>
 import CodePreview from '../web/CodePreview.vue'
-import ExpenseCodeWorkspace from '../conversation/ExpenseCodeWorkspace.vue'
+import ProjectCodeWorkspace from '../conversation/ProjectCodeWorkspace.vue'
 import ProjectAdminWorkspace from './ProjectAdminWorkspace.vue'
 import ProjectDashboard from './ProjectDashboard.vue'
 import {projectDeliveryView,projectPlatform} from '../../../../packages/demo/conversation/project-delivery'
-import {recordedExpensePolicy} from '../../../../packages/demo/mock/recorded-expense-tool'
 import {artifactText,type DocumentRange} from '../../../../packages/demo/artifacts/content'
 import {ref,computed} from 'vue'
 import {developmentViewState,commentDraft,acceptedComment,type DevelopmentViewState} from '../../../../packages/demo/artifacts/view-state'

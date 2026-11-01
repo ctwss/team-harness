@@ -24,6 +24,10 @@
       </view>
     </view>
 
+    <view v-else-if="kind==='mobile'" class="build-website" data-testid="build-mobile-panel">
+      <view class="build-website-header"><text class="build-website-title">构建一个移动应用</text><button role="button" tabindex="0" @keydown="activate" type="button" class="build-icon-button" :aria-label="t('buildClose')" @click="$emit('close')"><Icon name="close" :size="18"/></button></view>
+      <view class="build-ideas-grid"><button role="button" tabindex="0" @keydown="activate" type="button" class="build-idea-card" data-testid="mobile-idea-expense" @click="$emit('idea',expensePrompt)"><view class="build-idea-icon"><Icon name="file" :size="16"/></view><text class="build-idea-label">构建报销及审批应用</text></button></view>
+    </view>
     <view v-else class="build-website" data-testid="build-website-panel">
       <view class="build-website-header">
         <text class="build-website-title" data-testid="build-website-title">{{t('buildWebsiteTitle')}}</text>
@@ -87,6 +91,7 @@
 import Icon from '../Icon.uvue'
 import {h} from 'vue'
 import {buildTypes,websiteTemplates} from '../../../../packages/demo/build-types'
+import {expenseOriginalPrompt} from '../../../../packages/demo/mock/recorded-expense-conversation'
 import {text as t} from '../../../../packages/demo/i18n'
 import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
 const RawImage={props:{src:{type:String,required:true}},render(){return h('img',{src:this.src,alt:'',class:'build-preview-img'})}}
@@ -95,7 +100,7 @@ export default {
   props:{dark:{type:Boolean,default:false},kind:{type:String,default:'catalog'}},
   components:{Icon,RawImage},
   emits:['pick','close','idea'],
-  data(){return {buildTypes,websiteTemplates,selected:'',refreshSeed:0,atStart:true,atEnd:false,scrollLeft:0}},
+  data(){return {buildTypes,websiteTemplates,expensePrompt:expenseOriginalPrompt,selected:'',refreshSeed:0,atStart:true,atEnd:false,scrollLeft:0}},
   computed:{
     ideas(){
       const template=this.websiteTemplates.find(item=>item.name===this.selected)

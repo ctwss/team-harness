@@ -1,11 +1,11 @@
 """Video-specific badges appear only for explicitly recorded settings."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_video_settings(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
-    command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32'
     classic={'generation':'classic','mode':'quality','aspectRatio':'landscape','duration':65,'music':False,'simulated':True}
     auto={'generation':'auto','mode':'fast','aspectRatio':'portrait','duration':30,'music':True,'explicit':{'aspectRatio':True},'simulated':True}

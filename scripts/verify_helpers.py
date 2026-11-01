@@ -1,6 +1,45 @@
 """Shared low-level actions for the browser acceptance suites."""
 STORE = "JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
 
+def install_long_fixture(command, evaluate, wait):
+    """Explicit test-only long history for cross-version and reference regressions."""
+    import base64
+    import gzip
+    import json
+    import subprocess
+    from pathlib import Path
+
+    global _fixture_payload
+    if _fixture_payload is None:
+        root=Path(__file__).resolve().parents[1]
+        raw=subprocess.run(['node',str(root/'scripts/fixtures/render-long-fixture.mjs')],cwd=root,check=True,capture_output=True).stdout
+        _fixture_payload=base64.b64encode(gzip.compress(raw)).decode('ascii')
+    evaluate("(async()=>{const bytes=Uint8Array.from(atob("+json.dumps(_fixture_payload)+"),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));localStorage.setItem('team-harness.demo.v1',await new Response(stream).text());return true})()")
+    command('reload')
+    wait("!!document.querySelector('[data-conversation-shell]') || window.__TEAM_APP__?.ready === true")
+
+_fixture_payload = None
+
+def install_component_fixture(command, evaluate, wait, scenario):
+    """Install saved local component data; no retired example runner enters the app."""
+    import base64
+    import gzip
+    import json
+    from pathlib import Path
+    global _component_fixture
+    if _component_fixture is None:
+        fixture=json.loads((Path(__file__).resolve().parent/'fixtures/component-states.json').read_text())
+        _component_fixture=(base64.b64encode(gzip.compress(json.dumps(fixture['state'],ensure_ascii=False).encode())).decode('ascii'),fixture['ids'])
+    payload,ids=_component_fixture
+    if scenario not in ids:
+        raise ValueError('unknown component fixture')
+    evaluate("(async()=>{const bytes=Uint8Array.from(atob("+json.dumps(payload)+"),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));localStorage.setItem('team-harness.demo.v1',await new Response(stream).text());return true})()")
+    command('reload')
+    wait("!!document.querySelector('[data-conversation-shell]') || window.__TEAM_APP__?.ready === true || !!document.querySelector('.screen .topbar')")
+    return ids[scenario]
+
+_component_fixture = None
+
 def replace_chat_editor(command, selector, text):
     """Use real editor transactions: CLI fill mutates contenteditable DOM directly."""
     command('focus', selector)

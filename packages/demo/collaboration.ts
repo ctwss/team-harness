@@ -1,7 +1,6 @@
 /** Conversation identity and collaboration projections; execution remains owned by Task. */
 import type {Message,Snapshot,Task} from './model'
 import {text} from './i18n'
-import {defaultManusReferenceTitle} from './mock/manus-reference-tasks'
 export const WORKSPACE_CONVERSATION='workspace-discussion'
 export interface Conversation {projectId?:string;id:string;title:string;coordinatorId:string;pinned?:boolean;favorite?:boolean;archived?:boolean;done?:boolean;unread?:boolean}
 export interface Author {id:string;kind:'human'|'bot';name:string}
@@ -50,7 +49,7 @@ export function conversationInfo(data:ConversationData,id:string):Conversation|u
  if(saved)return saved
  if(scope===WORKSPACE_CONVERSATION)return {id:scope,title:text('workspaceDiscussion'),coordinatorId:'developer'}
  const root=data.tasks.find(task=>task.id===scope)??conversationTask(data,scope)
- if(root)return {id:scope,title:defaultManusReferenceTitle(root),coordinatorId:root.botId}
+ if(root)return {id:scope,title:root.title,coordinatorId:root.botId}
  const messages=conversationMessages(data,scope)
  if(messages.length)return {id:scope,title:messages[0].content.slice(0,60),coordinatorId:'developer'}
  return undefined

@@ -2,8 +2,6 @@ import {WorkspaceResources} from '../features/conversation/WorkspaceResources'
 import {ConversationActions} from './ConversationActions'
 import {appendComposerPrompt} from '../../../../packages/demo/browser/composers'
 import {assistantExamples} from '../../../../packages/demo/assistant-home'
-import {retainedComposerScopes} from '../../../../packages/demo/browser/showcase-drafts'
-import {visibleArtifacts} from '../../../../packages/demo/showcase-visibility'
 import {rememberResourceScroll} from '../../../../packages/demo/browser/resource-scroll'
 import {conversationInfo,conversationTask} from '../../../../packages/demo/collaboration'
 import {taskStatusLabel} from '../../../../packages/demo/conversation/presentation'
@@ -78,7 +76,7 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
  useEffect(()=>{if(workspace.current)return rememberResourceScroll(workspace.current,resourcePositions.current)},[])
  const panelOpen=!!(state.contextOpen&&route.page==='task'||preview&&state.preview)
  const canvasActive=useData(s=>route.page==='task'&&state.contextOpen&&state.workPanel==='tool'&&!!toolDetail(s,route.id??'',state.toolSelection)?.imageGeneration)
- const canExpandReader=state.workPanel==='attachment'||canvasActive
+ const canExpandReader=state.workPanel==='attachment'||state.workPanel==='job'||canvasActive
  const expandedReader=state.contextOpen&&canExpandReader&&state.readerExpanded
  const previewOnly=panelOpen&&(available<760||expandedReader)
  useLayoutEffect(()=>{if(state.readerExpanded&&(!state.contextOpen||!canExpandReader))actions.readerExpanded(false)},[state.readerExpanded,state.contextOpen,canExpandReader,actions])
@@ -186,7 +184,7 @@ function TasksPage(props:UIProps){
  const view=props.useStore(s=>s),data=props.useData(s=>s)
  const [category,setCategory]=useState(''),[capability,setCapability]=useState(''),[archived,setArchived]=useState(false),[filtersOpen,setFiltersOpen]=useState(false)
  const filterCount=Number(!!category)+Number(!!capability)+Number(archived)
- const items=filterConversations(conversationList(data,retainedComposerScopes(localStorage,view.composers)),{query:view.query,category,capability,archived})
+ const items=filterConversations(conversationList(data),{query:view.query,category,capability,archived})
  const clear=()=>{setCategory('');setCapability('');setArchived(false);props.actions.query('')}
  return <div className={css.page}><Heading page="tasks" t={props.t}/>
   <div className={css.libraryToolbar}><div className={css.searchRow}><input id="team-search" placeholder={props.t('searchConversations')} aria-label={props.t('searchConversations')} value={view.query} onChange={e=>props.actions.query(e.target.value)}/></div><button className={css.filterTrigger} aria-label={props.t('filters')} aria-expanded={filtersOpen} aria-controls="conversation-filters" onClick={()=>setFiltersOpen(value=>!value)}><Icon name="sliders" size={16}/>{props.t('filters')}{filterCount>0&&<span>{filterCount}</span>}</button><span className={css.filterCount} role="status">{items.length} {props.t('conversationResults')}</span>{(filterCount>0||view.query)&&<button className={css.clearFilters} onClick={clear}>{props.t('clearConversationFilters')}</button>}</div>
@@ -206,7 +204,7 @@ export function TaskMain(props:UIProps&PropsRenderSlots<'team.conversation.exten
 function ArtifactsPage(props:UIProps){
  const {useData,actions,t,go}=props,data=useData(s=>s)
  const [query,setQuery]=useState(''),[kind,setKind]=useState('')
- const artifacts=latestArtifactFamilies(visibleArtifacts(data,retainedComposerScopes(localStorage))).filter(({artifact})=>(!kind||artifactKind(artifact)===kind)&&artifact.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+ const artifacts=latestArtifactFamilies(data.artifacts).filter(({artifact})=>(!kind||artifactKind(artifact)===kind)&&artifact.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
  return <div className={css.page}><Heading page="artifacts" subtitle="artifactsDesc" t={t}/><div className={css.libraryToolbar}><div className={css.searchRow}><input aria-label={t('searchArtifacts')} placeholder={t('searchArtifacts')} value={query} onChange={event=>setQuery(event.target.value)}/></div><Select label={t('artifactType')} value={kind} options={[{id:'',label:t('allArtifacts')},{id:'document',label:t('document')},{id:'website',label:t('website')}]} onChange={setKind}/></div>{artifacts.length?<div className={css.grid}>{artifacts.map(({artifact,versions})=><article className={css.libraryCard} key={artifact.id} data-artifact-family={versions.at(-1)?.id??artifact.id} data-artifact-version-count={versions.length}><div className={css.artThumb} aria-hidden="true">{artifactKind(artifact)==='document'?<div className={css.documentCover} data-artifact-cover="document"><span><Icon name="tasks" size={16}/>{t('document')}</span><strong>{artifact.title}</strong><p>{artifactLibrarySummary(artifact)}</p></div>:<div className={css.webThumb} {...{inert:''}}><ResultPreview artifact={artifact}/></div>}</div><h2 className={css.libraryTitle}><button className={css.artifactOpen} aria-label={t('open')+' '+artifact.title} data-preview-open={artifact.id} onClick={()=>actions.selected(artifact.id)}>{artifact.title}</button></h2><div className={css.artifactMeta}><span>v{artifact.version}{versions.length>1?' · '+versions.length+' '+t('versions'):''}</span>{artifact.approved||artifact.reviewRequired?<StatusTag status={artifact.approved?'approved':'succeeded'} label={artifactStatusLabel(artifact)}/>:<span>{t(artifactKind(artifact))}</span>}</div><div className={css.libraryActions}><Select label={t('moreActions')+' · '+artifact.title} value="" icon="more" iconOnly options={[{id:'origin',label:t('sourceConversation')}]} onChange={()=>go({page:'task',id:artifact.taskId})}/></div></article>)}</div>:<div className={css.empty}><Icon name="search" size={32}/><p>{t(query||kind?'noMatchingArtifacts':'empty')}</p>{(query||kind)&&<Button variant="outline" onClick={()=>{setQuery('');setKind('')}}>{t('clearConversationFilters')}</Button>}</div>}</div>
 }
 function SettingsPage(){return null}

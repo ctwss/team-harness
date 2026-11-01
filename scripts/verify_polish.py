@@ -1,7 +1,8 @@
 """Conversation presentation, source browsing and draft-safe file reuse in compiled clients."""
 import json
-from verify_helpers import STORE, role_clicker
+from verify_helpers import STORE, role_clicker, install_long_fixture
 def verify_polish(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
+    install_long_fixture(command,evaluate,wait)
     click = role_clicker(command)
     for client in clients:
         phone=client=='mobile'

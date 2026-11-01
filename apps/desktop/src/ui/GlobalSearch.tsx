@@ -5,9 +5,7 @@ import {Fragment,useEffect,useRef,useState} from 'react'
 import {Modal,Button} from '@deepseek-ai/dsh-client-ui-primitives'
 import type {UIProps} from '../framework/ui-face'
 import {conversationList,recentConversations} from '../../../../packages/demo/workspace-navigation'
-import {visibleArtifacts} from '../../../../packages/demo/showcase-visibility'
 import {latestArtifactFamilies} from '../../../../packages/demo/artifacts/queries'
-import {retainedComposerScopes} from '../../../../packages/demo/browser/showcase-drafts'
 import type {IconName} from '../../../../packages/demo/icons'
 import {Icon} from './Icon'
 import css from './GlobalSearch.module.css'
@@ -16,11 +14,10 @@ interface SearchResult {id:string;kind:'new'|'task'|'artifact'|'bot'|'machine';t
 
 /** Global navigation search; it reads projections and never mutates business data. */
 export function GlobalSearch(props:UIProps&{open:boolean;onClose:()=>void}){
- const data=props.useData(s=>s),view=props.useStore(s=>s),input=useRef<HTMLInputElement>(null)
+ const data=props.useData(s=>s),input=useRef<HTMLInputElement>(null)
  const [query,setQuery]=useState(''),[active,setActive]=useState(0),[includeArchived,setIncludeArchived]=useState(false)
- const preserved=retainedComposerScopes(localStorage,view.composers)
- const conversations=recentConversations(conversationList(data,preserved),includeArchived)
- const artifacts=latestArtifactFamilies(visibleArtifacts(data,preserved))
+ const conversations=recentConversations(conversationList(data),includeArchived)
+ const artifacts=latestArtifactFamilies(data.artifacts)
  const q=query.trim().toLocaleLowerCase()
  const taskResults=conversations.map(item=>({item,match:q?findConversationMatches(conversationSearchDocuments(presentConversation(data,item.latestId).timeline),query)[0]:undefined})).filter(({item,match})=>!!match||[item.title,item.summary,item.search].join(' ').toLocaleLowerCase().includes(q)).slice(0,q?6:3).map(({item,match}):SearchResult=>({id:'task:'+item.id,kind:'task',title:item.title,summary:match?match.document.text.slice(Math.max(0,match.start-35),match.end+80):item.summary,icon:'tasks',archived:item.archived,run:()=>{if(match)requestConversationLocate({scope:item.id,turnId:match.document.turnId,role:match.document.role,attempt:match.document.attempt,start:match.start,end:match.end});props.go({page:'task',id:item.latestId})}}))
  const artifactResults=artifacts.filter(({artifact:item})=>[item.title,item.content].join(' ').toLocaleLowerCase().includes(q)).slice(0,6).map(({artifact:item,versions}):SearchResult=>({id:'artifact:'+item.id,kind:'artifact',title:item.title,summary:'v'+item.version+' · '+versions.length+' '+props.t('versions')+' · '+props.t(item.kind==='website'?'website':'document'),icon:'artifacts',run:()=>{props.go({page:'task',id:item.taskId});requestAnimationFrame(()=>props.actions.selected(item.id,item.taskId))}}))

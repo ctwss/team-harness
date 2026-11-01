@@ -1,5 +1,5 @@
 import type {BranchContext} from '../../../packages/demo/conversation/branch'
-import {activeQuestion,waitingForAnswer} from '../../../packages/demo/conversation/question'
+import {activeQuestion,questionFollowup,waitingForAnswer} from '../../../packages/demo/conversation/question'
 import {useQuestionDraft} from './useQuestionDraft'
 import {mobileQuestionDrafts} from '../model'
 import {consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,addArtifactSource,addCanvasMark,restoreCanvasMarksFromEditor,continueFromHistory,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
@@ -63,7 +63,7 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  async function submit(fail=false,messageFeature?:MessageFeature){
   if(sending.value||scope.value&&!conversation.value)return
   if(question.value?.approval||question.value?.queue||question.value?.secret)return
-  if(question.value&&currentTask.value){const q=question.value,task=currentTask.value;const ok=await mobileQuestionDrafts.submit(q,(selected,note)=>run(()=>model().answerQuestion(task.id,q.id,selected,note)));if(ok)requestAnimationFrame(()=>document.getElementById('question-'+q.id)?.focus({preventScroll:true}));return}
+  if(question.value&&currentTask.value){const q=question.value,task=currentTask.value;const ok=await mobileQuestionDrafts.submit(q,(selected,note)=>run(()=>model().answerQuestion(task.id,q.id,selected,note)));if(ok){const next=questionFollowup(model().getSnapshot(),task.id,q.id);if(next&&scope.value===task.id&&active())navigate(next.id);else requestAnimationFrame(()=>document.getElementById('question-'+q.id)?.focus({preventScroll:true}))}return}
   sending.value=true
   const submittedScope=composerScope.value,submittedId=scope.value
   const submitted=submissionSnapshot({...mobileComposer(submittedScope),connectorIds:activeConnectorIds.value}),bot=botId.value,machine=machineId.value

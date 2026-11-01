@@ -18,7 +18,7 @@ def verify_approval(command,evaluate,wait,desktop,mobile,no_overflow,check):
             event_id='approval-'+kind+'-'+choice
             approval={'kind':'manus-api','actions':['创建示例任务','管理示例项目'],'description':'本地模拟，不会访问任何外部服务。'} if kind=='manus-api' else {'kind':'media','description':target} if kind=='media' else {'kind':kind,'device':'本地模拟电脑','target':target,'purpose':'核对示例'}
             fixture={'schema':1,'id':event_id,'prompt':'是否允许此模拟操作？','multiple':False,'selectSends':True,'options':[{'id':'allow','label':'允许'},{'id':'deny','label':'拒绝'}],'approval':approval}
-            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.answer='';task.answerDeliveryKind='progress';delete task.question;delete task.workTrace;task.contentStream={schema:1,items:[{id:"+json.dumps(event_id)+",type:'question',question:"+json.dumps(fixture,ensure_ascii=False)+"}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
+            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='running';task.started=Date.now();task.answer.text='';task.answer.deliveryKind='progress';task.contentStream={schema:1,items:[{id:"+json.dumps(event_id)+",type:'question',question:"+json.dumps(fixture,ensure_ascii=False)+"}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()")
             command('reload')
             card='[data-testid=approval-card][data-approval-id="'+event_id+'"]'
             wait('document.querySelector('+json.dumps(card)+')?.dataset.status==="pending"')

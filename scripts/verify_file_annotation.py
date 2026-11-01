@@ -13,7 +13,7 @@ def verify_file_annotation(command,evaluate,wait,desktop,mobile,no_overflow,chec
         code={'id':'annotation-code','name':'report.py','size':80,'type':'text/plain','excerpt':'total = 1\nprint(total)\n'}
         html={'id':'annotation-html','name':'page.html','size':80,'type':'text/html','excerpt':'<main>\n<h1>标题</h1>\n</main>'}
         events=[{'id':'echo-file','type':'resource','file':code},{'id':'echo-html','type':'resource','file':html},{'id':'answer','type':'answer'}]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.attachments="+json.dumps([code,html],ensure_ascii=False)+";task.answer='已收到代码。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.attachments="+json.dumps([code,html],ensure_ascii=False)+";task.answer.text='已收到代码。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload')
         if client=='desktop':desktop('task/'+task)
         else:mobile('task','?id='+task)

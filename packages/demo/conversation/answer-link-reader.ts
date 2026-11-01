@@ -8,6 +8,6 @@ export function answerLinkDetail(data:Snapshot,scope:string,selection?:ToolSelec
  if(!selection)return undefined
  const current=conversationTasks(data,scope).find(task=>task.id===selection.taskId)
  const task=current&&taskAtAttempt(current,selection.attempt??current.attempt)
- const block=task?.answerContents?.blocks.find(item=>item.id===selection.itemId)
+ const block=task?.answer.contents?.blocks.find(item=>item.id===selection.itemId)
  return task&&block?.type==='link'?{task,blockId:block.id,link:block.link}:undefined
 }

@@ -30,7 +30,7 @@
      <AutomationTrigger v-else-if="content.kind==='automation-trigger'" :output="content.output" :can-open="toolCanOpen(content.item)" @open="trigger=>emit('tool',item.turn.task.id,content.eventId,trigger)"/>
      <PaymentRequest v-else-if="content.kind==='payment-request'" :event="content.event" :on-action="item.turn.isLatest&&!(['failed','cancelled'].includes(item.turn.task.status))?(eventId,action)=>updateWorkCard(item.turn.task.id,item.turn.task.attempt,eventId,action):undefined"/>
      <WorkflowConfirmation v-else-if="content.kind==='workflow-confirmation'" :event="content.event" :on-action="item.turn.isLatest&&!(['failed','cancelled'].includes(item.turn.task.status))?(eventId,action)=>updateWorkCard(item.turn.task.id,item.turn.task.attempt,eventId,action):undefined"/>
-     <WorkflowDelivery v-else-if="content.kind==='workflow-delivery'" :id="content.eventId" :brief="content.brief" :status="content.jobStatus" :can-open="!!content.targetId" @open="trigger=>content.targetId&&emit('tool',item.turn.task.id,content.targetId,trigger)"/>
+     <WorkflowDelivery v-else-if="content.kind==='workflow-delivery'" :id="content.eventId" :brief="content.brief" :kind="content.jobKind" :job="content.job" :can-open="!!content.targetId" @open="trigger=>content.targetId&&emit('tool',item.turn.task.id,content.targetId,trigger,item.turn.task.attempt,content.targetPanel)"/>
      <InteractionRequest v-else-if="content.kind==='interaction-request'" :event="content.event" :on-action="item.turn.isLatest&&!(['failed','cancelled'].includes(item.turn.task.status))?(eventId,action)=>updateWorkCard(item.turn.task.id,item.turn.task.attempt,eventId,action):undefined"/>
      <ServiceNotice v-else-if="content.kind==='service-notice'" :event="content.event" :actionable="content.actionable" :on-action="item.turn.isLatest&&!(['failed','cancelled'].includes(item.turn.task.status))?(eventId,action)=>updateWorkCard(item.turn.task.id,item.turn.task.attempt,eventId,action):undefined"/>
      <ClientAuthorization v-else-if="content.kind==='client-authorization'" :event="content.event" :actionable="content.actionable" :on-action="item.turn.isLatest&&item.turn.task.status!=='cancelled'?(eventId,action)=>updateWorkCard(item.turn.task.id,item.turn.task.attempt,eventId,action):undefined"/>
@@ -131,7 +131,7 @@ import CreditNotice from './CreditNotice.vue'
 import ReferenceList from './ReferenceList.uvue'
 import MarkdownBody from '../web/MarkdownBody.vue'
 import DocumentCover from './DocumentCover.vue'
-import {taskAttachmentDetail} from '../../../../packages/demo/conversation/attachment-reader'
+import {canActOnAnswer,canQuoteAnswerFile} from '../../../../packages/demo/conversation/answer-actions'
 import MarkdownResourceView from '../web/MarkdownResource.vue'
 import ConversationContent from './ConversationContent.uvue'
 import {activityForContent,projectCardArtifact,type ConversationTimeline} from '../../../../packages/demo/conversation/presentation'
@@ -144,7 +144,7 @@ import ReplyCreate from './ReplyCreate.vue'
 import WebsiteSuggestion from './WebsiteSuggestion.vue'
 import {taskMarkdownResources,type MarkdownResources,type MarkdownResource} from '../../../../packages/demo/conversation/markdown-resources'
 import type {ConversationIntent} from '../../../../packages/demo/conversation/context'
-import {fileCardPresentation,sameAttachment} from '../../../../packages/demo/attachments'
+import {fileCardPresentation} from '../../../../packages/demo/attachments'
 import {referenceLabel} from '../../../../packages/demo/conversation/context'
 import {visibleMessageReferences} from '../../../../packages/demo/conversation/message-inline-render'
 import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
@@ -157,9 +157,9 @@ const display=useStreamingText(()=>props.item.kind==='turn'?{key:props.item.turn
 const displayActivity=computed(()=>props.item.kind==='turn'?{...props.item.turn.activity,defaultExpanded:props.item.turn.activity.defaultExpanded||props.item.turn.delivery.canCollapse&&!display.value.settled}:undefined)
 const displayBlocks=computed(()=>props.item.kind==='turn'?answerDisplayBlocks(props.item.turn.answerContents?.blocks??[]):[])
 const lastFileGroup=computed(()=>[...displayBlocks.value].reverse().find(block=>block.type==='files')?.id)
-function canQuoteFile(eventId:string|undefined,file:ChatAttachment){if(props.item.kind!=='turn')return false;const task=props.item.turn.task,detail=taskAttachmentDetail(task,{taskId:task.id,attempt:task.attempt,fileId:file.id,origin:'reply'});return !!detail&&sameAttachment(detail.file,file)&&!task.contentStream?.items.some(event=>event.id===eventId&&event.type==='answer'&&event.readOnly)}
-function canEditAnswer(eventId:string|undefined){if(!eventId||props.item.kind!=='turn'||!props.item.turn.isLatest||['failed','cancelled'].includes(props.item.turn.task.status))return false;return !props.item.turn.task.contentStream?.items.some(event=>event.id===eventId&&event.type==='answer'&&event.readOnly)}
-const emit=defineEmits<{branch:[id:string];tool:[taskId:string,itemId:string,trigger:EventTarget|null];details:[taskId:string,trigger:EventTarget|null];files:[taskId:string,trigger:EventTarget|null];sources:[taskId:string,attempt:number,eventId:string,trigger:EventTarget|null];link:[taskId:string,attempt:number,blockId:string,trigger:EventTarget|null];intent:[value:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[id:string,trigger:EventTarget|null];retry:[id:string];navigate:[id:string];copy:[value:string,id:string];attachment:[file:ChatAttachment,taskId?:string,attempt?:number,trigger?:EventTarget|null,origin?:'upload'|'reply'];followup:[value:string];fork:[taskId:string,response:string,strategy?:import('../../../../packages/demo/conversation/fork-workspace').ForkWorkspaceStrategy];trySkill:[skill:AnswerSkill];startAgent:[taskId:string,response:string];continue:[]}>()
+function canQuoteFile(eventId:string|undefined,file:ChatAttachment){return props.item.kind==='turn'&&canQuoteAnswerFile(props.item.turn.task,eventId,file)}
+function canEditAnswer(eventId:string|undefined){return props.item.kind==='turn'&&canActOnAnswer(props.item.turn.task,eventId,props.item.turn.isLatest)}
+const emit=defineEmits<{branch:[id:string];tool:[taskId:string,itemId:string,trigger:EventTarget|null,attempt?:number,jobPanel?:'list'];details:[taskId:string,trigger:EventTarget|null];files:[taskId:string,trigger:EventTarget|null];sources:[taskId:string,attempt:number,eventId:string,trigger:EventTarget|null];link:[taskId:string,attempt:number,blockId:string,trigger:EventTarget|null];intent:[value:ConversationIntent];edit:[value:Task];notice:[value:string];plan:[trigger:EventTarget|null];plugin:[id:string,trigger:EventTarget|null];retry:[id:string];navigate:[id:string];copy:[value:string,id:string];attachment:[file:ChatAttachment,taskId?:string,attempt?:number,trigger?:EventTarget|null,origin?:'upload'|'reply'];followup:[value:string];fork:[taskId:string,response:string,strategy?:import('../../../../packages/demo/conversation/fork-workspace').ForkWorkspaceStrategy];trySkill:[skill:AnswerSkill];startAgent:[taskId:string,response:string];continue:[]}>()
 const projectReference=computed(()=>{
  const item=props.item
  if(item.kind!=='turn')return undefined

@@ -1,0 +1,1016 @@
+{
+  "ids": {
+    "code": "task-mvxojy9z-22",
+    "research": "task-mvxojkrr-0",
+    "website": "task-mvxok5jr-44"
+  },
+  "state": {
+    "appConnections": [],
+    "artifacts": [
+      {
+        "approved": false,
+        "content": "请制作一个可以直接在预览中使用的「专注清单」网页小程序：中文界面，桌面和手机都可用；支持添加任务、标记完成、删除，以及全部/未完成筛选；提供 25 分钟番茄钟，支持开始、暂停、重置，并可关联一项任务；任务清单与计时状态在刷新后保留。界面用简洁清晰的浅色设计。请直接制作，在预览中验证核心操作，最后给出预览入口和简短使用说明。不需要账户或外部 API，仅在当前任务中预览，不公开发布。\n\n设计包含导航、价值说明与行动入口；实施版本使用本地页面展示可操作效果。",
+        "created": 1793528505580,
+        "development": {
+          "changes": {},
+          "direction": "clear",
+          "focusRecordedCounts": true,
+          "focusRelease": 1,
+          "name": "专注清单",
+          "stage": "build"
+        },
+        "id": "artifact-task-mvxok5jr-44-1",
+        "kind": "website",
+        "reviewRequired": false,
+        "taskId": "task-mvxok5jr-44",
+        "title": "专注清单",
+        "version": 1
+      }
+    ],
+    "bots": [
+      {
+        "capabilities": [
+          "设计方案",
+          "任务交接",
+          "成果说明"
+        ],
+        "collaborators": [
+          "developer",
+          "reviewer"
+        ],
+        "color": "#7969d5",
+        "defaultMachineId": "workstation",
+        "enabled": true,
+        "id": "designer",
+        "memory": "记得团队偏好：清晰留白、暖灰配色，先设计再实施。",
+        "name": "Aria",
+        "provider": "DSH",
+        "responsibility": "梳理需求、设计信息层级，将确认后的方案交给 Nova。",
+        "role": "产品与设计"
+      },
+      {
+        "capabilities": [
+          "代码实施",
+          "成果预览",
+          "失败重试"
+        ],
+        "collaborators": [
+          "designer",
+          "reviewer"
+        ],
+        "color": "#487baa",
+        "defaultMachineId": "remote",
+        "enabled": true,
+        "id": "developer",
+        "memory": "沿用项目组件和样式规范，每轮修改保留成果版本。",
+        "name": "Nova",
+        "provider": "Codex",
+        "responsibility": "根据设计实现页面，提交可预览版本并处理审核反馈。",
+        "role": "前端开发"
+      },
+      {
+        "capabilities": [
+          "检查变更",
+          "审核建议",
+          "交接"
+        ],
+        "collaborators": [
+          "designer",
+          "developer"
+        ],
+        "color": "#38846c",
+        "defaultMachineId": "workstation",
+        "enabled": true,
+        "id": "reviewer",
+        "memory": "优先检查关键交互、窄屏布局和成果版本一致性。",
+        "name": "Atlas",
+        "provider": "Claude Code",
+        "responsibility": "检查交互、变更和交付说明，将问题批注交回负责人。",
+        "role": "代码与交付审核"
+      }
+    ],
+    "conversationWork": [
+      {
+        "goal": {
+          "status": "complete",
+          "title": "专注清单"
+        },
+        "plan": {
+          "items": [
+            "明确用途与设计方向",
+            "完善页面与核心交互",
+            "交付并检查本地预览"
+          ],
+          "revision": 1,
+          "summary": "专注清单"
+        },
+        "rootTaskId": "task-mvxok5jr-44",
+        "todos": [
+          {
+            "status": "done",
+            "title": "明确用途与设计方向"
+          },
+          {
+            "status": "done",
+            "title": "完善页面与核心交互"
+          },
+          {
+            "status": "done",
+            "title": "交付并检查本地预览"
+          }
+        ]
+      }
+    ],
+    "conversations": [],
+    "feedback": [],
+    "machines": [
+      {
+        "connected": true,
+        "connectionError": false,
+        "control": "idle",
+        "cpu": 28,
+        "host": "shanghai-dev.local",
+        "id": "workstation",
+        "link": "local",
+        "location": "本地 · 上海",
+        "memory": "4.2 / 16 GB",
+        "name": "开发工作站",
+        "path": "/workspace/starlight",
+        "system": "Ubuntu 24.04"
+      },
+      {
+        "connected": true,
+        "connectionError": false,
+        "control": "idle",
+        "cpu": 16,
+        "host": "hk-dev.example",
+        "id": "remote",
+        "link": "remote",
+        "location": "远程 · 香港",
+        "memory": "2.1 / 8 GB",
+        "name": "远程构建机",
+        "path": "/workspaces/starlight",
+        "system": "Linux · ARM64"
+      },
+      {
+        "connected": false,
+        "connectionError": false,
+        "control": "idle",
+        "cpu": 0,
+        "host": "preview.example",
+        "id": "sandbox",
+        "link": "remote",
+        "location": "测试环境",
+        "memory": "0 / 4 GB",
+        "name": "隔离预览环境",
+        "path": "/preview/starlight",
+        "system": "Linux · x64"
+      }
+    ],
+    "messages": [],
+    "notice": "",
+    "resources": [
+      {
+        "id": "app",
+        "kind": "预览应用",
+        "load": 22,
+        "name": "starlight-preview",
+        "region": "开发环境",
+        "status": "ready"
+      },
+      {
+        "id": "storage",
+        "kind": "对象存储",
+        "load": 14,
+        "name": "team-artifacts",
+        "region": "演示资源",
+        "status": "ready"
+      },
+      {
+        "id": "queue",
+        "kind": "执行队列",
+        "load": 8,
+        "name": "team-execution",
+        "region": "演示资源",
+        "status": "ready"
+      }
+    ],
+    "revision": 66,
+    "runtimes": [
+      {
+        "id": "runtime-local-dsh",
+        "machineId": "workstation",
+        "provider": "DSH",
+        "state": "ready",
+        "version": "演示环境"
+      },
+      {
+        "id": "runtime-local-codex",
+        "machineId": "workstation",
+        "provider": "Codex",
+        "state": "ready",
+        "version": "演示环境"
+      },
+      {
+        "id": "runtime-local-claude",
+        "machineId": "workstation",
+        "provider": "Claude Code",
+        "state": "ready",
+        "version": "演示环境"
+      },
+      {
+        "id": "runtime-remote-codex",
+        "machineId": "remote",
+        "provider": "Codex",
+        "state": "ready",
+        "version": "演示环境"
+      },
+      {
+        "id": "runtime-remote-claude",
+        "machineId": "remote",
+        "provider": "Claude Code",
+        "state": "login-required",
+        "version": "演示环境"
+      },
+      {
+        "id": "runtime-sandbox-dsh",
+        "machineId": "sandbox",
+        "provider": "DSH",
+        "state": "not-installed",
+        "version": "未检测到"
+      },
+      {
+        "id": "runtime-sandbox-codex",
+        "machineId": "sandbox",
+        "provider": "Codex",
+        "state": "ready",
+        "version": "演示环境"
+      }
+    ],
+    "schema": 5,
+    "shares": [],
+    "tasks": [
+      {
+        "artifactId": "artifact-task-mvxok5jr-44-1",
+        "attempt": 1,
+        "botId": "developer",
+        "chatOnly": false,
+        "connectors": [],
+        "contentStream": {
+          "items": [
+            {
+              "id": "task-mvxok5jr-44:1:example:intro",
+              "text": "我先读取网页开发规范并检查可用的项目工具，然后直接搭建并在预览中验证核心操作。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:setup",
+              "text": "规范已确认：这是一个无后端、无需账户的本地状态网页，我会采用轻量前端实现并启用预览诊断。现在初始化项目并获取完整参数定义。",
+              "type": "chat"
+            },
+            {
+              "action": "初始化专注清单网页项目",
+              "id": "task-mvxok5jr-44:1:example:project",
+              "kind": "project",
+              "summary": "项目已初始化",
+              "title": "专注清单",
+              "type": "card"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:blueprint",
+              "items": [
+                "添加任务",
+                "标记任务完成",
+                "删除任务",
+                "按全部或未完成筛选任务",
+                "25 分钟番茄钟，支持开始、暂停和重置",
+                "将番茄钟关联到一项任务并展示关联状态",
+                "通过本地持久化在刷新后保留任务清单与计时状态",
+                "简洁清晰的浅色界面，并可在预览中直接验证核心操作"
+              ],
+              "kind": "blueprint",
+              "summary": "专注清单",
+              "title": "蓝图",
+              "type": "card"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:blueprint-note",
+              "text": "蓝图已确认，我按其设计直接进入实现：先写清验收目标并检查诊断状态，再一次性落地页面、交互与本地持久化。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:build",
+              "observedActions": [
+                {
+                  "icon": "diagnostics",
+                  "title": "检查项目诊断注册状态"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "查看初始化项目文件"
+                },
+                {
+                  "file": {
+                    "added": 6,
+                    "name": "TODO.md"
+                  },
+                  "icon": "file",
+                  "title": "编辑文件"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "写入前端依赖与启动配置"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "写入预览路由清单"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "写入静态服务器"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "写入专注清单页面结构"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "写入专注清单视觉样式"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "写入专注清单交互逻辑"
+                },
+                {
+                  "icon": "diagnostics",
+                  "title": "启用项目语言诊断"
+                }
+              ],
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "已运行 1 个命令 · 编辑了 7 个文件",
+              "tool": "file",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:preview-note",
+              "text": "核心文件已落地，诊断注册正常。接下来启动预览服务，检查首页与路由清单，再用桌面和手机视口验证布局与核心操作可用性。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:preview",
+              "status": "succeeded",
+              "title": "启动专注清单预览服务",
+              "tool": "browser",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:preview-commands",
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "已运行 2 个命令",
+              "tool": "terminal",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:verify-note",
+              "text": "桌面和手机布局都已渲染正常，移动端还自动调整了计时器与任务区顺序。刚才首页探测发生在服务刚启动的瞬间，我再复核 HTTP 响应并检查文件状态，然后完成保存。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:verify",
+              "observedActions": [
+                {
+                  "icon": "terminal",
+                  "title": "复核任务验收文件"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "复核预览 HTTP 响应与路由文件"
+                },
+                {
+                  "icon": "terminal",
+                  "title": "检查关键交互代码与持久化逻辑"
+                }
+              ],
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "读取了 1 个文件 · 已运行 2 个命令",
+              "tool": "file",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:fix-note",
+              "text": "复核发现两个小问题：路由清单需要由服务器显式映射到 public，以及计时器在刷新时应恢复“进行中”的时间进度而不是只保存按钮状态。我现在修正这两处并重新检查。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:fix",
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "编辑了 4 个文件 · 已运行 2 个命令",
+              "tool": "file",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:restart-note",
+              "text": "页面本身已通过截图验证，路由探测仍命中旧的常驻进程；我会重启一次预览服务让刚才的路由修复生效，再完成最终保存。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:terminal-note",
+              "text": "处理终端问题",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:restart-failed",
+              "status": "failed",
+              "title": "重启预览服务并加载最新代码",
+              "tool": "terminal",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:restart-command",
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "已运行 1 个命令",
+              "tool": "terminal",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:recover-note",
+              "text": "预览画面仍正常；平台限制了在复合命令中终止旧进程，所以我采用兼容方式：在项目根目录补一份同内容路由清单，让当前预览进程也能直接返回它，然后保存版本。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:finish",
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "编辑了 3 个文件 · 已运行 1 个命令",
+              "tool": "file",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxok5jr-44:1:example:answer",
+              "type": "answer"
+            },
+            {
+              "artifactId": "artifact-task-mvxok5jr-44-1",
+              "id": "task-mvxok5jr-44:1:artifact",
+              "type": "artifact"
+            }
+          ],
+          "schema": 1
+        },
+        "development": {
+          "changes": {},
+          "direction": "clear",
+          "focusRecordedCounts": true,
+          "focusRelease": 1,
+          "name": "专注清单",
+          "stage": "build"
+        },
+        "events": [
+          {
+            "at": 1793528497431,
+            "status": "queued"
+          },
+          {
+            "at": 1793528499580,
+            "status": "running"
+          },
+          {
+            "at": 1793528505580,
+            "status": "succeeded"
+          }
+        ],
+        "failFirst": false,
+        "id": "task-mvxok5jr-44",
+        "machineId": "workstation",
+        "messageFeature": "website",
+        "mode": "auto",
+        "output": "website",
+        "prompt": "请制作一个可以直接在预览中使用的「专注清单」网页小程序：中文界面，桌面和手机都可用；支持添加任务、标记完成、删除，以及全部/未完成筛选；提供 25 分钟番茄钟，支持开始、暂停、重置，并可关联一项任务；任务清单与计时状态在刷新后保留。界面用简洁清晰的浅色设计。请直接制作，在预览中验证核心操作，最后给出预览入口和简短使用说明。不需要账户或外部 API，仅在当前任务中预览，不公开发布。",
+        "reviewRequired": false,
+        "runtimeId": "runtime-local-codex",
+        "started": 1793528497431,
+        "status": "succeeded",
+        "step": 4,
+        "title": "制作并验证专注清单网页小程序",
+        "answer": {
+          "text": "已完成「专注清单」网页小程序，并已在预览中验证桌面与手机布局。\n\n请直接打开当前任务的 **Preview 预览入口** 使用。\n\n支持功能：\n\n- 添加、完成、删除任务\n- “全部 / 未完成”筛选\n- 25 分钟番茄钟：开始、暂停、重置\n- 计时器关联任务并显示“专注中”\n- 刷新后保留任务与计时状态\n- 中文浅色响应式界面，无账户、无外部 API\n\n项目入口文件：index.html",
+          "deliveryKind": "result"
+        }
+      },
+      {
+        "attempt": 1,
+        "botId": "developer",
+        "chatOnly": true,
+        "connectors": [],
+        "contentStream": {
+          "items": [
+            {
+              "id": "task-mvxojy9z-22:1:example:intro",
+              "text": "我会仅在当前任务的临时目录中创建一个小型 Python 文本统计脚本，运行内置示例，并汇总运行结果；不会访问其他项目或发布。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxojy9z-22:1:example:script",
+              "observedActions": [
+                {
+                  "icon": "terminal",
+                  "title": "确认当前临时目录并查看其现有内容范围"
+                }
+              ],
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "已运行 1 个命令",
+              "tool": "terminal",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxojy9z-22:1:example:run-note",
+              "text": "当前工作目录为 `/home/ubuntu`，未发现项目文件。我将在其中新建一个独立的 `text_stats_task` 子目录，只放置脚本和示例输入，随后直接运行验证。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxojy9z-22:1:example:run",
+              "observedActions": [
+                {
+                  "detail": {
+                    "content": "#!/usr/bin/env python3\n\"\"\"统计文本的字符数、单词数、行数和词频。\"\"\"\n\nfrom collections import Counter\nimport re\nimport sys\nfrom pathlib import Path\n\n\ndef analyze(text: str) -> dict[str, object]:\n    \"\"\"返回文本的基础统计结果。\"\"\"\n    words = re.findall(r\"[A-Za-z0-9]+(?:'[A-Za-z0-9]+)?\", text.lower())\n    lines = text.splitlines()\n    return {\n        \"characters\": len(text),\n        \"lines\": len(lines),\n        \"words\": len(words),\n        \"unique_words\": len(set(words)),\n        \"top_words\": Counter(words).most_common(5),\n    }\n\n\ndef main() -> None:\n    if len(sys.argv) != 2:\n        raise SystemExit(f\"用法：{Path(sys.argv[0]).name} <文本文件>\")\n\n    input_path = Path(sys.argv[1])\n    text = input_path.read_text(encoding=\"utf-8\")\n    result = analyze(text)\n\n    print(f\"文件：{input_path.name}\")\n    print(f\"字符数：{result['characters']}\")\n    print(f\"行数：{result['lines']}\")\n    print(f\"单词数：{result['words']}\")\n    print(f\"不重复单词数：{result['unique_words']}\")\n    print(\"高频词：\")\n    for word, count in result[\"top_words\"]:\n        print(f\"  {word}: {count}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+                    "kind": "file",
+                    "path": "text_stats_task/text_stats.py"
+                  },
+                  "icon": "file",
+                  "title": "创建独立的 Python 文本统计脚本和示例输入"
+                },
+                {
+                  "detail": {
+                    "content": "Python makes text analysis simple.\nText analysis can be useful and simple.\n",
+                    "kind": "file",
+                    "path": "text_stats_task/example.txt"
+                  },
+                  "icon": "file",
+                  "title": "写入用于演示脚本功能的示例文本"
+                },
+                {
+                  "detail": {
+                    "command": "set -e\npython3 text_stats.py example.txt\nprintf '\\n-- files --\\n'\nfind . -maxdepth 1 -type f -printf '%f\\n' | sort\nprintf '\\n-- syntax check --\\n'\npython3 -m py_compile text_stats.py",
+                    "endPrompt": "ubuntu@sandbox:~/text_stats_task$",
+                    "kind": "terminal",
+                    "output": "文件：example.txt\n字符数：75\n行数：2\n单词数：12\n不重复单词数：9\n高频词：\n  text: 2\n  analysis: 2\n  simple: 2\n  python: 1\n  makes: 1\n-- files --\nexample.txt\ntext_stats.py\n-- syntax check --",
+                    "prompt": "ubuntu@sandbox:~$"
+                  },
+                  "icon": "terminal",
+                  "title": "运行文本统计脚本并检查生成文件"
+                }
+              ],
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "编辑了 2 个文件 · 已运行 1 个命令",
+              "tool": "file",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxojy9z-22:1:example:answer",
+              "type": "answer"
+            }
+          ],
+          "schema": 1
+        },
+        "events": [
+          {
+            "at": 1793528488007,
+            "status": "queued"
+          },
+          {
+            "at": 1793528490380,
+            "status": "running"
+          },
+          {
+            "at": 1793528496380,
+            "status": "succeeded"
+          }
+        ],
+        "failFirst": false,
+        "id": "task-mvxojy9z-22",
+        "machineId": "workstation",
+        "mode": "auto",
+        "prompt": "在当前任务的临时目录中创建一个小型 Python 文本统计脚本，运行示例并说明结果，不访问其他项目或发布。",
+        "reviewRequired": false,
+        "runtimeId": "runtime-local-codex",
+        "started": 1793528488007,
+        "status": "succeeded",
+        "step": 4,
+        "suggestion": {
+          "commands": [
+            {
+              "content": "为 text_stats.py 增加可选参数，支持忽略大小写、过滤停用词并自定义显示高频词数量。"
+            },
+            {
+              "content": "将当前脚本整理成一个简洁的 Markdown 使用说明，包含统计规则、运行命令和示例输出。"
+            },
+            {
+              "content": "为 text_stats.py 编写一组本地单元测试，覆盖空文件、中文文本、标点符号和不存在的输入文件等情况。"
+            }
+          ],
+          "id": "task-mvxojy9z-22:1:example-suggestions",
+          "schema": 1
+        },
+        "title": "在临时目录创建并运行 Python 文本统计脚本",
+        "answer": {
+          "text": "已完成，所有操作仅在当前任务目录 `/home/ubuntu/text_stats_task` 内进行，未访问其他项目或发布。\n\n脚本文件：text_stats.py\n\n示例输入：example.txt\n\n运行命令：\n\n```Bash\npython3 text_stats.py example.txt\n```\n\n运行结果：\n\n- 字符数：75（包含换行符）\n- 行数：2\n- 单词数：12\n- 不重复单词数：9\n- 高频词：\n  - `text`：2 次\n  - `analysis`：2 次\n  - `simple`：2 次\n  - `python`：1 次\n  - `makes`：1 次\n\n另外已通过 `python3 -m py_compile text_stats.py` 语法检查。",
+          "deliveryKind": "result",
+          "contents": {
+            "blocks": [
+              {
+                "id": "task-mvxojy9z-22:1:example:text",
+                "type": "text",
+                "value": "已完成，所有操作仅在当前任务目录 `/home/ubuntu/text_stats_task` 内进行，未访问其他项目或发布。\n\n脚本文件：[text_stats.py](attachment:task-mvxojy9z-22%3A1%3Aexample%3Afile%3A0)\n\n示例输入：[example.txt](attachment:task-mvxojy9z-22%3A1%3Aexample%3Afile%3A1)\n\n运行命令：\n\n```Bash\npython3 text_stats.py example.txt\n```\n\n运行结果：\n\n- 字符数：75（包含换行符）\n- 行数：2\n- 单词数：12\n- 不重复单词数：9\n- 高频词：\n  - `text`：2 次\n  - `analysis`：2 次\n  - `simple`：2 次\n  - `python`：1 次\n  - `makes`：1 次\n\n另外已通过 `python3 -m py_compile text_stats.py` 语法检查。"
+              },
+              {
+                "attachment": {
+                  "excerpt": "#!/usr/bin/env python3\n\"\"\"统计文本的字符数、单词数、行数和词频。\"\"\"\n\nfrom collections import Counter\nimport re\nimport sys\nfrom pathlib import Path\n\n\ndef analyze(text: str) -> dict[str, object]:\n    \"\"\"返回文本的基础统计结果。\"\"\"\n    words = re.findall(r\"[A-Za-z0-9]+(?:'[A-Za-z0-9]+)?\", text.lower())\n    lines = text.splitlines()\n    return {\n        \"characters\": len(text),\n        \"lines\": len(lines),\n        \"words\": len(words),\n        \"unique_words\": len(set(words)),\n        \"top_words\": Counter(words).most_common(5),\n    }\n\n\ndef main() -> None:\n    if len(sys.argv) != 2:\n        raise SystemExit(f\"用法：{Path(sys.argv[0]).name} <文本文件>\")\n\n    input_path = Path(sys.argv[1])\n    text = input_path.read_text(encoding=\"utf-8\")\n    result = analyze(text)\n\n    print(f\"文件：{input_path.name}\")\n    print(f\"字符数：{result['characters']}\")\n    print(f\"行数：{result['lines']}\")\n    print(f\"单词数：{result['words']}\")\n    print(f\"不重复单词数：{result['unique_words']}\")\n    print(\"高频词：\")\n    for word, count in result[\"top_words\"]:\n        print(f\"  {word}: {count}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+                  "id": "task-mvxojy9z-22:1:example:file:0",
+                  "name": "text_stats.py",
+                  "reconstructedText": true,
+                  "size": 1187,
+                  "type": "text/x-python"
+                },
+                "id": "task-mvxojy9z-22:1:example:block:0",
+                "type": "attachment"
+              },
+              {
+                "attachment": {
+                  "excerpt": "Python makes text analysis simple.\nText analysis can be useful and simple.\n",
+                  "id": "task-mvxojy9z-22:1:example:file:1",
+                  "name": "example.txt",
+                  "reconstructedText": true,
+                  "size": 75,
+                  "type": "text/plain"
+                },
+                "id": "task-mvxojy9z-22:1:example:block:1",
+                "type": "attachment"
+              },
+              {
+                "id": "task-mvxojy9z-22:1:example:boundary",
+                "type": "text",
+                "value": "以上为本地演示摘要，未实际联网、执行命令或生成原始文件。"
+              }
+            ],
+            "schema": 1
+          }
+        }
+      },
+      {
+        "attempt": 1,
+        "botId": "developer",
+        "chatOnly": true,
+        "connectors": [],
+        "contentStream": {
+          "items": [
+            {
+              "id": "task-mvxojkrr-0:1:example:intro",
+              "text": "我会查阅公开资料，重点对比 Cookie、Web Storage（localStorage/sessionStorage）和 IndexedDB 三类浏览器本地存储方式，并整理容量、生命周期、访问方式、安全边界、来源与适用场景，最后给出简短选型建议。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxojkrr-0:1:example:search",
+              "observedActions": [
+                {
+                  "detail": {
+                    "kind": "search",
+                    "query": "MDN Cookies Web Storage IndexedDB browser storage comparison, WHATWG Storage Standard cookies Web Storage IndexedDB, web.dev storage for the web IndexedDB localStorage cookies",
+                    "results": [
+                      {
+                        "summary": "The concepts of client-side storage and what the key technologies are to enable it — Web Storage API, cookies, Cache API, and the IndexedDB API.",
+                        "title": "Client-side storage - Learn web development | MDN",
+                        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Client-side_storage"
+                      },
+                      {
+                        "summary": "Compare cookies, Web Storage, and IndexedDB by scope, network exposure, capacity, and eviction, then choose where each piece of state should ...",
+                        "title": "Cookies, localStorage, and IndexedDB: Where State Belongs",
+                        "url": "https://botbrowser.io/en/blog/browser-storage-model-cookies-localstorage-indexeddb/"
+                      },
+                      {
+                        "summary": "The Web Storage API provides mechanisms for webpages to store string-only key/value pairs, including localStorage and sessionStorage . IndexedDB ...",
+                        "title": "Storage quotas and eviction criteria - Web APIs | MDN",
+                        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria"
+                      },
+                      {
+                        "summary": "This table compares various browser storage types—like Cookies, LocalStorage, and IndexedDB—across. Approximately 4 KB per cookie, with a limit ...",
+                        "title": "Browser Storage Types and Their Maximum Limits",
+                        "url": "https://dev.to/vishwas/browser-storage-types-and-their-maximum-limits-174f"
+                      },
+                      {
+                        "summary": "Cookies are sent with every HTTP request and are best for authentication, while local and session storage keep data in the browser only.",
+                        "title": "MDN Web Docs on Cookies Vs Storage",
+                        "url": "https://www.facebook.com/fb-answers/mdn-web-docs-on-cookies-vs-storage/"
+                      },
+                      {
+                        "summary": "I am working on a prototype where we need to support offline data modification of web application, the application is expected to sync back the data ...",
+                        "title": "Is IndexedDb dependent on cookie? - javascript",
+                        "url": "https://stackoverflow.com/questions/30412025/is-indexeddb-dependent-on-cookie"
+                      },
+                      {
+                        "summary": "The Storage Standard defines an API for persistent storage and quota estimates, as well as the platform storage architecture. IndexedDB, ...",
+                        "title": "Storage Standard",
+                        "url": "https://storage.spec.whatwg.org/"
+                      },
+                      {
+                        "summary": "This specification introduces two related mechanisms, similar to HTTP session cookies, for storing name-value pairs on the client side.",
+                        "title": "WHATWG HTML: Web Storage (localStorage)",
+                        "url": "https://html.spec.whatwg.org/multipage/webstorage.html"
+                      },
+                      {
+                        "summary": "Web Storage and IndexedDB should use transactional isolation during prerendering, matching the cookie model · Issue #12826 · whatwg/html · ...",
+                        "title": "Web Storage and IndexedDB should use transactional ...",
+                        "url": "https://github.com/whatwg/html/issues/12826"
+                      },
+                      {
+                        "summary": "Web developers often juggle multiple storage options such as LocalStorage, SessionStorage, Cookies, IndexedDB, SQLite, Web SQL, and Cache API.",
+                        "title": "A Guide to Web Storage: LocalStorage, Sessions, Cookies ...",
+                        "url": "https://dev.to/austinwdigital/a-guide-to-web-storage-localstorage-sessions-cookies-more-1fbm"
+                      },
+                      {
+                        "summary": "You'll learn how localStorage, sessionStorage, cookies, and IndexedDB work — and when to use each one in real-world web applications. Cookies ...",
+                        "title": "localStorage, sessionStorage & IndexedDB | JS 2026",
+                        "url": "https://www.youtube.com/watch?v=07c9vKj47vk"
+                      },
+                      {
+                        "summary": "LocalStorage is not accessible from web workers or service workers. Cookies have their uses, but shouldn't be used for storage. Cookies are sent ...",
+                        "title": "Storage for the web | Articles",
+                        "url": "https://web.dev/articles/storage-for-the-web"
+                      },
+                      {
+                        "summary": "One local storage key can be a max of 5mb or all of a websites local storage can be a max of 5mb in chrome.",
+                        "title": "Cookies vs local storage - what to use when? : r/webdev",
+                        "url": "https://www.reddit.com/r/webdev/comments/12ipjr5/cookies_vs_local_storage_what_to_use_when/"
+                      },
+                      {
+                        "summary": "Web storage provides much more storage capacity compared to cookies and gives web app developers control over when data expires. Overall, web ...",
+                        "title": "What is Web Storage: Types, Tips & Use Cases",
+                        "url": "https://www.ramotion.com/blog/what-is-web-storage/"
+                      },
+                      {
+                        "summary": "Both indexedDB and local storage are key value stores. What is the advantage of having two key/value stores? indexedDB is asynchronous, but joins (the ...",
+                        "title": "How is indexedDB conceptually different from HTML5 local ...",
+                        "url": "https://stackoverflow.com/questions/5924485/how-is-indexeddb-conceptually-different-from-html5-local-storage"
+                      }
+                    ]
+                  },
+                  "icon": "search",
+                  "title": "检索浏览器本地存储三种常见方式的权威公开资料"
+                }
+              ],
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "已搜索 3 个查询",
+              "tool": "browser",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxojkrr-0:1:example:sources",
+              "text": "我已找到 MDN、WHATWG 和 web.dev 等一手或高可信资料。接下来会核对它们对生命周期、网络传输、容量与数据类型的表述，尤其避免把不同浏览器的容量上限误写成统一固定值。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxojkrr-0:1:example:browse",
+              "observedActions": [
+                {
+                  "icon": "browser",
+                  "title": "读取 web.dev 的浏览器存储实践建议与 Cookie 网络开销说明"
+                },
+                {
+                  "icon": "browser",
+                  "title": "读取 MDN 对存储配额、持久化与淘汰规则的说明"
+                },
+                {
+                  "icon": "browser",
+                  "title": "读取 WHATWG Web Storage 标准，核对 localStorage 与 sessionStorage 定义"
+                },
+                {
+                  "icon": "browser",
+                  "title": "读取 MDN 对客户端存储机制的总览与用途说明"
+                },
+                {
+                  "icon": "search",
+                  "title": "检索 MDN IndexedDB API 事务、结构化数据与异步特征说明"
+                },
+                {
+                  "icon": "search",
+                  "title": "检索 MDN Cookie 属性与网络发送行为的权威说明"
+                },
+                {
+                  "icon": "browser",
+                  "title": "读取 MDN IndexedDB API 说明，核对结构化数据、索引和异步特征"
+                },
+                {
+                  "icon": "browser",
+                  "title": "读取 MDN Cookie 指南，核对 Cookie 的服务端协作与安全属性"
+                }
+              ],
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "浏览了 6 个网页 · 已搜索 3 个查询",
+              "tool": "browser",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxojkrr-0:1:example:compare",
+              "text": "资料已核对完毕：Cookie 适合让服务器参与状态管理；Web Storage 适合少量、简单的字符串配置；IndexedDB 适合较大规模、结构化且需要离线访问的数据。下面我将把这些结论整理成一份带近邻引用和来源清单的 Markdown 报告。",
+              "type": "chat"
+            },
+            {
+              "id": "task-mvxojkrr-0:1:example:report",
+              "observedActions": [
+                {
+                  "icon": "terminal",
+                  "title": "核对报告文件已成功写入且包含完整正文与来源"
+                }
+              ],
+              "status": "succeeded",
+              "summaryOnly": true,
+              "title": "编辑了 1 个文件 · 读取了 1 个文件",
+              "tool": "file",
+              "type": "tool"
+            },
+            {
+              "id": "task-mvxojkrr-0:1:example:answer",
+              "searchSources": {
+                "citations": [
+                  {
+                    "domain": "developer.mozilla.org"
+                  },
+                  {
+                    "domain": "storage.spec.whatwg.org"
+                  },
+                  {
+                    "domain": "web.dev"
+                  }
+                ],
+                "queries": [
+                  "MDN Cookies Web Storage IndexedDB browser storage comparison, WHATWG Storage Standard cookies Web Storage IndexedDB, web.dev storage for the web IndexedDB localStorage cookies"
+                ],
+                "results": [
+                  {
+                    "summary": "The concepts of client-side storage and what the key technologies are to enable it — Web Storage API, cookies, Cache API, and the IndexedDB API.",
+                    "title": "Client-side storage - Learn web development | MDN",
+                    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Client-side_storage"
+                  },
+                  {
+                    "summary": "Compare cookies, Web Storage, and IndexedDB by scope, network exposure, capacity, and eviction, then choose where each piece of state should ...",
+                    "title": "Cookies, localStorage, and IndexedDB: Where State Belongs",
+                    "url": "https://botbrowser.io/en/blog/browser-storage-model-cookies-localstorage-indexeddb/"
+                  },
+                  {
+                    "summary": "The Web Storage API provides mechanisms for webpages to store string-only key/value pairs, including localStorage and sessionStorage . IndexedDB ...",
+                    "title": "Storage quotas and eviction criteria - Web APIs | MDN",
+                    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria"
+                  },
+                  {
+                    "summary": "This table compares various browser storage types—like Cookies, LocalStorage, and IndexedDB—across. Approximately 4 KB per cookie, with a limit ...",
+                    "title": "Browser Storage Types and Their Maximum Limits",
+                    "url": "https://dev.to/vishwas/browser-storage-types-and-their-maximum-limits-174f"
+                  },
+                  {
+                    "summary": "Cookies are sent with every HTTP request and are best for authentication, while local and session storage keep data in the browser only.",
+                    "title": "MDN Web Docs on Cookies Vs Storage",
+                    "url": "https://www.facebook.com/fb-answers/mdn-web-docs-on-cookies-vs-storage/"
+                  },
+                  {
+                    "summary": "I am working on a prototype where we need to support offline data modification of web application, the application is expected to sync back the data ...",
+                    "title": "Is IndexedDb dependent on cookie? - javascript",
+                    "url": "https://stackoverflow.com/questions/30412025/is-indexeddb-dependent-on-cookie"
+                  },
+                  {
+                    "summary": "The Storage Standard defines an API for persistent storage and quota estimates, as well as the platform storage architecture. IndexedDB, ...",
+                    "title": "Storage Standard",
+                    "url": "https://storage.spec.whatwg.org/"
+                  },
+                  {
+                    "summary": "This specification introduces two related mechanisms, similar to HTTP session cookies, for storing name-value pairs on the client side.",
+                    "title": "WHATWG HTML: Web Storage (localStorage)",
+                    "url": "https://html.spec.whatwg.org/multipage/webstorage.html"
+                  },
+                  {
+                    "summary": "Web Storage and IndexedDB should use transactional isolation during prerendering, matching the cookie model · Issue #12826 · whatwg/html · ...",
+                    "title": "Web Storage and IndexedDB should use transactional ...",
+                    "url": "https://github.com/whatwg/html/issues/12826"
+                  },
+                  {
+                    "summary": "Web developers often juggle multiple storage options such as LocalStorage, SessionStorage, Cookies, IndexedDB, SQLite, Web SQL, and Cache API.",
+                    "title": "A Guide to Web Storage: LocalStorage, Sessions, Cookies ...",
+                    "url": "https://dev.to/austinwdigital/a-guide-to-web-storage-localstorage-sessions-cookies-more-1fbm"
+                  },
+                  {
+                    "summary": "You'll learn how localStorage, sessionStorage, cookies, and IndexedDB work — and when to use each one in real-world web applications. Cookies ...",
+                    "title": "localStorage, sessionStorage & IndexedDB | JS 2026",
+                    "url": "https://www.youtube.com/watch?v=07c9vKj47vk"
+                  },
+                  {
+                    "summary": "LocalStorage is not accessible from web workers or service workers. Cookies have their uses, but shouldn't be used for storage. Cookies are sent ...",
+                    "title": "Storage for the web | Articles",
+                    "url": "https://web.dev/articles/storage-for-the-web"
+                  },
+                  {
+                    "summary": "One local storage key can be a max of 5mb or all of a websites local storage can be a max of 5mb in chrome.",
+                    "title": "Cookies vs local storage - what to use when? : r/webdev",
+                    "url": "https://www.reddit.com/r/webdev/comments/12ipjr5/cookies_vs_local_storage_what_to_use_when/"
+                  },
+                  {
+                    "summary": "Web storage provides much more storage capacity compared to cookies and gives web app developers control over when data expires. Overall, web ...",
+                    "title": "What is Web Storage: Types, Tips & Use Cases",
+                    "url": "https://www.ramotion.com/blog/what-is-web-storage/"
+                  },
+                  {
+                    "summary": "Both indexedDB and local storage are key value stores. What is the advantage of having two key/value stores? indexedDB is asynchronous, but joins (the ...",
+                    "title": "How is indexedDB conceptually different from HTML5 local ...",
+                    "url": "https://stackoverflow.com/questions/5924485/how-is-indexeddb-conceptually-different-from-html5-local-storage"
+                  }
+                ],
+                "simulated": true,
+                "state": "ready"
+              },
+              "type": "answer"
+            }
+          ],
+          "schema": 1
+        },
+        "events": [
+          {
+            "at": 1793528470504,
+            "status": "queued"
+          },
+          {
+            "at": 1793528472780,
+            "status": "running"
+          },
+          {
+            "at": 1793528478780,
+            "status": "succeeded"
+          }
+        ],
+        "failFirst": false,
+        "id": "task-mvxojkrr-0",
+        "machineId": "workstation",
+        "mode": "auto",
+        "prompt": "比较浏览器本地存储的三种常见方式，查阅公开资料，列出来源和适用场景，最后给简短建议。",
+        "reviewRequired": false,
+        "runtimeId": "runtime-local-codex",
+        "started": 1793528470504,
+        "status": "succeeded",
+        "step": 4,
+        "suggestion": {
+          "commands": [
+            {
+              "content": "把这份 Markdown 报告整理成一页对比表，并补充 Cookie、Web Storage 与 IndexedDB 的典型代码示例。"
+            },
+            {
+              "content": "基于报告制作一份适合技术分享的演示文稿，突出容量、安全性、性能和选型建议。"
+            },
+            {
+              "content": "将报告改写成面向前端开发者的网页文章，并加入“按业务场景选择存储方式”的决策流程图。"
+            }
+          ],
+          "id": "task-mvxojkrr-0:1:example-suggestions",
+          "schema": 1
+        },
+        "title": "比较三种浏览器本地存储方式及适用场景",
+        "answer": {
+          "text": "已完成公开资料查阅与对比。核心建议是：**服务器需要自动识别状态时用 Cookie；少量简单前端状态用 Web Storage；离线、结构化或较大数据用 IndexedDB。**\n\n详细报告已整理为 Markdown 文件，包含机制差异、容量与性能、安全边界、适用场景、横向比较及来源：\n\n下载《浏览器本地存储三种常见方式比较》",
+          "deliveryKind": "result",
+          "contents": {
+            "blocks": [
+              {
+                "id": "task-mvxojkrr-0:1:example:text",
+                "type": "text",
+                "value": "已完成公开资料查阅与对比。核心建议是：**服务器需要自动识别状态时用 Cookie；少量简单前端状态用 Web Storage；离线、结构化或较大数据用 IndexedDB。**\n\n详细报告已整理为 Markdown 文件，包含机制差异、容量与性能、安全边界、适用场景、横向比较及来源：\n\n[下载《浏览器本地存储三种常见方式比较》](attachment:task-mvxojkrr-0%3A1%3Aexample%3Afile%3A0) （本地演示：仅提供内容预览）"
+              },
+              {
+                "attachment": {
+                  "excerpt": "## 先给结论\n\n三类方式的核心区别不只是“能存多少”，而是“谁需要读取数据”。如果服务器需要在后续 HTTP 请求中自动获得状态，优先考虑 Cookie；如果只是保存少量、简单的前端状态，使用 Web Storage；如果要保存较多的结构化数据、文件或离线业务数据，使用 IndexedDB。浏览器的配额和淘汰策略会因浏览器、设备和隐私设置而变化，因此不要把任何容量数字视为跨浏览器的永久保证。\n\n## 1. Cookie\n\nCookie 是服务器通过 HTTP 响应交给浏览器的一小段数据，浏览器随后通常会在匹配的请求中通过 Cookie 请求头发回。它可以由 Expires 或 Max-Age 控制有效期；不设置这类属性时通常是会话 Cookie，但浏览器的会话恢复机制可能使其存活时间超出直觉。\n\nCookie 的最大特点是“自动参与请求”。这使它适合保存服务器要识别的会话标识，例如登录会话 ID、购物车会话或需要服务端参与的个性化状态。代价是 Cookie 会随符合条件的请求发送，数据放多了会增加每次请求的开销；MDN 还指出，单个 Cookie 通常约受 4 KB 限制，具体规则因浏览器而异。\n\n安全上，登录会话通常应使用 Secure（只通过 HTTPS 发送）和 HttpOnly（禁止 JavaScript 读取），并按业务设置 SameSite 以减少跨站请求风险。Cookie 也不是适合存放敏感业务内容的“保险箱”，更稳妥的做法通常是保存不可直接解释的会话标识，让敏感数据留在服务端。\n\n适用场景： 服务端会话、登录状态、需要随请求自动发送的小型状态。不适合： 大量前端缓存、离线文档、图片或其他本可留在客户端的数据。\n\n## 2. Web Storage：localStorage 与 sessionStorage\n\nWeb Storage 提供简单的键值存储接口，值以字符串形式保存。localStorage 按来源（origin）保存，通常跨页面刷新和浏览器重启仍可用；sessionStorage 与当前浏览器标签页的会话关联，适合只在当前标签页生命周期内使用的临时状态。WHATWG 标准特别说明，多个窗口可以各自拥有独立的 sessionStorage，而 localStorage 用于跨窗口、跨当前会话保存状态。\n\n它的优点是 API 简单，适合主题、语言选择、界面开关、草稿标记、少量缓存键或流程状态。它不会像 Cookie 那样自动附加到 HTTP 请求，因此不会产生同样的请求头开销。但它是同步 API，读写可能阻塞主线程；只能直接保存字符串，复杂对象需要序列化。web.dev 建议谨慎使用，尤其不要把大量或高频数据写入 localStorage。\n\n配额方面，MDN 当前文档给出的通用描述是：Web Storage 总量上限为 10 MiB，通常可理解为每个来源约 5 MiB 的 localStorage 与约 5 MiB 的 sessionStorage；达到限制时可能抛出 QuotaExceededError。实际行为仍应以目标浏览器和用户设置为准。\n\n适用场景： 小型字符串配置、用户偏好、简单的非关键 UI 状态；sessionStorage 还适合当前标签页独有的临时流程状态。不适合： 大数据、复杂查询、关键业务数据、需要在 Worker 中访问的数据，以及不应暴露给页面脚本的令牌。\n\n## 3. IndexedDB\n\nIndexedDB 是浏览器中的事务型对象数据库，支持结构化克隆数据、索引、对象仓库和事务，也能保存较大的结构化数据以及文件或 Blob。它遵循同源策略，不同来源之间不能直接访问彼此的数据。\n\nIndexedDB 的主要优势是容量通常远大于 Web Storage，能通过索引查询数据，并且读写是异步的，不必像同步的 Web Storage 那样直接阻塞主线程。它适合离线优先应用、本地文档、消息记录、较大的缓存数据、媒体元数据以及需要增删改查的业务数据。代价是 API 更复杂，需要处理数据库版本升级、事务、异常和并发逻辑；实际配额由浏览器的存储管理系统决定，数据默认通常属于“尽力而为”存储，在磁盘压力或浏览器策略下仍可能被淘汰。\n\n对于不能丢失的唯一副本，不应只依赖 IndexedDB。可以根据业务申请持久化存储，并且仍应把关键数据同步到服务端或提供导出机制。写入操作应处理配额不足错误，并考虑用户清理站点数据、隐私模式以及 Safari 等浏览器的差异。\n\n适用场景： 离线应用、复杂结构化数据、较大缓存、文件或 Blob、本地搜索与索引。不适合： 只需保存一个简单开关或少量配置的场景；这时 IndexedDB 的复杂度可能不值得。\n\n## 横向比较\n\n- 是否自动发送到服务器： Cookie 会在符合域、路径和 SameSite 等条件的请求中自动发送；Web Storage 和 IndexedDB 不会自动发送，需要 JavaScript 主动通过接口同步。\n\n- 数据模型： Cookie 和 Web Storage 更接近小型键值对；IndexedDB 是带对象仓库、索引和事务的数据库。\n\n- 容量： Cookie 最小；Web Storage 通常是每个来源约数 MiB；IndexedDB 的上限由浏览器和设备决定，通常适合更大数据，但不是无限且不应假定永不淘汰。\n\n- 性能： Web Storage API 是同步的；IndexedDB 是异步的；Cookie 的主要性能问题是请求会携带额外数据。\n\n- 脚本可见性： 页面脚本通常可读取 Web Storage 和 IndexedDB；Cookie 可通过 HttpOnly 禁止脚本访问，因此会话 Cookie 在安全配置上更有优势。\n\n- 作用域： 三者都受站点来源、域或路径等边界约束，但 Cookie 的 Domain、Path 和 SameSite 提供了更细的请求发送控制；Web Storage 与 IndexedDB 主要按 origin 隔离。\n\n## 简短建议\n\n1. 需要服务器自动识别登录或会话：用配置正确的 Cookie，尤其考虑 Secure、HttpOnly、SameSite 和短有效期。\n\n2. 只保存少量前端偏好或临时流程状态：优先用 Web Storage；单标签页状态用 sessionStorage，跨会话偏好用 localStorage。\n\n3. 需要离线、索引、事务或较大结构化数据：用 IndexedDB，并处理版本迁移、配额错误、淘汰和同步。\n\n4. 不要在三者中存放任何“只要落盘就绝对安全”的秘密；XSS、恶意扩展、用户设备权限和错误的跨站配置都可能改变风险边界。关键数据应以服务端为准，并保留恢复或同步路径。\n\n## References\n\n[1] MDN Client-side storage\n\n[2] MDN Storage quotas and eviction criteria\n\n[3] MDN Using HTTP cookies\n\n[4] WHATWG HTML Web Storage\n\n[5] web.dev Storage for the web\n\n[6] MDN IndexedDB API",
+                  "id": "task-mvxojkrr-0:1:example:file:0",
+                  "name": "浏览器本地存储三种常见方式比较",
+                  "size": 6655,
+                  "type": "text/markdown"
+                },
+                "id": "task-mvxojkrr-0:1:example:block:0",
+                "presentation": "document",
+                "type": "attachment"
+              },
+              {
+                "id": "task-mvxojkrr-0:1:example:boundary",
+                "type": "text",
+                "value": "以上为本地演示摘要，未实际联网、执行命令或生成原始文件。"
+              }
+            ],
+            "schema": 1
+          }
+        }
+      }
+    ],
+    "theme": "light"
+  }
+}

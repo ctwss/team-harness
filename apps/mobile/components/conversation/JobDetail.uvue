@@ -1,23 +1,39 @@
 <template>
- <view v-if="detail" class="th-child-detail" data-testid="child-detail" :data-child-id="detail.item.jobId" :data-child-status="detail.item.status">
-  <text class="th-child-title">{{detail.item.title}}</text>
-  <view class="th-child-assignment" :data-expanded="expanded"><MarkdownBody :source="detail.assignment" variant="chat"/></view>
-  <button v-if="detail.assignment.length>140" class="th-child-more" role="button" tabindex="0" :aria-expanded="expanded" @keydown="activate" @click="expanded=!expanded">{{t(expanded?'childShowLess':'childShowMore')}} <Icon name="down" :size="12"/></button>
-  <details v-if="detail.steps.length" class="th-child-steps"><summary>{{t('workedFor').replace('{duration}',compactWorkDuration(detail.item.durationSeconds??0))}} <Icon name="chevron" :size="13"/></summary><ol><li v-for="(step,index) in detail.steps" :key="index">{{step}}</li></ol></details>
-  <view class="th-child-status" :data-status="detail.item.status"><Icon :name="detail.item.status==='succeeded'?'check':'activity'" :size="14"/>{{t(status)}}</view>
-  <view v-if="detail.result" class="th-child-result"><text class="th-child-result-title">{{t('childTaskResult')}}</text><MarkdownBody :source="detail.result" variant="chat"/><p v-if="detail.item.resultPreviewTruncated">{{t('jobGroupTruncated')}}</p></view>
+ <view v-if="detail" :id="id" tabindex="-1" class="th-child-detail" data-testid="child-detail" :data-child-id="detail.item.jobId" :data-child-status="detail.item.status">
+  <template v-if="detail.item.kind==='agent'"><view class="th-child-assignment" data-child-assignment data-expanded="false"><view data-child-assignment-content><MarkdownBody :source="detail.assignment" variant="chat"/></view></view>
+  <button class="th-child-more" role="button" tabindex="0" data-child-assignment-toggle aria-expanded="false" @keydown="activate"><span class="th-child-expand">{{t('childShowMore')}}</span><span class="th-child-collapse">{{t('childShowLess')}}</span> <Icon name="down" :size="12"/></button></template>
+  <p v-if="detail.item.error" class="th-child-error" role="alert">{{detail.item.error}}</p>
+  <view class="th-child-process"><details v-if="detail.showActivity" class="th-child-steps"><summary>{{duration}} <Icon name="chevron" :size="13"/></summary><view class="th-child-events"><view v-for="event in detail.activity" :key="event.id" :data-child-event-id="event.id" :data-child-event-type="event.type"><template v-if="event.type==='chat'"><CreditNotice :notice="event.creditNotice"/><MarkdownBody :source="event.text" variant="chat"/></template><p v-else-if="event.type==='status-update'" class="th-child-event-status" :data-severity="event.severity">{{event.description}}</p><view v-else class="th-child-event-tool" :data-tool-status="event.status"><Icon :name="toolIcon(event)" :size="16"/><text>{{toolLabel(event)}}</text></view></view><p v-for="(step,index) in detail.steps" :key="index" data-child-step>{{step}}</p><view v-if="working" class="th-child-event-working" role="status"><JobStatusIcon :status="detail.item.status"/>{{t(jobStatusWord(detail.item.status))}}</view></view></details><p v-else-if="detail.item.durationSeconds!==undefined" class="th-child-duration">{{t('workedFor').replace('{duration}',compactWorkDuration(detail.item.durationSeconds))}}</p><button v-if="detail.item.stopAllowed&&jobIsActive(detail.item.status)&&onStop" role="button" tabindex="0" class="th-child-stop" data-testid="child-stop" :aria-label="t('childStop')" :title="t('childStop')" :disabled="stopping" @keydown="activate" @click="stop"><svg v-if="!stopping" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg><span v-else class="th-spinning"><Icon name="loader" :size="16"/></span></button></view>
+  <view v-if="!working" class="th-child-status" :data-status="detail.item.status"><JobStatusIcon :status="detail.item.status"/>{{t(status)}}</view>
+  <view v-if="hasResult" class="th-child-result"><text class="th-child-result-title">{{t('childTaskResult')}}</text><MarkdownBody v-if="result.summary" :source="result.summary" variant="chat"/><details v-if="result.output?.collapsed" class="th-child-raw" data-testid="child-raw-output"><summary>{{t('childOriginalOutput')}} <Icon name="chevron" :size="14"/></summary><JobOutput :output="result.output"/></details><JobOutput v-else-if="result.output" :output="result.output"/><p v-if="detail.item.resultPreviewTruncated">{{t('jobGroupTruncated')}}</p></view>
  </view>
  <text v-else>{{t('childNotRecorded')}}</text>
 </template>
 <script setup>
-import {computed,ref} from 'vue'
-import type {jobDetail} from '../../../../packages/demo/conversation/job-detail'
+import {computed,getCurrentInstance,nextTick,onMounted,onUnmounted,ref} from 'vue'
+import {jobResultView,type JobResultView,type jobDetail} from '../../../../packages/demo/conversation/job-detail'
 import {compactWorkDuration} from '../../../../packages/demo/conversation/presentation'
 import {text as t} from '../../../../packages/demo/i18n'
 import {activateWebButton as activate} from '../../../../packages/demo/web-ui'
+import {observeJobAssignment} from '../../../../packages/demo/browser/job-assignment'
+import {toolIcon} from '../../../../packages/demo/conversation/work-trace'
+import {toolLabel} from '../../../../packages/demo/conversation/tool-label'
+import {jobIsActive,jobIsWorking,jobStatusWord} from '../../../../packages/demo/conversation/job-status'
 import Icon from '../Icon.uvue'
 import MarkdownBody from '../web/MarkdownBody.vue'
-const props=defineProps<{detail:ReturnType<typeof jobDetail>}>()
-const expanded=ref(false)
-const status=computed(()=>props.detail?.item.status==='succeeded'?'childTaskComplete':props.detail?.item.status==='failed'?'childTaskFailed':props.detail?.item.status==='stopped'?'childTaskStopped':'childTaskWorking')
+import CreditNotice from './CreditNotice.vue'
+import JobOutput from './JobOutput.vue'
+import JobStatusIcon from './JobStatusIcon.vue'
+const props=defineProps<{detail:ReturnType<typeof jobDetail>;onStop?:()=>Promise<boolean|undefined>}>()
+const id='job-assignment-'+getCurrentInstance()!.uid
+let release:(()=>void)|undefined
+const stopping=ref(false)
+async function stop(){if(!props.onStop||stopping.value)return;stopping.value=true;try{if(await props.onStop()){await nextTick();document.getElementById(id)?.focus({preventScroll:true})}}finally{stopping.value=false}}
+onMounted(()=>{const root=document.getElementById(id);if(root)release=observeJobAssignment(root)})
+onUnmounted(()=>release?.())
+const status=computed(()=>props.detail?.item.status==='succeeded'?'childTaskComplete':'childTaskEnded')
+const working=computed(()=>!!props.detail&&jobIsWorking(props.detail.item.status))
+const duration=computed(()=>props.detail?.item.status==='queued'||props.detail?.item.status==='pending'?t(jobStatusWord(props.detail.item.status)):props.detail?.item.durationSeconds===undefined?t('assistantProgress'):t('workedFor').replace('{duration}',compactWorkDuration(props.detail.item.durationSeconds)))
+const result=computed(():JobResultView=>props.detail?jobResultView(props.detail.item)??{}:{})
+const hasResult=computed(()=>!!result.value.summary||!!result.value.output)
 </script>

@@ -6,7 +6,7 @@ import {webPublishView} from '../packages/demo/conversation/web-publish'
 import {projectQrDisplaySize} from '../packages/demo/browser/project-qr'
 
 const values=new Map<string,string>(),storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
-const model=new DemoModel(storage,()=>100000,false,false),scope=await model.openRecordedLongHistory('manus-long-expense')
+const model=new DemoModel(storage,()=>100000,false),scope='example-manus-long-expense-5'
 const versions=model.getSnapshot().artifacts.filter(item=>item.development?.expenseRelease).sort((a,b)=>a.version-b.version),older=versions[1],latest=versions[2]
 assert.equal(versions.length,3)
 const withThumbnail={...older,projectThumbnail:'data:image/png;base64,'+'A'.repeat(30000)},portable=serializePortableArtifact(withThumbnail)
@@ -96,15 +96,6 @@ assert.equal(projectDeliveryView(readOnlyModel.getSnapshot(),older)?.readOnly,tr
 await assert.rejects(readOnlyModel.updateProjectDelivery(latest.id,{kind:'rollback',expectedActiveArtifactId:older.id}))
 await assert.rejects(readOnlyModel.updateProjectDelivery(older.id,{kind:'set-auto-publish',expectedActiveArtifactId:older.id,enabled:false}))
 await assert.rejects(readOnlyModel.updateProjectDelivery(older.id,{kind:'add-invite',expectedActiveArtifactId:older.id,email:'other@example.invalid'}))
-const legacy=structuredClone(state) as typeof state & {mobileProjectDeliveries?:typeof state.projectDeliveries}
-legacy.mobileProjectDeliveries=legacy.projectDeliveries;delete legacy.projectDeliveries
-let upgraded=''
-const legacyModel=new DemoModel({getItem:()=>upgraded||JSON.stringify(legacy),setItem:(_key,value)=>{upgraded=value}},()=>100003,false,false)
-assert.equal(projectDeliveryView(legacyModel.getSnapshot(),older)?.published?.id,older.id,'legacy mobile state remains readable')
-await legacyModel.updateProjectDelivery(latest.id,{kind:'rollback',expectedActiveArtifactId:older.id})
-assert.ok(JSON.parse(upgraded).projectDeliveries&&!('mobileProjectDeliveries' in JSON.parse(upgraded)),'next write persists a single migrated authority')
-const conflict={...legacy,projectDeliveries:state.projectDeliveries}
-assert.throws(()=>new DemoModel({getItem:()=>JSON.stringify(conflict),setItem:()=>{}},()=>100004,false,false),'ambiguous legacy and new state are not silently overwritten')
 for(const platform of ['web','game'] as const){
  const copy=structuredClone(state)
  for(const artifact of copy.artifacts.filter(item=>item.development?.expenseRelease))artifact.development={stage:'build',name:'本地项目',direction:'clear',changes:{},...(platform==='web'?{focusRelease:1 as const}:{projectPlatform:'game' as const})}
@@ -114,5 +105,5 @@ for(const platform of ['web','game'] as const){
  assert.equal(projectDeliveryView(copy,entry)?.published?.id,older.id,'web and game reuse the same version authority')
  assert.equal(validProjectDeliveries(copy),true)
 }
-for(const instance of [model,reloaded,readOnlyModel,legacyModel,failedModel])instance.dispose()
-console.log('PASS project delivery: version and publication state, legacy upgrade, web and game dispatch, stale controls and read-only isolation')
+for(const instance of [model,reloaded,readOnlyModel,failedModel])instance.dispose()
+console.log('PASS project delivery: version and publication state, web and game dispatch, stale controls and read-only isolation')

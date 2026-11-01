@@ -19,7 +19,7 @@ def verify_navigation(command,evaluate,wait,desktop,mobile,screenshot,no_overflo
             command('find','role','button','click','--name','回到最新消息','--exact')
             wait("!document.querySelector('[data-testid=chat-latest][aria-label=回到最新消息]')")
     def fixture(count):
-        evaluate("""(()=>{const s=JSON.parse(localStorage.getItem('team-harness.demo.v1'));s.tasks=Array.from({length:"""+str(count)+"""},(_,i)=>({id:'nav-'+i,title:'历史定位 '+(i+1),prompt:'第 '+(i+1)+' 轮：检查界面布局',answer:('定位阅读内容 '+(i+1)+'。\\n\\n').repeat(20),botId:'developer',machineId:'workstation',runtimeId:'runtime-workstation-codex',status:'succeeded',started:0,step:4,attempt:1,failFirst:false,chatOnly:true,parentTaskId:i?'nav-'+(i-1):undefined}));s.artifacts=[];s.messages=[];s.conversations=[];s.conversationWork=[];s.revision++;localStorage.setItem('team-harness.demo.v1',JSON.stringify(s));return true})()""")
+        evaluate("""(()=>{const s=JSON.parse(localStorage.getItem('team-harness.demo.v1'));s.tasks=Array.from({length:"""+str(count)+"""},(_,i)=>({id:'nav-'+i,title:'历史定位 '+(i+1),prompt:'第 '+(i+1)+' 轮：检查界面布局',answer:{text:('定位阅读内容 '+(i+1)+'。\\n\\n').repeat(20)},contentStream:{schema:1,items:[{id:'nav-answer-'+i,type:'answer'}]},botId:'developer',machineId:'workstation',runtimeId:'runtime-workstation-codex',status:'succeeded',started:0,step:4,attempt:1,failFirst:false,chatOnly:true,parentTaskId:i?'nav-'+(i-1):undefined}));s.artifacts=[];s.messages=[];s.conversations=[];s.conversationWork=[];s.revision++;localStorage.setItem('team-harness.demo.v1',JSON.stringify(s));return true})()""")
     click = role_clicker(command)
     command('set','viewport','1440','900');reset_desktop(desktop, click, wait)
     fixture(1000);desktop('task/nav-999');command('reload')

@@ -76,8 +76,6 @@ assert.equal(readPortableArtifact(JSON.stringify({...revised,development:{...rev
 model.dispose();model=new DemoModel(storage,()=>now,false,false)
 assert.equal(presentConversation(model.getSnapshot(),revision).turns.length,6)
 assert.equal(model.getSnapshot().artifacts.find(a=>a.id===revised.id)?.development?.changes['home.title'],'今天也有新发现')
-const legacy=JSON.parse(storage.getItem(STORAGE_KEY)!)
-assert.equal(legacy.artifacts.find((a:{id:string})=>a.id==='artifact-demo').development,undefined)
 const discussion=await model.followup(revision,'为什么使用这个布局？')
 finish()
 await model.feedback(revised.id,'action','按钮改为“再发现一个”',{page:'home',element:'home.action'})

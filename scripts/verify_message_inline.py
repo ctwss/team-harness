@@ -1,11 +1,11 @@
 """Structured local user-message fragments retain their source order and behavior."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker, install_long_fixture
 
 
 def verify_message_inline(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
-    command('set','viewport','1440','900');reset_desktop(desktop,click,wait)
+    command('set','viewport','1440','900');reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
     task='example-project-32'
     template={'id':'inline-game','title':'示例游戏','simulated':True}
     skill={'kind':'skill','id':'skill-1','name':'分析技能','description':'本地模拟的分析工具','owner':'project','icon':'bookOpen','canOpen':True,'simulated':True}

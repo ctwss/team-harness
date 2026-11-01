@@ -16,7 +16,7 @@ def verify_answer_skill(command,evaluate,wait,desktop,mobile,no_overflow,check):
             return {'name':name,'version':'2','file':{'id':file,'name':file+'.md','type':'text/markdown','size':len(content.encode()),'excerpt':content,'reconstructedText':True},'targets':targets,'defaultScope':'personal','simulated':True}
         skills=[record('示例技能','skill-alpha',[{'scope':'personal','installedVersion':'1'},{'scope':'project'},{'scope':'team'}]),record('项目技能','skill-beta',[{'scope':'personal'},{'scope':'project'},{'scope':'team'}]),record('待选技能','skill-gamma',[{'scope':'personal'}])]
         blocks=[{'id':'skill-'+str(index),'type':'skill','skill':skill} for index,skill in enumerate(skills)]
-        evaluate("(()=>{const data="+STORE+",task=data.tasks[0];task.contentStream={schema:1,items:[{id:'skill-answer',type:'answer'}]};task.answerContents={schema:1,blocks:"+json.dumps(blocks,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks[0];task.contentStream={schema:1,items:[{id:'skill-answer',type:'answer'}]};task.answer.contents={schema:1,blocks:"+json.dumps(blocks,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id='+json.dumps(task)+']';cards=turn+' [data-answer-skill]';alpha=turn+' [data-answer-skill="示例技能"]';beta=turn+' [data-answer-skill="项目技能"]';gamma=turn+' [data-answer-skill="待选技能"]'
         wait('document.querySelectorAll('+json.dumps(cards)+').length===3')
         assert evaluate('[...document.querySelectorAll('+json.dumps(cards)+')].every(node=>node.textContent.includes("不会安装或更新真实技能"))'),'the mock does not imply a real skill installation'
@@ -28,8 +28,8 @@ def verify_answer_skill(command,evaluate,wait,desktop,mobile,no_overflow,check):
         command('click',actions+' .th-answer-skill-actions>button');wait("!!document.querySelector('[data-answer-skill-confirm]')");command('click','[data-answer-skill-confirm]')
         wait('document.querySelector('+json.dumps(actions)+').textContent.includes("已模拟添加到我的技能")')
         toggle=actions+' [data-answer-skill-enabled]';wait('document.querySelector('+json.dumps(toggle)+')?.checked')
-        command('click',toggle);wait(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task)}).answerContents.blocks[0].skill.targets[0].enabled===false")
-        command('click',toggle);wait(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task)}).answerContents.blocks[0].skill.targets[0].enabled===true")
+        command('click',toggle);wait(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task)}).answer.contents.blocks[0].skill.targets[0].enabled===false")
+        command('click',toggle);wait(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task)}).answer.contents.blocks[0].skill.targets[0].enabled===true")
         command('press','Escape');wait('!document.querySelector('+json.dumps(reader)+')')
         wait('document.activeElement===document.querySelector('+json.dumps(alpha+' .th-answer-skill-open')+')')
         wait('document.querySelector('+json.dumps(alpha)+').textContent.includes("已模拟添加到我的技能")')
@@ -64,7 +64,7 @@ def verify_answer_skill(command,evaluate,wait,desktop,mobile,no_overflow,check):
         command('press','Escape');wait('!document.querySelector('+json.dumps(reader)+')');command('scrollintoview',alpha+' .th-answer-skill-open');command('click',alpha+' .th-answer-skill-open')
         wait('!!document.querySelector('+json.dumps(toggle)+')');assert evaluate('document.querySelector('+json.dumps(toggle)+').disabled'),'a read-only skill reader cannot toggle the simulated state'
         command('press','Escape');wait('!document.querySelector('+json.dumps(reader)+')')
-        evaluate("""(()=>{const data=STORE;data.tasks[0].contentStream.items[0].readOnly=false;data.tasks[0].answerContents.blocks[0].skill.targets[0].required=true;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()""".replace('STORE',STORE))
+        evaluate("""(()=>{const data=STORE;data.tasks[0].contentStream.items[0].readOnly=false;data.tasks[0].answer.contents.blocks[0].skill.targets[0].required=true;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()""".replace('STORE',STORE))
         command('reload');wait('!!document.querySelector('+json.dumps(alpha)+' )');command('scrollintoview',alpha+' .th-answer-skill-open');command('click',alpha+' .th-answer-skill-open')
         wait('!!document.querySelector('+json.dumps(toggle)+')');assert evaluate('document.querySelector('+json.dumps(toggle)+').disabled && document.querySelector('+json.dumps(toggle)+').checked'),'a recorded required skill stays enabled'
         no_overflow();command('press','Escape');check(client+' '+str(width)+' skill file preview, shared reader actions, enable state, update confirmation, draft reuse, read-only and required state')

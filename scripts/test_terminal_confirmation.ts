@@ -7,7 +7,7 @@ const values=new Map<string,string>(),storage:StoragePort={getItem:key=>values.g
 const initial=new DemoModel(storage,()=>10000,false,false),id=await initial.create('终端确认示例','developer','workstation')
 const snapshot=structuredClone(initial.getSnapshot()),task=snapshot.tasks.find(item=>item.id===id)!
 const question:TaskQuestion={schema:1,id:'terminal-question',prompt:'确认模拟命令',multiple:false,selectSends:true,options:[{id:'allow',label:'允许一次'},{id:'deny',label:'拒绝'},{id:'always',label:'本任务始终允许'},{id:'folder',label:'此文件夹始终允许'}],approval:{kind:'terminal',device:'模拟设备',target:'python demo.py',purpose:'模拟检查'},terminalConfirmation:{toolEventId:'terminal-tool',folder:'示例目录',folderAttached:true}}
-task.status='running';task.answer='';task.answerDeliveryKind='progress';delete task.question;delete task.workTrace
+task.status='running';task.answer.text='';task.answer.deliveryKind='progress';delete task.workTrace
 task.contentStream={schema:1,items:[{id:'terminal-tool',type:'tool',tool:'terminal',title:'执行示例',status:'running',output:{kind:'terminal',command:'python demo.py',output:''}},{id:question.id,type:'question',question}]}
 storage.setItem(STORAGE_KEY,JSON.stringify(snapshot))
 const model=new DemoModel(storage,()=>10000,false,false)

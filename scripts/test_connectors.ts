@@ -1,5 +1,6 @@
+import {seed} from './fixtures/base-snapshot'
 import assert from 'node:assert/strict'
-import {DemoModel,STORAGE_KEY,seed} from '../packages/demo/model'
+import {DemoModel,STORAGE_KEY} from '../packages/demo/model'
 import {suggestedConnector,readCapabilitySection} from '../packages/demo/capabilities'
 import {connectorEntries,filterConnectorEntries,validateConnectorInput,enabledConnections} from '../packages/demo/connectors'
 let raw:string|null=null,now=10000

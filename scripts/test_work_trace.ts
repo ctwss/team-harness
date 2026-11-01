@@ -1,9 +1,9 @@
 import {toolDetail} from '../packages/demo/conversation/tool-detail'
 import assert from 'node:assert/strict'
-import {DemoModel,STORAGE_KEY,type JobGroupTraceItem,type StoragePort,type Task,type WorkTraceItem} from '../packages/demo/model'
-import {presentChatTurn,presentConversation} from '../packages/demo/conversation/presentation'
-import {jobGroupCounts,projectWorkTrace,summaryJobTarget,toolIcon,workTraceBlocks,workTraceSummary} from '../packages/demo/conversation/work-trace'
-import {updateContentEvent,updateMediaGeneration} from '../packages/demo/conversation/content-stream'
+import {DemoModel,STORAGE_KEY,type JobGroupTraceItem,type JobTraceItem,type StoragePort,type Task,type WorkTraceItem} from '../packages/demo/model'
+import {ongoingWorkDuration,presentChatTurn,presentConversation} from '../packages/demo/conversation/presentation'
+import {jobGroupCounts,jobGroupStatus,projectWorkTrace,summaryJobTarget,taskWorkGroups,toolIcon,workTraceBlocks,workTraceSummary} from '../packages/demo/conversation/work-trace'
+import {contentWorkGroups,updateContentEvent,updateMediaGeneration} from '../packages/demo/conversation/content-stream'
 import {mediaGenerationStatus,mediaGenerationTitle,validMediaGeneration,type MediaGenerationEvent} from '../packages/demo/conversation/media-generation'
 import {applyImageGenerationCommand,imageGenerationCard,imageGenerationCounts,validImageGeneration,type ImageGenerationEvent} from '../packages/demo/conversation/image-generation'
 import {createCanvasVideoSimulation,type CanvasVideoCommand} from '../packages/demo/conversation/canvas-video-generation'
@@ -15,6 +15,9 @@ import {jobTableCells,jobTableColumns,jobTableWindow} from '../packages/demo/con
 import {applyWideResearchCommand,validWideResearch,wideResearchCounts,type WideResearchEvent} from '../packages/demo/conversation/wide-research'
 import {workspaceResource} from '../packages/demo/conversation/workspace-resources'
 import {toolApprovalLabel,toolCanOpen,toolDisplayStatus,toolShowsActivity,validToolPresentation} from '../packages/demo/conversation/tool-presentation'
+import {jobIsActive,jobIsWorking,jobStatusWord} from '../packages/demo/conversation/job-status'
+
+assert.equal(ongoingWorkDuration([{status:'queued',at:0},{status:'running',at:1000},{status:'waitingAnswer',at:3000},{status:'running',at:7000}],10000),'已工作 6s','the live clock excludes the recorded wait')
 
 let now=10000
 const values=new Map<string,string>()
@@ -22,37 +25,37 @@ const storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value
 const model=new DemoModel(storage,()=>now,false,false)
 const id=await model.create('生成需求文档：整理输入与验收条件')
 const task=()=>model.getSnapshot().tasks.find(item=>item.id===id)!
-assert.equal(task().workTrace?.groups.length,1)
+assert.equal(taskWorkGroups(task()).length,1)
 assert.equal(presentChatTurn(model.getSnapshot(),task()).resultActions,false)
 now+=2100;model.advance()
 assert.equal(projectWorkTrace(task())[0].state,'running')
 assert.equal(projectWorkTrace(task())[0].defaultVisibleIds.length,1,'the latest action remains visible while the earlier narrative stays in order')
 await model.control('workstation','request')
-const frozen=JSON.stringify(task().workTrace)
+const frozen=JSON.stringify(task().contentStream)
 now+=10000;model.advance()
-assert.equal(JSON.stringify(task().workTrace),frozen)
+assert.equal(JSON.stringify(task().contentStream),frozen)
 assert.equal(projectWorkTrace(task())[0].state,'waiting')
 await model.control('workstation','release')
 now+=2100;model.advance()
-assert.deepEqual(projectWorkTrace(task()).map(group=>group.state),['completed','running'])
-assert.equal(projectWorkTrace(task())[0].defaultVisibleIds.length,0)
+assert.deepEqual(projectWorkTrace(task()).map(group=>group.state),['running'])
+assert.equal(projectWorkTrace(task())[0].defaultVisibleIds.length,1)
 await model.stop(id)
 assert.ok(!presentConversation(model.getSnapshot(),id).turns.at(-1)!.contents.some(item=>item.kind==='retry'),'stopped tasks continue through a new draft; only failures expose retry')
-assert.deepEqual(projectWorkTrace(task()).map(group=>group.state),['completed','stopped'])
-assert.ok(projectWorkTrace(task())[1].items.length&&workTraceBlocks(projectWorkTrace(task())[1]).some(block=>block.type==='tools'&&block.canToggle),'interruption preserves the recorded activity through its disclosure')
-const firstAttemptIds=task().workTrace!.groups.map(group=>group.id)
+assert.deepEqual(projectWorkTrace(task()).map(group=>group.state),['stopped'])
+assert.ok(projectWorkTrace(task())[0].items.length&&workTraceBlocks(projectWorkTrace(task())[0]).some(block=>block.type==='tools'&&block.canToggle),'interruption preserves the recorded activity through its disclosure')
+const firstAttemptIds=task().contentStream!.items.map(item=>item.id)
 const restored=new DemoModel(storage,()=>now,false,false)
 await restored.retry(id)
 const retry=()=>restored.getSnapshot().tasks.find(item=>item.id===id)!
-assert.equal(retry().answer,'')
-assert.equal(retry().answerDeliveryKind,'progress')
-assert.ok(retry().workTrace!.groups.every(group=>!firstAttemptIds.includes(group.id)))
+assert.equal(retry().answer.text,'')
+assert.equal(retry().answer.deliveryKind,'progress')
+assert.ok(retry().contentStream!.items.every(item=>!firstAttemptIds.includes(item.id)))
 now+=8100;restored.advance()
 assert.equal(retry().status,'succeeded')
-assert.equal(retry().answerDeliveryKind,'result')
-assert.deepEqual(projectWorkTrace(retry()).map(group=>group.state),['completed','completed'])
+assert.equal(retry().answer.deliveryKind,'result')
+assert.deepEqual(projectWorkTrace(retry()).map(group=>group.state),['completed'])
 assert.ok(projectWorkTrace(retry()).every(group=>group.defaultVisibleIds.length===0&&workTraceBlocks(group).some(block=>block.type==='tools'&&block.canToggle)),'settled process collapses only after a final answer')
-assert.ok(retry().answer?.length)
+assert.ok(retry().answer.text?.length)
 assert.equal(presentChatTurn(restored.getSnapshot(),retry()).resultActions,true)
 restored.advance()
 assert.equal(restored.getSnapshot().artifacts.filter(item=>item.taskId===id).length,1)
@@ -62,25 +65,25 @@ now+=4100;restored.advance()
 const failed=()=>restored.getSnapshot().tasks.find(item=>item.id===failedId)!
 assert.equal(failed().status,'failed')
 assert.ok(presentConversation(restored.getSnapshot(),failedId).turns.at(-1)!.contents.some(item=>item.kind==='retry'&&item.failed))
-assert.deepEqual(projectWorkTrace(failed()).map(group=>group.state),['completed','failed'])
+assert.deepEqual(projectWorkTrace(failed()).map(group=>group.state),['failed'])
 assert.equal(failed().artifactId,undefined)
-assert.ok(projectWorkTrace(failed())[1].items.some(item=>item.type==='tool'&&item.status==='failed'),'the failed action remains in the process history')
+assert.ok(projectWorkTrace(failed())[0].items.some(item=>item.type==='tool'&&item.status==='failed'),'the failed action remains in the process history')
 await restored.retry(failedId)
 now+=8100;restored.advance()
 assert.equal(failed().status,'succeeded')
 assert.equal(restored.getSnapshot().artifacts.filter(item=>item.taskId===failedId).length,1)
 
 const chatId=await restored.create('解释一下多个智能体如何分工协作？')
-assert.equal(restored.getSnapshot().tasks.find(item=>item.id===chatId)!.workTrace,undefined,'simple chat has no invented tool activity')
+assert.deepEqual(taskWorkGroups(restored.getSnapshot().tasks.find(item=>item.id===chatId)!),[],'simple chat has no invented tool activity')
 assert.equal(restored.getSnapshot().tasks.find(item=>item.id===chatId)!.delegations,undefined,'explaining collaboration does not request delegation')
 now+=8100;restored.advance()
 assert.equal(restored.getSnapshot().tasks.find(item=>item.id===chatId)!.artifactId,undefined)
 
-const base:Task={...retry(),answerDeliveryKind:'progress'}
+const base:Task={...retry(),contentStream:structuredClone(retry().contentStream),answer:{...retry().answer,deliveryKind:'progress'}}
 assert.ok(projectWorkTrace(base).at(-1)!.defaultVisibleIds.length,'ending without a final delivery must not hide the last activity')
 assert.ok(workTraceBlocks(projectWorkTrace(base).at(-1)!).some(block=>block.type==='tools'&&block.visibleIds.length),'terminal progress snapshots retain the last completed tool as well as narration')
-assert.ok(projectWorkTrace({...base,answerDeliveryKind:'result',answer:''}).at(-1)!.defaultVisibleIds.length)
-assert.deepEqual(projectWorkTrace({...base,workTrace:undefined}),[],'old snapshots need no trace field')
+assert.ok(projectWorkTrace({...base,answer:{...base.answer,deliveryKind:'result',text:''}}).at(-1)!.defaultVisibleIds.length)
+assert.deepEqual(projectWorkTrace({...base,contentStream:{schema:1,items:[]}}),[],'old snapshots need no trace field')
 // Plan and process have one ordered live presentation; settled results stay readable.
 const liveData=restored.getSnapshot(),liveTask=liveData.tasks.find(item=>item.id===id)!
 const liveSnapshot={...liveData,tasks:liveData.tasks.map(item=>item.id===id?{...item,status:'running' as const}:item)}
@@ -88,92 +91,101 @@ const liveView=presentConversation(liveSnapshot,id)
 assert.deepEqual(liveView.turns.at(-1)?.contents.map(item=>item.kind).slice(0,3),['activity','plan','text'])
 assert.ok(presentConversation(liveData,id).work?.plan,'completed plan remains reachable through conversation resources')
 assert.ok(!presentConversation(liveData,id).turns.at(-1)?.contents.some(item=>item.kind==='plan'))
-assert.equal(task().workTrace?.groups[0].items.find(item=>item.type==='tool')?.tool,'file')
+assert.equal(taskWorkGroups(task())[0].items.find(item=>item.type==='tool')?.tool,'file')
 const buildId=await restored.create('直接开发一个应用')
 now+=8100;restored.advance()
 const built=restored.getSnapshot().tasks.find(task=>task.id===buildId)!
-const buildTools=built.workTrace!.groups.flatMap(group=>group.items).filter(item=>item.type==='tool')
+const buildTools=taskWorkGroups(built).flatMap(group=>group.items).filter(item=>item.type==='tool')
 const terminal=buildTools.find(item=>item.tool==='terminal')!
 assert.equal(terminal.output?.kind,'terminal')
 assert.equal(toolDetail(restored.getSnapshot(),buildId,{taskId:buildId,itemId:terminal.id})?.artifacts.length,0,'build logs do not claim preview resources')
 const preview=buildTools.find(item=>item.tool==='browser')!
 assert.equal(toolDetail(restored.getSnapshot(),buildId,{taskId:buildId,itemId:preview.id})?.artifacts[0].id,built.artifactId)
 const savedTrace=storage.getItem(STORAGE_KEY)!,invalidTrace=JSON.parse(savedTrace)
-invalidTrace.tasks.find((task:Task)=>task.id===buildId).workTrace.groups[1].items.find((item:{tool:string})=>item.tool==='terminal').output={kind:'file',operation:'read',content:'wrong type'}
+invalidTrace.tasks.find((task:Task)=>task.id===buildId).contentStream.items.find((item:{tool:string})=>item.tool==='terminal').output={kind:'file',operation:'read',content:'wrong type'}
 storage.setItem(STORAGE_KEY,JSON.stringify(invalidTrace))
 assert.throws(()=>new DemoModel(storage,()=>now,false,false),'persisted tool payload must match its tool kind')
 storage.setItem(STORAGE_KEY,savedTrace)
 const pathTrace=JSON.parse(savedTrace)
-const storedFile=pathTrace.tasks.find((task:Task)=>task.id===buildId).workTrace.groups.flatMap((group:{items:{tool?:string;output?:{kind:string;path?:unknown}}[]})=>group.items).find((item:{tool?:string})=>item.tool==='file')
+const storedFile=pathTrace.tasks.find((task:Task)=>task.id===buildId).contentStream.items.find((item:{tool?:string})=>item.tool==='file')
 assert.equal(storedFile.output.kind,'file')
 storedFile.output.path='src/example.ts'
 storage.setItem(STORAGE_KEY,JSON.stringify(pathTrace))
 const restoredPath=new DemoModel(storage,()=>now,false,false)
-assert.ok(restoredPath.getSnapshot().tasks.find(item=>item.id===buildId)?.workTrace?.groups.flatMap(group=>group.items).some(item=>item.type==='tool'&&item.output?.kind==='file'&&item.output.path==='src/example.ts'),'a recorded file identity survives reload')
+assert.ok(restoredPath.getSnapshot().tasks.find(item=>item.id===buildId)?.contentStream?.items.some(item=>item.type==='tool'&&item.output?.kind==='file'&&item.output.path==='src/example.ts'),'a recorded file identity survives reload')
 restoredPath.dispose()
 storedFile.output.path=123
 storage.setItem(STORAGE_KEY,JSON.stringify(pathTrace))
 assert.throws(()=>new DemoModel(storage,()=>now,false,false),'a file identity must be a bounded string')
 storage.setItem(STORAGE_KEY,savedTrace)
 const raw=JSON.parse(storage.getItem(STORAGE_KEY)!)
-raw.tasks.find((item:Task)=>item.id===id).answerContents={schema:1,blocks:[{id:'old-content',type:'text',value:'旧轮次内容'}]}
+raw.tasks.find((item:Task)=>item.id===id).answer.contents={schema:1,blocks:[{id:'old-content',type:'text',value:'旧轮次内容'}]}
 raw.tasks.find((item:Task)=>item.id===id).suggestion={schema:1,id:'old-suggestion',commands:[{content:'旧轮次建议'}]}
 storage.setItem(STORAGE_KEY,JSON.stringify(raw))
 const retryStructured=new DemoModel(storage,()=>now,false,false)
 await retryStructured.retry(id)
 const fresh=retryStructured.getSnapshot().tasks.find(item=>item.id===id)!
-assert.equal(fresh.answerContents,undefined,'retry must not reveal a previous structured answer')
+assert.equal(fresh.answer.contents,undefined,'retry must not reveal a previous structured answer')
+assert.equal(fresh.attemptHistory?.at(-1)?.answer.contents?.blocks[0].id,'old-content','the original attempt retains its own answer content')
+assert.notEqual(fresh.answer,fresh.attemptHistory?.at(-1)?.answer,'retry owns a distinct answer entity')
 assert.equal(fresh.suggestion,undefined)
 model.dispose();restored.dispose();retryStructured.dispose()
 console.log('PASS live public activity, pause/stop/failure, retry isolation, final delivery folding, legacy snapshots and chat-only boundaries')
 
-const failureBeforeLatest:Task={...base,status:'running',workTrace:{schema:1,groups:[
- {id:'earlier',title:'Earlier',items:[{id:'narration',type:'chat',text:'Checking input'},{id:'error',type:'tool',tool:'file',title:'Read input',status:'failed'}]},
- {id:'latest',title:'Latest',items:[{id:'next',type:'chat',text:'Waiting for recovery'}]},
-]}}
+const failureBeforeLatest:Task={...base,status:'running',contentStream:{schema:1,items:[{id:'narration',type:'chat',text:'Checking input'},
+{id:'error',type:'tool',tool:'file',title:'Read input',status:'failed'},
+{id:'test-boundary-1',type:'resource',file:{id:'test-file-1',name:'boundary.txt',type:'text/plain',size:0}},
+{id:'next',type:'chat',text:'Waiting for recovery'}]}}
 assert.deepEqual(projectWorkTrace(failureBeforeLatest)[0].defaultVisibleIds,[],'an earlier failed tool is no longer the live action')
 assert.equal(projectWorkTrace(failureBeforeLatest)[0].state,'completed','a later process ends the earlier segment even when its final tool failed')
 assert.ok(workTraceBlocks(projectWorkTrace(failureBeforeLatest)[0]).some(block=>block.type==='tools'&&block.canToggle&&block.items.some(item=>item.id==='error')),'the earlier failure remains reachable by expanding its batch')
 
-const operations:Task={...base,workTrace:{schema:1,groups:[{id:'counts',title:'Operations',items:[
- {id:'search',type:'tool',tool:'browser',title:'Not inferred from this title',status:'succeeded',output:{kind:'browser',query:'reference',results:[]}},
- {id:'page',type:'tool',tool:'browser',title:'Page',status:'succeeded',output:{kind:'browser',url:'https://example.com'}},
- {id:'read',type:'tool',tool:'file',title:'Input',status:'succeeded',output:{kind:'file',path:'input.md',operation:'read',content:'input'}},
- {id:'write',type:'tool',tool:'file',title:'Output',status:'succeeded',output:{kind:'file',path:'output.md',operation:'write',content:'output'}},
- {id:'legacy',type:'tool',tool:'file',title:'Unknown operation',status:'succeeded'},
- {id:'failed',type:'tool',tool:'terminal',title:'Failure',status:'failed'},
- {id:'running',type:'tool',tool:'terminal',title:'Pending',status:'running'},
-]}]}}
+const operations:Task={...base,contentStream:{schema:1,items:[{id:'search',type:'tool',tool:'browser',title:'Not inferred from this title',status:'succeeded',output:{kind:'browser',query:'reference',results:[]}},
+{id:'page',type:'tool',tool:'browser',title:'Page',status:'succeeded',output:{kind:'browser',url:'https://example.com'}},
+{id:'read',type:'tool',tool:'file',title:'Input',status:'succeeded',output:{kind:'file',path:'input.md',operation:'read',content:'input'}},
+{id:'write',type:'tool',tool:'file',title:'Output',status:'succeeded',output:{kind:'file',path:'output.md',operation:'write',content:'output'}},
+{id:'legacy',type:'tool',tool:'file',title:'Unknown operation',status:'succeeded'},
+{id:'failed',type:'tool',tool:'terminal',title:'Failure',status:'failed'},
+{id:'running',type:'tool',tool:'terminal',title:'Pending',status:'running'}]}}
 assert.equal(workTraceSummary(operations),'已搜索 1 个查询 · 浏览了 1 个网页 · 读取了 1 个文件 · 编辑了 1 个文件 · 文件操作 1 次','only completed operations with saved semantics are counted')
-assert.equal(workTraceSummary({...base,workTrace:undefined}),'','legacy tasks do not invent counts')
-const operationItems=operations.workTrace!.groups[0].items.filter(item=>item.type==='tool')
+assert.equal(workTraceSummary({...base,contentStream:{schema:1,items:[]}}),'','legacy tasks do not invent counts')
+const operationItems=operations.contentStream!.items.filter(item=>item.type==='tool')
 assert.deepEqual(operationItems.slice(0,5).map(toolIcon),['search','browser','tasks','edit','tasks'])
-const mixedSummary:Task={...base,status:'succeeded',workTrace:{schema:1,groups:[{id:'mixed-summary',title:'Recorded',items:[operationItems[0],{id:'recorded',type:'tool',tool:'browser',title:'已搜索 3 个查询',status:'succeeded',summaryOnly:true},operationItems[2]]}]}}
+const mixedSummary:Task={...base,status:'succeeded',contentStream:{schema:1,items:[operationItems[0],
+{id:'recorded',type:'tool',tool:'browser',title:'已搜索 3 个查询',status:'succeeded',summaryOnly:true},
+operationItems[2]]}}
 assert.equal(workTraceSummary(mixedSummary),'已搜索 1 个查询 · 已搜索 3 个查询 · 读取了 1 个文件','recorded aggregates retain their order between individual operations')
 assert.deepEqual(workTraceBlocks(projectWorkTrace(mixedSummary)[0]).map(block=>block.type),['tools','recorded-summary','tools'],'a recorded aggregate separates individual tool batches')
 
 // Narration separates tool batches and is never folded into their records.
-const interleaved:Task={...operations,status:'running',workTrace:{schema:1,groups:[{id:'flow',title:'Reading',items:[
- {id:'intro',type:'chat',text:'先读取输入'},operationItems[0],operationItems[2],
- {id:'next-narration',type:'chat',text:'继续验证'},operationItems[5],operationItems[6],
-]}]}}
+const interleaved:Task={...operations,status:'running',contentStream:{schema:1,items:[{id:'intro',type:'chat',text:'先读取输入'},
+operationItems[0],
+operationItems[2],
+{id:'next-narration',type:'chat',text:'继续验证'},
+operationItems[5],
+operationItems[6]]}}
 const beforeProjection=JSON.stringify(interleaved)
 assert.equal(projectWorkTrace(interleaved)[0].state,'running','a recovered tool failure must not mark a still-running group as failed')
-const recovered:Task={...interleaved,status:'succeeded',answerDeliveryKind:'result',answer:'已完成',workTrace:{schema:1,groups:[{id:'recovered',title:'继续执行',items:[operationItems[5],{id:'after-error',type:'chat',text:'调整方式后继续'}, {...operationItems[2],id:'recovered-read'}]}]}}
+const recovered:Task={...interleaved,status:'succeeded',answer:{text:'已完成',deliveryKind:'result'},contentStream:{schema:1,items:[operationItems[5],
+{id:'after-error',type:'chat',text:'调整方式后继续'},
+{...operationItems[2],id:'recovered-read'},{id:'recovered-answer',type:'answer'}]}}
 assert.equal(projectWorkTrace(recovered)[0].state,'completed','a failed operation followed by a successful recovery must not make a successful turn look failed')
 assert.ok(projectWorkTrace(recovered)[0].items.some(item=>item.type==='tool'&&item.status==='failed'),'recovery preserves the original failed tool')
-const unfinishedTool:Task={...recovered,workTrace:{schema:1,groups:[{...recovered.workTrace!.groups[0],items:[operationItems[6]]}]}}
+const unfinishedTool:Task={...recovered,contentStream:{schema:1,items:[operationItems[6]]}}
 assert.equal(projectWorkTrace(unfinishedTool)[0].state,'stopped','a successful turn must not turn an unfinished tool into a completed operation')
-const unfinishedEarlier:Task={...recovered,workTrace:{schema:1,groups:[{id:'unfinished-earlier',title:'未完成',items:[operationItems[6]]},{id:'later-done',title:'后续',items:[operationItems[2]]}]}}
+const unfinishedEarlier:Task={...recovered,contentStream:{schema:1,items:[operationItems[6],
+{id:'test-boundary-1',type:'resource',file:{id:'test-file-1',name:'boundary.txt',type:'text/plain',size:0}},
+operationItems[2]]}}
 assert.equal(projectWorkTrace(unfinishedEarlier)[0].state,'stopped','a later group must not make an unfinished earlier tool look completed')
-const unfinishedPeer:Task={...recovered,workTrace:{schema:1,groups:[{id:'unfinished-peer',title:'部分完成',items:[operationItems[6],operationItems[2]]}]}}
+const unfinishedPeer:Task={...recovered,contentStream:{schema:1,items:[operationItems[6],
+operationItems[2]]}}
 assert.equal(projectWorkTrace(unfinishedPeer)[0].state,'stopped','a later successful peer must not mark an unfinished operation as completed')
-const narrating:Task={...recovered,status:'running',answerDeliveryKind:'progress',workTrace:{schema:1,groups:[{...recovered.workTrace!.groups[0],items:recovered.workTrace!.groups[0].items.slice(0,2)}]}}
+const narrating:Task={...recovered,status:'running',answer:{...recovered.answer,deliveryKind:'progress'},contentStream:{schema:1,items:[...(recovered.contentStream!.items.slice(0,2))]}}
 assert.equal(projectWorkTrace(narrating)[0].state,'running','narration following a failed operation remains active while the turn runs')
-const liveFailure:Task={...interleaved,workTrace:{schema:1,groups:[{...interleaved.workTrace!.groups[0],items:[operationItems[5]]}]}}
+const liveFailure:Task={...interleaved,contentStream:{schema:1,items:[operationItems[5]]}}
 assert.equal(projectWorkTrace(liveFailure)[0].state,'running','a failed current tool does not end a still-running turn')
 assert.deepEqual(projectWorkTrace(liveFailure)[0].defaultVisibleIds,['failed'],'the failed tool remains visible while execution continues')
-const liveCompletedTool:Task={...liveFailure,workTrace:{schema:1,groups:[{...liveFailure.workTrace!.groups[0],items:[operationItems[2]]}]}}
+const liveCompletedTool:Task={...liveFailure,contentStream:{schema:1,items:[operationItems[2]]}}
 assert.equal(projectWorkTrace(liveCompletedTool)[0].state,'running','the process does not finish merely because its latest tool finished')
 assert.deepEqual(workTraceBlocks(projectWorkTrace(liveCompletedTool)[0]).filter(block=>block.type==='tools').flatMap(block=>block.type==='tools'?block.visibleIds:[]),['read'],'a completed latest tool remains visible until later activity arrives')
 assert.deepEqual(projectWorkTrace(recovered)[0].defaultVisibleIds,[],'after final delivery failed tools remain in the collapsed history')
@@ -181,47 +193,44 @@ const endedSegment:Task={...liveCompletedTool,contentStream:{schema:1,items:[ope
 assert.equal(projectWorkTrace(endedSegment)[0].state,'completed','a later resource separates the earlier completed process from the live frontier')
 const endedNarration:Task={...endedSegment,contentStream:{schema:1,items:[{id:'prior-note',type:'chat',text:'已完成'}, {id:'later-resource',type:'resource',file:{id:'later',name:'result.md',size:0,type:'text/markdown'}}]}}
 assert.equal(projectWorkTrace(endedNarration)[0].state,'completed','narration before a resource is no longer the active frontier')
-const summaryOrder:Task={...base,status:'succeeded',workTrace:{schema:1,groups:[{id:'summary-order',title:'过程',items:[
- {id:'cmd',type:'tool',tool:'terminal',title:'命令',status:'succeeded',output:{kind:'terminal',command:'pwd',output:'/tmp'}},
- {id:'page-1',type:'tool',tool:'browser',title:'页面一',status:'succeeded',output:{kind:'browser',title:'页面',summary:'',url:'https://example.org/a'}},
- {id:'page-2',type:'tool',tool:'browser',title:'同一页面',status:'succeeded',output:{kind:'browser',title:'页面',summary:'',url:'https://example.org/a'}},
- {id:'read-1',type:'tool',tool:'file',title:'文件一',status:'succeeded',output:{kind:'file',operation:'read',path:'a.md',content:''}},
- {id:'read-2',type:'tool',tool:'file',title:'同一文件',status:'succeeded',output:{kind:'file',operation:'read',path:'a.md',content:''}},
- {id:'read-3',type:'tool',tool:'file',title:'文件二',status:'succeeded',output:{kind:'file',operation:'read',path:'b.md',content:''}},
- {id:'query',type:'tool',tool:'browser',title:'搜索',status:'succeeded',output:{kind:'browser',title:'搜索',summary:'',query:'example'}},
-]}]}}
+const summaryOrder:Task={...base,status:'succeeded',contentStream:{schema:1,items:[{id:'cmd',type:'tool',tool:'terminal',title:'命令',status:'succeeded',output:{kind:'terminal',command:'pwd',output:'/tmp'}},
+{id:'page-1',type:'tool',tool:'browser',title:'页面一',status:'succeeded',output:{kind:'browser',title:'页面',summary:'',url:'https://example.org/a'}},
+{id:'page-2',type:'tool',tool:'browser',title:'同一页面',status:'succeeded',output:{kind:'browser',title:'页面',summary:'',url:'https://example.org/a'}},
+{id:'read-1',type:'tool',tool:'file',title:'文件一',status:'succeeded',output:{kind:'file',operation:'read',path:'a.md',content:''}},
+{id:'read-2',type:'tool',tool:'file',title:'同一文件',status:'succeeded',output:{kind:'file',operation:'read',path:'a.md',content:''}},
+{id:'read-3',type:'tool',tool:'file',title:'文件二',status:'succeeded',output:{kind:'file',operation:'read',path:'b.md',content:''}},
+{id:'query',type:'tool',tool:'browser',title:'搜索',status:'succeeded',output:{kind:'browser',title:'搜索',summary:'',query:'example'}}]}}
 const summaryBlock=workTraceBlocks(projectWorkTrace(summaryOrder)[0]).find(block=>block.type==='tools')
 assert.ok(summaryBlock?.type==='tools')
 assert.equal(summaryBlock.summary,'已运行 1 个命令 · 浏览了 1 个网页 · 读取了 2 个文件','tool summaries use first-seen order, distinct resources and at most three categories')
-const unknownFile:Task={...summaryOrder,workTrace:{schema:1,groups:[{id:'unknown-file',title:'记录',items:[...summaryOrder.workTrace!.groups[0].items.filter(item=>item.type==='tool'&&item.tool==='file'),{id:'missing-path',type:'tool',tool:'file',title:'旧读取',status:'succeeded',output:{kind:'file',operation:'read',content:''}}]}]}}
+const unknownFile:Task={...summaryOrder,contentStream:{schema:1,items:[...summaryOrder.contentStream!.items.filter(item=>item.type==='tool'&&item.tool==='file'),
+{id:'missing-path',type:'tool',tool:'file',title:'旧读取',status:'succeeded',output:{kind:'file',operation:'read',content:''}}]}}
 assert.equal(workTraceSummary(unknownFile),'读取 4 次','missing file identities retain operation counts without inventing unique files')
-const attempted:Task={...base,status:'running',workTrace:{schema:1,groups:[{id:'attempted',title:'过程',items:[{id:'failed-command',type:'tool',tool:'terminal',title:'运行失败',status:'failed',output:{kind:'terminal',command:'false',output:'exit 1'}}]}]}}
+const attempted:Task={...base,status:'running',contentStream:{schema:1,items:[{id:'failed-command',type:'tool',tool:'terminal',title:'运行失败',status:'failed',output:{kind:'terminal',command:'false',output:'exit 1'}}]}}
 assert.equal(workTraceSummary(attempted),'已运行 1 个命令','a recorded failed command still counts as an attempted action')
 assert.equal(projectWorkTrace(attempted)[0].items[0].type==='tool'&&projectWorkTrace(attempted)[0].items[0].status,'failed','the attempted action retains its failure status')
 const blocks=workTraceBlocks(projectWorkTrace(interleaved)[0])
 assert.deepEqual(blocks.map(block=>block.type),['chat','tools','chat','tools'])
-assert.deepEqual(blocks.map(block=>block.id),['intro','flow','next-narration','flow:failed'])
+assert.deepEqual(blocks.map(block=>block.id),['intro','content-work:intro','next-narration','content-work:intro:failed'])
 assert.deepEqual(blocks.filter(block=>block.type==='tools').map(block=>[block.summary,block.visibleIds,block.canToggle]),[
  ['已搜索 1 个查询 · 读取了 1 个文件',[],true],['',['running'],true],
 ],'older operations including failures remain accessible, while only the live action is visible')
 assert.equal(JSON.stringify(interleaved),beforeProjection,'reading projections must never rewrite saved execution records')
 const chatWithTools:Task={...interleaved,chatOnly:true,output:undefined,artifactId:undefined,development:undefined}
 assert.equal(presentChatTurn(liveData,chatWithTools).activity.visible,true,'a chat turn with actual tool records retains its visible work process')
-const waitingWithTools:Task={...chatWithTools,question:{schema:1,id:'question',prompt:'需要确认',options:[{id:'yes',label:'继续'}],multiple:false}}
+const waitingWithTools:Task={...chatWithTools,contentStream:{schema:1,items:[...chatWithTools.contentStream.items,{id:'question',type:'question',question:{schema:1,id:'question',prompt:'需要确认',options:[{id:'yes',label:'继续'}],multiple:false}}]}}
 assert.equal(presentChatTurn(liveData,waitingWithTools).activity.visible,true,'waiting for an answer does not hide prior recorded work')
-assert.deepEqual(workTraceBlocks(projectWorkTrace({...base,workTrace:{schema:1,groups:[{id:'narration-only',title:'Thinking',items:[{id:'only',type:'chat',text:'正在整理'}]}]}})[0]),[{id:'only',type:'chat',text:'正在整理'}],'narration alone does not invent a tool disclosure')
+assert.deepEqual(workTraceBlocks(projectWorkTrace({...base,contentStream:{schema:1,items:[{id:'only',type:'chat',text:'正在整理'}]}})[0]),[{id:'only',type:'chat',text:'正在整理'}],'narration alone does not invent a tool disclosure')
 
-const cardFlow:Task={...base,status:'running',workTrace:{schema:1,groups:[{id:'cards',title:'项目',items:[
- {id:'before-card',type:'chat',text:'准备项目'},
- {id:'first-tool',type:'tool',tool:'terminal',title:'初始化',status:'succeeded'},
- {id:'project',type:'card',kind:'project',title:'项目',summary:'测试项目'},
- {id:'blueprint',type:'card',kind:'blueprint',title:'蓝图',summary:'静态演示',items:['实现要求']},
- {id:'after-card',type:'chat',text:'继续实现'},
- {id:'second-tool',type:'tool',tool:'terminal',title:'执行',status:'running'},
-]}]}}
+const cardFlow:Task={...base,status:'running',contentStream:{schema:1,items:[{id:'before-card',type:'chat',text:'准备项目'},
+{id:'first-tool',type:'tool',tool:'terminal',title:'初始化',status:'succeeded'},
+{id:'project',type:'card',kind:'project',title:'项目',summary:'测试项目'},
+{id:'blueprint',type:'card',kind:'blueprint',title:'蓝图',summary:'静态演示',items:['实现要求']},
+{id:'after-card',type:'chat',text:'继续实现'},
+{id:'second-tool',type:'tool',tool:'terminal',title:'执行',status:'running'}]}}
 assert.deepEqual(workTraceBlocks(projectWorkTrace(cardFlow)[0]).map(block=>block.type),['chat','tools','card','card','chat','tools'],'cards split consecutive tools without changing event order')
 assert.equal(projectWorkTrace(cardFlow)[0].items.find(item=>item.id==='blueprint')?.type,'card','project and blueprint retain stable event identities')
-const activeCard:Task={...cardFlow,workTrace:{schema:1,groups:[{...cardFlow.workTrace!.groups[0],items:cardFlow.workTrace!.groups[0].items.slice(0,3)}]}}
+const activeCard:Task={...cardFlow,contentStream:{schema:1,items:[...(cardFlow.contentStream!.items.slice(0,3))]}}
 assert.equal(projectWorkTrace(activeCard)[0].state,'running','a running task remains active after its latest item becomes a card')
 const thoughtTask:Task={...base,status:'running',contentStream:{schema:1,items:[{id:'thinking',type:'thought',text:'**检查资料**\n\n读取已记录的内容。',streaming:true},{id:'then',type:'chat',text:'继续执行'}]}}
 const thoughts=(task:Task)=>presentConversation({...liveData,tasks:liveData.tasks.map(item=>item.id===task.id?task:item)},task.id).turns.flatMap(turn=>turn.contents.filter(content=>content.kind==='thought'))
@@ -248,12 +257,42 @@ assert.equal(summaryJobTarget(summaryGroups[1],'missing'),undefined,'a missing c
 const ambiguousSummary=structuredClone(summaryFlow)
 ambiguousSummary.contentStream!.items.push({id:'second-job',type:'job',jobId:'child',kind:'agent',title:'另一任务',agent:'示例',status:'succeeded',detail:'不同记录'})
 assert.equal(summaryJobTarget(projectWorkTrace(ambiguousSummary)[1],'__proto__'),undefined,'ambiguous child identities never resolve to another event')
-const jobGroup:JobGroupTraceItem={id:'parallel',type:'job-group',title:'并行整理资料',pageSize:1,jobs:[{id:'job-a',type:'job',jobId:'a',kind:'agent',title:'整理要求',agent:'甲',status:'succeeded',detail:'完成要求'},{id:'job-b',type:'job',jobId:'b',kind:'exec',title:'检查资料',agent:'乙',status:'failed',detail:'检查失败'},{id:'job-c',type:'job',jobId:'c',kind:'agent',title:'复核资料',agent:'丙',status:'running',detail:'正在复核'}]}
+const jobGroup:JobGroupTraceItem={id:'parallel',type:'job-group',title:'并行整理资料',pageSize:1,jobs:[{id:'job-a',type:'job',jobId:'a',kind:'agent',title:'整理要求',agent:'甲',status:'succeeded',detail:'完成要求',activity:[{id:'child-note',type:'chat',text:'先检查输入'},{id:'child-read',type:'tool',tool:'file',title:'读取材料',status:'running'}]},{id:'job-b',type:'job',jobId:'b',kind:'exec',title:'检查资料',agent:'乙',status:'failed',detail:'检查失败'},{id:'job-c',type:'job',jobId:'c',kind:'agent',title:'复核资料',agent:'丙',status:'running',detail:'正在复核',stopAllowed:true}]}
+const childStream={schema:1 as const,items:[structuredClone(jobGroup)]}
+const updatedGroup=structuredClone(jobGroup),childTool=updatedGroup.jobs[0].activity![1]
+if(childTool.type!=='tool')throw new Error('expected child tool')
+childTool.status='succeeded';updatedGroup.jobs[0].activity!.push({id:'child-end',type:'chat',text:'材料已核对'})
+updateContentEvent(childStream,updatedGroup)
+assert.deepEqual(childStream.items[0].jobs[0].activity?.map(event=>event.id),['child-note','child-read','child-end'],'child status updates retain event order and append later records')
+const reorderedGroup=structuredClone(updatedGroup);reorderedGroup.jobs[0].activity!.reverse()
+assert.throws(()=>updateContentEvent(childStream,reorderedGroup),'child events cannot be reordered or replaced by another identity')
+const identifiedGroup={...structuredClone(jobGroup),identity:{parentJobId:'parent',groupKey:'group'}}
+const identifiedStream={schema:1 as const,items:[identifiedGroup]}
+assert.throws(()=>updateContentEvent(identifiedStream,{...identifiedGroup,identity:{...identifiedGroup.identity,groupKey:'other'}}),'a group update cannot switch to another parent/group identity')
 const grouped:Task={...base,contentStream:{schema:1,items:[{id:'narration',type:'chat',text:'准备'},jobGroup,{id:'group-summary',type:'job-summary',jobId:'b',agent:'乙',content:'失败信息'}]}}
 const groupProjection=projectWorkTrace(grouped)[0]
 assert.equal(groupProjection.state,'running','a running child keeps the group active')
 assert.deepEqual(workTraceBlocks(groupProjection).map(item=>item.type),['chat','job-group','job-summary'],'parallel jobs keep their position in the ordered stream')
 assert.deepEqual(jobGroupCounts(jobGroup),{total:3,done:2,failed:1})
+assert.equal(jobGroupStatus(jobGroup),'running','a running child makes its group run')
+assert.equal(jobGroupStatus({...jobGroup,parentStatus:'paused'}),'paused','an explicit paused parent has priority over its children')
+assert.equal(jobGroupStatus({...jobGroup,jobs:jobGroup.jobs.slice(0,2)}),'succeeded','a finished group may contain individual failures')
+assert.equal(jobGroupStatus({...jobGroup,jobs:[{...jobGroup.jobs[0],status:'stopped'}]}),'stopped','a stopped child makes a finished group stopped')
+assert.equal(jobGroupStatus({...jobGroup,jobs:jobGroup.jobs.slice(0,2),loadState:'loading'}),'pending','partially loaded rows cannot prove a group has finished')
+const waitingJobs=(['pending','queued','paused'] as const).map(status=>({...jobGroup.jobs[2],id:'job-'+status,jobId:status,status,stopAllowed:false}))
+assert.deepEqual(jobGroupCounts({...jobGroup,jobs:[...jobGroup.jobs,...waitingJobs]}),{total:6,done:2,failed:1},'waiting and paused jobs are not counted as finished')
+for(const job of waitingJobs){
+ const waitingTask:Task={...base,status:'running',contentStream:{schema:1,items:[job]}}
+ assert.equal(projectWorkTrace(waitingTask)[0].state,'waiting',job.status+' remains waiting')
+ assert.equal(projectWorkTrace(waitingTask)[0].statusLabel,{pending:'待处理',queued:'排队中',paused:'已暂停'}[job.status],'the waiting reason is not mislabeled as human intervention')
+ assert.equal(jobIsActive(job.status),true)
+ assert.equal(jobIsWorking(job.status),job.status!=='paused')
+}
+assert.deepEqual(waitingJobs.map(job=>jobStatusWord(job.status)),['jobPending','jobQueued','jobPaused'])
+const statusStream:{schema:1;items:JobTraceItem[]}={schema:1,items:[structuredClone(waitingJobs[0])]}
+for(const status of ['queued','running','paused','succeeded'] as const)updateContentEvent(statusStream,{...statusStream.items[0],status})
+assert.equal(statusStream.items[0].id,'job-pending','status updates retain the child event identity')
+assert.equal(statusStream.items[0].status,'succeeded')
 assert.equal(summaryJobTarget(groupProjection,'group-summary'),'job-b','a summary can locate its unique child inside the group')
 const schema=JSON.stringify({properties:{name:{type:'string'},count:{type:'number'}}})
 const results=jobGroup.jobs.map((job,index)=>({...job,resultSchema:schema,resultPreview:index===0?' {"name":"报告","count":3} ':index===1?'not-json':'{"name":"待办"}',resultPreviewTruncated:index===1}))
@@ -265,6 +304,7 @@ assert.deepEqual(jobTableWindow(60,1000),{start:0,end:60,top:0,bottom:0},'60 row
 assert.ok(jobTableWindow(100,3500).end===100&&jobTableWindow(100,3500).start>60,'virtualized rows remain reachable at the end')
 const single=structuredClone(jobGroup);single.jobs=single.jobs.slice(0,1)
 assert.equal(workTraceBlocks({...groupProjection,items:[single]})[0].id,'job-a','a one-child group renders as its child without changing its identity')
+assert.equal(workTraceBlocks({...groupProjection,items:[{...single,loadState:'loading'}]})[0].type,'job-group','one loaded child is not proof that a partially loaded group has only one child')
 const updates=structuredClone(grouped.contentStream!)
 updateContentEvent(updates,{...jobGroup,jobs:jobGroup.jobs.map(job=>job.id==='job-c'?{...job,status:'succeeded'}:job)})
 assert.equal(updates.items[1].id,'parallel','status updates retain event order and identity')
@@ -286,7 +326,7 @@ assert.throws(()=>updateContentEvent(toolStream,{...scholar,presentation:{...sch
 updateContentEvent(toolStream,{...scholar,presentation:{...scholar.presentation,detailAvailable:true}})
 assert.equal(toolStream.items[0].id,'scholar','a detail update keeps its original event identity')
 const toolSnapshot=JSON.parse(savedTrace),toolTask=toolSnapshot.tasks.find((item:Task)=>item.id===id)
-toolTask.workTrace=undefined;toolTask.contentStream={schema:1,items:[scholar]}
+toolTask.contentStream={schema:1,items:[scholar]}
 const toolValues=new Map([[STORAGE_KEY,JSON.stringify(toolSnapshot)]]),toolModel=new DemoModel({getItem:key=>toolValues.get(key)??null,setItem:(key,value)=>{toolValues.set(key,value)}},()=>now,false,false)
 assert.equal(toolDetail(toolModel.getSnapshot(),id,{taskId:id,attempt:toolTask.attempt,itemId:'scholar'}),undefined,'unavailable tool details do not enter workspace navigation')
 toolModel.dispose()
@@ -309,7 +349,7 @@ assert.throws(()=>applyWideResearchCommand(skippedResearch,{type:'start'}),'skip
 assert.equal(validWideResearch({...research,skipped:true}),false,'skip marker belongs only to the interrupted event')
 
 const researchSnapshot=JSON.parse(savedTrace),researchTask=researchSnapshot.tasks.find((item:Task)=>item.id===id)
-researchTask.workTrace=undefined;researchTask.contentStream={schema:1,items:[research]};researchTask.status='succeeded'
+researchTask.contentStream={schema:1,items:[research]};researchTask.status='succeeded'
 const researchValues=new Map([[STORAGE_KEY,JSON.stringify(researchSnapshot)]]),researchStorage={getItem:(key:string)=>researchValues.get(key)??null,setItem:(key:string,value:string)=>{researchValues.set(key,value)}}
 const researchModel=new DemoModel(researchStorage,()=>now,false,false),researchSelection={taskId:id,attempt:researchTask.attempt,itemId:'research'}
 assert.equal(toolDetail(researchModel.getSnapshot(),id,researchSelection)?.wideResearch?.title,'并行查阅资料','workspace reader resolves its own recorded research event')
@@ -335,22 +375,66 @@ assert.equal(skillStream.items[0].id,'skill-read','loading and completed skill s
 assert.equal(toolSkillPath(skillStream.items[0]),'/skills/ui-iteration/SKILL.md')
 assert.throws(()=>updateContentEvent(skillStream,{...skill,skill:{...skill.skill,name:'other'}}),'a recorded event cannot change skill identity')
 const persistedGroup=JSON.parse(savedTrace),groupTask=persistedGroup.tasks.find((item:Task)=>item.id===id)
-groupTask.contentStream=undefined;groupTask.workTrace={schema:1,groups:[{id:'parallel-process',title:'并行任务',items:[{...jobGroup,loadState:'error'}]}]}
+groupTask.contentStream={schema:1,items:[{...jobGroup,loadState:'error'}]}
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 const restoredGroup=new DemoModel(storage,()=>now,false,false)
-assert.equal(restoredGroup.getSnapshot().tasks.find(item=>item.id===id)?.workTrace?.groups[0].items[0].type,'job-group','a grouped event survives reload')
+assert.equal(restoredGroup.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0].type,'job-group','a grouped event survives reload')
+const savedGroup=restoredGroup.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0]
+assert.deepEqual(savedGroup?.type==='job-group'&&savedGroup.jobs[0].activity?.map(event=>event.type),['chat','tool'],'typed child events survive reload')
+const malformedChild=structuredClone(persistedGroup)
+malformedChild.tasks.find((item:Task)=>item.id===id).contentStream.items[0].jobs[0].activity[0].type='job'
+assert.throws(()=>new DemoModel({getItem:()=>JSON.stringify(malformedChild),setItem:()=>{}},()=>now,false,false),'nested child jobs are rejected')
+const malformedStop=structuredClone(persistedGroup)
+malformedStop.tasks.find((item:Task)=>item.id===id).contentStream.items[0].jobs[2].stopAllowed='true'
+assert.throws(()=>new DemoModel({getItem:()=>JSON.stringify(malformedStop),setItem:()=>{}},()=>now,false,false),'stop permission must be a boolean')
+const oversizedResult=structuredClone(persistedGroup)
+oversizedResult.tasks.find((item:Task)=>item.id===id).contentStream.items[0].jobs[0].completionMarkdown='x'.repeat(20001)
+assert.throws(()=>new DemoModel({getItem:()=>JSON.stringify(oversizedResult),setItem:()=>{}},()=>now,false,false),'a saved child completion is bounded')
 await restoredGroup.updateWorkCard(id,groupTask.attempt,'parallel',{kind:'job-group',childId:'parallel',command:'retry'})
-const retried=restoredGroup.getSnapshot().tasks.find(item=>item.id===id)?.workTrace?.groups[0].items[0]
+const retried=restoredGroup.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0]
 assert.equal(retried?.type==='job-group'&&retried.loadState,undefined,'the local retry reveals the already-recorded children')
 await assert.rejects(()=>restoredGroup.updateWorkCard(id,groupTask.attempt,'parallel',{kind:'job-group',childId:'parallel',command:'retry'}),'a resolved retry cannot be replayed')
 await assert.rejects(()=>restoredGroup.updateWorkCard(id,groupTask.attempt+1,'parallel',{kind:'job-group',childId:'parallel',command:'retry'}),'another attempt cannot modify the group')
+await assert.rejects(()=>restoredGroup.updateWorkCard(id,groupTask.attempt,'job-c',{kind:'job-stop',childId:'job-c',jobId:'other'}),'the stop action must identify the recorded job')
+await assert.rejects(()=>restoredGroup.updateWorkCard(id,groupTask.attempt,'job-a',{kind:'job-stop',childId:'job-a',jobId:'a'}),'a finished job without explicit permission cannot be stopped')
+await assert.rejects(()=>restoredGroup.updateWorkCard(id,groupTask.attempt+1,'job-c',{kind:'job-stop',childId:'job-c',jobId:'c'}),'another attempt cannot stop the job')
+await restoredGroup.updateWorkCard(id,groupTask.attempt,'job-c',{kind:'job-stop',childId:'job-c',jobId:'c'})
+const childStopped=restoredGroup.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0]
+assert.equal(childStopped?.type==='job-group'&&childStopped.jobs[2].status,'stopped','stopping a grouped child updates its original event')
+assert.equal(childStopped?.type==='job-group'&&childStopped.jobs[0].status,'succeeded','stopping a child leaves its siblings unchanged')
+await assert.rejects(()=>restoredGroup.updateWorkCard(id,groupTask.attempt,'job-c',{kind:'job-stop',childId:'job-c',jobId:'c'}),'a terminal child cannot be stopped twice')
+const stoppedReload=new DemoModel(storage,()=>now,false,false),stoppedReloadEvent=stoppedReload.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0]
+assert.equal(stoppedReloadEvent?.type==='job-group'&&stoppedReloadEvent.jobs[2].status,'stopped','the stopped child remains stopped after reload')
+stoppedReload.dispose()
 restoredGroup.dispose()
-groupTask.workTrace=undefined;groupTask.status='running';groupTask.answer='';groupTask.answerDeliveryKind='progress';groupTask.contentStream={schema:1,items:[jobGroup,{id:'stoppable-video',type:'media-generation',generationId:'stop-video',mediaType:'video',status:'running',canvas:{imageEventId:'stoppable-images',shape:{x:0,y:0,width:180,height:120},phase:'generating'}},{id:'stoppable-images',type:'image-generation',images:[{id:'running-image',status:'running',canvasPhase:'generating',canvasShape:{x:0,y:0,width:180,height:120}},{id:'failed-image',status:'failed'}]}]}
+const stopGroupSnapshot=JSON.parse(savedTrace),stopGroupTask=stopGroupSnapshot.tasks.find((item:Task)=>item.id===id)
+stopGroupTask.contentStream={schema:1,items:[{...jobGroup,identity:{parentJobId:'parent',groupKey:'group'},stopAllowed:true,jobs:[...jobGroup.jobs,...waitingJobs]},{id:'another-group',type:'job-group',title:'其他任务',jobs:[{...jobGroup.jobs[2],id:'other-child',jobId:'other'}]}]}
+const groupValues=new Map([[STORAGE_KEY,JSON.stringify(stopGroupSnapshot)]]),groupStorage={getItem:(key:string)=>groupValues.get(key)??null,setItem:(key:string,value:string)=>{groupValues.set(key,value)}}
+const groupModel=new DemoModel(groupStorage,()=>now,false,false),groupAction={kind:'job-group-stop' as const,childId:'parallel',parentJobId:'parent',groupKey:'group'}
+await assert.rejects(()=>groupModel.updateWorkCard(id,stopGroupTask.attempt,'parallel',{...groupAction,groupKey:'other'}),'a group stop must use the recorded group key')
+await assert.rejects(()=>groupModel.updateWorkCard(id,stopGroupTask.attempt+1,'parallel',groupAction),'another attempt cannot stop the group')
+await assert.rejects(()=>groupModel.updateWorkCard(id,stopGroupTask.attempt,'another-group',{...groupAction,childId:'another-group'}),'groups without explicit permission cannot be stopped')
+await groupModel.updateWorkCard(id,stopGroupTask.attempt,'parallel',groupAction)
+const groupAfter=groupModel.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items
+assert.deepEqual(groupAfter?.[0].type==='job-group'&&groupAfter[0].jobs.map(job=>job.status),['succeeded','failed','stopped','stopped','stopped','stopped'],'a group stop leaves completed and failed children intact')
+assert.equal(groupAfter?.[1].type==='job-group'&&groupAfter[1].jobs[0].status,'running','the other group is unaffected')
+await assert.rejects(()=>groupModel.updateWorkCard(id,stopGroupTask.attempt,'parallel',groupAction),'a stopped group cannot be stopped twice')
+const reloadedGroupModel=new DemoModel(groupStorage,()=>now,false,false)
+assert.equal(reloadedGroupModel.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0].type==='job-group'&&jobGroupStatus(reloadedGroupModel.getSnapshot().tasks.find(item=>item.id===id)!.contentStream!.items[0] as JobGroupTraceItem),'stopped','group stop survives refresh')
+reloadedGroupModel.dispose();groupModel.dispose()
+stopGroupTask.contentStream.items[0].loadState='loading';groupStorage.setItem(STORAGE_KEY,JSON.stringify(stopGroupSnapshot))
+const partialGroupModel=new DemoModel(groupStorage,()=>now,false,false)
+await assert.rejects(()=>partialGroupModel.updateWorkCard(id,stopGroupTask.attempt,'parallel',groupAction),'partially loaded groups cannot assert the state of unseen children')
+partialGroupModel.dispose()
+groupTask.status='running';groupTask.answer.text='';groupTask.answer.deliveryKind='progress';groupTask.contentStream={schema:1,items:[{...jobGroup,parentStatus:'pending',jobs:[...jobGroup.jobs,...waitingJobs]},{id:'stoppable-video',type:'media-generation',generationId:'stop-video',mediaType:'video',status:'running',canvas:{imageEventId:'stoppable-images',shape:{x:0,y:0,width:180,height:120},phase:'generating'}},{id:'stoppable-images',type:'image-generation',images:[{id:'running-image',status:'running',canvasPhase:'generating',canvasShape:{x:0,y:0,width:180,height:120}},{id:'failed-image',status:'failed'}]}]}
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 const stoppableGroup=new DemoModel(storage,()=>now,false,false)
+await assert.rejects(()=>stoppableGroup.updateWorkCard(id,groupTask.attempt,'job-pending',{kind:'job-stop',childId:'job-pending',jobId:'pending'}),'an active child without explicit permission cannot be stopped individually')
 await stoppableGroup.stop(id)
 const stoppedGroup=stoppableGroup.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0]
 assert.equal(stoppedGroup?.type==='job-group'&&stoppedGroup.jobs[2].status,'stopped','stopping a turn stops each running local child without changing completed or failed children')
+assert.deepEqual(stoppedGroup?.type==='job-group'&&stoppedGroup.jobs.slice(3).map(job=>job.status),['stopped','stopped','stopped'],'stopping includes pending, queued and paused local children')
+assert.equal(stoppedGroup?.type==='job-group'&&stoppedGroup.parentStatus,'stopped','stopping also ends the recorded active parent status')
 assert.equal(stoppedGroup?.type==='job-group'&&stoppedGroup.jobs[0].status,'succeeded')
 assert.equal(stoppedGroup?.type==='job-group'&&stoppedGroup.jobs[1].status,'failed')
 const stoppedMedia=stoppableGroup.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[1]
@@ -361,24 +445,16 @@ assert.equal(stoppedImages?.type==='image-generation'&&stoppedImages.images[0].s
 assert.equal(stoppedImages?.type==='image-generation'&&stoppedImages.images[0].canvasPhase,undefined,'stopping removes the generation-only canvas phase')
 assert.equal(stoppedImages?.type==='image-generation'&&stoppedImages.images[1].status,'failed','stopping does not rewrite a previously failed image')
 stoppableGroup.dispose()
-groupTask.contentStream=undefined;groupTask.workTrace={schema:1,groups:[{id:'legacy-image-process',title:'图片',items:[{id:'legacy-images',type:'image-generation',images:[{id:'legacy-running',status:'running',canvasPhase:'generating',canvasShape:{x:0,y:0,width:180,height:120}}]}]}]}
-storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
-const legacyStopped=new DemoModel(storage,()=>now,false,false)
-await legacyStopped.stop(id)
-const legacyImage=legacyStopped.getSnapshot().tasks.find(item=>item.id===id)?.workTrace?.groups[0].items[0]
-assert.equal(legacyImage?.type==='image-generation'&&legacyImage.images[0].status,'stopped','legacy work traces stop their running image')
-assert.equal(legacyImage?.type==='image-generation'&&legacyImage.images[0].canvasPhase,undefined,'legacy stop also removes the generating phase')
-legacyStopped.dispose()
-groupTask.contentStream=undefined;groupTask.workTrace={schema:1,groups:[{id:'parallel-process',title:'并行任务',items:[jobGroup]}]}
-groupTask.workTrace.groups[0].items.push({...jobGroup.jobs[0]})
+groupTask.contentStream={schema:1,items:[jobGroup]}
+groupTask.contentStream.items.push({...jobGroup.jobs[0]})
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 assert.throws(()=>new DemoModel(storage,()=>now,false,false),'a child event id cannot collide with another event')
-groupTask.workTrace={schema:1,groups:[{id:'skill-process',title:'技能',items:[{...skill,status:'succeeded',output:{kind:'file',operation:'read',path:'/skills/ui-iteration/SKILL.md',content:'# 本地技能'}}]}]}
+groupTask.contentStream={schema:1,items:[{...skill,status:'succeeded',output:{kind:'file',operation:'read',path:'/skills/ui-iteration/SKILL.md',content:'# 本地技能'}}]}
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 const restoredSkill=new DemoModel(storage,()=>now,false,false)
-assert.equal(restoredSkill.getSnapshot().tasks.find(item=>item.id===id)?.workTrace?.groups[0].items[0].type,'tool','skill metadata survives reload')
+assert.equal(restoredSkill.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0].type,'tool','skill metadata survives reload')
 restoredSkill.dispose()
-groupTask.workTrace.groups[0].items[0].output.operation='write'
+groupTask.contentStream.items[0].output.operation='write'
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 assert.throws(()=>new DemoModel(storage,()=>now,false,false),'a skill read cannot masquerade as a file write')
 const inspected:ConnectorInspectionEvent={id:'connector-read',type:'connector-inspection',connectors:[{id:'example-mcp',name:'示例连接器',kind:'mcp',enabled:true,endpoint:'https://example.invalid/mcp',tools:{status:'available',items:[{name:'lookup',description:'查询示例'}]},secrets:{status:'available',items:[{name:'示例变量',kind:'环境变量'}]}}]}
@@ -388,16 +464,16 @@ assert.throws(()=>updateContentEvent(connectorStream,{...inspected,connectors:[{
 assert.equal(connectorInspectionRows(inspected.connectors[0]).find(row=>row.id==='status')?.value,'已启用')
 const inspectionFlow:Task={...base,contentStream:{schema:1,items:[{id:'before-inspection',type:'chat',text:'开始检查'},inspected,{id:'after-inspection',type:'chat',text:'检查完成'}]}}
 assert.deepEqual(workTraceBlocks(projectWorkTrace(inspectionFlow)[0]).map(block=>block.type),['chat','connector-inspection','chat'],'the connector snapshot keeps its recorded event position')
-groupTask.workTrace={schema:1,groups:[{id:'inspection-process',title:'连接器检查',items:[inspected]}]}
+groupTask.contentStream={schema:1,items:[inspected]}
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 const restoredInspection=new DemoModel(storage,()=>now,false,false)
-assert.equal(restoredInspection.getSnapshot().tasks.find(item=>item.id===id)?.workTrace?.groups[0].items[0].type,'connector-inspection','the inspection snapshot survives reload independently of current connections')
+assert.equal(restoredInspection.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0].type,'connector-inspection','the inspection snapshot survives reload independently of current connections')
 restoredInspection.dispose()
-groupTask.workTrace.groups[0].items[0].connectors[0].endpoint='https://example.invalid/?key=not-a-real-key'
+groupTask.contentStream.items[0].connectors[0].endpoint='https://example.invalid/?key=not-a-real-key'
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 assert.throws(()=>new DemoModel(storage,()=>now,false,false),'inspection URLs cannot contain credentials or query parameters')
-groupTask.workTrace.groups[0].items[0].connectors[0].endpoint='https://example.invalid/mcp'
-groupTask.workTrace.groups[0].items[0].connectors[0].secrets.items[0].value='not-a-real-secret'
+groupTask.contentStream.items[0].connectors[0].endpoint='https://example.invalid/mcp'
+groupTask.contentStream.items[0].connectors[0].secrets.items[0].value='not-a-real-secret'
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 assert.throws(()=>new DemoModel(storage,()=>now,false,false),'the inspection snapshot contains secret names and kinds, never values')
 const knowledge:ResourceAccessEvent={id:'knowledge-read',type:'resource-access',resourceType:'knowledge',brief:'查阅知识资料',resources:[{id:'source-1',title:'本地记录一'},{id:'source-2',title:'本地记录二'}]}
@@ -466,7 +542,7 @@ const finalImages={...imageGroup,images:Array.from({length:5},(_,index)=>({id:'i
 assert.deepEqual(imageGenerationCard(finalImages).visible.map(image=>image.id),['image-2','image-3','image-4'])
 assert.equal(imageGenerationCard(finalImages).hidden,2,'older completed images are represented by the overflow count')
 const imageSnapshot=JSON.parse(savedTrace),imageTask=imageSnapshot.tasks.find((item:Task)=>item.id===id)
-imageTask.workTrace=undefined;imageTask.contentStream={schema:1,items:[imageGroup]};imageTask.status='succeeded'
+imageTask.contentStream={schema:1,items:[imageGroup]};imageTask.status='succeeded'
 const imageSelection={taskId:id,attempt:imageTask.attempt,itemId:imageGroup.id}
 const videoCommand:CanvasVideoCommand={id:'local-video-request',prompt:'让画面缓慢移动',model:'seedance-2-5',resolution:'720p',aspectRatio:'9:16',durationSeconds:4,referenceIds:['image-a'],canvasShape:{x:10,y:20,width:90,height:160}}
 const simulatedVideo=createCanvasVideoSimulation(imageGroup,videoCommand)
@@ -505,26 +581,26 @@ const emptyImageFlow:Task={...base,status:'running',contentStream:{schema:1,item
 assert.equal(projectWorkTrace(emptyImageFlow).length,1,'an empty image group cannot split consecutive work')
 assert.deepEqual(projectWorkTrace(emptyImageFlow)[0].items.map(item=>item.id),['before-empty-image','after-empty-image'])
 assert.equal(projectWorkTrace({...emptyImageFlow,contentStream:{schema:1,items:[{id:'before-empty-image',type:'tool',tool:'file',title:'继续',status:'running'},{id:'empty-image',type:'image-generation',images:[]}]}})[0].defaultVisibleIds[0],'before-empty-image','an empty final group cannot hide the current action')
-const queueCancelled:Task={...base,status:'cancelled',answer:'',answerDeliveryKind:'progress',workTrace:undefined,contentStream:{schema:1,items:[{id:'queue-before',type:'chat',text:'开始排队'}, {id:'queue-cancel',type:'queue-cancelled'}, {id:'queue-after',type:'chat',text:'后续过程'}]}}
+const queueCancelled:Task={...base,status:'cancelled',answer:{text:'',deliveryKind:'progress'},contentStream:{schema:1,items:[{id:'queue-before',type:'chat',text:'开始排队'}, {id:'queue-cancel',type:'queue-cancelled'}, {id:'queue-after',type:'chat',text:'后续过程'}]}}
 const queueSnapshot={...liveData,tasks:liveData.tasks.map(item=>item.id===id?queueCancelled:item)}
 assert.deepEqual(presentConversation(queueSnapshot,id).turns.at(-1)?.contents.map(item=>item.kind),['activity','queue-cancelled','activity'],'a cancellation message is an independent ordered segment')
 assert.equal(projectWorkTrace(queueCancelled).length,2,'a visible queue cancellation separates work groups')
-const queueDelivered:Task={...queueCancelled,status:'succeeded',answer:'完成',answerDeliveryKind:'result',contentStream:{schema:1,items:[...queueCancelled.contentStream!.items,{id:'queue-answer',type:'answer'}]}}
+const queueDelivered:Task={...queueCancelled,status:'succeeded',answer:{text:'完成',deliveryKind:'result'},contentStream:{schema:1,items:[...queueCancelled.contentStream!.items,{id:'queue-answer',type:'answer'}]}}
 const queueDeliveredSnapshot={...liveData,tasks:liveData.tasks.map(item=>item.id===id?queueDelivered:item)}
 assert.deepEqual(presentConversation(queueDeliveredSnapshot,id).turns.at(-1)?.contents.map(item=>item.kind),['activity','text'],'a delivered result hides the history-invisible cancellation without breaking the work group')
 assert.equal(projectWorkTrace(queueDelivered).length,1)
 const failedDelivered={...queueDelivered,status:'failed' as const}
 assert.equal(projectWorkTrace(failedDelivered).length,1,'a failed ended run with an actual final reply also hides the old queue card')
-const suggested:Task={...base,status:'running',answer:'',answerDeliveryKind:'progress',workTrace:undefined,contentStream:{schema:1,items:[{id:'suggest-before',type:'chat',text:'开始'},{id:'suggest-event',type:'new-task-suggestion',title:'新任务',prompt:'整理示例计划',reason:'范围不同'}, {id:'suggest-after',type:'chat',text:'继续'}]}}
+const suggested:Task={...base,status:'running',answer:{text:'',deliveryKind:'progress'},contentStream:{schema:1,items:[{id:'suggest-before',type:'chat',text:'开始'},{id:'suggest-event',type:'new-task-suggestion',title:'新任务',prompt:'整理示例计划',reason:'范围不同'}, {id:'suggest-after',type:'chat',text:'继续'}]}}
 const suggestedSnapshot={...liveData,tasks:liveData.tasks.map(item=>item.id===id?suggested:item)}
 assert.deepEqual(presentConversation(suggestedSnapshot,id).turns.at(-1)?.contents.map(item=>item.kind),['activity','new-task-suggestion','activity','plan'],'a live suggestion separates work while retaining the existing live plan')
-const deliveredSuggestion:Task={...suggested,status:'succeeded',answer:'完成',answerDeliveryKind:'result',contentStream:{schema:1,items:[...suggested.contentStream!.items,{id:'suggest-answer',type:'answer'}]}}
+const deliveredSuggestion:Task={...suggested,status:'succeeded',answer:{text:'完成',deliveryKind:'result'},contentStream:{schema:1,items:[...suggested.contentStream!.items,{id:'suggest-answer',type:'answer'}]}}
 const deliveredSuggestionSnapshot={...liveData,tasks:liveData.tasks.map(item=>item.id===id?deliveredSuggestion:item)}
 assert.deepEqual(presentConversation(deliveredSuggestionSnapshot,id).turns.at(-1)?.contents.map(item=>item.kind),['activity','new-task-suggestion','text'],'settled metadata stays outside the folded work while preserving its place relative to the answer')
 const suggestionStream=structuredClone(suggested.contentStream!)
 assert.throws(()=>updateContentEvent(suggestionStream,{id:'suggest-event',type:'new-task-suggestion',title:'新任务',prompt:'替换提示词',reason:'范围不同'}),'a suggestion event cannot silently change its original prompt')
 const suggestionSaved=JSON.parse(savedTrace),suggestionTask=suggestionSaved.tasks.find((item:Task)=>item.id===id)
-suggestionTask.workTrace=undefined;suggestionTask.contentStream=deliveredSuggestion.contentStream;suggestionTask.status='succeeded';suggestionTask.answer='完成';suggestionTask.answerDeliveryKind='result'
+suggestionTask.contentStream=deliveredSuggestion.contentStream;suggestionTask.status='succeeded';suggestionTask.answer.text='完成';suggestionTask.answer.deliveryKind='result'
 storage.setItem(STORAGE_KEY,JSON.stringify(suggestionSaved))
 const suggestionModel=new DemoModel(storage,()=>now,false,false)
 await suggestionModel.resolveNewTaskSuggestion(id,'suggest-event','accepted')
@@ -533,18 +609,19 @@ await suggestionModel.resolveNewTaskSuggestion(id,'suggest-event','dismissed')
 assert.ok(!presentConversation(suggestionModel.getSnapshot(),id).turns.at(-1)?.contents.some(item=>item.kind==='new-task-suggestion'),'dismissed suggestions stay hidden after a saved decision')
 await assert.rejects(suggestionModel.resolveNewTaskSuggestion(id,'suggest-event','accepted'),'a dismissed suggestion cannot be accepted by a stale control')
 suggestionModel.dispose()
-groupTask.workTrace={schema:1,groups:[{id:'resources-process',title:'资源',items:[knowledge,dataApi]}]}
+groupTask.contentStream={schema:1,items:[knowledge,
+dataApi]}
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedGroup))
 const restoredResources=new DemoModel(storage,()=>now,false,false)
-assert.equal(restoredResources.getSnapshot().tasks.find(item=>item.id===id)?.workTrace?.groups[0].items[0].type,'resource-access','resource event identity survives reload')
+assert.equal(restoredResources.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[0].type,'resource-access','resource event identity survives reload')
 restoredResources.dispose()
 const persistedCard=JSON.parse(savedTrace)
-persistedCard.tasks.find((item:Task)=>item.id===id).workTrace=cardFlow.workTrace
+persistedCard.tasks.find((item:Task)=>item.id===id).contentStream=cardFlow.contentStream
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedCard))
 const restoredCards=new DemoModel(storage,()=>now,false,false)
-assert.equal(restoredCards.getSnapshot().tasks.find(item=>item.id===id)?.workTrace?.groups[0].items[2].type,'card','a saved card survives reloading')
+assert.equal(restoredCards.getSnapshot().tasks.find(item=>item.id===id)?.contentStream?.items[2].type,'card','a saved card survives reloading')
 restoredCards.dispose()
-persistedCard.tasks.find((item:Task)=>item.id===id).workTrace.groups[0].items[2].kind='unknown'
+persistedCard.tasks.find((item:Task)=>item.id===id).contentStream.items[2].kind='unknown'
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedCard))
 assert.throws(()=>new DemoModel(storage,()=>now,false,false),'unknown persisted card variants must be rejected')
 
@@ -558,7 +635,7 @@ assert.equal(validIntegrationRead({...mailOutput,results:[mailOutput.results[0],
 assert.equal(validIntegrationRead({...mailOutput,results:[{...mailOutput.results[0],url:'https://example.invalid'}]}),false,'read-only snapshots do not retain external links')
 const mailEvent:Extract<WorkTraceItem,{type:'tool'}>={id:'mail-event',type:'tool',tool:'integration',title:'搜索 Gmail',status:'succeeded',output:mailOutput}
 const calendarEvent:Extract<WorkTraceItem,{type:'tool'}>={id:'calendar-event',type:'tool',tool:'integration',title:'读取日历',status:'succeeded',output:calendarOutput}
-const integrationTask:Task={...base,status:'succeeded',workTrace:undefined,contentStream:{schema:1,items:[{id:'integration-before',type:'chat',text:'开始'},mailEvent,calendarEvent,{id:'integration-after',type:'chat',text:'完成'}]}}
+const integrationTask:Task={...base,status:'succeeded',contentStream:{schema:1,items:[{id:'integration-before',type:'chat',text:'开始'},mailEvent,calendarEvent,{id:'integration-after',type:'chat',text:'完成'}]}}
 const integrationSnapshot={...liveData,tasks:liveData.tasks.map(item=>item.id===id?integrationTask:item)}
 assert.deepEqual(workTraceBlocks(projectWorkTrace(integrationTask)[0]).map(block=>block.type),['chat','integration-card','integration-card','chat'])
 assert.equal(toolDetail(integrationSnapshot,id,{taskId:id,attempt:integrationTask.attempt,itemId:integrationResultId(mailEvent.id,'mail-1')})?.integrationResult?.id,'mail-1')
@@ -572,7 +649,7 @@ const failedIntegrationTask:Task={...integrationTask,contentStream:{schema:1,ite
 const failedIntegrationSnapshot={...integrationSnapshot,tasks:integrationSnapshot.tasks.map(item=>item.id===id?failedIntegrationTask:item)}
 assert.equal(toolDetail(failedIntegrationSnapshot,id,{taskId:id,attempt:integrationTask.attempt,itemId:integrationResultId(mailEvent.id,'mail-1')}),undefined,'failed results cannot be opened as a successful lookup')
 const persistedIntegration=JSON.parse(savedTrace),persistedIntegrationTask=persistedIntegration.tasks.find((item:Task)=>item.id===id)
-persistedIntegrationTask.workTrace=undefined;persistedIntegrationTask.contentStream=integrationTask.contentStream;persistedIntegrationTask.status='succeeded'
+persistedIntegrationTask.contentStream=integrationTask.contentStream;persistedIntegrationTask.status='succeeded'
 storage.setItem(STORAGE_KEY,JSON.stringify(persistedIntegration))
 const reloadedIntegration=new DemoModel(storage,()=>now,false,false)
 assert.equal(toolDetail(reloadedIntegration.getSnapshot(),id,{taskId:id,attempt:integrationTask.attempt,itemId:integrationResultId(mailEvent.id,'mail-1')})?.integrationResult?.id,'mail-1','the saved example can be reopened after refresh')

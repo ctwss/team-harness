@@ -14,7 +14,7 @@ export function taskAttachmentDetail(source:Task|undefined,selection:AttachmentS
  if(!selection||source?.id!==selection.taskId||!Number.isSafeInteger(selection.attempt)||selection.attempt<1||selection.origin!==undefined&&!['upload','reply'].includes(selection.origin))return
  const task=source&&taskAtAttempt(source,selection.attempt)
  if(!task)return
- const uploads=task.attachments??[],replies=[...contentFiles(task.contentStream),...answerFiles(task.answerContents)]
+ const uploads=task.attachments??[],replies=[...contentFiles(task.contentStream),...answerFiles(task.answer.contents)]
  const files=selection.origin==='upload'?uploads:selection.origin==='reply'?replies:[...uploads,...replies]
  const matches=files.filter(file=>file.id===selection.fileId)
  if(!matches.length||matches.some(file=>!attachmentReady(file)||!sameAttachment(file,matches[0])))return
@@ -43,7 +43,7 @@ export function resolveAttachmentSelection(data:Snapshot,scope:string,source:Att
  if(!attempt)return
  const origins:AttachmentOrigin[]=[]
  if((attempt.attachments??[]).some(item=>sameAttachment(item,file)))origins.push('upload')
- if([...contentFiles(attempt.contentStream),...answerFiles(attempt.answerContents)].some(item=>sameAttachment(item,file)))origins.push('reply')
+ if([...contentFiles(attempt.contentStream),...answerFiles(attempt.answer.contents)].some(item=>sameAttachment(item,file)))origins.push('reply')
  if(origins.length!==1)return
  const identified={...selection,origin:origins[0]},resolved=attachmentDetail(data,scope,identified)
  return resolved&&sameAttachment(resolved.file,file)?identified:undefined

@@ -9,7 +9,7 @@ export function answerSkillReader(data:Snapshot,scope:string,selection?:Attachme
  if(identified?.origin!=='reply')return
  const detail=attachmentDetail(data,scope,identified)
  if(!detail)return
- const blocks=(detail.task.answerContents?.blocks??[]).filter(block=>block.type==='skill'&&sameAttachment(block.skill.file,detail.file))
+ const blocks=(detail.task.answer.contents?.blocks??[]).filter(block=>block.type==='skill'&&sameAttachment(block.skill.file,detail.file))
  if(blocks.length!==1||blocks[0].type!=='skill')return
  const tasks=conversationTasks(data,scope),current=tasks.find(task=>task.id===identified.taskId)
  const events=detail.task.contentStream?.items.filter(item=>item.type==='answer')??[]

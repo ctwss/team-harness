@@ -13,7 +13,7 @@ def verify_reply_create(command,evaluate,wait,desktop,mobile,no_overflow,check):
         command('click','[data-testid=composer-send]')
         wait(f"{STORE}.tasks[0].status==='succeeded'")
         task_id=evaluate(f'{STORE}.tasks[0].id')
-        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.chatOnly=true;task.mode='chat';task.answer='已记录的讨论结果。';task.answerDeliveryKind='result';delete task.answerContents;delete task.question;delete task.workTrace;delete task.artifactId;delete task.development;task.contentStream={schema:1,items:[{id:'answer',type:'answer'}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.chatOnly=true;task.mode='chat';task.answer.text='已记录的讨论结果。';task.answer.deliveryKind='result';delete task.answer.contents;delete task.artifactId;delete task.development;task.contentStream={schema:1,items:[{id:'answer',type:'answer'}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';trigger=turn+' [data-testid=reply-create]';wait('!!document.querySelector('+json.dumps(trigger)+')')
         assert evaluate('!!document.querySelector('+json.dumps(turn+' [data-start-agent]')+')'),'a completed discussion exposes its Agent action directly'
         for field,value in [('readOnly',True),('errorType','quota_limit')]:

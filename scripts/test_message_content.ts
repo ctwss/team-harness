@@ -44,7 +44,7 @@ for(const value of ['attachment:%E0%A4','artifact:id?version=0','artifact:id?ver
 const image=flatten(markdownDocument('!['+file.name.replace(/\\/g,'\\\\').replace(/([\[\]])/g,'\\$1')+']('+attachmentHref(file)+')'))
 assert.ok(image.some(node=>node.tag==='img'&&node.href===attachmentHref(file)))
 assert.ok(!flatten(markdownDocument('![远程图](https://example.com/tracker.png)')).some(node=>node.tag==='img'),'external image addresses remain inert alt text')
-const task={id:'task',chatOnly:true,prompt:'请解释资料',attachments:[file],references:[ref]} as Task
+const task={id:'task',chatOnly:true,prompt:'请解释资料',attachments:[file],references:[ref],contentStream:{schema:1,items:[]}} as Task
 const reply=mockAnswer({tasks:[task]} as Snapshot,task),replyNodes=flatten(markdownDocument(reply,true))
 assert.ok(replyNodes.some(node=>node.tag==='img'&&resolveMarkdownResource(node.href??'',resources)?.kind==='attachment'),'real mock response uses the same resource contract')
 assert.ok(replyNodes.some(node=>node.tag==='a'&&resolveMarkdownResource(node.href??'',resources)?.kind==='reference'))
@@ -57,8 +57,8 @@ const fixed=artifactReference(model.getSnapshot(),artifact)
 const replyId=await model.converse(sourceId,'请解释这些材料？','developer','workstation',[file],[],[fixed])
 clock+=8100;model.advance()
 const completed=model.getSnapshot().tasks.find(item=>item.id===replyId)!
-assert.equal(completed.answerContents?.blocks.filter(block=>block.type==='attachment').length,1)
-assert.ok(completed.answerContents?.blocks.some(block=>block.type==='text'&&block.value.includes(referenceHref(fixed))),'structured attachment completion keeps its fixed source link')
+assert.equal(completed.answer.contents?.blocks.filter(block=>block.type==='attachment').length,1)
+assert.ok(completed.answer.contents?.blocks.some(block=>block.type==='text'&&block.value.includes(referenceHref(fixed))),'structured attachment completion keeps its fixed source link')
 model.dispose()
 const code='const html = "<img src=x onerror=alert(1)>";'
 const highlighted=await highlightCode(code,'ts')

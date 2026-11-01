@@ -1,4 +1,4 @@
-import {activeQuestion,waitingForAnswer,validateQuestion,questionResponse,type TaskQuestion} from './conversation/question'
+import {activeQuestion,waitingForAnswer,validateQuestion,questionResponse} from './conversation/question'
 import {validConnectorInspection,type ConnectorInspectionEvent} from './conversation/connector-inspection'
 import {validResourceAccess,type ResourceAccessEvent} from './conversation/resource-access'
 import {validMediaGeneration,type MediaGenerationEvent} from './conversation/media-generation'
@@ -30,7 +30,7 @@ import {applyScheduleCommand,validScheduleOutput,type ScheduleOutput} from './co
 import {validAutomationTrigger,type AutomationTriggerOutput} from './conversation/automation-trigger'
 import {applyPaymentCommand,paymentVisible,validPaymentRequest} from './conversation/payment-request'
 import {applyFeaturePlanCommand,validFeaturePlan,type FeaturePlanEvent} from './conversation/feature-plan'
-import {applyWorkflowCommand,validWorkflowConfirmation,validWorkflowDelivery} from './conversation/workflow'
+import {applyWorkflowCommand,validWorkflowConfirmation,validWorkflowDelivery,workflowConfirmationPlacement} from './conversation/workflow'
 import {applyInteractionCommand,interactionVisible,validInteractionRequest} from './conversation/interaction-request'
 import {applyServiceNoticeCommand,serviceNoticeActionable,validServiceNotice} from './conversation/service-notice'
 import {applyClientAuthorizationCommand,canRecoverAuthorization,validClientAuthorization} from './conversation/client-authorization'
@@ -47,6 +47,7 @@ import {validSocialSearch,type SocialSearchEvent} from './conversation/social-se
 import {applySocialPostCommand,validSocialPost,type SocialPostEvent} from './conversation/social-post'
 import {applyMarketingCommand,marketingActionable,validMarketing,type MarketingEvent} from './conversation/marketing'
 import {applyMarketingModeCommand,marketingModeVisible,validMarketingMode} from './conversation/marketing-mode'
+import {validProjectCodeWorkspace,type ProjectCodeWorkspace} from './conversation/project-code'
 import {validProjectCard,type ProjectCardData} from './conversation/project-card'
 import {validLocalImageData} from './local-image'
 import {applyProjectIntegrationCommand,validProjectIntegration,type ProjectIntegrationEvent} from './conversation/project-integration'
@@ -72,22 +73,18 @@ import {validateConnectorInput,validAppConnections,validConnectorUses,enabledCon
 import {validateAttachments,validateReadyAttachments,type ChatAttachment} from './attachments'
 import {mockAnswer,mockReferenceContext,streamedAnswer} from './mock/replies'
 import {plainSummary} from './turn-navigation'
-import {mockWorkTrace} from './mock/work-trace'
-import {manusScenarioForPrompt,manusScenarioContents,manusScenarioSuggestion,manusScenarios,streamAfterRecordedWork,syncManusScenario,validManusScenario,type ManusScenarioId} from './mock/manus-scenarios'
-import {manusReferenceTask} from './mock/manus-reference-tasks'
+import {syncMockContent} from './mock/work-trace'
 import {FOCUS_LISTS_STORAGE_KEY} from './artifacts/focus-list'
 import {EXPENSE_DEMOS_STORAGE_KEY} from './artifacts/expense-demo'
 import {isWorkEvent,updateContentEvent,type ContentStream} from './conversation/content-stream'
+import {jobGroupCanStop,jobIsActive} from './conversation/job-status'
 import {conversationTasks} from './conversation/queries'
 import {isCurrentArtifact,developmentDecisionTask} from './artifacts/queries'
 import { text, type Word } from './i18n'
-import {appendShowcaseHistory} from './showcase'
-import {hiddenDefaultConversations} from './showcase-visibility'
-import {SHOWCASE_CATALOG_VERSION,recordedLongCatalog,additionalRecordedCatalog,showcaseRoot} from './showcase-catalog'
+import {expenseReference} from './showcase-catalog'
 import {appendExamples} from './showcases/assemble'
-import {rebuildRecordedHistories,type RecordedRebuildResult} from './showcases/rebuild-recorded'
-import {recordedPromptTime} from './mock/recorded-long-metadata'
-import {upgradeRecordedExpense} from './mock/recorded-expense-upgrade'
+import {recordedExpenseConversation} from './mock/recorded-expense-conversation'
+import {advanceExpenseReplay,expenseReplayFor,expenseReplayNeedsTick,expenseReplayTurn,validExpenseReplay,type ExpenseReplay} from './mock/expense-replay'
 import {initialDevelopment,isDevelopmentTurn,isDevelopmentAnchor,nextDevelopment,developmentPrompt,developmentArtifact,developmentTask,developmentPlan,developmentTodos,revisedDevelopment,anchorLabel,type DevelopmentTurn,type DevelopmentCommand,type DevelopmentAnchor} from './development'
 export const engines=['DSH','Codex','Claude Code'] as const
 export type Engine=typeof engines[number]
@@ -114,6 +111,8 @@ function validQueuedMarks(item:QueuedTurn):boolean{
 export interface ProjectMilestone {title:string;summary:string;plan?:NonNullable<ConversationWork['plan']>}
 export type AnswerBlock = {id:string;type:'text'|'tag';value:string}|{id:string;type:'attachment';attachment:ChatAttachment;presentation?:'document'}|{id:string;type:'link';link:AnswerLink}|{id:string;type:'skill';skill:AnswerSkill}
 export interface AnswerContents {schema:1;blocks:AnswerBlock[]}
+/** One answer per task attempt; its identity is the task ID and attempt number. */
+export interface TaskAnswer {text:string;deliveryKind?:AnswerDeliveryKind;contents?:AnswerContents}
 export function answerContentsText(contents:AnswerContents):string {return contents.blocks.map(answerBlockText).join('\n\n')}
 function validateAnswerContents(value:unknown):void {
  if(!value||typeof value!=='object')throw new Error(text('schemaError'))
@@ -145,13 +144,17 @@ function validateSuggestion(value:unknown):void {
  }
 }
 export type ToolOutput={kind:'file';operation:'read'|'write';content:string;before?:string;path?:string;presentation?:'markdown-write'}|{kind:'terminal';command:string;output:string}|{kind:'browser';title:string;summary:string;url?:string;query?:string;results?:{title:string;url:string;summary:string}[]}|{kind:'team';summary:string}|IntegrationReadOutput|SlidesOutput|PlanOutput|ScheduleOutput|AutomationTriggerOutput|AddonOutput
-export type JobStatus='running'|'succeeded'|'failed'|'stopped'
-export type RecordedTraceDetail={kind:'terminal';command:string;output:string;prompt:string;endPrompt:string}|{kind:'file';path:string;content:string}|{kind:'search';query:string;results:{title:string;url:string;summary:string}[]}
+export type JobStatus='pending'|'queued'|'running'|'paused'|'succeeded'|'failed'|'stopped'
+export type RecordedTraceDetail={kind:'terminal';command:string;output:string;prompt:string;endPrompt:string}|{kind:'file';path:string;content:string;workspace?:ProjectCodeWorkspace;workspaceVersion?:number}|{kind:'search';query:string;results:{title:string;url:string;summary:string}[]}
 export interface RecordedTraceAction {title:string;icon:'terminal'|'browser'|'search'|'file'|'diagnostics';file?:{name:string;added:number};detail?:RecordedTraceDetail}
-export type JobTraceItem={id:string;type:'job';jobId:string;kind:'agent'|'exec';title:string;agent:string;status:JobStatus;detail:string;durationSeconds?:number;resultSchema?:string;resultPreview?:string;resultPreviewTruncated?:boolean}
-export type JobGroupTraceItem={id:string;type:'job-group';title:string;jobs:JobTraceItem[];pageSize?:number;loadState?:'loading'|'error'}
 export interface SkillTrace {name:string;duplicateName?:boolean;owner?:'user'|'team'|'official'|'project'}
-export type WorkTraceItem = {id:string;type:'chat';text:string;creditNotice?:CreditNotice}|{id:string;type:'status-update';severity:'info'|'warning'|'error';description:string}|{id:string;type:'card';kind:'project'|'blueprint';title:string;summary:string;action?:string;items?:string[];project?:ProjectCardData}|FeaturePlanEvent|ProjectIntegrationEvent|ShopifyDeleteEvent|BrowserChoiceEvent|QualityAdviceEvent|SocialSearchEvent|SocialPostEvent|MarketingEvent|WideResearchEvent|JobTraceItem|JobGroupTraceItem|ConnectorInspectionEvent|ResourceAccessEvent|MediaGenerationEvent|ImageGenerationEvent|EmailDraftEvent|CalendarCardEvent|{id:string;type:'job-summary';jobId:string;agent:string;content:string}|{id:string;type:'tool';tool:'terminal'|'file'|'browser'|'team'|'integration'|'slides'|'plan'|'schedule'|'automation'|'addon';title:string;status:'running'|'succeeded'|'failed';skill?:SkillTrace;presentation?:ToolPresentation;summaryOnly?:true;observedActions?:RecordedTraceAction[];output?:ToolOutput;resources?:{attachmentIds?:string[];artifactIds?:string[]}}
+export type ChatTraceItem={id:string;type:'chat';text:string;creditNotice?:CreditNotice}
+export type StatusTraceItem={id:string;type:'status-update';severity:'info'|'warning'|'error';description:string}
+export type ToolTraceItem={id:string;type:'tool';tool:'terminal'|'file'|'browser'|'team'|'integration'|'slides'|'plan'|'schedule'|'automation'|'addon';title:string;status:'running'|'succeeded'|'failed';skill?:SkillTrace;presentation?:ToolPresentation;summaryOnly?:true;observedActions?:RecordedTraceAction[];output?:ToolOutput;resources?:{attachmentIds?:string[];artifactIds?:string[]}}
+export type JobActivityEvent=ChatTraceItem|StatusTraceItem|ToolTraceItem
+export type JobTraceItem={id:string;type:'job';jobId:string;kind:'agent'|'exec'|'workflow';title:string;agent:string;status:JobStatus;detail:string;stopAllowed?:boolean;steps?:string[];activity?:JobActivityEvent[];durationSeconds?:number;error?:string;completionMarkdown?:string;resultSchema?:string;resultPreview?:string;resultPreviewTruncated?:boolean}
+export type JobGroupTraceItem={id:string;type:'job-group';title:string;jobs:JobTraceItem[];parentStatus?:JobStatus;pageSize?:number;loadState?:'loading'|'error';identity?:{parentJobId:string;groupKey:string};stopAllowed?:boolean}
+export type WorkTraceItem = JobActivityEvent|{id:string;type:'card';kind:'project'|'blueprint';title:string;summary:string;action?:string;items?:string[];project?:ProjectCardData}|FeaturePlanEvent|ProjectIntegrationEvent|ShopifyDeleteEvent|BrowserChoiceEvent|QualityAdviceEvent|SocialSearchEvent|SocialPostEvent|MarketingEvent|WideResearchEvent|JobTraceItem|JobGroupTraceItem|ConnectorInspectionEvent|ResourceAccessEvent|MediaGenerationEvent|ImageGenerationEvent|EmailDraftEvent|CalendarCardEvent|{id:string;type:'job-summary';jobId:string;agent:string;content:string}
 export interface WorkTraceGroup {id:string;title:string;items:WorkTraceItem[]}
 export interface WorkTrace {schema:1;groups:WorkTraceGroup[]}
 function validateWorkTrace(value:unknown):void {
@@ -160,7 +163,8 @@ function validateWorkTrace(value:unknown):void {
  if(trace.schema!==1||!Array.isArray(groups))throw new Error(text('schemaError'))
  const groupIds=new Set<string>(),itemIds=new Set<string>(),observedIds=new Set<string>(),generations=new Set<string>()
  const bounded=(value:unknown,max:number)=>typeof value==='string'&&value.length>0&&value.length<=max
- const validJob=(item:JobTraceItem)=>bounded(item.jobId,200)&&bounded(item.agent,200)&&['agent','exec'].includes(item.kind)&&bounded(item.title,200)&&['running','succeeded','failed','stopped'].includes(item.status)&&bounded(item.detail,2000)&&(item.durationSeconds===undefined||Number.isInteger(item.durationSeconds)&&item.durationSeconds>=0&&item.durationSeconds<=604800)&&(item.resultSchema===undefined||typeof item.resultSchema==='string'&&item.resultSchema.length<=10000)&&(item.resultPreview===undefined||typeof item.resultPreview==='string'&&item.resultPreview.length<=20000)&&(item.resultPreviewTruncated===undefined||typeof item.resultPreviewTruncated==='boolean')
+ const validJobActivity=(value:unknown)=>{if(!Array.isArray(value)||value.length>500||value.some(item=>!item||!['chat','status-update','tool'].includes(item.type)))return false;try{validateWorkTrace({schema:1,groups:[{id:'child-activity',title:'child',items:value}]});return true}catch{return false}}
+ const validJob=(item:JobTraceItem)=>bounded(item.jobId,200)&&bounded(item.agent,200)&&['agent','exec','workflow'].includes(item.kind)&&bounded(item.title,200)&&['pending','queued','running','paused','succeeded','failed','stopped'].includes(item.status)&&bounded(item.detail,2000)&&(item.stopAllowed===undefined||typeof item.stopAllowed==='boolean')&&(item.steps===undefined||Array.isArray(item.steps)&&item.steps.length<=50&&item.steps.every(step=>bounded(step,2000)))&&(item.activity===undefined||item.steps===undefined&&validJobActivity(item.activity))&&(item.durationSeconds===undefined||Number.isInteger(item.durationSeconds)&&item.durationSeconds>=0&&item.durationSeconds<=604800)&&(item.error===undefined||typeof item.error==='string'&&item.error.length<=20000)&&(item.completionMarkdown===undefined||typeof item.completionMarkdown==='string'&&item.completionMarkdown.length<=20000)&&(item.resultSchema===undefined||typeof item.resultSchema==='string'&&item.resultSchema.length<=10000)&&(item.resultPreview===undefined||typeof item.resultPreview==='string'&&item.resultPreview.length<=20000)&&(item.resultPreviewTruncated===undefined||typeof item.resultPreviewTruncated==='boolean')
  for(const group of groups){
   if(!group||typeof group!=='object'||typeof group.id!=='string'||!group.id||groupIds.has(group.id)||typeof group.title!=='string'||!Array.isArray(group.items))throw new Error(text('schemaError'))
   groupIds.add(group.id)
@@ -186,7 +190,7 @@ function validateWorkTrace(value:unknown):void {
    else if(item.type==='marketing'){if(!validMarketing(item))throw new Error(text('schemaError'))}
    else if(item.type==='card'){if(!['project','blueprint'].includes(item.kind)||typeof item.title!=='string'||!item.title||item.title.length>200||typeof item.summary!=='string'||item.summary.length>2000||item.action!==undefined&&(item.kind!=='project'||typeof item.action!=='string'||!item.action.trim()||item.action.length>200)||item.items!==undefined&&(!Array.isArray(item.items)||item.items.length>30||item.items.some(value=>typeof value!=='string'||value.length>500))||item.project!==undefined&&(item.kind!=='project'||!validProjectCard(item.project)))throw new Error(text('schemaError'))}
    else if(item.type==='job-group'){
-    if(!bounded(item.title,200)||!Array.isArray(item.jobs)||item.jobs.length>100||item.pageSize!==undefined&&(!Number.isInteger(item.pageSize)||item.pageSize<1||item.pageSize>50)||item.loadState!==undefined&&!['loading','error'].includes(item.loadState))throw new Error(text('schemaError'))
+    if(!bounded(item.title,200)||!Array.isArray(item.jobs)||item.jobs.length>100||item.parentStatus!==undefined&&!['pending','queued','running','paused','succeeded','failed','stopped'].includes(item.parentStatus)||item.pageSize!==undefined&&(!Number.isInteger(item.pageSize)||item.pageSize<1||item.pageSize>50)||item.loadState!==undefined&&!['loading','error'].includes(item.loadState)||item.identity!==undefined&&(!item.identity||typeof item.identity!=='object'||!bounded(item.identity.parentJobId,200)||!bounded(item.identity.groupKey,200))||item.stopAllowed!==undefined&&typeof item.stopAllowed!=='boolean'||item.stopAllowed===true&&!item.identity)throw new Error(text('schemaError'))
     for(const job of item.jobs){if(!job||typeof job!=='object'||job.type!=='job'||typeof job.id!=='string'||!job.id||itemIds.has(job.id)||!validJob(job))throw new Error(text('schemaError'));itemIds.add(job.id)}
    }
    else if(item.type==='job'||item.type==='job-summary'){
@@ -206,7 +210,7 @@ function validateWorkTrace(value:unknown):void {
     for(const [index,action] of (item.observedActions??[]).entries())if(action.detail!==undefined){
      const d=action.detail,bounded=(value:unknown,max:number)=>typeof value==='string'&&value.length<=max
      const webUrl=(value:unknown)=>{if(typeof value!=='string'||value.length>2048)return false;try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)&&!!url.hostname&&!url.username&&!url.password}catch{return false}}
-     if(!d||typeof d!=='object'||d.kind==='terminal'&&(!bounded(d.command,32000)||!bounded(d.output,32000)||!bounded(d.prompt,500)||!bounded(d.endPrompt,500))||d.kind==='file'&&(!bounded(d.path,500)||!bounded(d.content,32000))||d.kind==='search'&&(!bounded(d.query,2000)||!Array.isArray(d.results)||d.results.length>50||d.results.some(result=>!result||!bounded(result.title,1000)||!bounded(result.summary,2000)||!webUrl(result.url)))||!['terminal','file','search'].includes(d.kind))throw new Error(text('schemaError'))
+     if(!d||typeof d!=='object'||d.kind==='terminal'&&(!bounded(d.command,32000)||!bounded(d.output,32000)||!bounded(d.prompt,500)||!bounded(d.endPrompt,500))||d.kind==='file'&&(!bounded(d.path,500)||!bounded(d.content,32000)||d.workspace!==undefined&&!validProjectCodeWorkspace(d.workspace)||d.workspaceVersion!==undefined&&(!d.workspace||!Number.isSafeInteger(d.workspaceVersion)||d.workspaceVersion<1))||d.kind==='search'&&(!bounded(d.query,2000)||!Array.isArray(d.results)||d.results.length>50||d.results.some(result=>!result||!bounded(result.title,1000)||!bounded(result.summary,2000)||!webUrl(result.url)))||!['terminal','file','search'].includes(d.kind))throw new Error(text('schemaError'))
      const id=recordedActionId(item.id,index);if(observedIds.has(id))throw new Error(text('schemaError'));observedIds.add(id)
     }
     if(item.output!==undefined){
@@ -277,16 +281,16 @@ function validateContentStream(value:unknown):void {
  for(const item of work)if(item.type==='job-group'&&item.jobs.some(job=>ids.has(job.id)))throw new Error(text('schemaError'))
  validateWorkTrace({schema:1,groups:[{id:'content',title:'',items:work}]})
 }
-export interface Task { creditNotice?:CreditNotice;forkWorkspace?:ForkWorkspace;mode?:ConversationMode; branch?:BranchContext;attemptHistory?:TaskAttempt[]; question?:TaskQuestion; questionBeforeWork?:boolean; questionAfterItemId?:string; contentStream?:ContentStream; manusScenario?:ManusScenarioId; messageFeature?:MessageFeature; gameTemplate?:GameTemplateReference; inlineContents?:MessageInlineContents; taskReferences?:UserTaskReference[]; executionTargetRequest?:ExecutionTargetRequest; videoSettings?:VideoSettings; recoveryOf?:string; initiator?:Author;dependsOn?:string[];milestone?:ProjectMilestone; references?:ContextReference[]; conversationId?:string; delegations?:Delegation[]; connectors?:ConnectorUse[]; output?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; title:string; prompt:string; botId:string; machineId:string; runtimeId?:string; status:Status; executionStartedAt?:number; recordedPromptAt?:number; started:number; step:number; attempt:number; failFirst:boolean; chatOnly?:boolean; events?:{status:ChatEventStatus;at:number}[]; artifactId?:string; parentTaskId?:string; previousArtifactId?:string; feedbackIds?:string[]; pausedAt?:number; answer?:string; answerDeliveryKind?:AnswerDeliveryKind; answerContents?:AnswerContents; workTrace?:WorkTrace; suggestion?:TaskSuggestion; attachments?:ChatAttachment[];reaction?:ResponseReaction;responseFeedback?:ResponseFeedback;responseSurvey?:ResponseSurvey }
+export interface Task { replay?:ExpenseReplay; recordedDurationSeconds?:number; creditNotice?:CreditNotice;forkWorkspace?:ForkWorkspace;mode?:ConversationMode; branch?:BranchContext;attemptHistory?:TaskAttempt[]; contentStream:ContentStream; messageFeature?:MessageFeature; gameTemplate?:GameTemplateReference; inlineContents?:MessageInlineContents; taskReferences?:UserTaskReference[]; executionTargetRequest?:ExecutionTargetRequest; videoSettings?:VideoSettings; recoveryOf?:string; initiator?:Author;dependsOn?:string[];milestone?:ProjectMilestone; references?:ContextReference[]; conversationId?:string; delegations?:Delegation[]; connectors?:ConnectorUse[]; output?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; id:string; title:string; prompt:string; botId:string; machineId:string; runtimeId?:string; status:Status; executionStartedAt?:number; recordedPromptAt?:number; started:number; step:number; attempt:number; failFirst:boolean; chatOnly?:boolean; events?:{status:ChatEventStatus;at:number}[]; artifactId?:string; parentTaskId?:string; previousArtifactId?:string; feedbackIds?:string[]; pausedAt?:number; answer:TaskAnswer; suggestion?:TaskSuggestion; attachments?:ChatAttachment[];reaction?:ResponseReaction;responseFeedback?:ResponseFeedback;responseSurvey?:ResponseSurvey }
 export interface ConversationWork {rootTaskId:string;goal?:{title:string;status:'active'|'paused'|'complete'};plan?:{revision:number;summary:string;items:string[]};todos:{title:string;status:'active'|'done'}[]}
-export interface Artifact { references?:ContextReference[]; kind?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; projectThumbnail?:string; id:string; taskId:string; title:string; version:number; approved:boolean; content:string; created:number; previousArtifactId?:string; presentation?:{headline:string;action:string;summary:string} }
+export interface Artifact { projectCode?:ProjectCodeWorkspace; references?:ContextReference[]; kind?:'document'|'website'; reviewRequired?:boolean; development?:DevelopmentTurn; projectThumbnail?:string; id:string; taskId:string; title:string; version:number; approved:boolean; content:string; created:number; previousArtifactId?:string; presentation?:{headline:string;action:string;summary:string} }
 export interface Feedback {anchor?:DevelopmentAnchor; id:string; artifactId:string; target:FeedbackTarget; content:string; status:'open'|'submitted'|'resolved'; created:number; revisionTaskId?:string}
 export type FeedbackTarget = 'hero'|'action'|'layout'|'code'
 export const feedbackTargets:FeedbackTarget[]=['hero','action','layout','code']
 export interface Share { id:string; artifact:Artifact; revoked:boolean;created?:number;views?:number;lastOpenedAt?:number }
 export interface Message { creditNotice?:CreditNotice;references?:ContextReference[]; gameTemplate?:GameTemplateReference; inlineContents?:MessageInlineContents; taskReferences?:UserTaskReference[]; executionTargetRequest?:ExecutionTargetRequest; videoSettings?:VideoSettings; conversationId?:string; authorRef?:Author; recipient?:Author; attachments?:ChatAttachment[]; id:string; author:string; content:string; created:number; taskId?:string }
 export interface Resource { id:string; name:string; kind:string; region:string; status:'ready'|'preparing'; load:number; acceptedAt?:number }
-export interface Snapshot { fileShares?:FileShareRecord[]; fileFavorites?:FileFavoriteRecord[]; fileHistories?:FileHistoryRecord[]; fileBriefs?:FileBriefRecord[]; projectFileCopies?:ProjectFileCopy[]; projectInstructions?:ProjectInstructionHistory[]; projectDeliveries?:ProjectDelivery[]; recordedCatalog?:'manus-long-v1'; showcaseCatalogVersion?:number; showcaseInitialized?:boolean; queuedTurns?:QueuedTurn[]; conversations:Conversation[]; appConnections:AppConnection[]; schema:1; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
+export interface Snapshot { fileShares?:FileShareRecord[]; fileFavorites?:FileFavoriteRecord[]; fileHistories?:FileHistoryRecord[]; fileBriefs?:FileBriefRecord[]; projectFileCopies?:ProjectFileCopy[]; projectInstructions?:ProjectInstructionHistory[]; projectDeliveries?:ProjectDelivery[]; queuedTurns?:QueuedTurn[]; conversations:Conversation[]; appConnections:AppConnection[]; schema:5; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
 export interface StoragePort { getItem(key:string):string|null; setItem(key:string,value:string):void }
 export const STORAGE_KEY='team-harness.demo.v1'
 function validMilestone(value:unknown):value is ProjectMilestone {
@@ -325,8 +329,7 @@ export function preferredMachine(data:Snapshot,botId:string):string {
 export {isCurrentArtifact,artifactVersions} from './artifacts/queries'
 export function safelyNeedsReview(data:Snapshot,task:Task):boolean {const artifact=data.artifacts.find(a=>a.id===task.artifactId);return !!artifact?.reviewRequired&&!artifact.approved}
 export function pendingTasks(data:Snapshot):Task[]{
- const hidden=hiddenDefaultConversations(data)
- return data.tasks.filter(task=>!hidden.has(conversationScope(data,task.id))&&(waitingForAnswer(task)||task.status==='failed'&&!recoverySuccessor(data,task.id)||safelyNeedsReview(data,task)&&task.status==='succeeded'&&!data.tasks.some(child=>child.previousArtifactId===task.artifactId&&task.artifactId)))
+ return data.tasks.filter(task=>(waitingForAnswer(task)||task.status==='failed'&&!recoverySuccessor(data,task.id)||safelyNeedsReview(data,task)&&task.status==='succeeded'&&!data.tasks.some(child=>child.previousArtifactId===task.artifactId&&task.artifactId)))
 }
 /** Screenshots remain local; a portable link keeps the original artifact fields. */
 export function serializePortableArtifact(artifact:Artifact):string {
@@ -353,23 +356,25 @@ export function readPortableArtifact(payload:string|undefined):Artifact|undefine
 
 function isSnapshot(value:unknown):value is Snapshot {
  if(!value || typeof value!=='object')return false
- return 'schema' in value && value.schema===1 && 'revision' in value && typeof value.revision==='number' &&
+ return 'schema' in value && value.schema===5 && 'revision' in value && typeof value.revision==='number' &&
  ['bots','machines','tasks','artifacts','resources','messages','shares'].every(key=>key in value && Array.isArray(Reflect.get(value,key))) &&
  'theme' in value && (value.theme==='light'||value.theme==='dark')
 }
 function stopTask(state:Snapshot,task:Task,now:number){
  if(!['queued','running'].includes(task.status))return
  task.status='cancelled';task.events?.push({status:'cancelled',at:now})
- const items=task.contentStream?.items??task.workTrace?.groups.flatMap(group=>group.items)??[]
+ const items=task.contentStream.items
  for(const item of items){
-  if(item.type==='job'&&item.status==='running')item.status='stopped'
+  if(item.type==='job'&&jobIsActive(item.status))item.status='stopped'
   if(item.type==='media-generation'&&item.status==='running'){item.status='stopped';if(item.canvas)delete item.canvas.phase}
-  if(item.type==='job-group')for(const job of item.jobs)if(job.status==='running')job.status='stopped'
+  if(item.type==='job-group'){if(item.parentStatus&&jobIsActive(item.parentStatus))item.parentStatus='stopped';for(const job of item.jobs)if(jobIsActive(job.status))job.status='stopped'}
   if(item.type==='wide-research'&&['need_accept','running','paused'].includes(item.status))item.status='interrupted'
   if(item.type==='image-generation')for(const image of item.images)if(image.status==='running'){image.status='stopped';delete image.canvasPhase}
  }
+ if(task.answer.text&&task.answer.text!==text('waitingAnswer')&&!activeQuestion(task)&&!task.contentStream.items.some(item=>item.type==='answer'))updateContentEvent(task.contentStream,{id:task.id+':'+task.attempt+':answer',type:'answer'})
  const scope=conversationScope(state,task.id);for(const item of state.queuedTurns??[])if(item.scope===scope)item.paused=true
 }
+type CreateTaskContext={branch?:BranchContext;references?:ContextReference[];coordinatorId?:string;conversationId?:string;parentTaskId?:string;previousArtifactId?:string;development?:DevelopmentTurn;chatOnly?:boolean;mode?:ConversationMode;messageFeature?:MessageFeature;feedbackIds?:string[];consumeQueuedId?:string;inlineContents?:MessageInlineContents}
 export class DemoModel {
  private state:Snapshot
  private listeners=new Set<()=>void>()
@@ -378,7 +383,7 @@ export class DemoModel {
  private disposed=false
  /** Serialize one queue item; a rejected persistence retry stays queued. */
  private queueSending=new Set<string>()
- constructor(private storage:StoragePort,private now:()=>number=Date.now,auto=true,private historyExamples=true){
+ constructor(private storage:StoragePort,private now:()=>number=Date.now,auto=true,private includeReference=true){
   this.state=this.load()
   if(auto){
    this.interval=setInterval(()=>this.advance(),400)
@@ -391,37 +396,29 @@ export class DemoModel {
  }
  getSnapshot=():Snapshot=>this.state
  subscribe=(listener:()=>void):(()=>void)=>{this.listeners.add(listener);return()=>this.listeners.delete(listener)}
- /** A persisted marker preserves an intentional empty reset and edited sample history. */
+ private initial():Snapshot {
+  const data=seed()
+  if(this.includeReference)appendExamples(data,this.now(),[expenseReference],{[expenseReference.key]:recordedExpenseConversation})
+  return data
+ }
  private load():Snapshot {
-  const next=this.read()??seed()
-  let changed=false
-  if(this.historyExamples&&upgradeRecordedExpense(next))changed=true
-  if(this.historyExamples&&!next.recordedCatalog&&(!next.showcaseInitialized||(next.showcaseCatalogVersion??0)<SHOWCASE_CATALOG_VERSION&&next.conversations.some(c=>c.id.startsWith('showcase-')||c.id.startsWith('example-')))){
-   // Add the new catalog without rewriting legacy fixture bodies or user continuations.
-   appendShowcaseHistory(next,this.now())
-   next.showcaseInitialized=true;next.showcaseCatalogVersion=SHOWCASE_CATALOG_VERSION;changed=true
-  }
-  if(next.recordedCatalog)for(const task of next.tasks){const recorded=recordedPromptTime(task);if(recorded!==undefined&&task.recordedPromptAt===undefined){task.recordedPromptAt=recorded;changed=true}}
-  if(changed){next.revision++;this.storage.setItem(STORAGE_KEY,JSON.stringify(next))}
-  return next
+  const restored=this.read()
+  if(restored)return restored
+  const fresh=this.initial();this.storage.setItem(STORAGE_KEY,JSON.stringify(fresh));return fresh
  }
  private read():Snapshot|undefined{
   const value=this.storage.getItem(STORAGE_KEY)
   if(!value)return undefined
   let parsed:unknown
   try{parsed=JSON.parse(value)}catch{throw new Error(text('storageError'))}
+  // Previous demo snapshots are intentionally discarded; this is not a production data migration.
+  if(parsed&&typeof parsed==='object'&&[1,2,3,4].includes(Reflect.get(parsed,'schema'))){
+   const fresh=this.initial()
+   this.storage.setItem(FOCUS_LISTS_STORAGE_KEY,'{}');this.storage.setItem(EXPENSE_DEMOS_STORAGE_KEY,'{}')
+   this.storage.setItem(STORAGE_KEY,JSON.stringify(fresh));return fresh
+  }
   if(!isSnapshot(parsed))throw new Error(text('schemaError'))
   const restored=parsed
-  // Extend schema 1 additively so existing demo data is preserved.
-  const legacyProjectDeliveries=Reflect.get(restored,'mobileProjectDeliveries')
-  if(legacyProjectDeliveries!==undefined){
-   if(restored.projectDeliveries!==undefined)throw new Error(text('schemaError'))
-   restored.projectDeliveries=legacyProjectDeliveries as ProjectDelivery[]
-   Reflect.deleteProperty(restored,'mobileProjectDeliveries')
-  }
-  if(restored.showcaseInitialized!==undefined&&typeof restored.showcaseInitialized!=='boolean')throw new Error(text('schemaError'))
-  if(restored.recordedCatalog!==undefined&&restored.recordedCatalog!=='manus-long-v1')throw new Error(text('schemaError'))
-  if(restored.showcaseCatalogVersion!==undefined&&(!Number.isInteger(restored.showcaseCatalogVersion)||restored.showcaseCatalogVersion<1||restored.showcaseCatalogVersion>SHOWCASE_CATALOG_VERSION))throw new Error(text('schemaError'))
   const defaults=seed()
   restored.conversations??=[]
   if(!Array.isArray(restored.conversations)||restored.conversations.some(c=>!c||typeof c.id!=='string'||!c.id||typeof c.title!=='string'||typeof c.coordinatorId!=='string'||c.pinned!==undefined&&typeof c.pinned!=='boolean'||c.favorite!==undefined&&typeof c.favorite!=='boolean'||c.archived!==undefined&&typeof c.archived!=='boolean'||c.done!==undefined&&typeof c.done!=='boolean'||c.unread!==undefined&&typeof c.unread!=='boolean'||c.projectId!==undefined&&(typeof c.projectId!=='string'||!c.projectId.trim()||c.projectId.length>240))||new Set(restored.conversations.map(c=>c.id)).size!==restored.conversations.length)throw new Error(text('schemaError'))
@@ -460,15 +457,12 @@ export class DemoModel {
    if(task.recoveryOf!==undefined&&(typeof task.recoveryOf!=='string'||!conversationTasks(restored,task.id).some(source=>source.id===task.recoveryOf&&source.id!==task.id)))throw new Error(text('schemaError'))
    if(task.milestone!==undefined&&!validMilestone(task.milestone))throw new Error(text('schemaError'))
    if(task.development!==undefined&&!isDevelopmentTurn(task.development))throw new Error(text('schemaError'))
-   if(task.answer!==undefined&&typeof task.answer!=='string')throw new Error(text('schemaError'))
-   if(task.answerContents!==undefined)validateAnswerContents(task.answerContents)
-   if(task.answerDeliveryKind!==undefined&&!['opening','progress','provisional','result'].includes(task.answerDeliveryKind))throw new Error(text('schemaError'))
-   if(task.workTrace!==undefined)validateWorkTrace(task.workTrace)
-   if(task.contentStream!==undefined)validateContentStream(task.contentStream)
-   if(task.question!==undefined){validateQuestion(task.question);if(task.question.terminalConfirmation)throw new Error(text('schemaError'))}
-   if(task.questionBeforeWork!==undefined&&typeof task.questionBeforeWork!=='boolean')throw new Error(text('schemaError'))
-   if(task.questionAfterItemId!==undefined&&(typeof task.questionAfterItemId!=='string'||!task.question?.response||!task.workTrace?.groups.some(group=>group.items.some(item=>item.id===task.questionAfterItemId))))throw new Error(text('schemaError'))
-   if(task.manusScenario!==undefined&&(!validManusScenario(task.manusScenario)||manusScenarioForPrompt(task.prompt)!==task.manusScenario))throw new Error(text('schemaError'))
+   if(task.replay!==undefined&&!validExpenseReplay(task.replay,task.prompt))throw new Error(text('schemaError'))
+   if(task.recordedDurationSeconds!==undefined&&(typeof task.recordedDurationSeconds!=='number'||!Number.isFinite(task.recordedDurationSeconds)||task.recordedDurationSeconds<0||task.recordedDurationSeconds>604800))throw new Error(text('schemaError'))
+   if(!task.answer||typeof task.answer!=='object'||Array.isArray(task.answer)||Object.keys(task.answer).some(key=>!['text','contents','deliveryKind'].includes(key))||typeof task.answer.text!=='string'||'answerContents' in task||'answerDeliveryKind' in task)throw new Error(text('schemaError'))
+   if(task.answer.contents!==undefined)validateAnswerContents(task.answer.contents)
+   if(task.answer.deliveryKind!==undefined&&!['opening','progress','provisional','result'].includes(task.answer.deliveryKind))throw new Error(text('schemaError'))
+   validateContentStream(task.contentStream)
    if(task.messageFeature!==undefined&&task.messageFeature!=='website'&&task.messageFeature!=='mobile-app')throw new Error(text('schemaError'))
    if(task.creditNotice!==undefined&&!validCreditNotice(task.creditNotice))throw new Error(text('schemaError'))
    if(task.gameTemplate!==undefined&&!validGameTemplate(task.gameTemplate))throw new Error(text('schemaError'))
@@ -498,11 +492,10 @@ export class DemoModel {
   if(!validProjectDeliveries(restored))throw new Error(text('schemaError'))
   for(const artifact of restored.artifacts)if(artifact.kind!==undefined&&!['document','website'].includes(artifact.kind)||artifact.reviewRequired!==undefined&&typeof artifact.reviewRequired!=='boolean')throw new Error(text('schemaError'))
   restored.feedback??=[]
-  if(restored.conversationWork===undefined){const demo=restored.tasks.find(task=>task.id==='task-demo');restored.conversationWork=demo?[{...defaults.conversationWork[0],goal:{title:demo.title,status:['succeeded','approved'].includes(demo.status)?'complete' as const:'active' as const}}]:[]}
   if(!Array.isArray(restored.conversationWork)||restored.conversationWork.some(work=>!work||typeof work.rootTaskId!=='string'||!Array.isArray(work.todos)||work.todos.some(todo=>typeof todo.title!=='string'||!['active','done'].includes(todo.status))||work.goal&& (typeof work.goal.title!=='string'||!['active','paused','complete'].includes(work.goal.status))||work.plan&&(typeof work.plan.revision!=='number'||typeof work.plan.summary!=='string'||!Array.isArray(work.plan.items)||work.plan.items.some(item=>typeof item!=='string'))))throw new Error(text('schemaError'))
   if(!Array.isArray(restored.feedback)||restored.feedback.some(f=>!f||typeof f.id!=='string'||typeof f.artifactId!=='string'||!feedbackTargets.includes(f.target)||typeof f.content!=='string'||!['open','submitted','resolved'].includes(f.status)))throw new Error(text('schemaError'))
   for(const share of restored.shares)if(!share||typeof share.id!=='string'||!share.id||typeof share.revoked!=='boolean'||share.created!==undefined&&!Number.isFinite(share.created)||share.views!==undefined&&(!Number.isSafeInteger(share.views)||share.views<0)||share.lastOpenedAt!==undefined&&!Number.isFinite(share.lastOpenedAt))throw new Error(text('schemaError'))
-  for(const artifact of [...restored.artifacts,...restored.shares.map(share=>share.artifact)]){if(artifact.development!==undefined&&!isDevelopmentTurn(artifact.development)||artifact.references!==undefined&&!validReferences(artifact.references)||artifact.projectThumbnail!==undefined&&!validLocalImageData(artifact.projectThumbnail))throw new Error(text('schemaError'))}
+  for(const artifact of [...restored.artifacts,...restored.shares.map(share=>share.artifact)]){if(artifact.development!==undefined&&!isDevelopmentTurn(artifact.development)||artifact.references!==undefined&&!validReferences(artifact.references)||artifact.projectThumbnail!==undefined&&!validLocalImageData(artifact.projectThumbnail)||artifact.projectCode!==undefined&&!validProjectCodeWorkspace(artifact.projectCode))throw new Error(text('schemaError'))}
   if(restored.feedback.some(f=>f.anchor!==undefined&&!isDevelopmentAnchor(f.anchor)))throw new Error(text('schemaError'))
   return restored
  }
@@ -515,32 +508,13 @@ export class DemoModel {
  }
  private id(prefix:string){return prefix+'-'+this.now().toString(36)+'-'+this.state.revision}
  notify(message:string){this.update(()=>{},message)}
- /** Add a captured reference once; existing conversations and continuations remain untouched. */
- async openRecordedLongHistory(key:string):Promise<string>{
-  const entry=[...recordedLongCatalog,...additionalRecordedCatalog].find(item=>item.key===key)
-  if(!entry)throw new Error(text('missing'))
-  const {recordedLongConversations}=await import('./mock/recorded-long-conversations')
-  const root=showcaseRoot(entry.key)
-  this.update(state=>{appendExamples(state,this.now(),[entry],{[entry.key]:recordedLongConversations[entry.source]})})
-  const scopes=conversationScopes(this.state.tasks)
-  return latestTask(this.state.tasks.filter(task=>scopes.get(task.id)===root))?.id??root
- }
- /** One atomic replacement; callers supply both clients' protected drafts. */
- async rebuildRecordedHistories(protectedIds:readonly string[]|((state:Snapshot)=>readonly string[])=[]):Promise<RecordedRebuildResult>{
-  const {recordedLongConversations}=await import('./mock/recorded-long-conversations')
-  let result:RecordedRebuildResult={removed:[],retained:[],created:0}
-  this.update(state=>{if(state.recordedCatalog)return;const protectedScopes=typeof protectedIds==='function'?protectedIds(state):protectedIds;result=rebuildRecordedHistories(state,this.now(),recordedLongConversations,protectedScopes);state.showcaseInitialized=true;state.showcaseCatalogVersion=SHOWCASE_CATALOG_VERSION})
-  return result
- }
- async create(prompt:string,botId='developer',machineId='workstation',failFirst=false,context?:{branch?:BranchContext;references?:ContextReference[];coordinatorId?:string;conversationId?:string;parentTaskId?:string;previousArtifactId?:string;development?:DevelopmentTurn;chatOnly?:boolean;mode?:ConversationMode;messageFeature?:MessageFeature;feedbackIds?:string[];consumeQueuedId?:string;inlineContents?:MessageInlineContents},attachments:ChatAttachment[]=[],connectorIds?:string[]):Promise<string>{
+ private createInSnapshot(s:Snapshot,prompt:string,botId:string,machineId:string,failFirst:boolean,context:CreateTaskContext|undefined,attachments:ChatAttachment[],connectorIds:string[]|undefined):string {
   validateReadyAttachments(attachments)
-  if(context?.messageFeature!==undefined&&(context.messageFeature!=='website'||context.mode==='chat'||!!context.parentTaskId))throw new Error(text('invalid'))
+  if(context?.messageFeature!==undefined&&(!['website','mobile-app'].includes(context.messageFeature)||context.mode==='chat'||!!context.parentTaskId))throw new Error(text('invalid'))
   const cleaned=prompt.trim()||(attachments.length?text('attachmentOnlyPrompt'):'')
   if(!cleaned||cleaned.length>2000)throw new Error(text('invalid'))
   if(context?.inlineContents!==undefined&&!validMessageInlineContents(context.inlineContents,cleaned))throw new Error(text('schemaError'))
   const title=plainSummary(cleaned).slice(0,60)||text('newTask')
-  let id=''
-  this.update(s=>{
    const references=context?.references??[]
    resolveReferences(s,context?.parentTaskId??context?.conversationId,references)
    if(context?.branch){if(context.parentTaskId)throw new Error(text('branchUnavailable'));resolveBranch(s,context.branch)}
@@ -550,34 +524,34 @@ export class DemoModel {
    if(!Array.isArray(selectedIds)||selectedIds.some(id=>typeof id!=='string'||!s.appConnections.some(c=>c.id===id)))throw new Error(text('connectorUnavailable'))
    if(s.appConnections.some(c=>selectedIds.includes(c.id)&&c.status==='error'))throw new Error(text('connectorUnavailable'))
    const connectors=enabledConnections(s.appConnections,selectedIds).map(({id,name})=>({id,name}))
-   const {coordinatorId,consumeQueuedId:queuedConsumption,...turnContext}=context??{}
+   const {coordinatorId,consumeQueuedId:queuedConsumption,development:_contextDevelopment,...turnContext}=context??{}
    if(turnContext.branch)turnContext.branch=structuredClone(turnContext.branch)
    if(turnContext.inlineContents)turnContext.inlineContents=structuredClone(turnContext.inlineContents)
    const consumed=context?.consumeQueuedId?s.queuedTurns?.find(item=>item.id===context.consumeQueuedId):undefined
    const consumptionParent=context?.parentTaskId??''
    const consumptionHead=(s.queuedTurns??[]).find(item=>item.scope===consumed?.scope&&!item.paused)?.id
    if(context?.consumeQueuedId&&(!consumed||conversationScope(s,consumed.parentTaskId)!==consumed.scope||(consumed.parentTaskId!==consumptionParent&&!((consumptionHead===consumed.id||this.queueSending.has(consumed.id))&&conversationScope(s,consumptionParent)===consumed.scope))||consumed.prompt!==cleaned||consumed.botId!==botId||consumed.machineId!==machineId||JSON.stringify(consumed.attachments??[])!==JSON.stringify(attachments)||JSON.stringify(consumed.references??[])!==JSON.stringify(references)||JSON.stringify(consumed.inlineContents)!==JSON.stringify(context.inlineContents)||(consumed.mode??'auto')!==(context.mode??'auto')))throw new Error(text('queueRecoveryFailed'))
-   const requestedScenario=manusScenarioForPrompt(cleaned)
-   const scenario=!attachments.length&&!references.length&&(!context?.mode||context.mode==='auto')&&(!context?.messageFeature||requestedScenario==='website')?(!context?.parentTaskId&&!context?.conversationId&&!context?.branch&&requestedScenario!=='websiteRevision'?requestedScenario:context?.development?.focusRelease===2&&requestedScenario==='websiteRevision'?requestedScenario:undefined):undefined
-   const messageFeature=context?.messageFeature??(scenario==='website'?'website':undefined)
-   const prior=s.tasks.find(t=>t.prompt===cleaned&&t.botId===botId&&t.machineId===machineId&&JSON.stringify(t.branch)===JSON.stringify(context?.branch)&&t.parentTaskId===context?.parentTaskId&&t.conversationId===context?.conversationId&&(context?.parentTaskId||context?.conversationId||conversationInfo(s,t.id)?.coordinatorId===(context?.coordinatorId??botId))&&JSON.stringify(t.attachments??[])===JSON.stringify(attachments)&&JSON.stringify(t.connectors??[])===JSON.stringify(connectors)&&JSON.stringify(t.references??[])===JSON.stringify(references)&&JSON.stringify(t.inlineContents)===JSON.stringify(context?.inlineContents)&&(t.messageFeature??(t.manusScenario==='website'?'website':undefined))===messageFeature&&['queued','running'].includes(t.status))
-   if(prior){id=prior.id;if(queuedConsumption)s.queuedTurns=(s.queuedTurns??[]).filter(item=>item.id!==queuedConsumption);return}
+   const replay=!failFirst&&!attachments.length&&!references.length&&!context?.branch&&context?.mode!=='chat'&&(!context?.messageFeature||context.messageFeature==='mobile-app')&&(!context?.conversationId||!!context?.parentTaskId)?expenseReplayFor(cleaned,context?.parentTaskId?s.tasks.find(task=>task.id===context.parentTaskId):undefined):undefined
+   const recordedTurn=replay?expenseReplayTurn(replay):undefined
+   const messageFeature=context?.messageFeature??(replay?.turn===0?'mobile-app':undefined)
+   const prior=s.tasks.find(t=>t.prompt===cleaned&&t.botId===botId&&t.machineId===machineId&&JSON.stringify(t.branch)===JSON.stringify(context?.branch)&&t.parentTaskId===context?.parentTaskId&&t.conversationId===context?.conversationId&&(context?.parentTaskId||context?.conversationId||conversationInfo(s,t.id)?.coordinatorId===(context?.coordinatorId??botId))&&JSON.stringify(t.attachments??[])===JSON.stringify(attachments)&&JSON.stringify(t.connectors??[])===JSON.stringify(connectors)&&JSON.stringify(t.references??[])===JSON.stringify(references)&&JSON.stringify(t.inlineContents)===JSON.stringify(context?.inlineContents)&&t.messageFeature===messageFeature&&['queued','running'].includes(t.status))
+   if(prior){if(queuedConsumption)s.queuedTurns=(s.queuedTurns??[]).filter(item=>item.id!==queuedConsumption);return prior.id}
    if(references.some(isArtifactReference)&&!context?.chatOnly){const target=s.artifacts.find(a=>a.id===context?.previousArtifactId);if(!target||references.some(ref=>isArtifactReference(ref)&&ref.artifactId!==target.id)||target.approved||!isCurrentArtifact(s,target))throw new Error(text('referenceExpired'))}
-   id=this.id('task')
-   const discussion=scenario?scenario!=='website'&&scenario!=='websiteRevision':context?.mode==='chat'?true:messageFeature==='website'||context?.mode==='agent'?false:context?.chatOnly||discussionRequest(cleaned)
-   const development=context?.development??(scenario==='website'?{name:'专注清单',stage:'build' as const,direction:'clear' as const,changes:{},focusRelease:1 as const,...(cleaned===manusScenarios.website.prompt?{focusRecordedCounts:true as const}:{})}:!context?.parentTaskId&&!discussion?initialDevelopment(cleaned,messageFeature==='website'?'website':undefined):undefined)
+   const id=this.id('task')
+   const discussion=replay?!recordedTurn?.development:context?.mode==='chat'?true:messageFeature==='website'||messageFeature==='mobile-app'||context?.mode==='agent'?false:context?.chatOnly||discussionRequest(cleaned)
+   const development=replay?recordedTurn?.development:context?.development??(!context?.parentTaskId&&!discussion?initialDevelopment(cleaned,messageFeature==='website'?'website':undefined):undefined)
    const previous=context?.previousArtifactId?s.artifacts.find(a=>a.id===context.previousArtifactId):undefined
    const output=development?'website':!discussion&&(/(?:生成|创建|输出|交付|制作|编写|写一|写个|导出).*(?:文档|文件|报告|方案|文章)|(?:文档|报告|文件).*(?:生成|交付|输出)/i.test(cleaned)||previous)?previous?.kind??(previous?.presentation?'website':'document'):undefined
    const reviewRequired=!!output&&(/(?:需要|提交|等待|要求|请).*(?:审核|审批)/.test(cleaned)||previous?.reviewRequired===true)
-   const proposal=discussion?undefined:development?{summary:development.name,items:developmentPlan(),todo:developmentPlan()[0]}:draftWork(cleaned)
-   const delegations=discussion?[]:draftDelegations(s,cleaned,botId)
+   const proposal=replay||discussion?undefined:development?{summary:development.name,items:developmentPlan(),todo:developmentPlan()[0]}:draftWork(cleaned)
+   const delegations=replay||discussion?[]:draftDelegations(s,cleaned,botId)
 
-   const taskTitle=manusReferenceTask(scenario,cleaned)?.title??title
+   const taskTitle=replay?.turn===0?expenseReference.title:title
    if(coordinatorId)s.conversations.push({id,title:taskTitle,coordinatorId})
-   const task:Task={...(delegations.length?{delegations}:{}),...(scenario?{manusScenario:scenario}:{}),connectors,id,title:taskTitle,prompt:cleaned,botId,machineId,runtimeId:runtimeFor(s,botId,machineId)!.id,status:'queued',started:this.now(),step:0,attempt:1,failFirst,output,reviewRequired,chatOnly:discussion||!output,events:[{status:'queued',at:this.now()}],answer:'',answerDeliveryKind:'progress',...(attachments.length?{attachments}:{}),...turnContext,...(messageFeature?{messageFeature}:{}),...(development?{development}:{})}
-   task.question=mockQuestion(cleaned,id)
-   if(task.question){task.answer=text('waitingAnswer');task.events!.push({status:'waitingAnswer',at:this.now()})}
-   if(scenario){task.contentStream={schema:1,items:[]};syncManusScenario(task)}else task.workTrace=mockWorkTrace(task)
+   const task:Task={...(replay?{replay}:{}),...(delegations.length?{delegations}:{}),connectors,id,title:taskTitle,prompt:cleaned,botId,machineId,runtimeId:runtimeFor(s,botId,machineId)!.id,status:'queued',started:this.now(),step:0,attempt:1,failFirst,output,reviewRequired,chatOnly:discussion||!output,contentStream:{schema:1,items:[]},events:[{status:'queued',at:this.now()}],answer:{text:'',deliveryKind:'progress'},...(attachments.length?{attachments}:{}),...turnContext,...(messageFeature?{messageFeature}:{}),...(development?{development}:{})}
+   const question=replay?undefined:mockQuestion(cleaned,id)
+   if(question){task.answer.text=text('waitingAnswer');task.events!.push({status:'waitingAnswer',at:this.now()});updateContentEvent(task.contentStream,{id:question.id,type:'question',question})}
+   if(!replay)syncMockContent(task)
    s.tasks.unshift(task)
     if(queuedConsumption)s.queuedTurns=(s.queuedTurns??[]).filter(item=>item.id!==queuedConsumption)
    if(context?.feedbackIds)for(const feedback of s.feedback)if(context.feedbackIds.includes(feedback.id)&&feedback.status!=='resolved'){feedback.status='submitted';feedback.revisionTaskId=id}
@@ -589,13 +563,17 @@ export class DemoModel {
     if(proposal){existing.goal={title:root?.title??title,status:'active'};existing.plan={revision:(existing.plan?.revision??0)+1,summary:proposal.summary,items:proposal.items};existing.todos=[{title:proposal.todo,status:'active'}]}
    }else if(proposal){s.conversationWork.push({rootTaskId,goal:{title:development?.name??title,status:'active'},plan:{revision:1,summary:proposal.summary,items:proposal.items},todos:[{title:proposal.todo,status:'active'}]})}
    if(development){const work=s.conversationWork.find(w=>w.rootTaskId===rootTaskId);if(work)work.todos=developmentTodos(development.stage,false)}
-  },text('toastCreated'))
+  return id
+ }
+ async create(prompt:string,botId='developer',machineId='workstation',failFirst=false,context?:CreateTaskContext,attachments:ChatAttachment[]=[],connectorIds?:string[]):Promise<string>{
+  let id=''
+  this.update(s=>{id=this.createInSnapshot(s,prompt,botId,machineId,failFirst,context,attachments,connectorIds)},text('toastCreated'))
   return id
  }
  /** The only composer submission path: humans produce messages, Bots produce execution turns. */
  async converse(scope:string|undefined,prompt:string,botId='developer',machineId='workstation',attachments:ChatAttachment[]=[],connectorIds?:string[],references:ContextReference[]=[],mode:ConversationMode='auto',branch?:BranchContext,messageFeature?:MessageFeature|null,canvasMarks?:CanvasDraftMark[]):Promise<string>{
   // uni-app x Web compiles omitted event arguments to null; both values mean no feature.
-  if(messageFeature!=null&&(messageFeature!=='website'||!!scope||mode==='chat'))throw new Error(text('invalid'))
+  if(messageFeature!=null&&(!['website','mobile-app'].includes(messageFeature)||!!scope||mode==='chat'))throw new Error(text('invalid'))
   if(branch){if(scope)throw new Error(text('branchUnavailable'));resolveBranch(this.state,branch)}
   const info=scope?conversationInfo(this.state,scope):undefined
   if(scope&&!info)throw new Error(text('missing'))
@@ -617,28 +595,37 @@ export class DemoModel {
    },text('toastSent'))
    return scope??conversationId
   }
-  const parent=scope?conversationTask(this.state,scope):undefined
+  const scopes=scope?conversationScopes(this.state.tasks):undefined,root=scope?(scopes?.get(scope)??scope):undefined
+  const parent=scope===root&&root?latestTask(this.state.tasks.filter(task=>scopes?.get(task.id)===root)):scope?conversationTask(this.state,scope):undefined
   if(parent)return this.followup(parent.id,prompt,attachments,connectorIds,recipient.id,references,mode,undefined,inlineContents)
   return this.create(prompt,recipient.id,recipient.id===botId?machineId:preferredMachine(this.state,recipient.id),false,{...(info?{conversationId:info.id}:recipient.id!==botId?{coordinatorId:botId}:{}),mode,...(branch?{branch}:{}),...(messageFeature?{messageFeature}:{}),...(inlineContents?{inlineContents}:{})},attachments,connectorIds)
  }
  async answerQuestion(id:string,questionId:string,selected:string[],note:string):Promise<boolean>{
   this.update(s=>{
-   const task=s.tasks.find(item=>item.id===id),event=task?.contentStream?.items.find(item=>item.type==='question'&&item.question.id===questionId),question=task?.contentStream?(event?.type==='question'?event.question:undefined):task?.question
+   const task=s.tasks.find(item=>item.id===id),event=task?.contentStream.items.find(item=>item.type==='question'&&item.question.id===questionId),question=event?.type==='question'?event.question:undefined
    if(!task||!question||question.id!==questionId)throw new Error(text('questionExpired'))
    if(question.terminalConfirmation){const latest=latestTask(s.tasks.filter(item=>conversationScope(s,item.id)===conversationScope(s,id)));if(question.terminalConfirmation.readOnly||latest?.id!==id||activeQuestion(task)?.id!==questionId)throw new Error(text('questionExpired'))}
    const response=questionResponse(question,selected,note)
    if(question.response){if(JSON.stringify(response)===JSON.stringify({selected:question.response.selected,text:question.response.text}))return;throw new Error(text('questionExpired'))}
    if(question.secret?.stage==='pending')throw new Error(text('questionExpired'))
    if(!waitingForAnswer(task))throw new Error(text('questionExpired'))
-   if(question.queue&&!task.contentStream)throw new Error(text('schemaError'))
    if(question.queue&&response.selected[0]==='cancel'){
     const eventId=question.id+':queue-cancelled';if(task.contentStream!.items.some(item=>item.id===eventId))throw new Error(text('schemaError'))
     question.response={...response,at:this.now()};stopTask(s,task,this.now());updateContentEvent(task.contentStream!,{id:eventId,type:'queue-cancelled'});return
    }
    const blocked=executionBlock(s,task.botId,task.machineId);if(blocked)throw new Error(text(blocked))
+   if(task.replay){
+    question.response={...response,at:this.now()};task.status='succeeded';task.events??=[];task.events.push({status:'succeeded',at:this.now()})
+    const recorded=expenseReplayTurn(task.replay);if(recorded.duration!==undefined)task.recordedDurationSeconds=recorded.duration/1000
+    if(task.replay.turn===0&&response.selected.length===1&&response.selected[0]==='continue'&&!response.text){
+     const prompt=expenseReplayTurn({...task.replay,turn:1}).prompt
+     this.createInSnapshot(s,prompt,task.botId,task.machineId,false,{conversationId:task.conversationId,parentTaskId:task.id,mode:'auto'},[],undefined)
+    }
+    else delete question.replyInNextTurn
+    return
+   }
    // Waiting does not consume execution time or change the original message order.
-   if(!task.contentStream){task.questionAfterItemId=task.workTrace?.groups.flatMap(group=>group.items).at(-1)?.id;task.questionBeforeWork=!task.questionAfterItemId}
-   question.response={...response,at:this.now()};task.executionStartedAt=this.now();task.step=0;task.answer='';task.events??=[];task.events.push({status:'queued',at:this.now()});if(!task.contentStream)task.workTrace??=mockWorkTrace(task)
+   question.response={...response,at:this.now()};task.executionStartedAt=this.now();task.step=0;task.answer.text='';task.events??=[];task.events.push({status:'queued',at:this.now()});syncMockContent(task)
   })
   return true
  }
@@ -648,30 +635,33 @@ export class DemoModel {
  }
  async updateWorkCard(taskId:string,attempt:number,eventId:string,action:WorkCardAction):Promise<boolean>{
   this.update(s=>{
-   const task=s.tasks.find(item=>item.id===taskId),event=task?.contentStream?task.contentStream.items.find(item=>item.id===eventId):task?.workTrace?.groups.flatMap(group=>group.items).find(item=>item.id===eventId)
+   const task=s.tasks.find(item=>item.id===taskId),items=task?.contentStream.items??[]
+   const event=items.find(item=>item.id===eventId)??(action?.kind==='job-stop'?items.flatMap(item=>item.type==='job-group'?item.jobs:[]).find(item=>item.id===eventId):undefined)
    const scopes=conversationScopes(s.tasks),scope=scopes.get(taskId),latest=latestTask(s.tasks.filter(item=>scopes.get(item.id)===scope))
    const failedAuthorization=action?.kind==='client-auth'&&task?.status==='failed'
    if(!task||!scope||task.attempt!==attempt||['failed','cancelled'].includes(task.status)&&!failedAuthorization||latest?.id!==taskId||!event)throw new Error(text('questionExpired'))
    if(!action||typeof action!=='object')throw new Error(text('schemaError'))
    if(action.kind==='image-generation'&&event.type==='image-generation'&&action.childId===event.id)applyImageGenerationCommand(event,action.command)
-   else if(action.kind==='canvas-video-generation'&&event.type==='image-generation'&&action.childId===event.id){const items=task.contentStream?.items??task.workTrace?.groups.flatMap(group=>group.items)??[],next=createCanvasVideoSimulation(event,action.command);if(items.some(item=>item.id===next.id||item.type==='media-generation'&&item.mediaType==='video'&&item.generationId===next.generationId)||items.filter(item=>item.type==='media-generation'&&item.request?.simulated).length>=50)throw new Error(text('schemaError'));if(task.contentStream)updateContentEvent(task.contentStream,next);else{const group=task.workTrace?.groups.find(group=>group.items.includes(event));if(!group)throw new Error(text('schemaError'));group.items.push(next)}}
-   else if(action.kind==='answer-link'&&event.type==='answer'&&!event.readOnly){const block=task.answerContents?.blocks.find(block=>block.id===action.childId);if(!block||block.type!=='link')throw new Error(text('questionExpired'));applyAnswerLinkCommand(block.link,action.command)}
-   else if(action.kind==='answer-skill'&&event.type==='answer'&&!event.readOnly){const block=task.answerContents?.blocks.find(block=>block.id===action.childId);if(!block||block.type!=='skill')throw new Error(text('questionExpired'));applyAnswerSkillCommand(block.skill,action.scope,action.enabled)}
+   else if(action.kind==='canvas-video-generation'&&event.type==='image-generation'&&action.childId===event.id){const items=task.contentStream.items,next=createCanvasVideoSimulation(event,action.command);if(items.some(item=>item.id===next.id||item.type==='media-generation'&&item.mediaType==='video'&&item.generationId===next.generationId)||items.filter(item=>item.type==='media-generation'&&item.request?.simulated).length>=50)throw new Error(text('schemaError'));updateContentEvent(task.contentStream,next)}
+   else if(action.kind==='answer-link'&&event.type==='answer'&&!event.readOnly){const block=task.answer.contents?.blocks.find(block=>block.id===action.childId);if(!block||block.type!=='link')throw new Error(text('questionExpired'));applyAnswerLinkCommand(block.link,action.command)}
+   else if(action.kind==='answer-skill'&&event.type==='answer'&&!event.readOnly){const block=task.answer.contents?.blocks.find(block=>block.id===action.childId);if(!block||block.type!=='skill')throw new Error(text('questionExpired'));applyAnswerSkillCommand(block.skill,action.scope,action.enabled)}
    else if(action.kind==='email'&&event.type==='email-drafts')applyEmailDraftCommand(event,action.childId,action.command)
    else if(action.kind==='calendar'&&event.type==='calendar-cards')applyCalendarCommand(event,action.childId,action.command)
    else if(action.kind==='slide-edit'&&event.type==='tool'&&event.tool==='slides'&&event.status==='succeeded'&&event.output?.kind==='slides'&&action.childId===event.id)applySlideEdit(event.output,action.command)
    else if(action.kind==='plan'&&event.type==='tool'&&event.tool==='plan'&&event.status!=='failed'&&(event.status!=='running'||['queued','running'].includes(task.status))&&event.output?.kind==='plan'&&action.childId===event.id)applyPlanCommand(event.output,action.command)
    else if(action.kind==='schedule'&&event.type==='tool'&&event.tool==='schedule'&&event.status==='succeeded'&&event.output?.kind==='schedule'&&action.childId===event.id)applyScheduleCommand(event.output,action.command)
-   else if(action.kind==='payment'&&event.type==='payment-request'&&action.childId===event.id&&task.contentStream&&paymentVisible(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyPaymentCommand(event,action.command)
+   else if(action.kind==='payment'&&event.type==='payment-request'&&action.childId===event.id&&paymentVisible(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyPaymentCommand(event,action.command)
    else if(action.kind==='feature-plan'&&event.type==='feature-plan'&&action.childId===event.id)applyFeaturePlanCommand(event,action.command)
-   else if(action.kind==='workflow'&&event.type==='workflow-confirmation'&&action.childId===event.id)applyWorkflowCommand(event,action.command)
-   else if(action.kind==='interaction'&&event.type==='interaction-request'&&action.childId===event.id&&task.contentStream&&interactionVisible(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyInteractionCommand(event,action.command)
-   else if(action.kind==='service-notice'&&event.type==='service-notice'&&action.childId===event.id&&task.contentStream&&serviceNoticeActionable(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyServiceNoticeCommand(event,action.command)
-   else if(action.kind==='client-auth'&&event.type==='client-authorization'&&action.childId===event.id&&task.contentStream&&canRecoverAuthorization(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyClientAuthorizationCommand(event,action.command)
+   else if(action.kind==='workflow'&&event.type==='workflow-confirmation'&&action.childId===event.id){const placement=workflowConfirmationPlacement(task.contentStream,event);if(placement==='hidden'||placement==='ambiguous')throw new Error(text('questionExpired'));applyWorkflowCommand(event,action.command,placement==='embedded')}
+   else if(action.kind==='job-stop'&&event.type==='job'&&Object.keys(action).every(key=>['kind','childId','jobId'].includes(key))&&action.childId===event.id&&action.jobId===event.jobId&&event.stopAllowed===true&&jobIsActive(event.status))event.status='stopped'
+   else if(action.kind==='job-group-stop'&&event.type==='job-group'&&Object.keys(action).every(key=>['kind','childId','parentJobId','groupKey'].includes(key))&&action.childId===event.id&&event.identity&&action.parentJobId===event.identity.parentJobId&&action.groupKey===event.identity.groupKey&&jobGroupCanStop(event)){for(const job of event.jobs)if(jobIsActive(job.status))job.status='stopped'}
+   else if(action.kind==='interaction'&&event.type==='interaction-request'&&action.childId===event.id&&interactionVisible(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyInteractionCommand(event,action.command)
+   else if(action.kind==='service-notice'&&event.type==='service-notice'&&action.childId===event.id&&serviceNoticeActionable(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyServiceNoticeCommand(event,action.command)
+   else if(action.kind==='client-auth'&&event.type==='client-authorization'&&action.childId===event.id&&canRecoverAuthorization(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyClientAuthorizationCommand(event,action.command)
    else if(action.kind==='meeting'&&event.type==='meeting-record'&&action.childId===event.id)applyMeetingRecordCommand(event,action.command)
    else if(action.kind==='project-integration'&&event.type==='project-integration'&&action.childId===event.id)applyProjectIntegrationCommand(event,action.command)
    else if(action.kind==='shopify-delete'&&event.type==='shopify-delete'&&action.childId===event.id)applyShopifyDeleteCommand(event,action.command)
-   else if(action.kind==='video-request'&&(event.type==='video-offer'||event.type==='video-approval')&&action.childId===event.id&&task.contentStream&&videoRequestVisible(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false,false))applyVideoRequestCommand(event,action.command)
+   else if(action.kind==='video-request'&&(event.type==='video-offer'||event.type==='video-approval')&&action.childId===event.id&&videoRequestVisible(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false,false))applyVideoRequestCommand(event,action.command)
    else if(action.kind==='session-event'&&(event.type==='mcp-authorization'||event.type==='schedule-mode-notice')&&action.childId===event.id)applySessionEventCommand(event,action.command)
    else if(action.kind==='config-suggestion'&&event.type==='config-suggestion'&&action.childId===event.id){
     if(event.reference)submitConfigSuggestionReference(event,action.command,action.expectedReference,'config-submission-'+this.now().toString(36)+'-'+s.revision)
@@ -681,8 +671,8 @@ export class DemoModel {
    else if(action.kind==='quality-advice'&&event.type==='quality-advice'&&action.childId===event.id)applyQualityAdviceCommand(event,action.command)
    else if(action.kind==='browser-suggestion'&&event.type==='browser-suggestion'&&action.childId===event.id)applyBrowserSuggestionCommand(event,action.command)
    else if(action.kind==='social-post'&&event.type==='social-post'&&action.childId===event.id)applySocialPostCommand(event,action.command)
-   else if(action.kind==='marketing'&&event.type==='marketing'&&action.childId===event.id&&task.contentStream&&marketingActionable(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1)))applyMarketingCommand(event,action.command)
-   else if(action.kind==='marketing-mode'&&event.type==='marketing-mode'&&action.childId===event.id&&task.contentStream&&marketingModeVisible(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyMarketingModeCommand(event,action.command)
+   else if(action.kind==='marketing'&&event.type==='marketing'&&action.childId===event.id&&marketingActionable(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1)))applyMarketingCommand(event,action.command)
+   else if(action.kind==='marketing-mode'&&event.type==='marketing-mode'&&action.childId===event.id&&marketingModeVisible(event,task.contentStream.items.slice(task.contentStream.items.indexOf(event)+1),false))applyMarketingModeCommand(event,action.command)
    else if(action.kind==='job-group'&&event.type==='job-group'&&action.childId===event.id&&event.loadState==='error'&&action.command==='retry')delete event.loadState
    else if(action.kind==='wide-research'&&event.type==='wide-research'&&action.childId===event.id)applyWideResearchCommand(event,action.command)
    else throw new Error(text('schemaError'))
@@ -744,7 +734,7 @@ export class DemoModel {
    if(task.development&&s.tasks.some(child=>child.parentTaskId===id))throw new Error(text('devDecisionExpired'))
    const blocked=executionBlock(s,task.botId,task.machineId);if(blocked)throw new Error(text(blocked))
    task.attemptHistory??=[];task.attemptHistory.push(archiveAttempt(task))
-   task.runtimeId=runtimeFor(s,task.botId,task.machineId)!.id;task.attempt++;task.started=this.now();task.status='queued';task.events=[{status:'queued',at:this.now()}];task.step=0;delete task.pausedAt;delete task.executionStartedAt;delete task.artifactId;delete task.reaction;delete task.responseFeedback;delete task.responseSurvey;task.answer='';delete task.question;delete task.questionBeforeWork;delete task.questionAfterItemId;delete task.contentStream;delete task.workTrace;delete task.answerContents;delete task.suggestion;task.answerDeliveryKind='progress';task.question=mockQuestion(task.prompt,task.id+':'+task.attempt);if(task.question)task.events.push({status:'waitingAnswer',at:this.now()});if(task.manusScenario){task.contentStream={schema:1,items:[]};syncManusScenario(task)}else task.workTrace=mockWorkTrace(task)
+   task.runtimeId=runtimeFor(s,task.botId,task.machineId)!.id;task.attempt++;task.started=this.now();task.status='queued';task.events=[{status:'queued',at:this.now()}];task.step=0;delete task.pausedAt;delete task.executionStartedAt;delete task.recordedDurationSeconds;delete task.artifactId;delete task.reaction;delete task.responseFeedback;delete task.responseSurvey;task.answer={text:'',deliveryKind:'progress'};delete task.suggestion;task.contentStream={schema:1,items:[]};if(task.replay)task.replay.cursor=0;const question=task.replay?undefined:mockQuestion(task.prompt,task.id+':'+task.attempt);if(question){task.events.push({status:'waitingAnswer',at:this.now()});updateContentEvent(task.contentStream,{id:question.id,type:'question',question})}if(!task.replay)syncMockContent(task)
   },text('toastCreated'))
  }
  async approve(id:string,artifactId?:string){this.update(s=>{const task=s.tasks.find(t=>t.id===id);const artifact=s.artifacts.find(a=>a.id===task?.artifactId);if(!task||!artifact||artifactId&&artifact.id!==artifactId)throw new Error(text('noArtifact'));if(!isCurrentArtifact(s,artifact))throw new Error(text('reviewReadonly'));if(s.feedback.some(f=>f.artifactId===artifact.id&&f.status!=='resolved'))throw new Error(text('reviewPending'));if(!artifact.approved){task.status='approved';task.events??=[];task.events.push({status:'approved',at:this.now()});artifact.approved=true}},text('toastApproved'))}
@@ -763,7 +753,6 @@ export class DemoModel {
   if(development&&!discussion){
    const stage=/原型/.test(prompt)?'prototype':/开始开发|继续开发|直接开发/.test(prompt)?'build':/设计方向|设计方案/.test(prompt)?'design':development.stage
    development=nextDevelopment(development,{stage})
-   if(development.focusRelease&&manusScenarioForPrompt(prompt.trim())==='websiteRevision')development={...development,focusRelease:2}
    if(!modifying&&(artifact?!isCurrentArtifact(this.state,artifact):!source||!['failed','cancelled'].includes(source.status)))throw new Error(text('devDecisionExpired'))
    if(modifying)development=revisedDevelopment(development,artifactReferences.filter(ref=>ref.anchor).map(ref=>({id:ref.id,artifactId:ref.artifactId,target:'layout',anchor:ref.anchor,content:ref.request?.trim()||prompt,status:'open',created:this.now()})))
   }else development=undefined
@@ -923,7 +912,8 @@ export class DemoModel {
    if(!comments.length)throw new Error(text('feedbackRequired'))
    const blocked=executionBlock(s,botId,task.machineId);if(blocked)throw new Error(text(blocked))
    id=this.id('task');const prompt=text('revisionPrompt')+'\n'+comments.map(f=>(f.anchor?anchorLabel(f.anchor):text(f.target))+': '+f.content).join('\n')
-   s.tasks.unshift({conversationId:task.conversationId,output:artifact.kind??(artifact.development||artifact.presentation?'website':'document'),reviewRequired:artifact.reviewRequired===true,id,title:artifact.title+' · '+text('revisionLabel'),prompt,botId,machineId:task.machineId,runtimeId:runtimeFor(s,botId,task.machineId)!.id,status:'queued',started:this.now(),step:0,attempt:1,failFirst:false,parentTaskId:context.id,previousArtifactId:artifactId,feedbackIds:comments.map(f=>f.id),...(artifact.development?{development:revisedDevelopment(artifact.development,comments)}:{})})
+   const revision:Task={conversationId:task.conversationId,output:artifact.kind??(artifact.development||artifact.presentation?'website':'document'),reviewRequired:artifact.reviewRequired===true,id,title:artifact.title+' · '+text('revisionLabel'),prompt,botId,machineId:task.machineId,runtimeId:runtimeFor(s,botId,task.machineId)!.id,status:'queued',started:this.now(),step:0,attempt:1,failFirst:false,answer:{text:'',deliveryKind:'progress'},contentStream:{schema:1,items:[]},parentTaskId:context.id,previousArtifactId:artifactId,feedbackIds:comments.map(f=>f.id),...(artifact.development?{development:revisedDevelopment(artifact.development,comments)}:{})}
+   syncMockContent(revision);s.tasks.unshift(revision)
    const work=s.conversationWork.find(w=>w.rootTaskId===conversationScope(s,task.id));if(artifact.development&&work){if(work.goal)work.goal.status='active';work.todos=developmentTodos(artifact.development.stage,false)}
    for(const comment of comments){comment.status='submitted';comment.revisionTaskId=id}
    s.messages.push({id:this.id('message'),author:text('member'),content:prompt,created:this.now(),taskId:id})
@@ -941,36 +931,35 @@ export class DemoModel {
  async openShare(id:string){this.update(s=>{const share=s.shares.find(item=>item.id===id);if(!share||share.revoked)return;share.views=(share.views??0)+1;share.lastOpenedAt=this.now()})}
  async revoke(id:string){this.update(s=>{const share=s.shares.find(g=>g.id===id);if(share)share.revoked=true},text('toastRevoked'))}
  async theme(theme:'light'|'dark'){this.update(s=>{s.theme=theme},text('toastSaved'))}
- async reset(empty=false){const next=seed();if(this.state.recordedCatalog)next.recordedCatalog=this.state.recordedCatalog;if(empty){next.conversations=[];next.tasks=[];next.conversationWork=[];next.artifacts=[];next.messages=[];next.shares=[];next.feedback=[]}else if(this.historyExamples){if(next.recordedCatalog){const {recordedLongConversations}=await import('./mock/recorded-long-conversations');appendExamples(next,this.now(),recordedLongCatalog,Object.fromEntries(recordedLongCatalog.map(entry=>[entry.key,recordedLongConversations[entry.source]])))}else appendShowcaseHistory(next,this.now())}next.showcaseInitialized=true;next.showcaseCatalogVersion=SHOWCASE_CATALOG_VERSION;this.storage.setItem(STORAGE_KEY,JSON.stringify(next));this.storage.setItem(FOCUS_LISTS_STORAGE_KEY,'{}');this.storage.setItem(EXPENSE_DEMOS_STORAGE_KEY,'{}');this.state=next;this.emit()}
+ async reset(empty=false){const next=empty?seed():this.initial();this.storage.setItem(STORAGE_KEY,JSON.stringify(next));this.storage.setItem(FOCUS_LISTS_STORAGE_KEY,'{}');this.storage.setItem(EXPENSE_DEMOS_STORAGE_KEY,'{}');this.state=next;this.emit()}
  advance(){
   if(this.disposed)return
   // One atomic tick uses one clock sample for every task and resource.
   const now=this.now()
   const latest=this.read()??this.state
-  const taskChanges=latest.tasks.some(t=>['queued','running'].includes(t.status)&&t.pausedAt===undefined&&!waitingForAnswer(t)&&(streamAfterRecordedWork(t)||Math.min(4,Math.floor((now-(t.executionStartedAt??t.started))/2000))!==t.step||t.answer!==streamedAnswer(latest,t,now)))
+  const taskChanges=latest.tasks.some(t=>['queued','running'].includes(t.status)&&t.pausedAt===undefined&&!waitingForAnswer(t)&&(t.replay?expenseReplayNeedsTick(t,now):Math.min(4,Math.floor((now-(t.executionStartedAt??t.started))/2000))!==t.step||t.answer.text!==streamedAnswer(latest,t,now)))
   const resources=latest.resources.some(r=>r.status==='preparing'&&now-(r.acceptedAt??0)>=4000)
   if(!taskChanges&&!resources){this.flushQueued();return}
   this.update(s=>{
    for(const task of s.tasks){
     if(!['queued','running'].includes(task.status)||task.pausedAt!==undefined||waitingForAnswer(task))continue
-    task.answer=streamedAnswer(s,task,now)
+    if(task.replay){advanceExpenseReplay(s,task,now);continue}
+    task.answer.text=streamedAnswer(s,task,now)
     task.step=Math.max(0,Math.min(4,Math.floor((now-(task.executionStartedAt??task.started))/2000)))
     const nextStatus=task.step===0?'queued':'running'
     if(task.status!==nextStatus){task.status=nextStatus;task.events??=[];task.events.push({status:nextStatus,at:now})}
-    if(task.failFirst&&task.attempt===1&&task.step>=2){task.status='failed';task.events??=[];task.events.push({status:'failed',at:now});if(task.contentStream&&task.manusScenario)syncManusScenario(task,now);else task.workTrace=mockWorkTrace(task);continue}
+    if(task.failFirst&&task.attempt===1&&task.step>=2){task.status='failed';task.events??=[];task.events.push({status:'failed',at:now});syncMockContent(task);continue}
     if(task.step===4){
      task.status='succeeded'
-     task.answerDeliveryKind='result'
-     if(task.contentStream&&task.manusScenario)syncManusScenario(task,now);else task.workTrace=mockWorkTrace(task)
+     task.answer.deliveryKind='result'
+     syncMockContent(task)
      task.events??=[];task.events.push({status:'succeeded',at:now})
      const work=s.conversationWork.find(item=>item.rootTaskId===conversationScope(s,task.id)),chatOnly=task.chatOnly??(!task.artifactId&&!task.output&&!task.development)
      if(work&&(!chatOnly||(!discussionRequest(task.prompt)&&draftWork(task.prompt)))){if(task.development){work.todos=developmentTodos(task.development.stage,true);if(work.goal)work.goal.status=task.development.stage==='build'?'complete':'active'}else{if(work.goal)work.goal.status='complete';for(const todo of work.todos)todo.status='done'}}
      if(chatOnly){
-      task.answerContents??=manusScenarioContents(task)
-      task.suggestion??=manusScenarioSuggestion(task)
-      if(task.attachments?.length&&!task.answerContents){
+      if(task.attachments?.length&&!task.answer.contents){
        const prefix=task.id+'·'+task.attempt
-       task.answerContents={schema:1,blocks:[
+       task.answer.contents={schema:1,blocks:[
         {id:prefix+'·intro',type:'text',value:'已收到你提供的材料。先说明整理方式，再按输入顺序列出附件，最后给出结论。'},
         {id:prefix+'·tag',type:'tag',value:'本地示例 · 附件顺序保留'},
         ...task.attachments.map((file,index)=>({id:prefix+'·file·'+index,type:'attachment' as const,attachment:{...file}})),
@@ -987,11 +976,10 @@ export class DemoModel {
        presentation:previous?.presentation?{headline:comments.some(f=>f.target==='hero')?text('revisedHeadline'):previous.presentation?.headline??previous.title,action:comments.some(f=>f.target==='action')?text('revisedAction'):previous.presentation?.action??text('previewAction'),summary:comments.some(f=>f.target==='layout'||f.target==='code')?text('revisedSummary'):previous.presentation?.summary??text('previewSub')}:undefined})
       for(const comment of comments)comment.status='resolved'
      }
-     task.answer=mockAnswer(s,task)
-     task.suggestion??=manusScenarioSuggestion(task)
-     if(task.contentStream)updateContentEvent(task.contentStream,{id:task.id+':'+task.attempt+':artifact',type:'artifact',artifactId:id})
+     task.answer.text=mockAnswer(s,task)
+     updateContentEvent(task.contentStream,{id:task.id+':'+task.attempt+':artifact',type:'artifact',artifactId:id})
     }
-    else if(task.contentStream&&task.manusScenario){syncManusScenario(task,now);if(waitingForAnswer(task)){task.events??=[];task.events.push({status:'waitingAnswer',at:now})}}else task.workTrace=mockWorkTrace(task)
+    else syncMockContent(task)
    }
    for(const resource of s.resources)if(resource.status==='preparing'&&now-(resource.acceptedAt??0)>=4000)resource.status='ready'
   })

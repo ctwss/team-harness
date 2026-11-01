@@ -1,12 +1,12 @@
 """Mobile project card follows the local version and publication state."""
 import json
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker,install_component_fixture
 
 
 def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check):
     click=role_clicker(command)
     for client in ('desktop','mobile'):
-        command('set','viewport','1416','827');reset_desktop(desktop,click,wait);click('报销回放')
+        command('set','viewport','1416','827');reset_desktop(desktop,click,wait)
         wait(f"{STORE}.tasks.some(task=>task.id==='example-manus-long-expense-5')")
         if client=='desktop':desktop('task?id=example-manus-long-expense-5')
         else:command('set','viewport','390','844');mobile('task','?id=example-manus-long-expense-5')
@@ -53,14 +53,10 @@ def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check
         command('set','viewport',*(['1416','827'] if client=='desktop' else ['390','844']))
         reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()
-        target='[data-testid=assistant-example-demo-website]'
-        if client=='desktop':command('click','details:has('+target+') > summary')
-        else:command('click','.mobile-examples-toggle')
-        command('scrollintoview',target);command('click',target)
-        wait("!!document.querySelector('[data-primary-editor=true]')?.dataset.editorSource")
-        command('focus','[data-primary-editor=true]');command('press','Enter')
-        wait(f"{STORE}.tasks[0].manusScenario==='website' && {STORE}.tasks[0].status==='succeeded'")
-        task_id=evaluate(f'{STORE}.tasks[0].id');artifact=evaluate(f'{STORE}.tasks[0].artifactId')
+        task_id=install_component_fixture(command,evaluate,wait,'website')
+        if client=='desktop':desktop('task?id='+task_id)
+        else:mobile('task','?id='+task_id)
+        artifact=evaluate(f'{STORE}.tasks.find(t=>t.id==='+json.dumps(task_id)+').artifactId')
         card='[data-project-card='+json.dumps(artifact)+']';wait('document.querySelector('+json.dumps(card)+')?.dataset.projectPlatform==="web"')
         assert evaluate('document.querySelector('+json.dumps(card)+').textContent.includes("预览图未记录")'),'unrecorded screenshots are identified rather than fabricated'
         thumbnail='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jM1sAAAAASUVORK5CYII='

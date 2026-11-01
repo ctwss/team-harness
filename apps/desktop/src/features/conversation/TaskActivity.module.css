@@ -2,7 +2,7 @@
 .summary{display:flex;align-items:center;gap:8px;min-height:36px;max-width:100%;padding:4px 8px 4px 0;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:20px;color:var(--secondary)}
 .summary>svg{flex:none;color:var(--muted)}.summary small{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;white-space:nowrap}.stateIcon{display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none}
 .summary:hover{color:var(--text);background:var(--surface3)}.process[data-state=completed] .stateIcon{color:var(--success)}.process[data-state=failed] .stateIcon{color:var(--error)}
-.progressBody{padding:0;min-height:0;overflow:hidden}
+.progressBody{padding:0 8px;margin:0 -8px;min-height:0;overflow:hidden}
 .collaboration{margin:8px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .collaboration summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:0;font-size:12px;color:var(--muted)}.collaboration summary small{font-size:11px}
 .member{display:flex;gap:10px;padding:10px 0}.member+.member{border-top:1px solid var(--line)}.avatar{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;background:var(--surface3);font-size:12px;font-weight:600}.member>div{min-width:0}.member strong{font-size:13px;font-weight:550}.member div>span{font-size:12px;color:var(--muted);margin-left:8px}.member p{margin:4px 0 0;font-size:12px;line-height:20px;color:var(--secondary);overflow-wrap:anywhere}

@@ -16,7 +16,7 @@ def verify_file_share(command,evaluate,wait,desktop,mobile,no_overflow,check):
         events=[{'id':'file-a','type':'resource','file':files[0]},{'id':'file-b','type':'resource','file':files[1]},{'id':'answer','type':'answer'}]
         policy={'taskId':task_id,'attempt':1,'fileId':'alpha','origin':'reply','file':files[0],'owner':True,'teamAccount':True,'maxScope':'public','scope':'task','status':'ready','simulated':True}
         def inject(value):
-            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.answer='本地演示完成。';task.answerDeliveryKind='result';delete task.workTrace;delete task.answerContents;delete task.question;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};data.fileShares=["+json.dumps(value,ensure_ascii=False)+"];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};data.fileShares=["+json.dumps(value,ensure_ascii=False)+"];localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
             command('reload')
             if client=='desktop':desktop('task/'+task_id)
             else:mobile('task','?id='+task_id)

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import zipfile
-from verify_helpers import STORE,reset_desktop,role_clicker
+from verify_helpers import STORE,reset_desktop,role_clicker,install_component_fixture
 
 
 def verify_task_files_dialog(command,evaluate,wait,desktop,mobile,no_overflow,check):
@@ -12,14 +12,10 @@ def verify_task_files_dialog(command,evaluate,wait,desktop,mobile,no_overflow,ch
         command('set','viewport',*(['1416','827'] if client=='desktop' else ['390','844']))
         reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()
-        example='[data-testid=assistant-example-demo-code]'
-        if client=='desktop':command('click','details:has('+example+') > summary')
-        else:command('click','.mobile-examples-toggle')
-        command('scrollintoview',example);command('click',example)
-        wait("!!document.querySelector('[data-primary-editor=true]')?.dataset.editorSource")
-        command('focus','[data-primary-editor=true]');command('press','Enter')
-        wait(f"{STORE}.tasks[0].manusScenario==='code' && {STORE}.tasks[0].status==='succeeded'")
-        task=evaluate(f'{STORE}.tasks[0].id');trigger='[data-turn-id='+json.dumps(task)+'] [data-testid=answer-all-files]'
+        task=install_component_fixture(command,evaluate,wait,'code')
+        if client=='desktop':desktop('task?id='+task)
+        else:mobile('task','?id='+task)
+        trigger='[data-turn-id='+json.dumps(task)+'] [data-testid=answer-all-files]'
         wait('!!document.querySelector('+json.dumps(trigger)+')');command('fill','[data-primary-editor=true]','保留的续聊草稿')
         command('scrollintoview',trigger);command('focus',trigger);command('press','Enter')
         dialog='[data-testid=task-files-dialog]';library=dialog+' [data-testid=conversation-file-library]'

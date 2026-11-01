@@ -1,5 +1,5 @@
 """Conversation contracts through both compiled clients; fixture writes use isolated storage."""
-from verify_helpers import composer_tool, message_tool, STORE, reset_both, reset_desktop, role_clicker
+from verify_helpers import composer_tool, message_tool, STORE, reset_both, reset_desktop, role_clicker, install_long_fixture
 import json
 from pathlib import Path
 
@@ -304,9 +304,10 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     screenshot('chat-ui/mobile-plan-done-linkage.png')
     check('Desktop and mobile plan panels show todo progress, persist toggles, prepare todo drafts and link conversation done to completed todos')
     # Seed only this isolated browser's saved answer; exercise the actual renderers.
+    install_long_fixture(command,evaluate,wait)
     rich=(Path(fixture).parent/'chat-markdown.txt').read_text()
     def replace_answer(source):
-        evaluate("(()=>{const state="+store+";const task=state.tasks.find(task=>task.id==='task-demo');delete task.answerContents;task.answer="+json.dumps(source)+";state.revision++;localStorage.setItem('team-harness.demo.v1',JSON.stringify(state));window.dispatchEvent(new StorageEvent('storage',{key:'team-harness.demo.v1'}))})()")
+        evaluate("(()=>{const state="+store+";const task=state.tasks.find(task=>task.id==='task-demo');delete task.answer.contents;task.answer.text="+json.dumps(source)+";state.revision++;localStorage.setItem('team-harness.demo.v1',JSON.stringify(state));window.dispatchEvent(new StorageEvent('storage',{key:'team-harness.demo.v1'}))})()")
     for client in ['desktop','mobile']:
         if client=='desktop':
             command('set','viewport','1440','900');desktop('task/task-demo')
@@ -339,6 +340,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
         assert evaluate("Array.from(document.querySelectorAll('[data-testid=ai-answer] pre')).some(node=>node.scrollWidth>node.clientWidth)")
         no_overflow();screenshot('chat-ui/'+client+'-markdown.png')
     command('set','viewport','1440','900');reset_desktop(desktop, click, wait)
+    install_long_fixture(command,evaluate,wait)
     desktop('task/task-demo');wait("!!document.querySelector('[data-turn-id=task-demo] [aria-label=更多消息操作]')")
     original_tasks=evaluate(f"{store}.tasks.length")
     message_tool(command,evaluate,wait,'在新任务中继续')
@@ -347,7 +349,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     assert evaluate("!!document.querySelector('[data-testid=branch-context]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource===''")
     assert evaluate("document.querySelector('[data-testid=branch-context]').textContent.includes('共 1 轮')")
     screenshot('chat-ui/desktop-fork.png')
-    command('set','viewport','390','844');reset_desktop(desktop, click, wait);mobile('task','?id=task-demo')
+    command('set','viewport','390','844');reset_desktop(desktop, click, wait);install_long_fixture(command,evaluate,wait);mobile('task','?id=task-demo')
     wait("!!document.querySelector('[aria-label=更多消息操作]')")
     mobile_tasks=evaluate(f"{store}.tasks.length")
     message_tool(command,evaluate,wait,'在新任务中继续')
@@ -355,7 +357,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     assert evaluate(f"{store}.tasks.length==="+str(mobile_tasks))
     assert evaluate("!!document.querySelector('[data-testid=branch-context]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource===''")
     screenshot('chat-ui/mobile-fork.png')
-    command('set','viewport','1440','900');reset_desktop(desktop, click, wait);desktop('task/example-project-32')
+    command('set','viewport','1440','900');reset_desktop(desktop, click, wait);install_long_fixture(command,evaluate,wait);desktop('task/example-project-32')
     wait("!!document.querySelector('[aria-label=任务操作]')")
     click('任务操作');wait("document.querySelector('[role=menu]')?.textContent.includes('重命名任务')")
     command('find','role','menuitem','click','--name','重命名任务','--exact')
@@ -405,7 +407,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     evaluate("Array.from(document.querySelectorAll('[data-conversation-id]')).find(e=>e.textContent.includes('产品发布分支'))?.click();true")
     wait("!!document.querySelector('[aria-label=任务操作]')")
     wait(store+".conversations.some(c=>c.title==='产品发布分支'&&c.unread===false)")
-    command('set','viewport','390','844');reset_desktop(desktop, click, wait);mobile('task','?id=example-project-32')
+    command('set','viewport','390','844');reset_desktop(desktop, click, wait);install_long_fixture(command,evaluate,wait);mobile('task','?id=example-project-32')
     wait("!!document.querySelector('[aria-label=任务操作]')")
     click('任务操作');click('重命名任务')
     wait("!!document.querySelector('[role=dialog][aria-label=重命名任务] input')")

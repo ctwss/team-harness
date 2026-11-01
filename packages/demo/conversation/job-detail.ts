@@ -1,10 +1,25 @@
-import type {Snapshot} from '../model'
-import {recordedReceiptJob} from '../mock/recorded-expense-job'
-import {expenseTravelPrompt} from '../mock/recorded-expense-conversation'
+import type {JobTraceItem,Snapshot} from '../model'
 import {taskAtAttempt} from './attempts'
 import {conversationTasks} from './queries'
 import type {ToolSelection} from './tool-detail'
 import {taskWorkGroups} from './work-trace'
+import {jobIsWorking} from './job-status'
+
+export interface JobResultView {summary?:string;output?:{kind:'terminal'|'json'|'markdown';content:string;collapsed:boolean}}
+export function jobActivityVisible(item:JobTraceItem):boolean{return !!item.steps?.length||!!item.activity?.length||item.kind!=='exec'&&jobIsWorking(item.status)}
+/** Preserve recorded output while applying the source reader's JSON and terminal presentation. */
+export function jobResultView(item:JobTraceItem):JobResultView|undefined {
+ if(item.kind==='exec'){
+  const terminal=[item.detail,item.resultPreview].filter(Boolean).join('\n')
+  return terminal?{output:{kind:'terminal',content:terminal,collapsed:false}}:undefined
+ }
+ const summary=item.kind==='agent'?item.completionMarkdown||undefined:undefined,output=item.resultPreview||undefined
+ if(!summary&&!output)return
+ if(!output)return {summary}
+ let json:string|undefined
+ if(/^[\s]*[\[{]/.test(output))try{json=JSON.stringify(JSON.parse(output),null,2)}catch{}
+ return {summary,output:{kind:json?'json' as const:'markdown' as const,content:json??output,collapsed:!!summary||!!json}}
+}
 
 /** Group and child readers share the same task and attempt identity. */
 export function jobGroupDetail(data:Snapshot,scope:string,selection:ToolSelection|undefined){
@@ -24,6 +39,5 @@ export function jobDetail(data:Snapshot,scope:string,selection:ToolSelection|und
  if(!task)return
  const item=taskWorkGroups(task).flatMap(group=>group.items.flatMap(item=>item.type==='job-group'?item.jobs:[item])).find(item=>item.type==='job'&&item.id===selection.itemId)
  if(!item||item.type!=='job')return
- const recorded=task.id==='example-manus-long-expense-4'&&task.attempt===1&&task.prompt===expenseTravelPrompt&&item.id==='expense-recording:receipt-example'&&item.jobId==='expense-recording:job:receipt-example'&&item.kind==='agent'&&item.agent==='本地回放'&&item.status==='succeeded'&&item.resultPreview===undefined&&item.title==='制作用于虚构报销流程的示例收据组件'&&item.detail==='本地回放：仅记录了官方可见的任务名称、耗时和状态，未采集该子任务面板的完整内容。'?recordedReceiptJob:undefined
- return {task,item,assignment:recorded?.assignment??item.detail,steps:recorded?.steps??[],result:recorded?.result??item.resultPreview}
+ return {task,item,assignment:item.detail,steps:item.steps??[],activity:item.activity??[],showActivity:jobActivityVisible(item),result:item.resultPreview}
 }

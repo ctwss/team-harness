@@ -5,7 +5,7 @@ import {activeQuestion,waitingForAnswer} from './question'
 import {isWorkEvent} from './content-stream'
 import {visibleSchedule} from './scheduled-task'
 import {paymentVisible} from './payment-request'
-import {workflowVisible} from './workflow'
+import {workflowConfirmationPlacement} from './workflow'
 import {interactionVisible} from './interaction-request'
 import {serviceNoticeActionable,serviceNoticeVisible} from './service-notice'
 import {canRecoverAuthorization} from './client-authorization'
@@ -25,9 +25,8 @@ import { conversationInfo,conversationMessages,conversationTask,delegationStatus
 import {reviewRequested,type ConversationPanelView,type createConversationPanels} from '../conversation-panels'
 import { directions,stageLabel } from '../development'
 import { text,type Word } from '../i18n'
-import { answerFor } from '../mock/replies'
 import {recordedAnswerView} from './answer-text'
-import { projectWorkTrace,splitWorkTraceAtQuestion,taskWorkGroups,workTraceSummary,type WorkTraceGroupView } from './work-trace'
+import { projectWorkTrace,taskWorkGroups,workTraceSummary,type WorkTraceGroupView } from './work-trace'
 import {hideHistoryInvisible,projectTurnDelivery,taskCompletedAt,type TurnDelivery} from './delivery'
 import {replyCreateVisible,websiteSuggestionVisible} from './reply-create'
 import type { Artifact,ChatEventStatus,ConversationWork,Snapshot,Task } from '../model'
@@ -95,7 +94,7 @@ export function taskActivity(task:Task,delivery:TurnDelivery=projectTurnDelivery
  const realEvents=task.events??[],events:NonNullable<Task['events']>=realEvents.length?realEvents:[{status:(paused?'waitingControl':task.status) as ChatEventStatus,at:task.started}]
  // Only a terminal state can have a completion time. Ignore events from earlier attempts.
  const completedAt=taskCompletedAt(task)
- const durationSeconds=completedAt!==undefined&&Number.isFinite(task.started)?task.contentStream?recordedWorkSeconds(realEvents,completedAt):Math.max(0,Math.round((completedAt-(task.executionStartedAt??task.started))/1000)):undefined
+ const durationSeconds=completedAt!==undefined&&Number.isFinite(task.started)?task.recordedDurationSeconds??recordedWorkSeconds(realEvents,completedAt):undefined
  const chatOnly=task.chatOnly??(!task.artifactId&&!task.output&&!task.development)
  // Completed delivery turns retain a compact work summary; short chat-only answers stay quiet.
  const hasRecordedWork=taskWorkGroups(task,delivery).some(group=>group.items.length>0)
@@ -115,9 +114,9 @@ export interface FollowUpSuggestion {id:string;label:Word;prompt:string}
 export function followUpSuggestions(task:Task):FollowUpSuggestion[] {
  return task.suggestion?.commands.map((command,index)=>({id:`${task.suggestion!.id}:${index}`,label:command.content as Word,prompt:command.content}))??[]
 }
-export function answerActionsAllowed(task:Task):boolean {return task.answerDeliveryKind===undefined||task.answerDeliveryKind==='result'}
+export function answerActionsAllowed(task:Task):boolean {return task.answer.deliveryKind===undefined||task.answer.deliveryKind==='result'}
 export function presentChatTurn(data:Snapshot,task:Task) {
- const answer=recordedAnswerView(task,answerFor(data,task)),contents=answer.contents
+ const answer=recordedAnswerView(task),contents=answer.contents
  const response=waitingForAnswer(task)?'':answer.text,artifact=data.artifacts.find(item=>item.id===task.artifactId&&item.taskId===task.id)
  const sources=artifact?artifactSources(data,artifact):availableReferences(data,conversationKey(data,task.id),task.references??[])
  const delivery=projectTurnDelivery(task,response),activity=taskActivity(task,delivery)
@@ -131,7 +130,7 @@ export function presentChatTurn(data:Snapshot,task:Task) {
  const bot=data.bots.find(bot=>bot.id===task.botId)
  const dependencies=(task.dependsOn??[]).flatMap(id=>{const source=data.tasks.find(item=>item.id===id);return source?[{id:source.id,title:source.title,owner:data.bots.find(bot=>bot.id===source.botId)?.name??source.botId,status:taskStatusLabel(source)}]:[]})
  const contributions=data.tasks.filter(source=>!!task.delegations?.length&&source.dependsOn?.includes(task.id)).map(source=>({id:source.id,title:source.title,owner:data.bots.find(bot=>bot.id===source.botId)?.name??source.botId,status:taskStatusLabel(source)}))
- return {attempts:attemptViews(task).map(attempt=>{const artifact=data.artifacts.find(item=>item.id===attempt.artifactId);return {...attempt,artifact,reference:artifact?fixedArtifactReference(conversationKey(data,task.id),artifact):undefined}}),task,bot,response,delivery,answerContents:contents,messageFeature:task.messageFeature??(task.manusScenario==='website'?'website':undefined),workTrace,artifact,projectTarget,projectReference,sources,searchSources:answerSearchSources(task),followups:followUpSuggestions(task),contributions,recovery:recoverySuccessor(data,task.id),dependencies,collaboration:(task.delegations??[]).map(item=>({...item,bot:data.bots.find(bot=>bot.id===item.botId)})),collaborationStatus:delegationStatus(task),resultActions:answerActionsAllowed(task),busy:activity.busy,generating:activity.generating,statusLabel,activity,machine:data.machines.find(machine=>machine.id===task.machineId),provider:data.runtimes.find(runtime=>runtime.id===task.runtimeId)?.provider??bot?.provider}
+ return {attempts:attemptViews(task).map(attempt=>{const artifact=data.artifacts.find(item=>item.id===attempt.artifactId);return {...attempt,artifact,reference:artifact?fixedArtifactReference(conversationKey(data,task.id),artifact):undefined}}),task,bot,response,delivery,answerContents:contents,messageFeature:task.messageFeature,workTrace,artifact,projectTarget,projectReference,sources,searchSources:answerSearchSources(task),followups:followUpSuggestions(task),contributions,recovery:recoverySuccessor(data,task.id),dependencies,collaboration:(task.delegations??[]).map(item=>({...item,bot:data.bots.find(bot=>bot.id===item.botId)})),collaborationStatus:delegationStatus(task),resultActions:answerActionsAllowed(task),busy:activity.busy,generating:activity.generating,statusLabel,activity,machine:data.machines.find(machine=>machine.id===task.machineId),provider:data.runtimes.find(runtime=>runtime.id===task.runtimeId)?.provider??bot?.provider}
 }
 
 /** A unique project card opens only its exact recorded target, or the legacy turn result. */
@@ -144,7 +143,7 @@ export function projectCardArtifact(turn:Pick<ReturnType<typeof presentChatTurn>
 }
 
 export type ConversationObject =
- | {kind:'question';question:NonNullable<Task['question']>;active:boolean}
+ | {kind:'question';question:import('./question').TaskQuestion;active:boolean}
  | {kind:'data';data:ConversationData}
  | {kind:'plan';plan:NonNullable<ConversationWork['plan']>}
  | {kind:'artifact';artifact:Artifact;reference:ArtifactReference;current:boolean;decision?:string;previousVersion?:number;eventId?:string;projectDelivery?:{platform:'mobile'|'web'|'game';familyId:string;headId:string;activeId:string;publishedId?:string;publishedUrl?:string;visibility?:'private'|'link'|'public';autoPublish:boolean;publishError?:string;invitedEmails:string[];readOnly:boolean;canManage:boolean;activeReference:ArtifactReference}}
@@ -154,7 +153,7 @@ export type ConversationObject =
 type ActivityContent={kind:'activity';groups?:WorkTraceGroupView[];segment?:string;wholeTurn?:boolean;preventAutoCollapse?:boolean}
 type AnswerTextContent={kind:'text';eventId?:string;creditNotice?:import('./credit-notice').CreditNotice}
 type AutomationContent={kind:'automation-trigger';eventId:string;item:Extract<import('../model').WorkTraceItem,{type:'tool'}>;output:import('./automation-trigger').AutomationTriggerOutput}
-type StreamContent={kind:'thought';eventId:string;text:string;active:boolean}|{kind:'resource';eventId:string;file:ChatAttachment}|{kind:'queue-cancelled';eventId:string}|{kind:'new-task-suggestion';eventId:string;title:string;prompt:string;reason:string;accepted:boolean}|{kind:'memory-update';eventId:string;event:import('./memory-update').MemoryUpdateEvent}|{kind:'data-level-changed';eventId:string;level:string;triggeredBy?:string}|{kind:'session-forked';eventId:string;title:string;sourceTaskId?:string}|{kind:'scheduled-task';eventId:string;output:import('./scheduled-task').ScheduleOutput}|{kind:'payment-request';eventId:string;event:import('./payment-request').PaymentRequestEvent}|{kind:'workflow-confirmation';eventId:string;event:import('./workflow').WorkflowConfirmationEvent}|{kind:'workflow-delivery';eventId:string;brief:string;targetId?:string;jobStatus?:import('../model').JobStatus}|{kind:'interaction-request';eventId:string;event:import('./interaction-request').InteractionRequestEvent}|{kind:'service-notice';eventId:string;event:import('./service-notice').ServiceNoticeEvent;actionable:boolean}|{kind:'client-authorization';eventId:string;event:import('./client-authorization').ClientAuthorizationEvent;actionable:boolean}|{kind:'video-request';eventId:string;event:import('./video-approval').VideoRequestEvent}|{kind:'session-event';eventId:string;event:import('./session-events').SessionEvent}|{kind:'session-event-group';eventId:string;events:Extract<import('./session-events').SessionEvent,{type:'collaboration-invite'}>[]}|{kind:'config-suggestion';eventId:string;event:import('./config-suggestion').ConfigSuggestionEvent;actionable:boolean}
+type StreamContent={kind:'thought';eventId:string;text:string;active:boolean}|{kind:'resource';eventId:string;file:ChatAttachment}|{kind:'queue-cancelled';eventId:string}|{kind:'new-task-suggestion';eventId:string;title:string;prompt:string;reason:string;accepted:boolean}|{kind:'memory-update';eventId:string;event:import('./memory-update').MemoryUpdateEvent}|{kind:'data-level-changed';eventId:string;level:string;triggeredBy?:string}|{kind:'session-forked';eventId:string;title:string;sourceTaskId?:string}|{kind:'scheduled-task';eventId:string;output:import('./scheduled-task').ScheduleOutput}|{kind:'payment-request';eventId:string;event:import('./payment-request').PaymentRequestEvent}|{kind:'workflow-confirmation';eventId:string;event:import('./workflow').WorkflowConfirmationEvent}|{kind:'workflow-delivery';eventId:string;brief:string;jobKind:import('./workflow').WorkflowDeliveryEvent['kind'];job?:import('../model').JobTraceItem;targetId?:string;targetPanel?:'list';jobStatus?:import('../model').JobStatus}|{kind:'interaction-request';eventId:string;event:import('./interaction-request').InteractionRequestEvent}|{kind:'service-notice';eventId:string;event:import('./service-notice').ServiceNoticeEvent;actionable:boolean}|{kind:'client-authorization';eventId:string;event:import('./client-authorization').ClientAuthorizationEvent;actionable:boolean}|{kind:'video-request';eventId:string;event:import('./video-approval').VideoRequestEvent}|{kind:'session-event';eventId:string;event:import('./session-events').SessionEvent}|{kind:'session-event-group';eventId:string;events:Extract<import('./session-events').SessionEvent,{type:'collaboration-invite'}>[]}|{kind:'config-suggestion';eventId:string;event:import('./config-suggestion').ConfigSuggestionEvent;actionable:boolean}
 type AddonContent={kind:'addon-reply';eventId:string;item:Extract<import('../model').WorkTraceItem,{type:'tool'}>}
 type BrowserSuggestionContent={kind:'browser-suggestion';eventId:string;event:import('./browser-suggestion').BrowserSuggestionEvent}|{kind:'marketing-mode';eventId:string;event:import('./marketing-mode').MarketingModeEvent}
 export type ConversationContent=(ConversationObject|ActivityContent|StreamContent|AddonContent|BrowserSuggestionContent|AutomationContent|AnswerTextContent)&{id:string;schema:1;source:{conversationId:string;taskId:string}}
@@ -164,17 +163,20 @@ const segmentLabels:Record<Exclude<TurnActivityState,'completed'>,Word>={running
 export function activityForContent(activity:TaskActivityView,content:ActivityContent):TaskActivityView {
  if(!content.segment)return activity
  const before=content.segment==='before-question',stream=content.segment.startsWith('stream:'),groups=content.groups??[]
- const state=stream?(groups.find(group=>group.state==='running')?.state??groups.find(group=>group.state==='waiting')?.state??groups.find(group=>group.state==='failed')?.state??groups.find(group=>group.state==='stopped')?.state??'completed'):before?(groups.some(group=>group.state==='failed')?'failed':groups.some(group=>group.state==='running'||group.state==='waiting')?'waiting':groups.some(group=>group.state==='stopped')?'stopped':'completed'):activity.state
+ const segmentState=stream?(groups.find(group=>group.state==='running')?.state??groups.find(group=>group.state==='waiting')?.state??groups.find(group=>group.state==='failed')?.state??groups.find(group=>group.state==='stopped')?.state??'completed'):before?(groups.some(group=>group.state==='failed')?'failed':groups.some(group=>group.state==='running'||group.state==='waiting')?'waiting':groups.some(group=>group.state==='stopped')?'stopped':'completed'):activity.state
+ const state=content.wholeTurn&&segmentState==='completed'&&(activity.state==='failed'||activity.state==='stopped')?activity.state:segmentState
  const wholeTurn=content.wholeTurn&&state===activity.state
- const title=wholeTurn?activity.title:before||state==='completed'?text('processFinished'):activity.state==='completed'?text(segmentLabels[state]):activity.title
+ const title=wholeTurn?activity.title:before||state==='completed'?text('processFinished'):state==='waiting'?groups.find(group=>group.state==='waiting')?.statusLabel??text('waitingControl'):activity.state==='completed'?text(segmentLabels[state]):activity.title
  return {...activity,state,title,compact:state==='completed'||!!wholeTurn&&activity.compact,statistics:wholeTurn?activity.statistics:'',durationSeconds:wholeTurn?activity.durationSeconds:undefined,defaultExpanded:!!content.preventAutoCollapse||state!=='completed'||activity.defaultExpanded}
 }
 
-/** Project new ordered content without inventing the positions of legacy records. */
+/** Project the recorded events in order for both clients. */
 function orderedStream(data:Snapshot,task:Task,turn:ReturnType<typeof presentChatTurn>,objects:ConversationObject[],laterTurn:boolean):(ConversationObject|ActivityContent|StreamContent|AddonContent|BrowserSuggestionContent|AutomationContent|AnswerTextContent)[] {
  const result:(ConversationObject|ActivityContent|StreamContent|AddonContent|BrowserSuggestionContent|AutomationContent|AnswerTextContent)[]=[],groups=new Map(turn.workTrace.map(group=>[group.items[0]?.id,group]))
- const deliveryJobs=new Map<string,{id:string;status:import('../model').JobStatus}|null>()
- if(task.contentStream!.items.some(item=>item.type==='workflow-delivery'))for(const group of taskWorkGroups(task))for(const event of group.items)for(const job of event.type==='job'?[event]:event.type==='job-group'?event.jobs:[])deliveryJobs.set(job.jobId,deliveryJobs.has(job.jobId)?null:{id:job.id,status:job.status})
+ let planAdded=false
+ const addPlan=()=>{if(!planAdded){result.push(...objects.filter(object=>object.kind==='plan'));planAdded=true}}
+ const deliveryJobs=new Map<string,import('../model').JobTraceItem|null>()
+ if(task.contentStream!.items.some(item=>item.type==='workflow-delivery'))for(const group of taskWorkGroups(task))for(const event of group.items)for(const job of event.type==='job'?[event]:event.type==='job-group'?event.jobs:[])deliveryJobs.set(job.jobId,deliveryJobs.has(job.jobId)?null:job)
  const active=waitingForAnswer(task)?activeQuestion(task)?.id:undefined
  const visibleForks=new Set<string>();let laterChat=laterTurn
  for(const item of [...task.contentStream!.items].reverse()){if(item.type==='chat'||item.type==='answer')laterChat=true;else if(item.type==='session-forked'&&laterChat)visibleForks.add(item.id)}
@@ -189,13 +191,14 @@ function orderedStream(data:Snapshot,task:Task,turn:ReturnType<typeof presentCha
    const previous=result.at(-1);if(item.preventAutoCollapse&&previous?.kind==='activity')previous.preventAutoCollapse=true
    result.push({kind:'resource',eventId:item.id,file:item.file})
   }else if(item.type==='artifact'){
+   addPlan()
    const artifact=objects.find((object):object is Extract<ConversationObject,{kind:'artifact'}>=>object.kind==='artifact'&&object.artifact.id===item.artifactId)
    if(artifact)result.push({...artifact,eventId:item.id})
   }else if(item.type==='queue-cancelled'&&!hideHistoryInvisible(turn.delivery))result.push({kind:'queue-cancelled',eventId:item.id})
   else if(item.type==='new-task-suggestion'&&item.decision!=='dismissed')result.push({kind:'new-task-suggestion',eventId:item.id,title:item.title,prompt:item.prompt,reason:item.reason,accepted:item.decision==='accepted'})
   else if(item.type==='memory-update')result.push({kind:'memory-update',eventId:item.id,event:item})
   else if(item.type==='payment-request'&&paymentVisible(item,task.contentStream!.items.slice(index+1),laterTurn))result.push({kind:'payment-request',eventId:item.id,event:item})
-  else if(item.type==='workflow-confirmation'&&workflowVisible(item))result.push({kind:'workflow-confirmation',eventId:item.id,event:item})
+  else if(item.type==='workflow-confirmation'){const placement=workflowConfirmationPlacement(task.contentStream,item);if(placement==='standalone'||placement==='ambiguous')result.push({kind:'workflow-confirmation',eventId:item.id,event:placement==='ambiguous'?{...item,readOnly:true}:item})}
   else if(item.type==='interaction-request'&&interactionVisible(item,task.contentStream!.items.slice(index+1),laterTurn))result.push({kind:'interaction-request',eventId:item.id,event:item})
   else if(item.type==='service-notice'&&serviceNoticeVisible(item,task.contentStream!.items.slice(index+1),laterTurn))result.push({kind:'service-notice',eventId:item.id,event:item,actionable:serviceNoticeActionable(item,task.contentStream!.items.slice(index+1),laterTurn)})
   else if(item.type==='client-authorization')result.push({kind:'client-authorization',eventId:item.id,event:item,actionable:canRecoverAuthorization(item,task.contentStream!.items.slice(index+1),laterTurn)})
@@ -206,13 +209,14 @@ function orderedStream(data:Snapshot,task:Task,turn:ReturnType<typeof presentCha
   else if(item.type==='marketing-mode'&&marketingModeVisible(item,task.contentStream!.items.slice(index+1),laterTurn))result.push({kind:'marketing-mode',eventId:item.id,event:item})
   else if(item.type==='workflow-delivery'&&item.kind!=='media'){
    const job=deliveryJobs.get(item.jobId)
-   result.push({kind:'workflow-delivery',eventId:item.id,brief:item.brief,targetId:!item.readOnly?job?.id:undefined,jobStatus:job?.status})
+   result.push({kind:'workflow-delivery',eventId:item.id,brief:item.brief,jobKind:item.kind,job:job??undefined,targetId:!item.readOnly?(job?.id??(item.kind==='workflow'?item.id:undefined)):undefined,targetPanel:!item.readOnly&&!job&&item.kind==='workflow'?'list':undefined,jobStatus:job?.status})
   }
   else if(item.type==='data-level-changed')result.push({kind:'data-level-changed',eventId:item.id,level:item.level,triggeredBy:item.source})
   else if(item.type==='session-forked'&&visibleForks.has(item.id)){const source=conversationTask(data,item.sourceSessionId),info=conversationInfo(data,item.sourceSessionId);result.push({kind:'session-forked',eventId:item.id,title:info?.title||item.title||text('branchOriginalTask'),sourceTaskId:source?.id})}
-  else if(item.type==='answer')result.push({kind:'text',eventId:item.id,creditNotice:item.creditNotice})
+  else if(item.type==='answer'){addPlan();result.push({kind:'text',eventId:item.id,creditNotice:item.creditNotice})}
  }
- result.push(...objects.filter(object=>object.kind!=='question'&&object.kind!=='artifact'))
+ addPlan()
+ result.push(...objects.filter(object=>object.kind!=='question'&&object.kind!=='artifact'&&object.kind!=='plan'))
  // Source ReZ renders the latest trailing collaboration events as a separate group.
  // A later turn already renders these events at their original positions.
  if(!laterTurn){
@@ -227,7 +231,7 @@ function orderedStream(data:Snapshot,task:Task,turn:ReturnType<typeof presentCha
  // A delivered artifact after the only process does not split its work time.
  // Earlier artifacts, questions and other interleaved events still prevent
  // attributing a whole-turn duration to an individual segment.
- if(processes.length===1&&result[0]===processes[0]&&result.every(item=>item.kind==='activity'||item.kind==='text'||item.kind==='artifact'||item.kind==='plan'||item.kind==='question'&&!!item.question.response))processes[0].wholeTurn=true
+ if(processes.length===1&&result[0]===processes[0]&&result.every(item=>item.kind==='activity'||item.kind==='text'||item.kind==='artifact'||item.kind==='plan'||item.kind==='data'||item.kind==='plugin'||item.kind==='retry'||item.kind==='question'&&!!item.question.response))processes[0].wholeTurn=true
  return result
 }
 
@@ -245,7 +249,7 @@ export function presentConversation(data:Snapshot,id:string,panels?:ReturnType<t
    if(inlineData&&['succeeded','approved'].includes(task.status))objects.push({kind:'data',data:inlineData})
    if(latest&&work?.plan&&['queued','running'].includes(task.status)&&!waitingForAnswer(task))objects.push({kind:'plan',plan:work.plan})
    const recordedArtifacts=new Set(task.contentStream?.items.flatMap(item=>item.type==='artifact'?[item.artifactId]:[])??[])
-   const results=task.contentStream?owned.filter(item=>item.id===task.artifactId||recordedArtifacts.has(item.id)):artifact?[artifact]:[]
+   const results=owned.filter(item=>item.id===task.artifactId||recordedArtifacts.has(item.id))
    const seenArtifacts=new Set<string>()
    for(const result of results){
     if(seenArtifacts.has(result.id))continue
@@ -256,12 +260,8 @@ export function presentConversation(data:Snapshot,id:string,panels?:ReturnType<t
     objects.push({kind:'artifact',artifact:result,...(project?{projectDelivery:{platform:project.platform,familyId:project.familyId,headId:project.head.id,activeId:project.active.id,publishedId:project.published?.id,publishedUrl:project.publishedUrl,visibility:project.visibility,autoPublish:project.autoPublish,publishError:project.publishError,invitedEmails:project.invitedEmails,readOnly:project.readOnly,canManage:project.canManage,activeReference:fixedArtifactReference(key,project.active)}}:{}),previousVersion:result.previousArtifactId?artifactsById.get(result.previousArtifactId)?.version:undefined,reference:fixedArtifactReference(key,result),current:isCurrentArtifact(data,result)&&!choice,decision:choice?text('devChosen')+' · '+text(choice):undefined})
    }
    for(const view of panels?.resolve(task,artifact??(reviewRequested(task)?conversationArtifact(data,task.id):undefined),key)??[])if(view.surfaces.includes('inline'))objects.push({kind:'plugin',view})
-   if(!task.contentStream&&task.question)objects.unshift({kind:'question',question:task.question,active:waitingForAnswer(task)})
    const turn=presentChatTurn(data,task)
-   const leadingQuestion=task.questionBeforeWork===true?objects.filter(item=>item.kind==='question'):[]
-   const split=task.question&&task.questionAfterItemId?splitWorkTraceAtQuestion(task,turn.workTrace,task.questionAfterItemId):undefined
-   const processAndQuestion:(ConversationObject|ActivityContent)[]=split?[...(split[0].length?[{kind:'activity' as const,groups:split[0],segment:'before-question' as const}]:[]),...objects.filter(item=>item.kind==='question'),...(split[1].length?[{kind:'activity' as const,groups:split[1],segment:'after-question' as const}]:[])]:[...leadingQuestion,...(turn.activity.visible?[{kind:'activity' as const}]:[]),...objects.filter(item=>item.kind==='question'&&task.questionBeforeWork!==true)]
-   const ordered:(ConversationObject|ActivityContent|StreamContent|AddonContent|BrowserSuggestionContent|AutomationContent|AnswerTextContent)[]=task.contentStream?orderedStream(data,task,turn,objects,index<tasks.length-1):[...processAndQuestion,...objects.filter(item=>item.kind==='plan'),...(!waitingForAnswer(task)?[{kind:'text' as const}]:[]),...objects.filter(item=>item.kind!=='plan'&&item.kind!=='question')]
+   const ordered=orderedStream(data,task,turn,objects,index<tasks.length-1)
    const contents:ConversationContent[]=ordered.map(content=>({...content,id:task.id+':'+content.kind+(content.kind==='activity'&&content.segment?':'+content.segment:content.kind==='question'?':'+content.question.id:content.kind==='artifact'?':'+(content.eventId??content.artifact.id):content.kind==='plugin'?':'+content.view.id:'eventId'in content&&content.eventId?':'+content.eventId:''),schema:1,source:{conversationId:key,taskId:task.id}}))
    return {...turn,contents,forkWebsite:undefined as {artifact:Artifact;reference:ArtifactReference}|undefined,isLatest:false,showSources:false,showFollowups:false,showReplyCreate:false,showWebsiteSuggestion:false,showResponseSurvey:false}
   })

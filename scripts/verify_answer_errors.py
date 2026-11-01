@@ -20,9 +20,9 @@ def verify_answer_errors(command,evaluate,wait,desktop,mobile,no_overflow,check)
             ('other_provider_error','internal server error',None,'internal server error'),
         ]
         for kind,raw,block,expected in scenarios:
-            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.answer="+json.dumps(raw,ensure_ascii=False)+";task.answerDeliveryKind='result';task.contentStream={schema:1,items:[{id:'recorded-answer',type:'answer',errorType:"+json.dumps(kind)+"}]};"+("delete task.answerContents;" if block is None else "task.answerContents={schema:1,blocks:[{id:'recorded-text',type:'text',value:"+json.dumps(block,ensure_ascii=False)+"}]};")+"localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+            evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task)+");task.answer.text="+json.dumps(raw,ensure_ascii=False)+";task.answer.deliveryKind='result';task.contentStream={schema:1,items:[{id:'recorded-answer',type:'answer',errorType:"+json.dumps(kind)+"}]};"+("delete task.answer.contents;" if block is None else "task.answer.contents={schema:1,blocks:[{id:'recorded-text',type:'text',value:"+json.dumps(block,ensure_ascii=False)+"}]};")+"localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
             command('reload');wait('document.querySelector('+json.dumps(answer)+')?.textContent.includes('+json.dumps(expected,ensure_ascii=False)+')')
             if kind=='quota_limit':
                 assert evaluate('!document.querySelector('+json.dumps(answer)+').textContent.includes("不应显示的旧正文")'),'quota display hides stale structured content'
-                assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task)}).answerContents.blocks[0].value==='不应显示的旧正文'"),'display does not rewrite the original record'
+                assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task)}).answer.contents.blocks[0].value==='不应显示的旧正文'"),'display does not rewrite the original record'
         no_overflow();check(client+' recorded internal and quota errors, exact matching and raw-data preservation')

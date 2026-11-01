@@ -3,15 +3,14 @@ import {activeQuestion,waitingForAnswer} from '../../../../../packages/demo/conv
 import {questionDrafts,useQuestionDraft} from './question-drafts'
 import {suggestedConnector} from '../../../../../packages/demo/capabilities'
 import {hasComposerContent,submissionSnapshot} from '../../../../../packages/demo/browser/composers'
-import {retainedComposerScopes} from '../../../../../packages/demo/browser/showcase-drafts'
 import {conversationList,recentConversations} from '../../../../../packages/demo/workspace-navigation'
-import {visibleArtifacts} from '../../../../../packages/demo/showcase-visibility'
 import {ReferenceList} from './ReferenceList'
 import {composerActivity,composerContextSummary,conversationComposer} from '../../../../../packages/demo/composer'
 import {toolDetail} from '../../../../../packages/demo/conversation/tool-detail'
 import {ComposerActivity} from './ComposerActivity'
 import {enabledConnections} from '../../../../../packages/demo/connectors'
 import {buildTypes,websiteTemplates,type BuildType} from '../../../../../packages/demo/build-types'
+import {expenseOriginalPrompt} from '../../../../../packages/demo/mock/recorded-expense-conversation'
 import {
   useEffect,
   useLayoutEffect,
@@ -54,9 +53,8 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
   const queued=props.followupId?(data.queuedTurns??[]).filter(item=>item.scope===draftKey):[]
   const latest=latestTask(data.tasks.filter(task=>conversationScope(data,task.id)===draftKey))
   const queuePaused=queued.length>0&&queued.every(item=>item.paused===true)
-  const preserved=retainedComposerScopes(localStorage,view.composers)
-  const recentTaskSources=recentConversations(conversationList(data,preserved)).filter(item=>!!item.task).slice(0,8)
-  const recentArtifactSources=visibleArtifacts(data,preserved).slice(0,8)
+  const recentTaskSources=recentConversations(conversationList(data)).filter(item=>!!item.task).slice(0,8)
+  const recentArtifactSources=data.artifacts.slice(0,8)
   const [file, setFile] = useState<ChatAttachment | null>(null),
     [sourcePicker, setSourcePicker] = useState<'tasks'|'artifacts'|null>(null),
     [dragging, setDragging] = useState(false),
@@ -139,7 +137,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
         else actions.submissionFailed(draftKey,submitted)
         return
       }
-      const feature=!props.followupId&&mode!=='chat'&&buildType==='website'?'website':undefined
+      const feature=!props.followupId&&mode!=='chat'?(buildType==='website'?'website':buildType==='mobileApp'?'mobile-app':undefined):undefined
       const id=await props.converse(props.followupId,submitted.draft,botId,machineId,submitted.attachments,submitted.connectorIds,submitted.references,mode,submitted.branch,feature,submitted.canvasMarks)
       if(id){
         const active=mounted.current&&activeRoute.current===sourceRoute
@@ -166,7 +164,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
   const closeFeature=()=>{setBuildType(null);focusBuildTrigger()}
   useEffect(()=>{
     if(props.followupId)return
-    window.dispatchEvent(new CustomEvent('dsh-home-shell-state',{detail:{active:buildTypeOpen||buildType==='website'}}))
+    window.dispatchEvent(new CustomEvent('dsh-home-shell-state',{detail:{active:buildTypeOpen||buildType==='website'||buildType==='mobileApp'}}))
     return()=>{window.dispatchEvent(new CustomEvent('dsh-home-shell-state',{detail:{active:false}}))}
   },[buildType,buildTypeOpen,props.followupId])
   useEffect(()=>{
@@ -217,6 +215,7 @@ export function Composer(props: Pick<UIProps,'useData'|'useStore'|'actions'|'t'|
       {/* Source renders the build catalog and the website feature panel inline above the composer, 12px away. */}
       {buildTypeOpen&&<BuildCatalogPanel dark={data.theme==='dark'} onPick={id=>{setBuildType(id);setBuildTypeOpen(false)}} onClose={closeCatalog}/>}
       {buildType==='website'&&!buildTypeOpen&&<WebsiteFeaturePanel onDraft={prompt=>{actions.draft(prompt,draftKey);requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid=task-composer-editor] [data-primary-editor=true]')?.focus())}} onClose={closeFeature}/>}
+      {buildType==='mobileApp'&&!buildTypeOpen&&<MobileAppFeaturePanel onDraft={()=>{actions.draft(expenseOriginalPrompt,draftKey);requestAnimationFrame(()=>editor.current?.focus())}} onClose={closeFeature}/>}
       <ComposerActivity activity={activityInWorkspace?undefined:activity} onOpen={()=>{if(activity?.machineId)actions.capabilities('environments',activity.machineId);else if(activity)actions.workPanel('details',activity.taskId)}}/>
       <div className={css.composer} data-testid="task-composer-editor">
         <div className={css.composerContext} data-testid="composer-context">
@@ -489,6 +488,15 @@ function BuildCatalogPanel({dark,onPick,onClose}:{dark:boolean;onPick:(id:BuildT
       </div>
     </section>
   )
+}
+
+
+/* Only the recorded mobile idea is actionable; its full prompt matches the captured task. */
+function MobileAppFeaturePanel({onDraft,onClose}:{onDraft:()=>void;onClose:()=>void}) {
+ return <section className={css.buildWebsite} data-testid="build-mobile-panel">
+  <div className={css.buildWebsiteHeader}><div className={css.buildWebsiteTitle}>构建一个移动应用</div><button type="button" className={css.buildArrow} aria-label={t('buildClose')} onClick={onClose}><Icon name="close" size={16}/></button></div>
+  <div className={css.buildIdeasGrid}><button type="button" className={css.buildIdeaCard} data-testid="mobile-idea-expense" onClick={onDraft}><span className={css.buildIdeaIcon}><Icon name="file" size={16}/></span><span className={css.buildIdeaLabel}>构建报销及审批应用</span></button></div>
+ </section>
 }
 
 /* Source tdb: website feature panel (panel padding 12px, 177x100 template cards, idea prompts). */

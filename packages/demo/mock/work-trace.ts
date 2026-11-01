@@ -1,44 +1,26 @@
 import type {Task,WorkTrace,WorkTraceItem} from '../model'
 import {waitingForAnswer} from '../conversation/question'
 import {text} from '../i18n'
-import {manusScenarioTrace} from './manus-scenarios'
+import {updateContentEvent} from '../conversation/content-stream'
 
-/** Public demo events follow the existing scheduler; the kinds describe simulated work. */
-export function mockWorkTrace(task:Task):WorkTrace|undefined {
- const next=buildMockWorkTrace(task)
- const anchor=task.questionAfterItemId,old=task.workTrace
- if(!anchor||!old)return next
- const groups:WorkTrace['groups']=[],seen=new Set<string>()
- let found=false
- for(const group of old.groups){
-  const items:WorkTraceItem[]=[]
-  for(const item of group.items){items.push(item);seen.add(item.id);if(item.id===anchor){found=true;break}}
-  if(items.length)groups.push({...group,items})
-  if(found)break
+/** Advance a simulated ordinary task in the same ordered stream as recorded tasks. */
+export function syncMockContent(task:Task):void {
+ const stream=task.contentStream
+ if(!stream||waitingForAnswer(task))return
+ const existing=new Map(stream.items.map(event=>[event.id,event]))
+ for(const group of buildMockWorkTrace(task)?.groups??[])for(const item of group.items){
+  const previous=existing.get(item.id)
+  // A question can pause and restart the scheduler; do not turn an already
+  // completed operation back into a running one when execution resumes.
+  if(item.type==='tool'&&item.status==='running'&&previous?.type==='tool'&&previous.status!=='running')continue
+  updateContentEvent(stream,item)
+  existing.set(item.id,item)
  }
- if(!found)return next
- for(const group of next?.groups??[]){
-  for(const item of group.items)if(item.type==='tool'&&seen.has(item.id)){
-   const existing=groups.flatMap(saved=>saved.items).find(saved=>saved.id===item.id)
-   if(existing?.type==='tool'&&existing.tool===item.tool)Object.assign(existing,item)
-  }
-  const items=group.items.filter(item=>!seen.has(item.id))
-  if(!items.length)continue
-  const last=groups.at(-1)
-  if(last?.id===group.id)last.items.push(...items)
-  else {
-   let id=group.id,index=0
-   while(groups.some(existing=>existing.id===id))id=group.id+':resumed:'+ ++index
-   groups.push({...group,id,items})
-  }
-  for(const item of items)seen.add(item.id)
- }
- return {schema:1,groups}
+ if(task.answer.text&&(!task.output||task.step>=3||task.status==='failed')&&!stream.items.some(item=>item.type==='answer'))updateContentEvent(stream,{id:task.id+':'+task.attempt+':answer',type:'answer'})
 }
 
 function buildMockWorkTrace(task:Task):WorkTrace|undefined {
  if(waitingForAnswer(task))return undefined
- if(task.manusScenario)return manusScenarioTrace(task)
  if(task.chatOnly||!task.output)return undefined
  const prefix=task.id+':'+task.attempt
  const revision=!!task.previousArtifactId,website=task.output==='website'

@@ -20,7 +20,7 @@ def verify_new_task_suggestion(command, evaluate, wait, desktop, mobile, no_over
         if client=='desktop':desktop('task/'+task_id)
         else:mobile('task','?id='+task_id)
         wait("location.hash.includes('/task/')")
-        evaluate("""(()=>{const data=STORE,task=data.tasks.find(item=>item.id===TASK);task.answer='本轮结果';task.answerDeliveryKind='result';delete task.answerContents;delete task.workTrace;task.contentStream={schema:1,items:[{id:'before-suggest',type:'chat',text:'开始整理'},{id:'suggest-event',type:'new-task-suggestion',title:'另建计划',prompt:PROMPT,reason:'范围适合单独处理'},{id:'after-suggest',type:'chat',text:'本轮继续'},{id:'suggest-answer',type:'answer'}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()""".replace('STORE',STORE).replace('TASK',json.dumps(task_id)).replace('PROMPT',json.dumps(prompt,ensure_ascii=False)))
+        evaluate("""(()=>{const data=STORE,task=data.tasks.find(item=>item.id===TASK);task.answer.text='本轮结果';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:[{id:'before-suggest',type:'chat',text:'开始整理'},{id:'suggest-event',type:'new-task-suggestion',title:'另建计划',prompt:PROMPT,reason:'范围适合单独处理'},{id:'after-suggest',type:'chat',text:'本轮继续'},{id:'suggest-answer',type:'answer'}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()""".replace('STORE',STORE).replace('TASK',json.dumps(task_id)).replace('PROMPT',json.dumps(prompt,ensure_ascii=False)))
         command('reload')
         card='[data-testid=new-task-suggestion][data-suggestion-id=suggest-event]';view=card+' [data-suggestion-action=view]'
         wait('!!document.querySelector('+json.dumps(view)+')')

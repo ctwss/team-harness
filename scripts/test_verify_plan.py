@@ -34,6 +34,9 @@ assert plan("package.json")["build"] is True
 assert plan("apps/mobile/vite.config.mjs")["build"] is True
 assert plan("apps/mobile/vite.config.mjs")["suites"] == ["workspace-navigation"]
 model_plan=plan("packages/demo/model.ts")
+trace_plan=plan("packages/demo/conversation/work-trace.ts")
+assert "work-trace" in trace_plan["suites"] and "job-groups" not in trace_plan["suites"], "the work-trace suite already covers job groups on both clients"
+assert "job-groups" in plan("packages/demo/conversation/job-panel.ts")["suites"], "job groups remain independently runnable"
 assert model_plan["smoke"] is True
 assert model_plan["visual_scope"] == "full"
 assert {"chat","complete-project","connectors","showcase"} <= set(model_plan["suites"])
@@ -54,7 +57,7 @@ assert plan("packages/demo/development.ts")["suites"] == ["development", "expens
 assert plan("packages/demo/connectors.ts")["suites"] == ["connectors"]
 assert plan("packages/demo/collaboration.ts")["suites"] == ["chat", "collaboration"]
 assert plan("packages/demo/workspace-navigation.ts")["suites"] == ["ui-detail", "ui-states", "workspace-navigation"]
-assert plan("packages/demo/showcases/business.ts")["suites"] == ["complete-project", "showcase"]
+assert "expense-components" in plan("packages/demo/mock/recorded-expense-conversation.ts")["suites"]
 assert plan("packages/demo/artifacts/family-game.ts")["suites"] == ["complete-project", "development"]
 assert plan("packages/demo/artifacts/content.ts")["suites"] == ["content", "expense-preview", "reading", "refinement"]
 assert plan("packages/demo/conversation/context.ts")["suites"] == ["chat", "code-selection", "context", "conversation-tools", "document-cover", "file-annotation", "fork-website", "inline-quote", "mobile-project"]
@@ -98,6 +101,8 @@ assert plan("scripts/verify_changed.py")["suites"] == []
 assert plan("scripts/verify_changed.py")["smoke"] is False
 assert plan("scripts/verify_changed.py")["build"] is False
 assert set(SUITE_BY_FILE.values()) <= set(SUITE_NAMES), "targeted runner must implement every mapped suite"
+assert "expense-replay" in plan("packages/demo/mock/expense-replay.ts")["suites"]
+assert "expense-components" in plan("scripts/verify_workspace_interactions.py")["suites"]
 for name in SUITE_NAMES:
     assert callable(load_suite(name)), "missing targeted suite loader: " + name
 assert parallel_batches([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]

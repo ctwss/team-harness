@@ -1,4 +1,4 @@
-import type {ShowcaseExample} from '../showcase-types'
+import type {ShowcaseExample} from '../../../packages/demo/showcase-types'
 import {reply,document,attachment,chapter} from './helpers'
 const article='# 亲子猜猜，今天一起发现\n\n每天选一个主题，用线索开启亲子互动。\n\n## 为什么做它\n让家长用身边熟悉的事物，与孩子展开一段短对话。\n\n## 如何开始\n打开主题，读出线索，轮流猜答案。\n\n## 当前范围\n本地概念预览，无需注册；没有上线日期或教育效果数据。'
 const article2=article.replace('每天选一个主题，用线索开启亲子互动。','晚饭后留五分钟，选一个孩子感兴趣的主题，一起猜猜答案。').replace('打开主题，读出线索，轮流猜答案。','选主题 → 读线索 → 轮流猜。猜不出来也可以跳过，让聊天自然继续。')

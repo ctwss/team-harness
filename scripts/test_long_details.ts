@@ -1,3 +1,4 @@
+import {installLongFixture} from './fixtures/legacy-showcases'
 import assert from 'node:assert/strict'
 import {DemoModel,pendingTasks,STORAGE_KEY,type Snapshot} from '../packages/demo/model'
 import {conversationEntries,presentConversation,timelineSummaries,conversationChapters,taskActivity} from '../packages/demo/conversation/presentation'
@@ -7,6 +8,7 @@ import {artifactSources,conversationFileOrigin} from '../packages/demo/conversat
 import {resolveReferences} from '../packages/demo/conversation/context'
 import {turnNavigationLabel} from '../packages/demo/turn-navigation'
 const values=new Map<string,string>(),storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value)}}
+installLongFixture(storage)
 const model=new DemoModel(storage,()=>100000,false)
 const data=model.getSnapshot(),project=presentConversation(data,'example-project-32'),release=presentConversation(data,'example-release-project-19')
 assert.equal(project.turns.length,32)
@@ -32,14 +34,6 @@ assert.deepEqual(failures.map(task=>task.id),['example-login-project-17'])
 assert.equal(presentConversation(data,'example-login-project-17').turns.find(turn=>turn.task.id==='example-login-project-14')!.recovery?.id,'example-login-project-17')
 const independent:Snapshot={...data,tasks:data.tasks.map(task=>task.id==='example-login-project-17'?{...task,recoveryOf:undefined}:task)}
 assert.equal(pendingTasks(independent).filter(task=>task.status==='failed').length,2,'unlinked failures remain independent')
-const old=structuredClone(data);old.showcaseCatalogVersion=4;delete old.tasks.find(task=>task.id==='example-login-project-17')!.recoveryOf
-storage.setItem(STORAGE_KEY,JSON.stringify(old));const upgraded=new DemoModel(storage,()=>100001,false)
-assert.equal(upgraded.getSnapshot().tasks.find(task=>task.id==='example-login-project-17')!.recoveryOf,'example-login-project-14')
-assert.deepEqual(upgraded.getSnapshot().artifacts,data.artifacts,'migration preserves fixed revisions')
-const editedOld=structuredClone(old);editedOld.tasks.find(task=>task.id==='example-login-project-17')!.prompt+='（用户修改）'
-storage.setItem(STORAGE_KEY,JSON.stringify(editedOld));const retained=new DemoModel(storage,()=>100002,false)
-assert.equal(retained.getSnapshot().tasks.find(task=>task.id==='example-login-project-17')!.recoveryOf,undefined)
-retained.dispose()
 const invalid=structuredClone(data);invalid.tasks.find(task=>task.id==='example-login-project-17')!.recoveryOf='example-project'
 storage.setItem(STORAGE_KEY,JSON.stringify(invalid));assert.throws(()=>new DemoModel(storage,()=>100002,false),/格式/)
 const history=project.turns.find(turn=>(turn.task.attachments??[]).length)!.task
@@ -65,7 +59,7 @@ assert.equal(forked.references?.length??0,0,'a new conversation never carries ex
 assert.equal(forked.draft,'','inherited history does not consume the instruction budget')
 assert.equal(forked.branch?.taskId,sourced.id)
 assert.deepEqual(forked.branch?.turns,[{taskId:sourced.id,attempt:sourced.attempt}])
-const importValues=new Map<string,string>(),importModel=new DemoModel({getItem:key=>importValues.get(key)??null,setItem:(key,value)=>{importValues.set(key,value)}},()=>100003,false)
+const importValues=new Map<string,string>([[STORAGE_KEY,JSON.stringify(data)]]),importModel=new DemoModel({getItem:key=>importValues.get(key)??null,setItem:(key,value)=>{importValues.set(key,value)}},()=>100003,false)
 await importModel.converse(undefined,foreignDraft.draft,'developer','workstation',foreignDraft.attachments,undefined,foreignDraft.references)
 await importModel.converse('task-demo',foreignDraft.draft,'developer','workstation',foreignDraft.attachments,undefined,foreignDraft.references)
 await importModel.converse(undefined,'基于继承来源继续分析','developer','workstation',forked.attachments,forked.connectorIds,forked.references)
@@ -115,5 +109,5 @@ assert.equal(conversationFileOrigin(data,'example-project-32',history.attachment
 assert.equal(conversationFileOrigin(data,'example-project-32','missing'),undefined)
 const full={...emptyComposer(),attachments:Array.from({length:5},(_,i)=>({...history.attachments![0],id:'file-'+i}))}
 assert.throws(()=>addStoredAttachment(full,history.attachments![0]),'reusing old files cannot bypass the upload limit')
-model.dispose();upgraded.dispose()
-console.log('PASS long conversation: meaningful activity, stable human rounds, classified contributions, actionable recovery, safe history reuse, bounded diffs and additive migration')
+model.dispose()
+console.log('PASS long conversation: meaningful activity, stable human rounds, classified contributions, actionable recovery, safe history reuse, bounded diffs')
