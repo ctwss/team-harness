@@ -62,21 +62,34 @@ UI 等待具体状态或元素，不用固定延时判断成功。浏览器回�
 | --- | --- | --- |
 | 共享视觉变量、icons；双端 Select、WorkspaceNavigation / Workspace | 透明默认面、hover/focus、按下/选中/展开、折叠导航、长标题 | ui-states、workspace-navigation；视觉规格变化加 visual |
 | Composer / Chat、共享 conversation 与 browser 状态 | 草稿、附件、首次等待、流式、工具、决策、完成、失败、停止/恢复 | assistant-ui、chat、work-trace；分支/引用/查找加 conversation-tools，富文本加 message-content |
+| 对话中的子任务分组 | 单项、空组、完成与失败计数、展开、分页、选中子项的详情和刷新恢复；保存的子项不得串会话或尝试 | job-groups；完整过程回归加 work-trace，身份约束由模型与工作区资源测试覆盖 |
+| 对话中的技能读取 | 仅事件明确声明技能时显示技能名称和重名来源，加载与完成保持同一身份；键盘打开本次记录的路径与内容，刷新后保留 | skill-tool、work-trace；模型拒绝把技能读取改成其他技能或文件写入 |
+| 对话中的连接器检查 | 保存的配置、工具和密钥名称按检查事件展开；已停用、需要授权和不可用状态区分，刷新及当前连接变化不改变历史快照 | connector-inspection、work-trace；模型拒绝带凭据或查询参数的地址以及密钥值 |
+| 对话中的本地模拟确认 | 允许和拒绝、设备与目标或 API 操作列表、媒体的两项勾选、确认后详情展开、等待期间普通草稿保留、键盘焦点和刷新恢复；不执行命令、授予权限或访问 API | approval、workspace-interactions；模型拒绝自由文本、不合法的选项身份、无操作项的 API 请求及缺少勾选的媒体允许 |
+| 对话中的资源访问 | 知识资源数量与键盘展开、数据 API 卡及配额、无数据不制造卡、事件顺序和刷新恢复 | resource-access、work-trace；这些记录不访问真实知识库或数据 API |
+| 对话过程中的状态提示及队列取消 | 失败工具、错误说明、后续恢复与最终交付保持原有顺序；单个错误不得覆盖轮次最终状态；模拟排队取消按原序呈现，最终回复到达且轮次结束后隐藏 | trace-status、work-trace，轮次终态与工具状态由共享模型分别验证 |
+| 图片、视频、语音、音效和音乐生成卡 | 按生成身份更新原卡，图片组展开并保留子项状态；有实际记录的文件进入对应轮次、历史尝试和对应阅读器；缺少原文件明确提示 | media-generation、work-trace；不调用真实生成服务 |
+| 新任务建议 | 查看详情与关闭、焦点返回、保留新任务草稿并填入建议、手动提交边界、关闭后刷新恢复 | new-task-suggestion、work-trace；不创建真实 Agent 任务 |
+| 模拟队列等待与限额 | 等待时长、可选模式、取消消息、草稿保留、环境不可用时仍可取消 | queue-card、work-trace；不查询或切换真实队列 |
 | Settings / Capabilities 与导航 controller | 单层弹窗、搜索/空态、栏目切换、关闭、焦点返回、滚动容器 | settings、connectors、workspace-navigation |
 | TurnNavigator / ConversationParticipants、SheetTransition | 打开、退出、打断、inert、焦点、短视口、平板横竖屏、减少动效 | ui-states、motion；阅读位置加 navigation / flow-polish |
 | ArtifactWorkspace 与 preview hooks | 打开、切换、调整宽度、批注、关闭返回、未保存内容 | assistant-ui、workspace-interactions、flow-polish、reading |
+| 报销参考子任务、代码与本地应用 | 问题预览、子任务展开、摘要来源定位及复制、应用版本和代码共用项目页签、文件选择及预览/源码切换、模式返回恢复、语法高亮、成果选项、固定版本及说明比较、虚构票据、审批和刷新恢复 | expense-components、expense-preview；摘要交互加 workspace-interactions 和 work-trace，自动通过不等于官方像素验收 |
+| 本地文件阅读器与项目管理模拟 | 音视频解码、播放、暂停、进度和音量、视频全屏切换、错误与关闭焦点、对象 URL 释放及刷新后的缺失提示；源码安全阅读；项目版本、设置、空数据库及不可用构建入口 | message-content、expense-preview、development；这些检查不代表媒体生成、真实数据库或应用发布已接入 |
 
 表中是验证归属，不是全部自动覆盖声明。`ui-states` 固定检查桌面深浅主题的默认/展开面层与键盘返回、折叠选中态，移动 834×1112 与 1024×768 平板、320×568 短屏、390×844 手机的面层、面板边界与跨尺寸焦点；hover/pressed 的美学和未列状态按实际改动补充。触控与真实软键盘仍需设备验证。路径到套件的机器映射唯一归属 `scripts/verification_manifest.py`。
 
 实现前查清样式、布局、业务状态和焦点各自的 owner，修改共享实现后核对所有消费者。禁止以父层强制覆盖掩盖子组件状态错误；必要适配须说明边界。迁移旧入口时同步修订验收的真实路径，保留原业务断言；不得因测试过期删除其业务保障。
 
-每轮交付分别报告：自动检查、人工视觉复核、动效/生命周期、结构、参考对齐、产品基线比较。`verify-targeted` 的 `result=PASS` 仅指自动断言；报告明确 `result_scope=automated_checks_only`，视觉复核默认为 pending，参考对齐默认为 not_run。截图记录视口、主题、DPR、减少动效与 SHA-256；`verify-ui` 归档截图并拒绝覆盖同名证据。报告保留构建摘要、检出 revision、脏树标记、验证脚本摘要和实际命令；revision 不能独立代表当前脏树源码。
+每轮交付分别报告：自动检查、人工视觉复核、动效/生命周期、结构、参考对齐、产品基线比较。`verify-targeted` 的 `result=PASS` 仅指自动断言；报告明确 `result_scope=automated_checks_only`，视觉复核默认为 pending，参考对齐默认为 not_run。截图记录视口、主题、DPR、减少动效与 SHA-256；启用截图归档时直接写入本轮独立目录，报告与基线比较使用该目录，不先覆盖共享截图；`verify-ui` 拒绝覆盖同名归档。报告保留构建摘要、检出 revision、脏树标记、验证脚本摘要和实际命令；revision 不能独立代表当前脏树源码。
 
 人工复核必须实际打开候选截图，检查层级、留白、字号、对齐、按钮和悬浮表面的融合。动效改动另取关键帧或录屏，验证退出、打断和焦点，不能用静态图代替。发现同类问题回到 owner 修复、补所属回归，再重跑受影响部分；通过适用检查且无未解决阻断后结束本轮。剩余设计差异与未覆盖状态明确保留，不写“绝对无回归”或“完全一致”。
 
 参考基线用于判断改进方向，已审阅产品基线用于防回归，两者不能互相代替。冻结新产品基线前保留旧证据，逐项解释差异，记录复核范围和未解决项；比较失败不自动覆盖、不提高阈值、不遮罩问题。报告可按“目标与证据 → 问题/owner/状态/前后变化 → 六类验证结果 → 剩余差异与沉淀”组织，避免另建任务管理平台。
 
 ### Manus 视觉回归
+
+`scripts/verify_manus_conversation.py <manifest.json> --report <new-report.json>` 只比较已有截图，不创建或覆盖产品基线。清单中 `reference` 与 `actual` 各提供 `file`、截图 `sha256`、`viewport`、`dpr`、`theme`、`scroll`、`content_sha256`、`state` 和 `expanded`；后一组条件必须完全一致，且内容摘要须由采集者核实。`regions` 必须声明 `conversation`、`tools`、`workspace`，值为物理像素 `[x,y,width,height]`，当前状态确无该区域可填 `null`。`exclusions` 每项包含 `reason`（仅 `brand` 或 `privacy`）、`description` 与 `rect`；`protected` 声明正文和状态的矩形，排除区不得与其相交。工具分别报告全图与各适用分区中 RGB 任一通道差值大于 16 的像素比例，任何区域超过 1% 即失败。采集者仍须核实清单确实保护了全部正文和状态；缺少同内容、同状态证据时不得制造清单宣称比较通过。`test_manus_visual.py` 验证阈值、元数据、排除区和保护区契约。
 
 共享规格由 packages/demo/visual/design.json 与 icons.ts 拥有。scripts/verify_visual.py 在现有浏览器回归中覆盖六类页面、深浅主题和各四种视口，共 96 个组合，并在 1440px 桌面宽度断言统一助手首页的标题/输入/建议顺序与 768px Composer；旧 team/machines/settings 地址验证其设置弹窗目的地；同时验证预览最小宽度与键盘调整、手机全屏预览返回、缓存页查询参数和 Shift+Enter/Enter 提交。
 
@@ -114,3 +127,77 @@ scripts/test_development.ts 验证软件开发的阶段选择、重复决策、�
 scripts/test_collaboration.ts 验证旧根 ID、缺失原任务的旧讨论、历史作者与消息关联、统一列表搜索、显式收件人、未知和停用 Bot、默认协调者与单轮响应者分离（含首轮定向响应）、独立对话的相同请求不串线、普通同文讨论不被审核去重隐藏、人际留言不创建执行、纯留言会话后接 Bot、演示分工生命周期、已有成果连续性、刷新和新增字段读取校验。双端浏览器检查通过同一输入框验证上述主要路径，并覆盖参与者面板退出、插入提及、草稿和焦点返回、旧 activity 入口、无重复完成状态与无 AI/团队分类。协作和人际消息都是本地演示，不代表真实多人同步或 Agent Teams 调度已经接入。
 
 畸形分享快照通过双端实际地址验证失效状态，不能因可选类型字段转换抛出渲染错误。统一协作回归同时覆盖人工消息开场会话在窄屏桌面上的轮次入口，入口身份按稳定会话根解析。
+
+`python3 scripts/verify_targeted.py --suite integration-read` 在隔离数据中验证 Gmail、Outlook 邮件及 Google、Outlook 日历的本地检索结果，包括运行、错误、空态、键盘展开、右侧只读详情、窄屏和刷新；不访问外部账号。
+
+`python3 scripts/verify_targeted.py --suite email-drafts` 在隔离数据中验证多封本地模拟草稿、字段和附件、对话与右侧详情同步、独立决策、焦点和刷新；不会连接或操作邮箱。
+
+`python3 scripts/verify_targeted.py --suite calendar-cards` 在隔离数据中验证本地日历创建、修改、删除、重复规则、对话与右侧详情同步、独立决策、焦点、窄屏和刷新；不会连接或操作外部日历。
+
+`python3 scripts/verify_targeted.py --suite data-control` 在隔离数据中验证本地数据级别变更记录、确认详情、跳过与接受、普通草稿保留、焦点和刷新；不会修改真实权限或数据分级。
+
+`python3 scripts/verify_targeted.py --suite memory-update --suite touchpoint` 在隔离数据中验证记忆变更及临时管理、未保存提醒、弹窗键盘焦点、电话／短信模拟选择、菜单关闭和草稿；不读取真实记忆、不连接外部渠道。
+
+`python3 scripts/verify_targeted.py --suite slides` 在隔离数据中验证幻灯片大纲折叠、失败与停止状态、工作区分页、焦点与刷新；仅使用本地文本，未验证真实幻灯片文件渲染。
+
+`python3 scripts/verify_targeted.py --suite fork-event` 在隔离数据中验证独立分支事件的顺序、来源缺失及末尾隐藏，并从旧分支上下文实际返回来源会话。
+
+`python3 scripts/verify_targeted.py --suite markdown-write` 在隔离数据中验证显式 Markdown 写入卡、行数与停止状态、工作区内容、焦点和刷新；普通文件不因扩展名被改判。
+
+`python3 scripts/verify_targeted.py --suite plan-card` 在隔离数据中验证计划编辑与工作区同步、空内容禁止接受、失败及停止只读、各计划独立决策、焦点与刷新；文本下载使用自动清理的专属临时目录，不触发真实任务。
+
+`python3 scripts/verify_targeted.py --suite scheduled-task` 验证回复和过程内定时任务的顺序、所有权、详情定位、编辑、暂停与模拟删除；本地快照不会启动或配置真实调度。
+
+`python3 scripts/verify_targeted.py --suite payment-request` 验证本地付款请求的订单与简化授权、终态、过时和只读状态；不会访问支付渠道。
+
+`python3 scripts/verify_targeted.py --suite feature-plan` 验证双端功能增删改、未保存编辑保护、风格单选、能力开关及弹窗、模拟确认／跳过和刷新回看；不启动真实构建。
+
+`python3 scripts/verify_targeted.py --suite workflow-cards` 验证工作流确认、所有权与隐藏状态、已记录子任务详情及焦点恢复；不运行真实工作流或 Agent。
+
+`python3 scripts/verify_targeted.py --suite interaction-cards` 验证模拟部署菜单、托管确认弹窗、浏览器接管与确认、过期事件以及输入草稿保留；不发布或更改真实服务。
+
+`python3 scripts/verify_targeted.py --suite service-notices --suite client-auth` 验证积分汇总、超额提示、连接器状态及失败轮次的设备授权提示，模拟选择不访问服务、不重启任务。
+
+`python3 scripts/verify_targeted.py --suite meeting-record` 验证用户消息内的模拟录音、暂停、继续、完成、时长、桌面端限制和丢弃；不访问麦克风或识别服务。
+
+`python3 scripts/verify_targeted.py --suite shopify-delete` 验证模拟商品与多规格删除请求、详情弹窗、确认／拒绝、只读和刷新；不连接商店或执行真实删除。
+
+`python3 scripts/verify_targeted.py --suite video-approval --suite session-events` 验证视频报价与许可、过期生成、协作邀请、插件通知、MCP 授权和定时模式提示；均为本地事件，不调用外部服务或更新账号偏好。
+
+`python3 scripts/verify_targeted.py --suite message-content` 还验证上传 HTML 的隔离预览、源码切换、禁止脚本、原文件与刷新后摘录的区别；上传原文仅保留在当前浏览器标签。
+
+`python3 scripts/verify_targeted.py --suite config-suggestion --suite browser-choice` 验证本地连接器与账号选择、配置变更、指令差异和范围，以及浏览器候选、所有权与跨设备限制；不更改真实服务或授权。
+
+`python3 scripts/verify_targeted.py --suite addon-card --suite quality-advice --suite browser-suggestion` 验证插件过程／回复卡与右侧本地资源、身份和失败边界，模型建议弹窗以及浏览器连接器引导；不运行外部插件、不更改模型、订阅或浏览器授权。
+
+`python3 scripts/verify_targeted.py --suite social-search --suite social-post --suite marketing --suite addon-card` 验证本地社交搜索、草稿保留、媒体可用性、帖子轮播和模拟发布，以及广告结果分派、过期账号选择、模拟确认及插件工作区回归；不连接社交平台、广告账号或其他外部服务。
+
+`python3 scripts/verify_targeted.py --suite marketing-mode --suite marketing --suite quality-advice` 验证模式倒计时、输入时停止、刷新恢复、模拟权限、手动和计时决定，以及相关广告卡与模型建议回归；不更改真实模型或订阅。
+
+`python3 scripts/verify_targeted.py --suite project-card --suite expense-components` 验证项目初始化状态、成果目标和只读边界，并回归报销长会话的方案选择、子任务与文件详情。
+
+`python3 scripts/verify_targeted.py --suite workspace-attachment --suite message-content --suite social-search --suite media-generation` 验证对话内文件以固定尝试进入工作区、关闭后恢复焦点，以及文本、图片、音视频、代码和 HTML 阅读与刷新回退。
+
+`python3 scripts/verify_targeted.py --suite workspace-attachment --suite website-suggestion --suite reply-create --suite latex-preview --suite polish --suite message-content` 验证文件库和过程的明确来源、最近使用标签与长文件滚动，回复入口的模拟续聊及草稿保留，本地 LaTeX 摘录预览，以及长历史和消息阅读回归；不包含官方视觉比较或真实网页、幻灯片生成。
+
+`python3 scripts/verify_targeted.py --suite response-feedback --suite workspace-interactions` 验证双端反馈原因、补充说明、本地保存、刷新和切换评价，并回归工作区的长内容滚动、资源链、文件库、问题与草稿；不提交外部反馈。
+
+`python3 scripts/verify_targeted.py --suite terminal-confirmation --suite approval` 验证终端确认的事件绑定、范围菜单、二次确认、键盘焦点及既有审批；不执行命令或更改本机权限。
+
+`python3 scripts/verify_targeted.py --suite response-survey --suite terminal-confirmation` 验证明示评分记录的双端本地问卷和终端确认，不提交远程反馈。
+
+`python3 scripts/verify_targeted.py --suite message-attachments --suite message-content` 覆盖双端附件网格、音视频与文件阅读、焦点、损坏／刷新兜底和对象 URL 生命周期。
+
+`python3 scripts/verify_targeted.py --suite mobile-project` 验证移动、网页和游戏项目卡的当前版本打开、模拟回滚、模拟发布、刷新、只读和本地预览图，并覆盖网页发布范围、本地模拟成员与发布结果；不访问发布服务，游戏分支仅在隔离测试浏览器构造数据。
+
+`python3 scripts/verify_targeted.py --suite project-integration` 覆盖 Shopify／Stripe 项目集成记录、本地模拟认领、详情焦点、只读和刷新，不连接第三方服务。
+
+`python3 scripts/verify_targeted.py --suite pdf-preview` 覆盖本地 PDF 阅读、无效文件、刷新后原件缺失、焦点及对象 URL 清理；网络检查仅在该专项中允许 Chromium 自带 PDF 查看器的内部资源。
+
+`python3 scripts/verify_targeted.py --suite archive-preview --suite office-preview` 覆盖本地 ZIP 目录、受限成员读取、文件切换、对象 URL 释放，以及 DOCX 正文和表格、XLSX 工作表、PPTX 文字、无效文件和旧摘要；不执行嵌入内容或访问外部服务。检查仅针对 Chromium Web，不代表完整 Office 排版或其他浏览器支持。
+
+`python3 scripts/verify_targeted.py --suite wide-research` 覆盖双端广度研究确认、长任务列表及步骤滚动、浮层边界与键盘焦点、模拟暂停／重试、右侧工作区和刷新；使用隔离本地数据，不运行真实子任务。
+
+`python3 scripts/verify_targeted.py --suite agent-email` 覆盖本地邮件的主题、收发件人、时间、正文、仅含附件元数据、惰性 HTML 源码和刷新；不连接邮箱或读取远端附件。
+
+`python3 scripts/verify_targeted.py --suite tool-presentation` 覆盖工具来源图标、不可用详情、授权拒绝、只读限制、失败详情和键盘导航；测试使用本地事件。

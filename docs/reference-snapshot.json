@@ -72,12 +72,16 @@
       ],
       "declaredPackageVersion": "0.2.1-alpha.2",
       "localCheckout": {
-        "checkedAt": "2026-10-26T09:02:55+08:00",
+        "checkedAt": "2026-10-28T02:00:02.743013+00:00",
         "head": "22ddee3792402c3e70ec5f86a63c3e3e895a2f60",
-        "branch": "master",
+        "branch": null,
         "trackedChangedFiles": 0,
         "declaredPackageVersion": "0.2.1-rc.3",
-        "note": "Direct upgrade of the build source; pinned by apps/desktop/scripts/reference.mjs. Historical selectedFiles describe the earlier investigation."
+        "note": "Direct upgrade of the build source; pinned by apps/desktop/scripts/reference.mjs. Historical selectedFiles describe the earlier investigation.",
+        "path": "/data/code/references/upstream/deepseek-ai/deepseek-harness",
+        "shallow": true,
+        "depth": 1,
+        "relocationNote": "2026-10-28 unified reference directory; historical path/head/selectedFiles retained; local branches/tags and cited older commits preserved as refs."
       }
     },
     {
@@ -120,10 +124,14 @@
         }
       ],
       "localCheckout": {
-        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "checkedAt": "2026-10-28T02:00:02.743013+00:00",
         "head": "3de79cbeaf181283765f850327e9d82a3b2af6b0",
-        "branch": "main",
-        "trackedChangedFiles": 0
+        "branch": null,
+        "trackedChangedFiles": 0,
+        "path": "/data/code/references/upstream/multica-ai/multica",
+        "shallow": true,
+        "depth": 1,
+        "relocationNote": "2026-10-28 unified reference directory; historical path/head/selectedFiles retained; local branches/tags and cited older commits preserved as refs."
       }
     },
     {
@@ -152,11 +160,15 @@
       "declaredPackageVersion": "0.1.5",
       "declaredTestedDshVersion": "0.2.0-rc.2",
       "localCheckout": {
-        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "checkedAt": "2026-10-28T02:00:02.743013+00:00",
         "head": "de55888a93983fc51c94f7d22bc94b4f8293205d",
         "branch": null,
         "trackedChangedFiles": 0,
-        "note": "Detached at updated origin/main after upstream forced update; original local main retained."
+        "note": "Detached at updated origin/main after upstream forced update; original local main retained.",
+        "path": "/data/code/references/upstream/Fei2411/DeepSeek-Bot",
+        "shallow": true,
+        "depth": 1,
+        "relocationNote": "2026-10-28 unified reference directory; historical path/head/selectedFiles retained; local branches/tags and cited older commits preserved as refs."
       }
     },
     {
@@ -231,10 +243,14 @@
         }
       ],
       "localCheckout": {
-        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "checkedAt": "2026-10-28T02:00:02.743013+00:00",
         "head": "f9165321526c4923816c5e854c16ff078059bd07",
-        "branch": "main",
-        "trackedChangedFiles": 0
+        "branch": null,
+        "trackedChangedFiles": 0,
+        "path": "/data/code/references/upstream/elie222/rakazo",
+        "shallow": true,
+        "depth": 1,
+        "relocationNote": "2026-10-28 unified reference directory; historical path/head/selectedFiles retained; local branches/tags and cited older commits preserved as refs."
       }
     },
     {
@@ -277,10 +293,14 @@
         }
       ],
       "localCheckout": {
-        "checkedAt": "2026-10-26T08:58:08+08:00",
+        "checkedAt": "2026-10-28T02:00:02.743013+00:00",
         "head": "5dfaee07b1a80f4e879be11f7c007603263ad596",
-        "branch": "main",
-        "trackedChangedFiles": 0
+        "branch": null,
+        "trackedChangedFiles": 0,
+        "path": "/data/code/references/upstream/stablyai/orca",
+        "shallow": true,
+        "depth": 1,
+        "relocationNote": "2026-10-28 unified reference directory; historical path/head/selectedFiles retained; local branches/tags and cited older commits preserved as refs."
       }
     },
     {
@@ -376,10 +396,14 @@
         }
       ],
       "localCheckout": {
-        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "checkedAt": "2026-10-28T02:00:02.743013+00:00",
         "head": "c1f923ae0051a871941b98a0e2e3183a545e6a85",
-        "branch": "main",
-        "trackedChangedFiles": 0
+        "branch": null,
+        "trackedChangedFiles": 0,
+        "path": "/data/code/references/upstream/Caho1/open-claude-ui",
+        "shallow": true,
+        "depth": 1,
+        "relocationNote": "2026-10-28 unified reference directory; historical path/head/selectedFiles retained; local branches/tags and cited older commits preserved as refs."
       }
     },
     {
@@ -443,10 +467,14 @@
         }
       ],
       "localCheckout": {
-        "checkedAt": "2026-10-26T08:56:56+08:00",
+        "checkedAt": "2026-10-28T02:00:02.743013+00:00",
         "head": "3c5b227649371507ddc4eb46ac5133afe6db1cab",
-        "branch": "main",
-        "trackedChangedFiles": 0
+        "branch": null,
+        "trackedChangedFiles": 0,
+        "path": "/data/code/references/upstream/zai-org/ZCode",
+        "shallow": true,
+        "depth": 1,
+        "relocationNote": "2026-10-28 unified reference directory; historical path/head/selectedFiles retained; local branches/tags and cited older commits preserved as refs."
       }
     }
   ],

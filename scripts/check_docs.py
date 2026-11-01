@@ -4,8 +4,10 @@ import argparse
 from collections import Counter
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
 
@@ -126,10 +128,34 @@ def check_snapshot(root, errors):
         errors.append(f"{path}: invalid reference snapshot: {exc}")
 
 
+def markdown_paths(root, errors):
+    """Prune excluded trees before walking so concurrent evidence cleanup is safe."""
+    paths = []
+    for directory, subdirectories, files in os.walk(root, onerror=lambda error: errors.append(f"{error.filename}: cannot scan documentation: {error}")):
+        subdirectories[:] = [name for name in subdirectories if not name.startswith(".") and name not in {"node_modules", "dist", "reports"}]
+        paths.extend(Path(directory) / name for name in files if name.endswith(".md") and not name.startswith("."))
+    return sorted(paths)
+
+
+def check_report_links(root, paths, errors):
+    """Local reports may contain private data; versioned docs must not link ignored files."""
+    if not paths or not (root / '.git').exists():
+        return
+    result = subprocess.run(
+        ['git', '-C', str(root), 'check-ignore', '--no-index', '--stdin', '-z'],
+        input='\0'.join(sorted(paths)) + '\0', text=True, capture_output=True,
+    )
+    if result.returncode not in (0, 1):
+        errors.append('could not check whether report links are ignored by Git')
+        return
+    for path in result.stdout.split('\0'):
+        if path:
+            errors.append(f'report link points to ignored local evidence: {path}')
+
+
 def check(root):
     errors = []
-    paths = sorted(root.rglob("*.md"))
-    paths = [path for path in paths if not any(part.startswith(".") or part in {"node_modules", "dist", "reports"} for part in path.relative_to(root).parts)]
+    paths = markdown_paths(root, errors)
     documents, anchors, graph = {}, {}, {}
     for path in paths:
         try:
@@ -146,6 +172,7 @@ def check(root):
         if len(titles) != 1:
             errors.append(f"{path}: expected exactly one H1, found {len(titles)}")
     checked_links = 0
+    report_links = set()
     for path, visible in documents.items():
         for match in LINK.finditer(visible):
             target = match[1].strip("<>")
@@ -162,11 +189,14 @@ def check(root):
             if not linked.exists():
                 errors.append(f"{path}: missing local link: {target}")
                 continue
+            if linked.is_relative_to(root / 'reports'):
+                report_links.add(str(linked.relative_to(root)))
             if linked in documents:
                 graph[path].add(linked)
                 fragment = unquote(parsed.fragment)
                 if fragment and fragment not in anchors[linked]:
                     errors.append(f"{path}: missing anchor: {target}")
+    check_report_links(root, report_links, errors)
     start = root / "README.md"
     pending, reached = [start], set()
     while pending:

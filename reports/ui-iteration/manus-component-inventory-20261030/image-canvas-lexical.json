@@ -1,0 +1,433 @@
+{
+  "method": "Babel lexical bindings for previously ambiguous JSX member uses. Only stable program-level literal __lazy bindings are resolved. This does not discover other references or prove runtime reachability.",
+  "input_sha256": {
+    "reports/ui-iteration/manus-component-inventory-20261030/image-canvas-external-candidates.json": "430a2cef996c2203586b60cc09645a84ec7d4624d9b3c77a2d192ed2f8f78cb7"
+  },
+  "results": [
+    {
+      "source_node": "929165:R56",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 136633,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "r51.Redo2Icon",
+      "alias": "r51",
+      "alias_candidates": [
+        "943259"
+      ],
+      "export": "Redo2Icon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 136638,
+          "binding_line": 136630,
+          "outer": true,
+          "raw_module": "943259",
+          "constant": true
+        }
+      ],
+      "module": "943259"
+    },
+    {
+      "source_node": "929165:R5E",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 136372,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "r1D.Layer",
+      "alias": "r1D",
+      "alias_candidates": [
+        "190212"
+      ],
+      "export": "Layer",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 136575,
+          "binding_line": 134008,
+          "outer": true,
+          "raw_module": "190212",
+          "constant": true
+        },
+        {
+          "line": 136585,
+          "binding_line": 134008,
+          "outer": true,
+          "raw_module": "190212",
+          "constant": true
+        }
+      ],
+      "module": "190212"
+    },
+    {
+      "source_node": "929165:R5E",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 136372,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "r1D.Stage",
+      "alias": "r1D",
+      "alias_candidates": [
+        "190212"
+      ],
+      "export": "Stage",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 136560,
+          "binding_line": 134008,
+          "outer": true,
+          "raw_module": "190212",
+          "constant": true
+        }
+      ],
+      "module": "190212"
+    },
+    {
+      "source_node": "929165:R5N",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 136316,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "r5C.VideoPreviewer",
+      "alias": "r5C",
+      "alias_candidates": [
+        "657664"
+      ],
+      "export": "VideoPreviewer",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 136365,
+          "binding_line": 136310,
+          "outer": true,
+          "raw_module": "657664",
+          "constant": true
+        }
+      ],
+      "module": "657664"
+    },
+    {
+      "source_node": "929165:R78",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 137485,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "e_A.default",
+      "alias": "e_A",
+      "alias_candidates": [
+        "995315"
+      ],
+      "export": "default",
+      "resolution": "unresolved-lexical",
+      "uses": [
+        {
+          "line": 137657,
+          "binding_line": 63889,
+          "outer": true,
+          "raw_module": "995315",
+          "constant": false
+        },
+        {
+          "line": 137665,
+          "binding_line": 63889,
+          "outer": true,
+          "raw_module": "995315",
+          "constant": false
+        }
+      ]
+    },
+    {
+      "source_node": "929165:R78",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 137485,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "r7g.VideoSparkleIcon",
+      "alias": "r7g",
+      "alias_candidates": [
+        "285085"
+      ],
+      "export": "VideoSparkleIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 137683,
+          "binding_line": 137333,
+          "outer": true,
+          "raw_module": "285085",
+          "constant": true
+        }
+      ],
+      "module": "285085"
+    },
+    {
+      "source_node": "929165:R8f",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 137863,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "r8m.EditImageSelectionIcon",
+      "alias": "r8m",
+      "alias_candidates": [
+        "307234"
+      ],
+      "export": "EditImageSelectionIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 137880,
+          "binding_line": 137861,
+          "outer": true,
+          "raw_module": "307234",
+          "constant": true
+        }
+      ],
+      "module": "307234"
+    },
+    {
+      "source_node": "929165:R9h",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 137715,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "r9c.MinusIcon",
+      "alias": "r9c",
+      "alias_candidates": [
+        "665114"
+      ],
+      "export": "MinusIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 137751,
+          "binding_line": 137711,
+          "outer": true,
+          "raw_module": "665114",
+          "constant": true
+        }
+      ],
+      "module": "665114"
+    },
+    {
+      "source_node": "929165:SeS",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138546,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "seA.AlignEndVerticalIcon",
+      "alias": "seA",
+      "alias_candidates": [
+        "183625"
+      ],
+      "export": "AlignEndVerticalIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 138575,
+          "binding_line": 138531,
+          "outer": true,
+          "raw_module": "183625",
+          "constant": true
+        }
+      ],
+      "module": "183625"
+    },
+    {
+      "source_node": "929165:SeS",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138546,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "sef.AlignCenterVerticalIcon",
+      "alias": "sef",
+      "alias_candidates": [
+        "893131"
+      ],
+      "export": "AlignCenterVerticalIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 138575,
+          "binding_line": 138529,
+          "outer": true,
+          "raw_module": "893131",
+          "constant": true
+        }
+      ],
+      "module": "893131"
+    },
+    {
+      "source_node": "929165:SeS",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138546,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "seg.AlignEndHorizontalIcon",
+      "alias": "seg",
+      "alias_candidates": [
+        "940702"
+      ],
+      "export": "AlignEndHorizontalIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 138575,
+          "binding_line": 138530,
+          "outer": true,
+          "raw_module": "940702",
+          "constant": true
+        }
+      ],
+      "module": "940702"
+    },
+    {
+      "source_node": "929165:SeS",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138546,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "sev.AlignStartHorizontalIcon",
+      "alias": "sev",
+      "alias_candidates": [
+        "900202"
+      ],
+      "export": "AlignStartHorizontalIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 138575,
+          "binding_line": 138532,
+          "outer": true,
+          "raw_module": "900202",
+          "constant": true
+        }
+      ],
+      "module": "900202"
+    },
+    {
+      "source_node": "929165:SeS",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138546,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "sex.AlignCenterHorizontalIcon",
+      "alias": "sex",
+      "alias_candidates": [
+        "493772"
+      ],
+      "export": "AlignCenterHorizontalIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 138575,
+          "binding_line": 138528,
+          "outer": true,
+          "raw_module": "493772",
+          "constant": true
+        }
+      ],
+      "module": "493772"
+    },
+    {
+      "source_node": "929165:SeS",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138546,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "sey.AlignStartVerticalIcon",
+      "alias": "sey",
+      "alias_candidates": [
+        "696797"
+      ],
+      "export": "AlignStartVerticalIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 138575,
+          "binding_line": 138533,
+          "outer": true,
+          "raw_module": "696797",
+          "constant": true
+        }
+      ],
+      "module": "696797"
+    },
+    {
+      "source_node": "929165:SeW",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138602,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "seL.default",
+      "alias": "seL",
+      "alias_candidates": [
+        "421222"
+      ],
+      "export": "default",
+      "resolution": "unresolved-lexical",
+      "uses": [
+        {
+          "line": 138622,
+          "binding_line": 138593,
+          "outer": true,
+          "raw_module": "421222",
+          "constant": false
+        }
+      ]
+    },
+    {
+      "source_node": "929165:SeW",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138602,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "seO.default",
+      "alias": "seO",
+      "alias_candidates": [
+        "438291"
+      ],
+      "export": "default",
+      "resolution": "unresolved-lexical",
+      "uses": [
+        {
+          "line": 138622,
+          "binding_line": 138590,
+          "outer": true,
+          "raw_module": "438291",
+          "constant": false
+        }
+      ]
+    },
+    {
+      "source_node": "929165:SeW",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138602,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "seR.GalleryHorizontalIcon",
+      "alias": "seR",
+      "alias_candidates": [
+        "236761"
+      ],
+      "export": "GalleryHorizontalIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 138622,
+          "binding_line": 138589,
+          "outer": true,
+          "raw_module": "236761",
+          "constant": true
+        }
+      ],
+      "module": "236761"
+    },
+    {
+      "source_node": "929165:Stu",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+      "source_line": 138993,
+      "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+      "tag": "std.ArrowLeftIcon",
+      "alias": "std",
+      "alias_candidates": [
+        "307282"
+      ],
+      "export": "ArrowLeftIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 138997,
+          "binding_line": 138992,
+          "outer": true,
+          "raw_module": "307282",
+          "constant": true
+        }
+      ],
+      "module": "307282"
+    }
+  ]
+}

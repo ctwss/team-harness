@@ -1,0 +1,841 @@
+{
+  "source": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-929165.tsx",
+  "source_sha256": "320779d9aba822cf9c21156b4403da6e1acebcd919b620b48ab78b007730f038",
+  "method": "Static createAdapter(identifier) declarations and adapter.open() calls reachable from the indexed components, then same-module JSX and adapter calls from discovered targets; aliases, other adapters and cross-module dynamic calls remain unresolved.",
+  "adapter_declarations": 105,
+  "uses": [
+    {
+      "source_component": "TER",
+      "source_line": 92979,
+      "adapter": "tEF",
+      "adapter_line": 92921,
+      "target": "tET",
+      "target_line": 92909,
+      "target_end_line": 92920,
+      "target_in_jsx_graph": false,
+      "families": [
+        "新任务建议"
+      ]
+    },
+    {
+      "source_component": "TzL",
+      "source_line": 98524,
+      "adapter": "tzR",
+      "adapter_line": 98501,
+      "target": "tzF",
+      "target_line": 98365,
+      "target_end_line": 98500,
+      "target_in_jsx_graph": false,
+      "families": [
+        "用户消息、引用、上传附件和消息外壳"
+      ]
+    },
+    {
+      "source_component": "TVs",
+      "source_line": 98647,
+      "adapter": "tlD",
+      "adapter_line": 78154,
+      "target": "tlS",
+      "target_line": 78049,
+      "target_end_line": 78153,
+      "target_in_jsx_graph": false,
+      "families": [
+        "用户消息、引用、上传附件和消息外壳"
+      ]
+    },
+    {
+      "source_component": "TZw",
+      "source_line": 101778,
+      "adapter": "Cx",
+      "adapter_line": 10413,
+      "target": "Cm",
+      "target_line": 10366,
+      "target_end_line": 10412,
+      "target_in_jsx_graph": false,
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "source_component": "T0v",
+      "source_line": 103362,
+      "adapter": "t$J",
+      "adapter_line": 103238,
+      "target": "t$X",
+      "target_line": 103200,
+      "target_end_line": 103237,
+      "target_in_jsx_graph": false,
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "source_component": "T0v",
+      "source_line": 103367,
+      "adapter": "t$P",
+      "adapter_line": 103181,
+      "target": "t$E",
+      "target_line": 103157,
+      "target_end_line": 103180,
+      "target_in_jsx_graph": false,
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "source_component": "T0v",
+      "source_line": 103391,
+      "adapter": "t_4",
+      "adapter_line": 103092,
+      "target": "t_5",
+      "target_line": 103063,
+      "target_end_line": 103091,
+      "target_in_jsx_graph": false,
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "source_component": "T0G",
+      "source_line": 103814,
+      "adapter": "t0b",
+      "adapter_line": 103437,
+      "target": "t0y",
+      "target_line": 103429,
+      "target_end_line": 103436,
+      "target_in_jsx_graph": false,
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "source_component": "T6z",
+      "source_line": 105862,
+      "adapter": "t6R",
+      "adapter_line": 105836,
+      "target": "t6F",
+      "target_line": 105796,
+      "target_end_line": 105835,
+      "target_in_jsx_graph": false,
+      "families": [
+        "会话和连接器配置建议"
+      ]
+    },
+    {
+      "source_component": "T9a",
+      "source_line": 107361,
+      "adapter": "t9n",
+      "adapter_line": 107283,
+      "target": "t9i",
+      "target_line": 107274,
+      "target_end_line": 107282,
+      "target_in_jsx_graph": false,
+      "families": [
+        "轮次、分段、过程组、摘要和消息动作",
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "source_component": "T9a",
+      "source_line": 107438,
+      "adapter": "t9n",
+      "adapter_line": 107283,
+      "target": "t9i",
+      "target_line": 107274,
+      "target_end_line": 107282,
+      "target_in_jsx_graph": false,
+      "families": [
+        "轮次、分段、过程组、摘要和消息动作",
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "source_component": "T9a",
+      "source_line": 107444,
+      "adapter": "t7H",
+      "adapter_line": 107233,
+      "target": "t7L",
+      "target_line": 107184,
+      "target_end_line": 107232,
+      "target_in_jsx_graph": false,
+      "families": [
+        "轮次、分段、过程组、摘要和消息动作",
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "source_component": "RtO",
+      "source_line": 108975,
+      "adapter": "rtT",
+      "adapter_line": 108891,
+      "target": "rtM",
+      "target_line": 108865,
+      "target_end_line": 108890,
+      "target_in_jsx_graph": false,
+      "families": [
+        "数据控制确认和级别变更"
+      ]
+    },
+    {
+      "source_component": "rsC",
+      "source_line": 109461,
+      "adapter": "rsA",
+      "adapter_line": 109433,
+      "target": "rsg",
+      "target_line": 109396,
+      "target_end_line": 109432,
+      "target_in_jsx_graph": false,
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "source_component": "RsI",
+      "source_line": 109489,
+      "adapter": "rsk",
+      "adapter_line": 109468,
+      "target": "rsC",
+      "target_line": 109438,
+      "target_end_line": 109467,
+      "target_in_jsx_graph": false,
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "source_component": "Rpa",
+      "source_line": 115426,
+      "adapter": "ru4",
+      "adapter_line": 115081,
+      "target": "ru5",
+      "target_line": 114950,
+      "target_end_line": 115080,
+      "target_in_jsx_graph": false,
+      "families": [
+        "Google 和 Outlook 日历查询、变更确认"
+      ]
+    },
+    {
+      "source_component": "Ryq",
+      "source_line": 119864,
+      "adapter": "ryY",
+      "adapter_line": 119792,
+      "target": "ryW",
+      "target_line": 119780,
+      "target_end_line": 119791,
+      "target_in_jsx_graph": false,
+      "families": [
+        "Shopify 删除确认"
+      ]
+    },
+    {
+      "source_component": "RDy",
+      "source_line": 122619,
+      "adapter": "rSZ",
+      "adapter_line": 122223,
+      "target": "rSK",
+      "target_line": 122135,
+      "target_end_line": 122222,
+      "target_in_jsx_graph": false,
+      "families": [
+        "项目初始化、项目动作、功能与蓝图"
+      ]
+    },
+    {
+      "source_component": "RDC",
+      "source_line": 122776,
+      "adapter": "rDt",
+      "adapter_line": 122297,
+      "target": "rDe",
+      "target_line": 122286,
+      "target_end_line": 122296,
+      "target_in_jsx_graph": false,
+      "families": [
+        "项目初始化、项目动作、功能与蓝图"
+      ]
+    }
+  ],
+  "dynamic_components": [
+    {
+      "symbol": "rDe",
+      "line": 122286,
+      "end_line": 122296,
+      "parents": [
+        {
+          "symbol": "RDC",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "项目初始化、项目动作、功能与蓝图"
+      ]
+    },
+    {
+      "symbol": "rSK",
+      "line": 122135,
+      "end_line": 122222,
+      "parents": [
+        {
+          "symbol": "RDy",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "项目初始化、项目动作、功能与蓝图"
+      ]
+    },
+    {
+      "symbol": "ru5",
+      "line": 114950,
+      "end_line": 115080,
+      "parents": [
+        {
+          "symbol": "Rpa",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "Google 和 Outlook 日历查询、变更确认"
+      ]
+    },
+    {
+      "symbol": "rsC",
+      "line": 109438,
+      "end_line": 109467,
+      "parents": [
+        {
+          "symbol": "RsI",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "symbol": "rtM",
+      "line": 108865,
+      "end_line": 108890,
+      "parents": [
+        {
+          "symbol": "RtO",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "数据控制确认和级别变更"
+      ]
+    },
+    {
+      "symbol": "ryW",
+      "line": 119780,
+      "end_line": 119791,
+      "parents": [
+        {
+          "symbol": "Ryq",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "Shopify 删除确认"
+      ]
+    },
+    {
+      "symbol": "t0y",
+      "line": 103429,
+      "end_line": 103436,
+      "parents": [
+        {
+          "symbol": "T0G",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "symbol": "t$X",
+      "line": 103200,
+      "end_line": 103237,
+      "parents": [
+        {
+          "symbol": "T0v",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "symbol": "t$E",
+      "line": 103157,
+      "end_line": 103180,
+      "parents": [
+        {
+          "symbol": "T0v",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "symbol": "t_5",
+      "line": 103063,
+      "end_line": 103091,
+      "parents": [
+        {
+          "symbol": "T0v",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "symbol": "t6F",
+      "line": 105796,
+      "end_line": 105835,
+      "parents": [
+        {
+          "symbol": "T6z",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "会话和连接器配置建议"
+      ]
+    },
+    {
+      "symbol": "t9i",
+      "line": 107274,
+      "end_line": 107282,
+      "parents": [
+        {
+          "symbol": "T9a",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "轮次、分段、过程组、摘要和消息动作",
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "t7L",
+      "line": 107184,
+      "end_line": 107232,
+      "parents": [
+        {
+          "symbol": "T9a",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "轮次、分段、过程组、摘要和消息动作",
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "tET",
+      "line": 92909,
+      "end_line": 92920,
+      "parents": [
+        {
+          "symbol": "TER",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "新任务建议"
+      ]
+    },
+    {
+      "symbol": "tlS",
+      "line": 78049,
+      "end_line": 78153,
+      "parents": [
+        {
+          "symbol": "TVs",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "用户消息、引用、上传附件和消息外壳"
+      ]
+    },
+    {
+      "symbol": "Cm",
+      "line": 10366,
+      "end_line": 10412,
+      "parents": [
+        {
+          "symbol": "TZw",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "tzF",
+      "line": 98365,
+      "end_line": 98500,
+      "parents": [
+        {
+          "symbol": "TzL",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "用户消息、引用、上传附件和消息外壳"
+      ]
+    },
+    {
+      "symbol": "RSQ",
+      "line": 122106,
+      "end_line": 122134,
+      "parents": [
+        {
+          "symbol": "rSK",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "项目初始化、项目动作、功能与蓝图"
+      ]
+    },
+    {
+      "symbol": "RSb",
+      "line": 122074,
+      "end_line": 122080,
+      "parents": [
+        {
+          "symbol": "rSK",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "项目初始化、项目动作、功能与蓝图"
+      ]
+    },
+    {
+      "symbol": "rsg",
+      "line": 109396,
+      "end_line": 109432,
+      "parents": [
+        {
+          "symbol": "rsC",
+          "kind": "dialog-adapter"
+        }
+      ],
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "symbol": "TS1",
+      "line": 103099,
+      "end_line": 103105,
+      "parents": [
+        {
+          "symbol": "t$E",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "项目成果卡"
+      ]
+    },
+    {
+      "symbol": "T6P",
+      "line": 105696,
+      "end_line": 105792,
+      "parents": [
+        {
+          "symbol": "t6F",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "会话和连接器配置建议"
+      ]
+    },
+    {
+      "symbol": "T9t",
+      "line": 107264,
+      "end_line": 107270,
+      "parents": [
+        {
+          "symbol": "t9i",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "轮次、分段、过程组、摘要和消息动作",
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "EeI",
+      "line": 28944,
+      "end_line": 28950,
+      "parents": [
+        {
+          "symbol": "tET",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "新任务建议"
+      ]
+    },
+    {
+      "symbol": "W01",
+      "line": 10246,
+      "end_line": 10278,
+      "parents": [
+        {
+          "symbol": "Cm",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "Cp",
+      "line": 10342,
+      "end_line": 10354,
+      "parents": [
+        {
+          "symbol": "Cm",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "Rro",
+      "line": 109021,
+      "end_line": 109045,
+      "parents": [
+        {
+          "symbol": "rsg",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "symbol": "RrM",
+      "line": 109105,
+      "end_line": 109125,
+      "parents": [
+        {
+          "symbol": "rsg",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "symbol": "Rsf",
+      "line": 109338,
+      "end_line": 109395,
+      "parents": [
+        {
+          "symbol": "rsg",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "symbol": "W13",
+      "line": 10228,
+      "end_line": 10233,
+      "parents": [
+        {
+          "symbol": "W01",
+          "kind": "jsx"
+        },
+        {
+          "symbol": "Ch",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "YL1",
+      "line": 9617,
+      "end_line": 9623,
+      "parents": [
+        {
+          "symbol": "W01",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "Cu",
+      "line": 10299,
+      "end_line": 10341,
+      "parents": [
+        {
+          "symbol": "Cp",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "Ch",
+      "line": 10355,
+      "end_line": 10365,
+      "parents": [
+        {
+          "symbol": "Cp",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "RrB",
+      "line": 109070,
+      "end_line": 109104,
+      "parents": [
+        {
+          "symbol": "RrM",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "symbol": "Rsl",
+      "line": 109323,
+      "end_line": 109329,
+      "parents": [
+        {
+          "symbol": "Rsf",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "经验演化、触点确认与会话分支"
+      ]
+    },
+    {
+      "symbol": "W10",
+      "line": 10234,
+      "end_line": 10245,
+      "parents": [
+        {
+          "symbol": "W13",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "WJ1",
+      "line": 10133,
+      "end_line": 10227,
+      "parents": [
+        {
+          "symbol": "W10",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "BP1",
+      "line": 9680,
+      "end_line": 9829,
+      "parents": [
+        {
+          "symbol": "W10",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "Wq1",
+      "line": 10039,
+      "end_line": 10131,
+      "parents": [
+        {
+          "symbol": "WJ1",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "BM1",
+      "line": 9843,
+      "end_line": 9867,
+      "parents": [
+        {
+          "symbol": "BP1",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    },
+    {
+      "symbol": "BB1",
+      "line": 9830,
+      "end_line": 9842,
+      "parents": [
+        {
+          "symbol": "BP1",
+          "kind": "jsx"
+        }
+      ],
+      "families": [
+        "回复操作、时间、反馈及文件总览"
+      ]
+    }
+  ]
+}

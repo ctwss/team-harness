@@ -10,11 +10,15 @@ status: implemented
 
 需要 Python 3.9+、Node 26.12.1 / npm 12.2.1，可选 Make。后台构建使用 pnpm 12.15.0、React 18.3.1、Vite 6.4.3、TypeScript 6.0.3，实际依赖与锁文件由 [后台模块](../apps/desktop/README.md)拥有。
 
-DSH 参考检出为 /data/code/personal/forma/deepseek-harness，版本 0.2.1-rc.3，固定 revision 22ddee3792402c3e70ec5f86a63c3e3e895a2f60。构建检查 HEAD 和 tracked 工作树，版本变化或脏文件直接失败；不切换或修改参考仓库。
+DSH 参考检出为 /data/code/references/upstream/deepseek-ai/deepseek-harness，版本 0.2.1-rc.3，固定 revision 22ddee3792402c3e70ec5f86a63c3e3e895a2f60。构建检查 HEAD 和 tracked 工作树，版本变化或脏文件直接失败；不切换或修改参考仓库。
 
 升级 DSH 时先核对参考工作树与远端版本，再更新 `apps/desktop/scripts/reference.mjs` 的 revision，通过当前项目的源码解析映射检查实际使用的框架接口；不在上游安装依赖或启动 Host。`scripts/collect_licenses.py` 从实际检出 HEAD 生成许可版本，构建产物中的 `reference.json` 与双端许可声明应对应同一 revision。升级后按影响执行严格类型、双端构建、启动与卸载、Markdown/控件及视觉回归，并将结果写入[验证记录](verification.md)。
 
-本机后台 node_modules 是指向既有演示依赖缓存的符号链接，仅用于读取。不要在该链接上运行实际安装。`pnpm-workspace.yaml` 设置 `verifyDepsBeforeRun: false`，防止 pnpm 12 在运行脚本前自动重装共享依赖；显式安装仍须先核对目录归属。需要独立安装时，在没有此缓存链接的新副本中进入 apps/desktop，执行 pnpm install --frozen-lockfile；锁文件已生成并检查，独立依赖安装尚未在本轮验证。
+桌面端单独消费 DSH 控件而未启动完整 `ui-theme` 插件，因此由启动入口调用上游 `installIconSprite`，让控件的 SVG `use` 引用可解析；图集随 Cordis 上下文卸载。该入口仅声明安装器实际消费的主题图标事件子集，不实现独立的主题服务；升级上游时同时核对此依赖及生命周期。
+
+本机后台 `node_modules` 指向本维护检出专属的资源盘依赖目录 `/srv/k3s/dev-cache/deps/team-harness/desktop-6a7bbf7696d8823f/node_modules`，已退出失效的 Forma 演示依赖链接。该目录由 `apps/desktop/package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml` 的字节摘要共同标识，安装来源与指纹保存在其父目录的 `INSTALLATION.json`。其他工作树不共享此可写树，消费方继续只读使用；`verifyDepsBeforeRun: false` 保持脚本不隐式重装。
+
+恢复依赖时，维护方先在资源盘新的空目录复制上述三个文件，核对宿主 pnpm 与项目声明一致，再在该空目录执行 `pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile --prefer-offline`，使用现有 pnpm store 和 copy 导入模式。安装成功后核对三个输入未变、所有直接依赖版本及 esbuild 原生执行，再切换已确认归属的链接；不在正在使用的链接目标上安装。本轮已验证这一独立安装与完整双端构建；忽略生命周期脚本后，esbuild 0.25.12 的打包二进制 transform 检查通过。输入变化时重新验证并建立新目录，不原地改写旧树或自动删除仍有消费者的依赖。新机器可直接在没有缓存链接的 `apps/desktop` 安装同一锁文件，资源位置遵循所在机器规范。
 
 根目录 package.json/package-lock.json 锁定移动 GFM 解析及桌面 DSH Markdown 所需依赖。在根目录执行 `npm ci --ignore-scripts --no-audit --no-fund` 恢复独立依赖树；本轮已执行安装并完成双端构建。它与只读后台缓存分开，不向缓存链接或上游参考安装依赖。
 
@@ -26,7 +30,7 @@ DSH 参考检出为 /data/code/personal/forma/deepseek-harness，版本 0.2.1-rc
 
 ## 构建和访问
 
-进入 /data/code/personal/team-harness，运行：
+进入 /data/code/personal/agents/team-harness，运行：
 
 ```sh
 make build-demo
@@ -80,6 +84,17 @@ docs-check 检查 Markdown 元数据、标题、围栏、JSON 示例、本地链
 test-demo 用可控时钟验证业务状态、重复处理、停止、失败重试、分享快照、能力限制、刷新恢复、重置和插件图错误，并运行双端 UI 事件转发、稳定选择器、共享完成态和后续建议草稿契约的快速静态检查。
 
 `build-demo` 对影响构建的源码、根依赖文件、固定参考检出、Node/HBuilderX 关键版本和手工公共资源计算摘要，并校验 dist 输出清单后复用，约 0.3 秒（实测 0.29–0.39 秒）；构建先生成暂存目录，成功后原子替换 dist，失败不会暴露半成品。`TEAM_BUILD_FORCE=1 make build-demo` 可强制完整重建。
+
+运行中的 `serve-demo` 直接读取 `dist`，因此默认构建会更新该共享预览。只需隔离验证时，在 `make check-fast` 成功后使用本轮专属目录并在结束时删除该目录：
+
+```sh
+task_build_dir="$(mktemp -d "${TMPDIR:-/tmp}/team-harness-verify.XXXXXX")"
+trap 'rm -rf -- "$task_build_dir"' EXIT
+TEAM_BUILD_OUTPUT="$task_build_dir/dist" TEAM_BUILD_SKIP_TYPECHECK=1 python3 scripts/build_demo.py
+python3 scripts/verify_targeted.py --delivery "$task_build_dir/dist" --suite mobile-project
+```
+
+`TEAM_BUILD_OUTPUT` 必须是绝对目录，`--delivery` 只更改专项静态服务的读取目录；报告仍写入 `reports`。使用共享预览时才构建默认 `dist`，浏览器和共享服务均不由上述隔离验证关闭。
 
 verify-smoke 与 verify-demo 都先执行 check-fast，再以已通过类型检查的状态构建；冷构建不会重复执行严格类型检查。verify-smoke 运行双端基础产品流、网络/控制台门禁、框架卸载与启动失败检查，跳过专项矩阵、故障恢复和冻结截图比较，报告写入 reports/browser-smoke.json；verify-demo 默认由 verify_full_sharded.py 并行运行 foundation、独立专项、故障恢复和完整 96 组视觉矩阵，聚合报告写入 reports/browser.json；需要复现单体串行流程时使用 verify-demo-serial。两者都通过独立 agent-browser 会话验证双端真实入口、操作、主题、尺寸、分享、下载、资源与销毁。等待具体状态，失败非零退出；截图写入 reports，脚本结束释放自己的浏览器和临时服务，不停止预览服务。它不验证真实 Agent、原生设备或生产授权。
 

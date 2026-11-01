@@ -6,7 +6,7 @@ status: implemented
 
 以统一助手为入口的多 Agent 工作空间：直接提出目标，按需查看分工与执行过程，在同一对话中预览、修改和交付成果。
 
-当前交付为两端静态 Web 演示。交互参照本地 Manus 固定版本源码，采用统一助手首页、按需展开的协作过程和独立成果预览：系统 UI 字体、40px 窗口栏 + 48px 内容标题栏、240px 侧栏（折叠 68px）、768px 主内容和 22px Composer；保留 Team Harness 品牌与业务能力，本轮配置与长期能力管理分别可达。后台运行真实 DSH 的 React、Cordis、动态 Modules、Renderer、Slots 和 store；手机由启用 Vapor 的 uni-app x 工程编译，当前 Web 输出为 VDOM。全部业务由共享浏览器 mock 模型提供，没有业务后端、模型、SSH 或基础设施接入。
+当前交付为两端静态 Web 演示。交互参照本地 Manus 固定版本源码，采用统一助手首页、按需展开的协作过程和独立成果预览：系统 UI 字体、展开时 300px 侧栏与 48px 标题栏、折叠时 68px 侧栏与 40px 窗口栏、768px 主内容和 22px Composer；保留 Team Harness 品牌与业务能力，本轮配置与长期能力管理分别可达。后台运行真实 DSH 的 React、Cordis、动态 Modules、Renderer、Slots 和 store；手机由启用 Vapor 的 uni-app x 工程编译，当前 Web 输出为 VDOM。全部业务由共享浏览器 mock 模型提供，没有业务后端、模型、SSH 或基础设施接入。
 
 ## 打开演示
 

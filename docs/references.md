@@ -4,11 +4,15 @@ status: docs-only
 ---
 # 参考依据与文档经验
 
+本文中标为“本机证据”的原始报告、截图或日志保存在本地 `reports/`，不随版本库分发；重新运行检查会产生新的结果。源码组件索引单独纳入版本控制。
+
+2026-10-28 本地参考归位：上游检出统一位于 `/data/code/references/upstream/<owner>/<repo>`，均为固定 HEAD 的 depth=1 浅克隆。本文下列本地路径已更新；[参考快照](reference-snapshot.json)的原始 `path`、`head` 和 `selectedFiles` 保留调查时点，`localCheckout.path` 提供当前入口。仍被文档引用的旧提交保存在各仓库 `refs/reference-snapshots/`，可用 `git show <历史 SHA>:<文件>` 读取；当前工作树不代表历史阅读版本。
+
 本页记录 Team Harness 的只读参考调查；参考项目未安装依赖或启动服务。当前静态演示的实际框架与 Web 验证由 [验证记录](verification.md)拥有，不表示验证真实 Agent、远程机器、基础设施及原生移动端。参考检出版本、工作树状态和所读关键文件摘要以 [reference-snapshot.json](reference-snapshot.json)为准；该快照是调查证据，不是本项目依赖锁文件。
 
 ## DSH 的文档经验
 
-本地参考目录为 `/data/code/personal/forma/deepseek-harness`。主要阅读 `docs/AGENTS.md`、`docs/architecture.zh.md`、`docs/development.zh.md`、`docs/web-styling.zh.md`、`docs/subsystems/README.zh.md`，以及 `.agents/skills/dsh-doc/SKILL.md` 和 `.agents/skills/dsh-prose-standard/SKILL.md`。公开的 [DSH 文档约定](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md)用于交叉参考，版本对应事实仍以本地固定检出为准。
+本地参考目录为 `/data/code/references/upstream/deepseek-ai/deepseek-harness`。主要阅读 `docs/AGENTS.md`、`docs/architecture.zh.md`、`docs/development.zh.md`、`docs/web-styling.zh.md`、`docs/subsystems/README.zh.md`，以及 `.agents/skills/dsh-doc/SKILL.md` 和 `.agents/skills/dsh-prose-standard/SKILL.md`。公开的 [DSH 文档约定](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md)用于交叉参考，版本对应事实仍以本地固定检出为准。
 
 | DSH 经验 | 本项目采用方式 |
 | --- | --- |
@@ -48,7 +52,7 @@ DSH 为 MIT 许可。当前静态后台通过源码解析映射复用固定检�
 
 ## Multica
 
-本地目录为 `/data/code/personal/forma/multica`。参考 `README.zh.md`、`apps/docs/content/docs/developers/architecture.zh.mdx`、`server/pkg/agent/agent.go`、`server/internal/daemon/daemon.go` 和 `server/internal/handler/daemon.go`。
+本地目录为 `/data/code/references/upstream/multica-ai/multica`。参考 `README.zh.md`、`apps/docs/content/docs/developers/architecture.zh.mdx`、`server/pkg/agent/agent.go`、`server/internal/daemon/daemon.go` 和 `server/internal/handler/daemon.go`。
 
 资料展示团队任务、多种 CLI Agent、远程 Runtime/daemon、统一 Backend 接口及能力差异。补读 daemon-runtimes.zh.mdx 与 agents-create.zh.mdx：一台电脑上的 daemon 可以发现多种工具，每个工作区按电脑与工具注册 Runtime；Agent 则保存长期身份、指令与能力。Team Harness 据此将静态入口调整为 Agent 连接，区分 Machine、Runtime 和团队 Bot；只参考产品关系，没有复制其守护进程或注册协议。服务器数据、daemon 执行及客户端实时通知各有职责；真实取消、恢复和模型选择不能由统一界面推断成立。这些经验用于 [teams.md](subsystems/teams.md)和 [execution.md](subsystems/execution.md)，不据此照搬其 Go 服务或移动端框架。
 
@@ -56,7 +60,7 @@ DSH 为 MIT 许可。当前静态后台通过源码解析映射复用固定检�
 
 ## DeepSeek-Bot
 
-本地目录为 `/data/code/personal/forma/DeepSeek-Bot`。主要阅读 `ds-bot/README.md`、`ds-bot/package.json`、`ds-bot/index.js` 和 `ds-bot/src/host/agents.js`；公开入口为 [DeepSeek-Bot](https://github.com/Fei2411/DeepSeek-Bot)。
+本地目录为 `/data/code/references/upstream/Fei2411/DeepSeek-Bot`。主要阅读 `ds-bot/README.md`、`ds-bot/package.json`、`ds-bot/index.js` 和 `ds-bot/src/host/agents.js`；公开入口为 [DeepSeek-Bot](https://github.com/Fei2411/DeepSeek-Bot)。
 
 项目通过 DSH 原生会话及 Cordis 服务实现 Bot、群组、私聊、角色和交接；本地文件状态与单写者锁不等于多人服务的授权、事务或数据库。它声明测试的 DSH 版本与本地 DSH 检出所声明的版本不一致，具体值见快照；组合尚未验证。DeepSeek-Bot 为 Apache 2.0 许可，复制时需要保留相应声明。
 
@@ -64,7 +68,7 @@ DSH 为 MIT 许可。当前静态后台通过源码解析映射复用固定检�
 
 ## Rakazo 与 Orca
 
-2026-10-15（Asia/Hong_Kong）补查本地 `/data/code/personal/forma/rakazo` 与 `/data/code/personal/forma/orca`。两者 tracked 工作树均无改动，所读版本和文件摘要归属 [参考快照](reference-snapshot.json)。只读查看文档与部分源码，未运行这些项目。
+2026-10-15（Asia/Hong_Kong）补查本地 `/data/code/references/upstream/elie222/rakazo` 与 `/data/code/references/upstream/stablyai/orca`。两者 tracked 工作树均无改动，所读版本和文件摘要归属 [参考快照](reference-snapshot.json)。只读查看文档与部分源码，未运行这些项目。
 
 Rakazo 的 `packages/db/prisma/schema.prisma` 将长期 Bot、会话、记忆、例行任务和 Computer 分开；`packages/adapters/src/builtin-tools.ts` 明确区分持久 Bot 与短期 subagent。`docs/computer-runtime.md` 和 `apps/web/src/components/computer/ComputerWorkspace.tsx` 展示 Team/Private Computer、屏幕、文件、终端和人工控制边界。其 Agent 主要通过 Pi 使用模型，不能据此声称能直接替换独立编码 CLI。当前参考其产品关系和机器工作台交互，不引入其服务栈。
 
@@ -74,7 +78,7 @@ Rakazo 本地 LICENSE 为 Apache-2.0，Orca 为 MIT。本次没有复制两者�
 
 ## eazo
 
-本地演示参考目录为 `/data/code/personal/forma/deliveries/eazo-web-demo`。主要阅读 `README.md`、`mock/genui-demo.js` 与提取的 `assets/main-Bsb-Zb4V.js`；提取调查资料位于 Forma 的 `reports/eazo/eazo-analysis-plan.md`。
+本地演示参考目录为 `/data/code/personal/research/forma/deliveries/eazo-web-demo`。主要阅读 `README.md`、`mock/genui-demo.js` 与提取的 `assets/main-Bsb-Zb4V.js`；提取调查资料位于 Forma 的 `reports/eazo/eazo-analysis-plan.md`。
 
 演示来自 APK 中嵌入的 Web 资源与本地 mock，覆盖有限入口。代码中的 `open_design_preview`、`canvas.preview.open`、`open_share_draft_from_chat`、`pushCode` 和 `finished` 等交互说明设计与实施预览、GenUI 更新和分享草稿的产品意图；字段中的部署地址或发布状态不是实际后端发布成功证据。
 
@@ -84,7 +88,7 @@ Rakazo 本地 LICENSE 为 Apache-2.0，Orca 为 MIT。本次没有复制两者�
 
 ## zk_pay_center
 
-本地目录为 `/data/code/company/repos/zk_pay_center`。阅读项目约定、`docs/context/01-engine-brief.md`、`docs/status/backend-module-maturity.md` 及资源、应用、部署、受限 Agent 动作的相关源码。
+本地目录为 `/data/code/company/repos/platform/zk_pay_center`。阅读项目约定、`docs/context/01-engine-brief.md`、`docs/status/backend-module-maturity.md` 及资源、应用、部署、受限 Agent 动作的相关源码。
 
 项目定位是内部应用与基础设施平台，涵盖身份、组织、资源绑定、构建、部署、队列、工作流、存储和观测；不能仅凭目录名称将其当成支付模块。成熟度文档中的 `runtime-ready` 不表示全部配置生效或生产验证完成。
 
@@ -108,13 +112,13 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 
 2026-10-24 补充核对提取 bundle 的 `getOptions` / `homeToolsVisible`、`Chat mode`、`Recent tasks` 和 `Add connectors`：添加菜单随首页和任务上下文组织材料与创作工具，Chat 属于按需场景；已保存任务页截图的输入区分别显示添加、连接器和 Cloud，没有底部常驻的自动／Agent／Chat 三档。连接器独立浮层只呈现应用与管理入口。当前实现据此拆分输入工具，保留本项目真实的机器名称与协调者能力；不把固定桌面版本当成所有线上版本的统一布局。
 
-2026-10-20 以用户启动的 `http://10.0.0.100:4173/app?demo=0` 为最终视觉与交互参照，并只读核对本地提取源码 `/data/code/personal/forma/deliveries/manus-web-demo`。`serve.py` 将 Next.js 静态导出映射到 `/app`，`frontend/_next/static/chunks/2wd3hdzu035a6.css` 提供主题变量，`18psq1rb-2v38.css` 与 `3jt9vb80plx42.js` 提供外壳、首页和卡片实现；具体文件 SHA-256 记录在 [参考快照](reference-snapshot.json)的 `manus-web-demo` 条目。运行实机优先于此前派生的 `manus-desktop-harness` 重建，源码阅读用于确认不能只靠截图猜测的字体、层叠、尺寸和状态。
+2026-10-20 以用户启动的 `http://10.0.0.100:4173/app?demo=0` 为最终视觉与交互参照，并只读核对本地提取源码 `/data/code/personal/research/forma/deliveries/manus-web-demo`。`serve.py` 将 Next.js 静态导出映射到 `/app`，`frontend/_next/static/chunks/2wd3hdzu035a6.css` 提供主题变量，`18psq1rb-2v38.css` 与 `3jt9vb80plx42.js` 提供外壳、首页和卡片实现；具体文件 SHA-256 记录在 [参考快照](reference-snapshot.json)的 `manus-web-demo` 条目。运行实机优先于此前派生的 `manus-desktop-harness` 重建，源码阅读用于确认不能只靠截图猜测的字体、层叠、尺寸和状态。
 
 实测确认正文使用系统字体栈；应用有 40px 全宽窗口栏、48px 内容标题栏、240px 导航栏，首页舞台 768px、主视觉 2×2 卡片、Composer 22px 圆角并由浮层上下文条和编辑卡重叠组成。构建/设计/文件夹插画、Manus 标志和推广卡素材来自该私有演示提取，来源、SHA-256 和私有边界记录在 `packages/demo/visual/asset-sources.json`；不声称拥有公开再分发许可。Team Harness 保留自己的产品名称、业务导航、品牌词标和 mock 能力，没有把参考站的服务、账号或真实 Agent 运行时带入交付。
 
 ## open-claude-ui 的输入与交互经验
 
-2026-10-17 重新核实该仓库的最新固定版本，并按用户要求完整克隆到 `/data/code/personal/forma/open-claude-ui`。本轮 revision、许可、所读入口、[本地深入阅读](conversation-ui-after-reference.md#本地检出与进一步阅读)和限制统一记录于[阅读后分析](conversation-ui-after-reference.md)，选定文件摘要见[参考快照](reference-snapshot.json)；修订后的建议见[会话内容与交互设计](conversation-ui-design.md)。下文保留 2026-10-15 调查的版本与当时已采用经验，不把其固定链接当作最新版本。
+2026-10-17 重新核实该仓库的最新固定版本，并按用户要求完整克隆到 `/data/code/references/upstream/Caho1/open-claude-ui`。本轮 revision、许可、所读入口、[本地深入阅读](conversation-ui-after-reference.md#本地检出与进一步阅读)和限制统一记录于[阅读后分析](conversation-ui-after-reference.md)，选定文件摘要见[参考快照](reference-snapshot.json)；修订后的建议见[会话内容与交互设计](conversation-ui-design.md)。下文保留 2026-10-15 调查的版本与当时已采用经验，不把其固定链接当作最新版本。
 
 2026-10-15（UTC）联网阅读 [open-claude-ui](https://github.com/Caho1/open-claude-ui) 的固定 revision `2834bc158a4849f21c97cbb2e0b10525f6e646f1`。该仓库提供独立组件示例，不作为本项目运行时依赖；README 对官方客户端逆向的表述属于作者说明，本项目只依据实际源码选择可用经验。
 
@@ -126,7 +130,7 @@ Vapor 原生渲染与 Web/小程序的运行路径不同，Web 预览不能证�
 
 ## 本地参考检出维护
 
-2026-10-26（Asia/Hong_Kong）更新 ZCode、open-claude-ui、Multica、Rakazo、Orca 和 DeepSeek-Bot 的本地参考源码；当前检出以 [参考快照](reference-snapshot.json)各仓库的 `localCheckout` 为准，原有 `head` 与 `selectedFiles` 保留此前阅读证据，不表示新版已经完成重新阅读或兼容验证。ZCode 位于 `/data/code/personal/forma/ZCode`，初次纳入快照时只核对 README 与许可声明；此后的具体源码阅读范围见本页核心对话补读，未引入源码。
+2026-10-26（Asia/Hong_Kong）更新 ZCode、open-claude-ui、Multica、Rakazo、Orca 和 DeepSeek-Bot 的本地参考源码；当前检出以 [参考快照](reference-snapshot.json)各仓库的 `localCheckout` 为准，原有 `head` 与 `selectedFiles` 保留此前阅读证据，不表示新版已经完成重新阅读或兼容验证。ZCode 位于 `/data/code/references/upstream/zai-org/ZCode`，初次纳入快照时只核对 README 与许可声明；此后的具体源码阅读范围见本页核心对话补读，未引入源码。
 
 DSH 已按本次直接升级要求更新至 0.2.1-rc.3，后台构建源码固定到新的 revision；当前构建版本由 `apps/desktop/scripts/reference.mjs` 拥有，旧版调查文件摘要继续保留。DeepSeek-Bot 的远端主分支发生强制更新，参考工作区以 detached HEAD 检出新版，旧本地 `main` 保留，未合并两段历史。其他参考仓库采用快进更新；未安装依赖或启动参考服务。内部项目 zk_pay_center 与提取演示 Manus、eazo 保持原状。
 
@@ -145,7 +149,7 @@ Plugins 页的可见元素实测补充在 `reports/manus-compare-home/raw-plugin
 
 任务下拉菜单的源码核对包含 Rename、Pin、Favorite、Mark read/unread/done、Copy task link 和移动到项目等会话级操作；Team Harness 只落地不改变任务与成果的标题、收藏、置顶和演示链接复制，未伪造项目移动或已读状态。
 
-核心对话交互的源码核对还覆盖三类能力：Manus 输入队列在运行中保留待发送项，提供 Send now／Edit／Delete 与 `mod+enter` 入队语义；助手消息通过 `Continue in new task` 和 `SessionService.forkSession` 从指定轮次生成独立任务，原任务保持不变；顶栏模型与输入加号菜单区分 Chat mode、Agent/工具模式及 Library、Creations、Recent tasks、Other sources、Skills 等来源。助手消息核对包含反馈、复制与从 Chat 进入 Agent 的消息级入口；Team Harness 的“开始 Agent 执行”只准备可编辑草稿，不伪造后台直接启动。输入加号菜单的来源核对只采用最近任务与最近成果两项可验证本地投影，不伪造 Library、Creations、Skills 等尚无数据所有者的入口。2026-10-24 再核对提取版 Manus 2.0.6 的 getOptions/homeToolsVisible、Chat mode 与连接器菜单：普通输入区不常驻三档模式选择；首页按需提供构建和 Chat 场景，连接器与执行位置使用独立菜单。Team Harness 默认自动处理，显式 Chat/Agent 仅显示可取消标签，底层模式字段、持久化队列和“在新任务中继续”草稿分支契约保持有效。该组织方式依据本地提取版本，不代表所有线上版本；不伪造真实模型切换、云端 fork 或远程来源。当前验收见 [输入组件对齐报告](../reports/composer-manus-20261024/report.md)，此前队列证据保留在 reports/manus-ui 和 reports/chat-ui。
+核心对话交互的源码核对还覆盖三类能力：Manus 输入队列在运行中保留待发送项，提供 Send now／Edit／Delete 与 `mod+enter` 入队语义；助手消息通过 `Continue in new task` 和 `SessionService.forkSession` 从指定轮次生成独立任务，原任务保持不变；顶栏模型与输入加号菜单区分 Chat mode、Agent/工具模式及 Library、Creations、Recent tasks、Other sources、Skills 等来源。助手消息核对包含反馈、复制与从 Chat 进入 Agent 的消息级入口；Team Harness 的“开始 Agent 执行”只准备可编辑草稿，不伪造后台直接启动。输入加号菜单的来源核对只采用最近任务与最近成果两项可验证本地投影，不伪造 Library、Creations、Skills 等尚无数据所有者的入口。2026-10-24 再核对提取版 Manus 2.0.6 的 getOptions/homeToolsVisible、Chat mode 与连接器菜单：普通输入区不常驻三档模式选择；首页按需提供构建和 Chat 场景，连接器与执行位置使用独立菜单。Team Harness 默认自动处理，显式 Chat/Agent 仅显示可取消标签，底层模式字段、持久化队列和“在新任务中继续”草稿分支契约保持有效。该组织方式依据本地提取版本，不代表所有线上版本；不伪造真实模型切换、云端 fork 或远程来源。当前验收见 输入组件对齐报告（本机证据 `reports/composer-manus-20261024/report.md`），此前队列证据保留在 reports/manus-ui 和 reports/chat-ui。
 
 2026-10-25 继续只读核对提取版 Manus 2.0.6 的 `Thinking process`、`Take control`、`View all files in this task` 与 `All files` 组织，并沿用官方[接管说明](https://help.manus.im/en/articles/11711218-how-can-i-take-over-manus-browser-or-vs-code)、[提问事件契约](https://open.manus.im/docs/v2/webhooks-overview)和[任务文件说明](https://manus.im/blog/manus-sandbox)作为交互依据。本项目将工具、提问和会话文件贯通到现有工作区；详情布局与移动断点属于本项目适配，不宣称当前线上 Manus 的逐像素还原或真实工具兼容。
 
@@ -166,18 +170,18 @@ Plugins 页的可见元素实测补充在 `reports/manus-compare-home/raw-plugin
 
 ## Manus 网页设计现场采集（2026-10-26）
 
-本次通过旧 Forma 项目恢复的 BrowserSkill 独立 CLI，实际打开用户提供的 [Manus 任务页](https://manus.im/app/MQV2fqVqHTLsWyuMFiEb6L)，采集桌面已完成任务的对话、电脑历史、文件与画布、任务菜单与概览、分享与协作、技能管理和 Webhooks 界面。用户原始 10 张截图、现场截图、观察文本、来源摘要及当前源码对应关系集中在[现场采集报告](../reports/manus-web-design-20261026/report.md)，与上述本地提取版 Manus 2.0.6 的证据分开；线上页头的 Manus 2.0 Lite 是模型标签，不作为网站版本号。
+本次通过旧 Forma 项目恢复的 BrowserSkill 独立 CLI，实际打开用户提供的 [Manus 任务页](https://manus.im/app/MQV2fqVqHTLsWyuMFiEb6L)，采集桌面已完成任务的对话、电脑历史、文件与画布、任务菜单与概览、分享与协作、技能管理和 Webhooks 界面。用户原始 10 张截图、现场截图、观察文本、来源摘要及当前源码对应关系集中在现场采集报告（本机证据 `reports/manus-web-design-20261026/report.md`），与上述本地提取版 Manus 2.0.6 的证据分开；线上页头的 Manus 2.0 Lite 是模型标签，不作为网站版本号。
 
 实际核实的核心链路是：展开工作过程与动作列表，点击搜索动作查看对应结果，在电脑历史中回看较早页面，再通过“跳到实时”返回最后的编辑记录；任务始终保持已完成。另核实了资源页签、任务概览中的文件短路径、分享/协作分栏、技能的 GitHub 导入表单，以及设置中的三种运行中消息发送偏好。此次仅查看界面，没有执行分享、邀请、导入、设置变更或新任务发送；不据这些入口宣称后台权限、消息引导、技能安装和事件投递已验证。
 
 采集报告中的优先级属于新一轮建议，尚未改变[已确认的对话方案](conversation-ui-design.md#核心对话优化2026-10-26已确认实施)或产品实现。BrowserSkill 的本轮专属窗口已关闭，原配对和恢复的共享 CLI/守护进程保留复用；版本、摘要和资源回读随报告记录。
 
-同日结合该现场证据，补读本地编译 chunk `0ms898qvtk561.js`、`0h60ud0hds7z_.js` 与既有 `3jt9vb80plx42.js`。核实了按会话归属的资源页签、文件匹配与预览替换、Agent 自动打开时的阅读保护、基于事件的历史定位与分段加载，以及用量时钟和发送意图分派的客户端逻辑；新增文件摘要归入参考快照，22 个定位点与当前源码差距见报告的[编译代码核对](../reports/manus-web-design-20261026/report.md#编译代码核对与优化建议)。这些是固定提取版的前端事实，不证明当前线上后台实现；新建议仍属于参考分析。
+同日结合该现场证据，补读本地编译 chunk `0ms898qvtk561.js`、`0h60ud0hds7z_.js` 与既有 `3jt9vb80plx42.js`。核实了按会话归属的资源页签、文件匹配与预览替换、Agent 自动打开时的阅读保护、基于事件的历史定位与分段加载，以及用量时钟和发送意图分派的客户端逻辑；新增文件摘要归入参考快照，22 个定位点与当前源码差距见报告的编译代码核对（本机证据 `reports/manus-web-design-20261026/report.md#编译代码核对与优化建议`）。这些是固定提取版的前端事实，不证明当前线上后台实现；新建议仍属于参考分析。
 
 ## Manus 网页小程序真实运行采集（2026-10-27）
 
-本次经 BrowserSkill 0.3.3 操作用户已配对的 Edge，按用户确认使用当前登录账号，真实创建[专注清单任务](https://manus.im/app/p1nJIfxpSlWcsbs7Ik7bhx)并追加一次筛选计数修改，均未公开发布。首轮界面显示工作了 6m 18s，续改显示 1m 28s；独立点击核实任务增删、完成与恢复、筛选、番茄钟关联及启停重置、运行中刷新恢复和续改计数，另检查手机预览。阶段截图、原始观察、失败及恢复边界见[真实运行报告](../reports/manus-live-run-20261027/report.md)，不与本地提取版或 Team Harness mock 混用。
+本次经 BrowserSkill 0.3.3 操作用户已配对的 Edge，按用户确认使用当前登录账号，真实创建[专注清单任务](https://manus.im/app/p1nJIfxpSlWcsbs7Ik7bhx)并追加一次筛选计数修改，均未公开发布。首轮界面显示工作了 6m 18s，续改显示 1m 28s；独立点击核实任务增删、完成与恢复、筛选、番茄钟关联及启停重置、运行中刷新恢复和续改计数，另检查手机预览。阶段截图、原始观察、失败及恢复边界见真实运行报告（本机证据 `reports/manus-live-run-20261027/report.md`），不与本地提取版或 Team Harness mock 混用。
 
 现场确认的对话组织是阶段性正文、按文件/命令/网页聚合的可展开过程、末尾当前动作、输入器上方状态带与独立资源区；完成后保留可折叠耗时、绿色完成行、反馈及后续问题，续改沿用同一任务与项目。侧栏以任务类型图标及运行环表达不同语义。短暂“需要你的输入”随后自行恢复，不能仅凭截图判断真正阻塞；Agent 打开文件曾切走正在使用的预览，属于需改进的现场行为。版本历史只读核实到一条初始化记录，不能把轮次完成等同于自动保存版本。报告优先级属于参考建议，本轮未修改产品实现。
 
-本轮 UI 实现同时复核本地 Manus 2.0.6 编译 chunk 的过程组织：`Thinking process` 独立折叠，工具投影区分运行尾部与已完成记录，并结合 run 结束和最终答复决定折叠。字符偏移、文件摘要及适用边界见[源码对照证据](../reports/ui-manus-flow-20261027/source-evidence.json)。本项目据此重写自身只读投影与双端组件，未复制编译组件或依赖；线上实测与本地提取版分开作为依据，交互和视觉复核见[本轮报告](../reports/ui-manus-flow-20261027/report.md)。
+本轮 UI 实现同时复核本地 Manus 2.0.6 编译 chunk 的过程组织：`Thinking process` 独立折叠，工具投影区分运行尾部与已完成记录，并结合 run 结束和最终答复决定折叠。字符偏移、文件摘要及适用边界见源码对照证据（本机证据 `reports/ui-manus-flow-20261027/source-evidence.json`）。本项目据此重写自身只读投影与双端组件，未复制编译组件或依赖；线上实测与本地提取版分开作为依据，交互和视觉复核见本轮报告（本机证据 `reports/ui-manus-flow-20261027/report.md`）。

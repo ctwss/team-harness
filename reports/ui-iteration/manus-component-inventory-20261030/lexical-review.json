@@ -1,0 +1,309 @@
+{
+  "method": "Babel lexical bindings for previously ambiguous JSX member uses. Only stable program-level literal __lazy bindings are resolved. This does not discover other references or prove runtime reachability.",
+  "input_sha256": {
+    "reports/ui-iteration/manus-component-inventory-20261030/second-hop-verified.json": "f0e5de66d2b9f99e0631374180b8f07d7ac829061d48f51a704684dfd168e265",
+    "reports/ui-iteration/manus-component-inventory-20261030/third-hop-verified.json": "ab75d69508a4bc698698bf5f500b3d242cfe6c7d351836ec914a8ef9f3d4b4fe",
+    "reports/ui-iteration/manus-component-inventory-20261030/fourth-hop-verified.json": "d1261b650bfd2a6f5ba28224dbd5d38a503b0112dfa800f16d25cdca875392a2"
+  },
+  "results": [
+    {
+      "source_node": "204376:V",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-204376.tsx",
+      "source_line": 493,
+      "source_sha256": "3274fdbd802f199550439a013d03be5dee8b22820fb01983790b25a71d6cc70e",
+      "tag": "r.DropdownMenu",
+      "alias": "r",
+      "alias_candidates": [
+        "671605"
+      ],
+      "export": "DropdownMenu",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 558,
+          "binding_line": 8,
+          "outer": true,
+          "raw_module": "671605",
+          "constant": true
+        }
+      ],
+      "module": "671605"
+    },
+    {
+      "source_node": "530345:_",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-530345.tsx",
+      "source_line": 71,
+      "source_sha256": "684df6e2f66fce99d08aed28638b4b47200109635a4a7558157fd9f5e481e1f8",
+      "tag": "b.DropdownMenu",
+      "alias": "b",
+      "alias_candidates": [
+        "671605"
+      ],
+      "export": "DropdownMenu",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 298,
+          "binding_line": 26,
+          "outer": true,
+          "raw_module": "671605",
+          "constant": true
+        }
+      ],
+      "module": "671605"
+    },
+    {
+      "source_node": "538179:AddonWebComponentRenderer",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-538179.tsx",
+      "source_line": 871,
+      "source_sha256": "3febc661f61296ed8f8681da63a9301b7815826cd3e1acbec2f4a3c43a59d82d",
+      "tag": "_.InfoIcon",
+      "alias": "_",
+      "alias_candidates": [
+        "80519"
+      ],
+      "export": "InfoIcon",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 2275,
+          "binding_line": 198,
+          "outer": true,
+          "raw_module": "80519",
+          "constant": true
+        }
+      ],
+      "module": "80519"
+    },
+    {
+      "source_node": "538179:AddonWebComponentRenderer",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-538179.tsx",
+      "source_line": 871,
+      "source_sha256": "3febc661f61296ed8f8681da63a9301b7815826cd3e1acbec2f4a3c43a59d82d",
+      "tag": "E.Popover",
+      "alias": "E",
+      "alias_candidates": [
+        "127698"
+      ],
+      "export": "Popover",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 2267,
+          "binding_line": 195,
+          "outer": true,
+          "raw_module": "127698",
+          "constant": true
+        }
+      ],
+      "module": "127698"
+    },
+    {
+      "source_node": "598195:I",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-598195.tsx",
+      "source_line": 437,
+      "source_sha256": "8179a1eb4a1c64cc26741aec65ab993a8cab21cbdf1b65bf49ed27fc67639f30",
+      "tag": "a.Portal",
+      "alias": "a",
+      "alias_candidates": [
+        "549230"
+      ],
+      "export": "Portal",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 599,
+          "binding_line": 11,
+          "outer": true,
+          "raw_module": "549230",
+          "constant": true
+        }
+      ],
+      "module": "549230"
+    },
+    {
+      "source_node": "598195:I",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-598195.tsx",
+      "source_line": 437,
+      "source_sha256": "8179a1eb4a1c64cc26741aec65ab993a8cab21cbdf1b65bf49ed27fc67639f30",
+      "tag": "l.SelectionToolbarActions",
+      "alias": "l",
+      "alias_candidates": [
+        "102945"
+      ],
+      "export": "SelectionToolbarActions",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 606,
+          "binding_line": 13,
+          "outer": true,
+          "raw_module": "102945",
+          "constant": true
+        }
+      ],
+      "module": "102945"
+    },
+    {
+      "source_node": "598195:I",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-598195.tsx",
+      "source_line": 437,
+      "source_sha256": "8179a1eb4a1c64cc26741aec65ab993a8cab21cbdf1b65bf49ed27fc67639f30",
+      "tag": "n.SelectionCommentInput",
+      "alias": "n",
+      "alias_candidates": [
+        "841000"
+      ],
+      "export": "SelectionCommentInput",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 606,
+          "binding_line": 12,
+          "outer": true,
+          "raw_module": "841000",
+          "constant": true
+        }
+      ],
+      "module": "841000"
+    },
+    {
+      "source_node": "679160:eI",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-679160.tsx",
+      "source_line": 2118,
+      "source_sha256": "417a03366e90c293f363dec581c1c6f484e99efad613f3a9dbed910684bb35d1",
+      "tag": "g.default",
+      "alias": "g",
+      "alias_candidates": [
+        "935106"
+      ],
+      "export": "default",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 2564,
+          "binding_line": 22,
+          "outer": true,
+          "raw_module": "935106",
+          "constant": true
+        }
+      ],
+      "module": "935106"
+    },
+    {
+      "source_node": "679160:eI",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-679160.tsx",
+      "source_line": 2118,
+      "source_sha256": "417a03366e90c293f363dec581c1c6f484e99efad613f3a9dbed910684bb35d1",
+      "tag": "p.default",
+      "alias": "p",
+      "alias_candidates": [
+        "979173"
+      ],
+      "export": "default",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 2627,
+          "binding_line": 20,
+          "outer": true,
+          "raw_module": "979173",
+          "constant": true
+        }
+      ],
+      "module": "979173"
+    },
+    {
+      "source_node": "735824:ESComponent",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-735824.tsx",
+      "source_line": 1787,
+      "source_sha256": "aa790ab09fa2b13cb38e99649ddeaebbbdbed1d7e119b369ea13bb042c89ece6",
+      "tag": "r.Loading",
+      "alias": "r",
+      "alias_candidates": [
+        "72320"
+      ],
+      "export": "Loading",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 1826,
+          "binding_line": 9,
+          "outer": true,
+          "raw_module": "72320",
+          "constant": true
+        }
+      ],
+      "module": "72320"
+    },
+    {
+      "source_node": "735824:J",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-735824.tsx",
+      "source_line": 292,
+      "source_sha256": "aa790ab09fa2b13cb38e99649ddeaebbbdbed1d7e119b369ea13bb042c89ece6",
+      "tag": "A.SelectionCommentInput",
+      "alias": "A",
+      "alias_candidates": [
+        "841000"
+      ],
+      "export": "SelectionCommentInput",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 513,
+          "binding_line": 33,
+          "outer": true,
+          "raw_module": "841000",
+          "constant": true
+        }
+      ],
+      "module": "841000"
+    },
+    {
+      "source_node": "735824:J",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-735824.tsx",
+      "source_line": 292,
+      "source_sha256": "aa790ab09fa2b13cb38e99649ddeaebbbdbed1d7e119b369ea13bb042c89ece6",
+      "tag": "k.Portal",
+      "alias": "k",
+      "alias_candidates": [
+        "549230"
+      ],
+      "export": "Portal",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 501,
+          "binding_line": 32,
+          "outer": true,
+          "raw_module": "549230",
+          "constant": true
+        }
+      ],
+      "module": "549230"
+    },
+    {
+      "source_node": "97991:List",
+      "source_file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-97991.tsx",
+      "source_line": 360,
+      "source_sha256": "896fde0c4449e7f659de8c667d46717b8123de7d22dd4e25fa0f74b1cf40aa69",
+      "tag": "o.default",
+      "alias": "o",
+      "alias_candidates": [
+        "909841"
+      ],
+      "export": "default",
+      "resolution": "verified-outer-lazy",
+      "uses": [
+        {
+          "line": 1184,
+          "binding_line": 14,
+          "outer": true,
+          "raw_module": "909841",
+          "constant": true
+        }
+      ],
+      "module": "909841"
+    }
+  ]
+}

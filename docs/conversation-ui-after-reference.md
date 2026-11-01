@@ -63,7 +63,7 @@ v2 文档描述了 IndexedDB 待发送消息和桌面多窗口架构。当前所
 
 ## 本地检出与进一步阅读
 
-根据用户后续要求，将完整仓库克隆到参考目录 `/data/code/personal/forma/open-claude-ui`，核实 HEAD 仍为 `ddf3aea1711db62fd6d24343bbab500a5ae69f64`，工作树无修改。本节补充本地阅读所得，不改写[阅读前记录](conversation-ui-before-reference.md)。选定文件与 SHA-256 纳入[参考快照](reference-snapshot.json)，原有选择性下载证据继续保留。未安装依赖或运行该仓库的组件、故事书和构建；以下是源码及文档分析，不是视觉或运行验收。
+根据用户后续要求，将完整仓库克隆到参考目录 `/data/code/references/upstream/Caho1/open-claude-ui`，核实 HEAD 仍为 `ddf3aea1711db62fd6d24343bbab500a5ae69f64`，工作树无修改。本节补充本地阅读所得，不改写[阅读前记录](conversation-ui-before-reference.md)。选定文件与 SHA-256 纳入[参考快照](reference-snapshot.json)，原有选择性下载证据继续保留。未安装依赖或运行该仓库的组件、故事书和构建；以下是源码及文档分析，不是视觉或运行验收。
 
 进一步交叉阅读了 v1 的视觉令牌、会话排版与文档宿主说明，v2 的系统底座分析，以及输入栏、按钮、消息、协作画布和展开过渡等示例。对公开目录 `src`、`code-examples`、`docs`、根 README 与 package.json 检索 `OpenUI`、`A2UI` 未发现匹配，结合前述依赖和组件接口，仍没有证据断言它使用这两个标准。
 

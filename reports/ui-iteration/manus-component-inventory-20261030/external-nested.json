@@ -1,0 +1,6951 @@
+{
+  "method": "Static local JSX, jsx/jsxs/createElement calls and simple export aliases from reviewed external exports; lexical shadowing can cause false matches, and dynamic components, cross-module internals, adapters and non-render references are not fully resolved.",
+  "results": [
+    {
+      "key": "108671:ProductName",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-108671.tsx",
+      "source_sha256": "4fc85191a6c15a61c35a0877727c5601826b5015e59016dd6010456798832171",
+      "nodes": [
+        {
+          "symbol": "ProductName",
+          "line": 3462,
+          "alias": "TF1Component"
+        },
+        {
+          "symbol": "TF1Component",
+          "line": 1586,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "r"
+          ],
+          "dynamic_loads": [],
+          "review": "Manus 品牌字标 SVG；本地按要求保留 Team Harness 品牌"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "141393:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-141393.tsx",
+      "source_sha256": "aad9c2e25e2946f306c6ed87372d75aeebfa29aeb6077557d9b098384b8b5d8b",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 25,
+          "alias": "IComponent"
+        },
+        {
+          "symbol": "IComponent",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "circle",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "l",
+            "progress",
+            "progressAnimationClassName",
+            "progressBgClassName"
+          ],
+          "dynamic_loads": [],
+          "review": "双端已按显式记录显示文件底图、确定及未知进度圆环、上传失败及不可打开状态；本地附件专项通过，真实上传未接入"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "143103:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-143103.tsx",
+      "source_sha256": "bb3e38f1f8236c325454f7ae3c3901530004f766441b34983c9cffea3be1bac0",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 15,
+          "local": [],
+          "tags": [
+            "div",
+            "i.ChevronDownIcon",
+            "l.DropdownMenuItem",
+            "n.DropdownMenu",
+            "s.Popover"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onVisibleChange"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "C",
+            "S",
+            "className",
+            "contentClass",
+            "disabled",
+            "e",
+            "hideActiveIcon",
+            "icon",
+            "iconClassName",
+            "iconColor",
+            "iconSize",
+            "itemClassName",
+            "label",
+            "onChange",
+            "onClick",
+            "onPopoverVisibleChange",
+            "options",
+            "placeholder",
+            "placement",
+            "setC",
+            "triggerClassName",
+            "value"
+          ],
+          "dynamic_loads": [],
+          "review": "通用下拉选择与禁用状态；本地已有选择控件，逐状态待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "327063:AddonWidgetAnchoredShare",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-327063.tsx",
+      "source_sha256": "0018d95608d22fdb4a1aad721feea88cbf6418dce04a0412babad45284e99f8b",
+      "nodes": [
+        {
+          "symbol": "AddonWidgetAnchoredShare",
+          "line": 1933,
+          "alias": "ee"
+        },
+        {
+          "symbol": "ee",
+          "line": 1814,
+          "local": [],
+          "tags": [
+            "F.Popover",
+            "J.FileShareContent",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onShared",
+            "onVisibleChange"
+          ],
+          "messages": [
+            "Add-on resource",
+            "Sharing turned off",
+            "Share link copied"
+          ],
+          "local_bindings": [
+            "E",
+            "a",
+            "e",
+            "h",
+            "l",
+            "localType",
+            "name",
+            "onRetry",
+            "onShared",
+            "onVisibleChange",
+            "open",
+            "sandboxPath",
+            "sessionUid",
+            "setA",
+            "shareLinkQuery",
+            "shareOverride",
+            "t",
+            "u",
+            "widget"
+          ],
+          "dynamic_loads": [],
+          "review": "插件资源分享入口与所有者权限、分享状态；插件与远端分享未接入"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "339618:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-339618.tsx",
+      "source_sha256": "b7ef2db399c016b11fc0e714b1833510ddf3cf5504788b683cb473d5c6efbf16",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 86,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "isDark",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "随主题变化的文件图标；视觉待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "451341:VideoReferencePreview",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-451341.tsx",
+      "source_sha256": "a85eb10899d795b55dc6e3fc9e6007cb0ebcab1dfc69f4bbbc5b3dc2211b24dc",
+      "nodes": [
+        {
+          "symbol": "VideoReferencePreview",
+          "line": 1119,
+          "alias": "EvComponent"
+        },
+        {
+          "symbol": "EvComponent",
+          "line": 469,
+          "local": [],
+          "tags": [
+            "h.Tooltip",
+            "img",
+            "span",
+            "video"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onError"
+          ],
+          "messages": [
+            "Motion graphics",
+            "AI-generated video",
+            "Bring text, shapes, and charts to life. Great for explainers, presentations, and product stories.",
+            "Turn a description or image into a moving scene. Great for short stories, ads, and cinematic shots."
+          ],
+          "local_bindings": [
+            "c",
+            "children",
+            "d",
+            "kind",
+            "placement",
+            "r",
+            "s",
+            "setR",
+            "title"
+          ],
+          "dynamic_loads": [],
+          "review": "视频引用的悬浮与聚焦说明、本地缩略图及窄屏定位已实现；未采集原始示例视频"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "507983:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-507983.tsx",
+      "source_sha256": "3a3497d4df3d904ee7252d4dfab941189017659c3826f5852dc8727f8b05943d",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 12,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "共享 Next Image 的间接导出，不单列业务卡"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "526437:FileShareContent",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-526437.tsx",
+      "source_sha256": "d1b6162a51056a1c90d7d43d858bd4b4694b4b31cc7133cdcfaded0c9a992560",
+      "nodes": [
+        {
+          "symbol": "FileShareContent",
+          "line": 248,
+          "alias": "F"
+        },
+        {
+          "symbol": "F",
+          "line": 50,
+          "local": [
+            "W"
+          ],
+          "tags": [
+            "D.LoaderCircleIcon",
+            "L.Translations",
+            "M.CheckIcon",
+            "P.CircleHelpIcon",
+            "W",
+            "a",
+            "a.Input",
+            "c.Tooltip",
+            "d.ShareRestrictedTranslation",
+            "div",
+            "h3",
+            "n.ShareRewardCard",
+            "o.SocialMediaShare",
+            "s.default",
+            "span",
+            "u.When",
+            "z.LinkIcon"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onChange",
+            "onClick",
+            "onFocus"
+          ],
+          "messages": [
+            "Share now",
+            "Share link",
+            "Link copied",
+            "Copy link",
+            "Only the owner can change sharing access",
+            "Retry"
+          ],
+          "local_bindings": [
+            "$",
+            "J",
+            "K",
+            "O",
+            "Q",
+            "Y",
+            "_",
+            "copy",
+            "e",
+            "ea",
+            "ee",
+            "ei",
+            "el",
+            "en",
+            "eo",
+            "er",
+            "error",
+            "es",
+            "et",
+            "isCopied",
+            "isInDialog",
+            "maxSharePermission",
+            "name",
+            "onShared",
+            "panelState",
+            "r",
+            "rewardEntry",
+            "sandboxPath",
+            "sessionUid",
+            "shareLinkQuery",
+            "shareOverride",
+            "t"
+          ],
+          "dynamic_loads": [],
+          "review": "双端本地分享弹层、只读/加载/受限/错误与模拟重试；不创建外链或修改真实权限"
+        },
+        {
+          "symbol": "W",
+          "line": 184,
+          "local": [],
+          "tags": [
+            "E.GlobeIcon",
+            "M.CheckIcon",
+            "R.LockIcon",
+            "c.Tooltip",
+            "div",
+            "l.TeamAvatar"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [
+            "Task members only",
+            "Only you and people invited to this task",
+            "Team access",
+            "Viewable by {product} team members",
+            "Public access",
+            "Anyone with a link can view"
+          ],
+          "local_bindings": [
+            "a",
+            "e",
+            "maxSharePermission",
+            "n",
+            "onChange",
+            "permission",
+            "r",
+            "value"
+          ],
+          "dynamic_loads": [],
+          "review": "双端按模拟所有者、团队身份与最大范围显示任务/团队/公开选项，切换仅写本地记录"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "530596:FaviconImage",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-530596.tsx",
+      "source_sha256": "3120adef78572a8457122a459a918f4ef9ec33b50dc5d3ff6049b76f05906571",
+      "nodes": [
+        {
+          "symbol": "FaviconImage",
+          "line": 745,
+          "local": [],
+          "tags": [
+            "e$.GlobeIcon",
+            "img",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onError",
+            "onLoad"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "e",
+            "f",
+            "fadeIn",
+            "fallback",
+            "fallbackClassName",
+            "fallbackColor",
+            "fallbackSize",
+            "g",
+            "h",
+            "m",
+            "o",
+            "r",
+            "setO",
+            "setU",
+            "src",
+            "u",
+            "v",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "网站图标加载、渐显与失败回退；本地不自动拉取远端图标"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "538179:AddonWebComponentRenderer",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-538179.tsx",
+      "source_sha256": "3febc661f61296ed8f8681da63a9301b7815826cd3e1acbec2f4a3c43a59d82d",
+      "nodes": [
+        {
+          "symbol": "AddonWebComponentRenderer",
+          "line": 871,
+          "local": [
+            "Component"
+          ],
+          "tags": [
+            "Component",
+            "E.Popover",
+            "O.Confirm",
+            "S.RotateCcwIcon",
+            "_.InfoIcon",
+            "a",
+            "button",
+            "div",
+            "pre",
+            "span"
+          ],
+          "call_tags": [
+            "tagName"
+          ],
+          "handlers": [
+            "onBodyClose",
+            "onCancel",
+            "onClick",
+            "onConfirm",
+            "onDisposed",
+            "onSettle"
+          ],
+          "messages": [
+            "Task workspace",
+            "Upgrade for {mode} access",
+            "Debug information",
+            "This component has been updated. Refresh to view.",
+            "Failed to load component",
+            "Refresh page"
+          ],
+          "local_bindings": [
+            "A",
+            "C",
+            "E",
+            "F",
+            "I",
+            "L",
+            "N",
+            "NRef",
+            "NRef_current",
+            "R",
+            "SRef",
+            "SRef_current",
+            "T",
+            "U",
+            "W",
+            "XRef",
+            "XRef_current",
+            "_",
+            "a",
+            "action",
+            "authorityRevision",
+            "autoDismissMs",
+            "bodyDetail",
+            "c",
+            "cRef",
+            "callback",
+            "canEdit",
+            "canReadFiles",
+            "canSend",
+            "cancelAll",
+            "cancelAll_1",
+            "className",
+            "clientId",
+            "clientProductName",
+            "closeAll",
+            "closeAll_1",
+            "command",
+            "command_id",
+            "d",
+            "data",
+            "directory",
+            "dismissAll",
+            "dismissible",
+            "e",
+            "e0",
+            "e1",
+            "e2",
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e7",
+            "e8",
+            "e9Ref",
+            "e9Ref_current",
+            "eARef",
+            "eARef_current",
+            "eBRef",
+            "eBRef_current",
+            "eCRef",
+            "eCRef_current",
+            "eD",
+            "eGRef",
+            "eIRef",
+            "eJ",
+            "eKRef",
+            "eN",
+            "eQ",
+            "eX",
+            "eY",
+            "eZ",
+            "e_detail",
+            "e_height",
+            "eeRef",
+            "eeRef_current",
+            "ekRef",
+            "ekRef_current",
+            "element",
+            "error",
+            "events",
+            "ex",
+            "extensions",
+            "eyRef",
+            "eyRef_current",
+            "f",
+            "g",
+            "getLocalAuthority",
+            "getLocalAuthority_1",
+            "h",
+            "hRef",
+            "handleCommand",
+            "handleCommand_1",
+            "handleCommand_2",
+            "handleCommand_3",
+            "href",
+            "i",
+            "id",
+            "isCurrent",
+            "isOwner",
+            "k",
+            "l",
+            "lRef",
+            "link",
+            "m",
+            "mobile",
+            "mode",
+            "moduleUrl",
+            "multiple",
+            "n",
+            "o",
+            "onDisposed",
+            "p",
+            "path",
+            "props",
+            "r",
+            "reason",
+            "request",
+            "resolveRemotePreview",
+            "rest",
+            "s",
+            "sendAuthority",
+            "sessionId",
+            "setED",
+            "setEx",
+            "share",
+            "signal",
+            "sizing",
+            "sizing_1",
+            "t",
+            "tagName",
+            "te",
+            "theme",
+            "title",
+            "title_1",
+            "u",
+            "uRef",
+            "uRef_current",
+            "userId",
+            "userInfo",
+            "v",
+            "vRef",
+            "value",
+            "variant",
+            "w",
+            "width",
+            "workingDirectory",
+            "workspace",
+            "workspaceDeviceName",
+            "workspaceDeviceName_1",
+            "workspaceOnAnotherDevice",
+            "workspaceOnAnotherDevice_1",
+            "workspace_1",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "插件 Web 内容与对话框交互；本地仅呈现已记录资源，外部运行时待接入"
+        },
+        {
+          "symbol": "Component",
+          "line": 418,
+          "local": [
+            "G"
+          ],
+          "tags": [
+            "G",
+            "JContext.Provider",
+            "P.Suspense",
+            "W.Loading",
+            "div",
+            "q.Dialog"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onDisposed"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "addonProps",
+            "b",
+            "cRef",
+            "cRef_current",
+            "current",
+            "dismissible",
+            "e",
+            "f",
+            "g",
+            "mRef",
+            "minHeight",
+            "moduleUrl",
+            "onBodyClose",
+            "onDisposed",
+            "onSettle",
+            "p",
+            "sizing",
+            "t",
+            "tagName",
+            "title",
+            "uRef",
+            "w",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "插件内容对话框包装及关闭回调；完整插件运行时待接入"
+        },
+        {
+          "symbol": "G",
+          "line": 414,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "e"
+          ],
+          "dynamic_loads": [
+            {
+              "module": 225586,
+              "line": 414,
+              "receiver": "e"
+            }
+          ],
+          "review": "插件渲染器的延迟加载入口；跨模块路径待追踪"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "AddonWebComponentRenderer.tagName",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "598195:HtmlSandboxPreviewer",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-598195.tsx",
+      "source_sha256": "8179a1eb4a1c64cc26741aec65ab993a8cab21cbdf1b65bf49ed27fc67639f30",
+      "nodes": [
+        {
+          "symbol": "HtmlSandboxPreviewer",
+          "line": 712,
+          "alias": "W"
+        },
+        {
+          "symbol": "W",
+          "line": 651,
+          "local": [],
+          "tags": [
+            "iframe"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onLoad"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "content",
+            "d",
+            "e",
+            "i",
+            "n",
+            "p",
+            "sRef",
+            "sRef_current",
+            "setI",
+            "setN",
+            "tRef",
+            "tRef_current"
+          ],
+          "dynamic_loads": [],
+          "review": "沙箱 HTML 渲染握手与内容注入；已有隔离本地预览，完整消息协议和注释待补"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "662621:SlidesItem",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-662621.tsx",
+      "source_sha256": "1841b0597252dc498ccbf161ed9276e36bce4b0ecda08c3d70355be05a6a5ece",
+      "nodes": [
+        {
+          "symbol": "SlidesItem",
+          "line": 3969,
+          "alias": "Te1Component"
+        },
+        {
+          "symbol": "Te1Component",
+          "line": 2422,
+          "local": [
+            "E23",
+            "E91"
+          ],
+          "tags": [
+            "C.IconButton",
+            "E23",
+            "E91",
+            "I.HtmlSlideItem",
+            "L.ImageSlideItem",
+            "T.default",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onSave",
+            "onWheel"
+          ],
+          "messages": [
+            "Copied",
+            "Copy",
+            "PowerPoint slides"
+          ],
+          "local_bindings": [
+            "aspectRatio",
+            "b",
+            "className",
+            "copy",
+            "displayType",
+            "e",
+            "editing",
+            "h",
+            "isCopied",
+            "layout",
+            "loadingComponent",
+            "renderType",
+            "slideItem",
+            "v",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "双端支持本地文本、图片、隔离 HTML 及结构化页；生成中和失败状态可见，完整动态渲染仍缺"
+        },
+        {
+          "symbol": "E23",
+          "line": 1834,
+          "local": [
+            "E02",
+            "E15"
+          ],
+          "tags": [
+            "E.PptPreviewer",
+            "E02",
+            "E15",
+            "P.PresentationChartIcon",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onComplete"
+          ],
+          "messages": [
+            "PowerPoint slides",
+            "This page cannot be previewed right now.",
+            "Generating PowerPoint slides"
+          ],
+          "local_bindings": [
+            "A",
+            "C",
+            "I",
+            "L",
+            "S",
+            "T",
+            "bRef",
+            "className",
+            "data",
+            "e",
+            "editing",
+            "g",
+            "hRef",
+            "i",
+            "k",
+            "layout",
+            "layout_1",
+            "onComplete",
+            "r",
+            "setG",
+            "setU",
+            "slideItem",
+            "t",
+            "t_length",
+            "t_project",
+            "u",
+            "v",
+            "w",
+            "yRef",
+            "yRef_current"
+          ],
+          "dynamic_loads": [],
+          "review": "双端显示生成中、已记录内容及预览失败；增量动画与完整页面生成协议仍缺"
+        },
+        {
+          "symbol": "E91",
+          "line": 2349,
+          "local": [
+            "E55",
+            "E7Component"
+          ],
+          "tags": [
+            "E55",
+            "div",
+            "e3.Image"
+          ],
+          "call_tags": [
+            "E7Component"
+          ],
+          "handlers": [
+            "onError",
+            "onLoad"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "A",
+            "C",
+            "S",
+            "aspectRatio",
+            "b",
+            "className",
+            "data",
+            "editing",
+            "gRef",
+            "k",
+            "layout",
+            "loadingComponent",
+            "m",
+            "onLoad",
+            "setM",
+            "slideItem",
+            "slideItem_image",
+            "v",
+            "w",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "双端按记录分派本地图片、隔离 HTML 和结构化页面；远端及完整动态页面仍缺"
+        },
+        {
+          "symbol": "E02",
+          "line": 1670,
+          "local": [],
+          "tags": [
+            "E.PptPreviewer",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "ARef",
+            "C",
+            "D",
+            "F",
+            "G",
+            "IRef",
+            "LRef",
+            "M",
+            "NRef",
+            "P",
+            "R",
+            "SRef",
+            "SRef_current",
+            "TRef",
+            "W",
+            "Z",
+            "a",
+            "autoplay",
+            "b",
+            "c",
+            "className",
+            "d",
+            "e",
+            "e_clientHeight",
+            "e_clientWidth",
+            "h",
+            "i",
+            "jRef",
+            "kRef",
+            "l",
+            "layout",
+            "m",
+            "n",
+            "o",
+            "onComplete",
+            "p",
+            "presentation",
+            "r",
+            "s",
+            "setB",
+            "setC",
+            "setH",
+            "setX",
+            "showOverlay",
+            "t",
+            "targetPage",
+            "x",
+            "z"
+          ],
+          "dynamic_loads": [],
+          "review": "双端对明确生成中的结构化页面逐项显示已记录元素及当前框，支持增量、完成收束、减少动效和作用域清理；本地专项通过，真实生成及完整动效仍缺"
+        },
+        {
+          "symbol": "E15",
+          "line": 1655,
+          "local": [
+            "Eq3Component"
+          ],
+          "tags": [
+            "E.PptPreviewer",
+            "Eq3Component"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onSave"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "directory",
+            "mode",
+            "onSave",
+            "page",
+            "pageKey",
+            "pagePath",
+            "presentation"
+          ],
+          "dynamic_loads": [],
+          "review": "双端结构化页已接入本地编辑覆盖层和保存；外部页面格式及完整编辑协议仍缺"
+        },
+        {
+          "symbol": "E55",
+          "line": 1989,
+          "local": [],
+          "tags": [
+            "div",
+            "iframe"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onLoad"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "A",
+            "B",
+            "D",
+            "E",
+            "F",
+            "G",
+            "H",
+            "L",
+            "PRef",
+            "PRef_current",
+            "R",
+            "S",
+            "U",
+            "V",
+            "W",
+            "Z",
+            "applied",
+            "aspectRatio",
+            "className",
+            "d",
+            "doubleBuffer",
+            "e",
+            "g",
+            "hRef",
+            "height",
+            "j",
+            "layout",
+            "loadingComponent",
+            "mRef",
+            "onLoad",
+            "pRef",
+            "r",
+            "setA",
+            "setD",
+            "setG",
+            "setJ",
+            "setL",
+            "setS",
+            "setV",
+            "setY",
+            "slideItem",
+            "t",
+            "t_data",
+            "v",
+            "y",
+            "z"
+          ],
+          "dynamic_loads": [],
+          "review": "双端显式记录的 HTML 使用隔离 iframe，支持 16:9 缩放、加载和双帧替换；自动跳转、预连接及脚本禁用，字体就绪、动态脚本和自适应高度仍缺"
+        },
+        {
+          "symbol": "E7Component",
+          "line": 2164,
+          "local": [],
+          "tags": [
+            "div",
+            "iframe"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onLoad"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "CRef",
+            "D",
+            "E",
+            "G",
+            "IRef",
+            "IRef_current",
+            "LRef",
+            "M",
+            "P",
+            "R",
+            "T",
+            "aspectRatio",
+            "className",
+            "contentWindow",
+            "data",
+            "e",
+            "editing",
+            "h",
+            "i",
+            "isStreaming",
+            "k",
+            "layout",
+            "loadingComponent",
+            "onLoad",
+            "setH",
+            "setK",
+            "setT",
+            "setW",
+            "setY",
+            "slideItem",
+            "t",
+            "vRef",
+            "w",
+            "xRef",
+            "y",
+            "z"
+          ],
+          "dynamic_loads": [],
+          "review": "双端隔离 iframe 支持已记录的静态 HTML 加载及双帧替换；源码流式播放与完整页面协议仍缺"
+        },
+        {
+          "symbol": "Eq3Component",
+          "line": 1468,
+          "local": [
+            "E14",
+            "EQ3Component"
+          ],
+          "tags": [
+            "B.EditableElementFrame",
+            "E14",
+            "EQ3Component",
+            "F.PptIcon",
+            "G.PptBackground",
+            "H.PptTable",
+            "R.PptFont",
+            "U.PptText",
+            "V.PptShape",
+            "W.PptImage",
+            "Z.PptChart",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onCancelCellEdit",
+            "onCancelEdit",
+            "onCellPointerDown",
+            "onCloseContextMenu",
+            "onCommitCellEdit",
+            "onCommitEdit",
+            "onContextMenu",
+            "onElementContextMenu",
+            "onHoverChange",
+            "onPointerDown"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "$",
+            "A",
+            "E",
+            "I",
+            "J",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "Q",
+            "S",
+            "T",
+            "X",
+            "Y",
+            "_",
+            "className",
+            "directory",
+            "e",
+            "e_target",
+            "ee",
+            "er",
+            "et",
+            "g",
+            "h",
+            "j",
+            "k",
+            "m",
+            "onCloseContextMenu",
+            "onSave",
+            "p",
+            "page",
+            "pageKey",
+            "pagePath",
+            "presentation",
+            "q",
+            "r",
+            "setG",
+            "setV",
+            "setY",
+            "t",
+            "v",
+            "w",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "双端结构化幻灯片支持选择、移动、部分缩放、文本与表格编辑、撤销和右键；旋转对象操作及完整渲染仍缺"
+        },
+        {
+          "symbol": "E14",
+          "line": 1406,
+          "local": [
+            "EJ4Component",
+            "EU2Component",
+            "EW3Component",
+            "EX6Component"
+          ],
+          "tags": [
+            "EJ4Component",
+            "EU2Component",
+            "EW3Component",
+            "EX6Component",
+            "X.EditorContextMenu",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClose",
+            "onElementContextMenu",
+            "onPointerMove",
+            "onPointerUp"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "contextMenu",
+            "e",
+            "e_target",
+            "l",
+            "m",
+            "n",
+            "o",
+            "onCloseContextMenu",
+            "onElementContextMenu",
+            "r",
+            "s",
+            "scale",
+            "slideHeight",
+            "slideWidth"
+          ],
+          "dynamic_loads": [],
+          "review": "双端提供元素选择覆盖层、上下文菜单和按类型分派的本地工具条；完整工具与旋转对象交互仍缺"
+        },
+        {
+          "symbol": "EQ3Component",
+          "line": 1452,
+          "local": [],
+          "tags": [
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "element",
+            "i",
+            "l",
+            "n"
+          ],
+          "dynamic_loads": [],
+          "review": "双端选中元素绘制命中边界和部分调整手柄；旋转对象缩放及完整标记待补"
+        },
+        {
+          "symbol": "EJ4Component",
+          "line": 1372,
+          "local": [],
+          "tags": [
+            "line",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "c",
+            "e",
+            "e_end",
+            "e_start",
+            "i",
+            "l",
+            "n",
+            "o",
+            "p",
+            "r",
+            "s",
+            "t",
+            "u"
+          ],
+          "dynamic_loads": [],
+          "review": "双端本地拖动和非旋转缩放按页面与元素边缘／中心吸附，显示辅助线及目标边框；桌面和两种手机视口的实际操作、取消与撤销通过；旋转缩放及真实触屏仍缺"
+        },
+        {
+          "symbol": "EU2Component",
+          "line": 672,
+          "local": [
+            "Eb4Component"
+          ],
+          "tags": [
+            "Eb4Component",
+            "button",
+            "div",
+            "img",
+            "path",
+            "span",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onPointerCancel",
+            "onPointerDown",
+            "onPointerMove",
+            "onPointerUp"
+          ],
+          "messages": [
+            "Resize image",
+            "Resize crop box",
+            "Cancel crop",
+            "Apply crop"
+          ],
+          "local_bindings": [
+            "$",
+            "A",
+            "B",
+            "E",
+            "F",
+            "G",
+            "H",
+            "I",
+            "J",
+            "K",
+            "L",
+            "M",
+            "N",
+            "P",
+            "Q",
+            "R",
+            "T",
+            "U",
+            "V",
+            "W",
+            "X",
+            "Y",
+            "Z",
+            "_",
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "ea",
+            "ee",
+            "ei",
+            "el",
+            "en",
+            "er",
+            "et",
+            "f",
+            "g",
+            "gRef",
+            "h",
+            "hRef",
+            "i",
+            "j",
+            "k",
+            "l",
+            "m",
+            "n",
+            "o",
+            "p",
+            "q",
+            "r",
+            "s",
+            "setV",
+            "setW",
+            "t",
+            "u",
+            "v",
+            "w",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "双端本地非旋转图片支持裁剪框与原图调整、取消及确认；旋转裁剪和真实触屏仍缺"
+        },
+        {
+          "symbol": "EW3Component",
+          "line": 621,
+          "local": [
+            "EC3Component",
+            "EE2Component",
+            "EF3Component",
+            "Ec6Component",
+            "Ep9Component",
+            "Ev4Component"
+          ],
+          "tags": [
+            "EC3Component",
+            "EE2Component",
+            "EF3Component",
+            "Ec6Component",
+            "Ep9Component",
+            "Ev4Component",
+            "_.CellStyleToolbar",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onPointerDown"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "containerElement",
+            "e",
+            "i",
+            "nRef",
+            "nRef_current",
+            "p",
+            "r",
+            "setToolbarSize",
+            "slideElement",
+            "t",
+            "toolbarSize",
+            "u"
+          ],
+          "dynamic_loads": [],
+          "review": "双端按文本、形状、图标、图片、表格及图表分派本地工具条；源码全部选项和视觉仍缺"
+        },
+        {
+          "symbol": "EX6Component",
+          "line": 1239,
+          "local": [],
+          "tags": [
+            "button",
+            "div",
+            "line",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onContextMenu",
+            "onPointerDown"
+          ],
+          "messages": [
+            "Resize element",
+            "Resize table column",
+            "Resize table row"
+          ],
+          "local_bindings": [
+            "C",
+            "S",
+            "a",
+            "b",
+            "e",
+            "g",
+            "h",
+            "i",
+            "k",
+            "l",
+            "length",
+            "n",
+            "onElementContextMenu",
+            "p",
+            "r",
+            "s",
+            "setS",
+            "t",
+            "u",
+            "v",
+            "w",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "双端支持元素选择、移动、非旋转缩放、页面／元素吸附、部分表格行列调整与右键；旋转缩放和全部触屏手势仍缺"
+        },
+        {
+          "symbol": "Eb4Component",
+          "line": 235,
+          "local": [],
+          "tags": [
+            "button",
+            "ey.ToolbarTooltip"
+          ],
+          "call_tags": [
+            "icon"
+          ],
+          "handlers": [
+            "onClick",
+            "onMouseDown"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "active",
+            "disabled",
+            "e",
+            "icon",
+            "onClick",
+            "title"
+          ],
+          "dynamic_loads": [],
+          "review": "本地图片及其他编辑工具已有可访问按钮与禁用状态；通用图标按钮的全部状态和视觉待核对"
+        },
+        {
+          "symbol": "EC3Component",
+          "line": 319,
+          "local": [
+            "Eo6Component",
+            "Ex3Component"
+          ],
+          "tags": [
+            "Eo6Component",
+            "Ex3Component",
+            "div",
+            "ed.ToolbarColorPicker",
+            "q.ToolbarDivider"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onChange",
+            "onCommit"
+          ],
+          "messages": [
+            "Color fill",
+            "Shape border color",
+            "Shape border",
+            "Shape border width"
+          ],
+          "local_bindings": [
+            "a",
+            "e",
+            "i",
+            "l",
+            "n",
+            "o",
+            "p",
+            "r",
+            "s",
+            "t",
+            "u"
+          ],
+          "dynamic_loads": [],
+          "review": "双端支持部分形状填充、边框颜色、线型和宽度，并有前后层级动作；复杂填充仍缺"
+        },
+        {
+          "symbol": "EE2Component",
+          "line": 371,
+          "local": [
+            "Eo6Component",
+            "Ew3Component"
+          ],
+          "tags": [
+            "Eo6Component",
+            "Ew3Component",
+            "I",
+            "L",
+            "div",
+            "eA.StrikethroughIcon",
+            "eI.ToolbarRowCard",
+            "eL.ToolbarButton",
+            "eM.ToolbarSelect",
+            "eN.ToolbarFontSizeSelect",
+            "eS.BoldIcon",
+            "eT.UnderlineIcon",
+            "ed.ToolbarColorPicker",
+            "eg.ToolbarBorderStyleSelect",
+            "ej.ToolbarBorderScopeDropdown",
+            "ek.ItalicIcon",
+            "eu.ToolbarNumberStepper",
+            "q.ToolbarDivider"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onChange",
+            "onClick",
+            "onCommit",
+            "onSelect"
+          ],
+          "messages": [
+            "Unapplied",
+            "Table borders",
+            "Table border style",
+            "Table border width",
+            "Table border color",
+            "Table fill"
+          ],
+          "local_bindings": [
+            "A",
+            "C",
+            "I",
+            "L",
+            "N",
+            "S",
+            "T",
+            "a",
+            "activeScope",
+            "b",
+            "bodyColor",
+            "e",
+            "g",
+            "h",
+            "i",
+            "j",
+            "k",
+            "n",
+            "r",
+            "s",
+            "setN",
+            "t",
+            "u",
+            "v",
+            "w",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "双端支持部分表格和单元格格式、合并单元格命中及行列调整；完整边框组合和复杂富文本仍缺"
+        },
+        {
+          "symbol": "EF3Component",
+          "line": 523,
+          "local": [
+            "EG3Component",
+            "EZ2Component",
+            "Eo6Component"
+          ],
+          "tags": [
+            "EG3Component",
+            "EZ2Component",
+            "Eo6Component",
+            "div",
+            "eA.StrikethroughIcon",
+            "eL.ToolbarButton",
+            "eN.ToolbarFontSizeSelect",
+            "eS.BoldIcon",
+            "eT.UnderlineIcon",
+            "ed.ToolbarColorPicker",
+            "ek.ItalicIcon",
+            "q.ToolbarDivider"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onChange",
+            "onClick",
+            "onCommit"
+          ],
+          "messages": [
+            "Font size",
+            "Increase Font Size",
+            "Decrease Font Size",
+            "Font color",
+            "Bold",
+            "Italic"
+          ],
+          "local_bindings": [
+            "C",
+            "a",
+            "a_content",
+            "b",
+            "e",
+            "f",
+            "g",
+            "i",
+            "l",
+            "n",
+            "o",
+            "p",
+            "r",
+            "s",
+            "t",
+            "u",
+            "v",
+            "w",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "双端支持部分文字字号、样式、颜色和对齐；完整富文本选择与样式仍缺"
+        },
+        {
+          "symbol": "Ec6Component",
+          "line": 107,
+          "local": [
+            "Eo6Component"
+          ],
+          "tags": [
+            "$.ChevronDownIcon",
+            "Eo6Component",
+            "K.Checkbox",
+            "Q.Settings2Icon",
+            "Y.PencilIcon",
+            "button",
+            "div",
+            "ee.ToolbarDropdownMenu",
+            "es.ToolbarPopover",
+            "q.ToolbarDivider",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onMouseDown",
+            "onVisibleChange"
+          ],
+          "messages": [
+            "Axes",
+            "Data labels",
+            "Gridlines",
+            "Legend",
+            "Edit data",
+            "Chart elements"
+          ],
+          "local_bindings": [
+            "e",
+            "i",
+            "l",
+            "n",
+            "o",
+            "r",
+            "s",
+            "setI",
+            "t",
+            "u"
+          ],
+          "dynamic_loads": [],
+          "review": "双端本地图表数据表及部分坐标轴、标签、网格和图例开关已通过专项；复杂图表和交互仍缺"
+        },
+        {
+          "symbol": "Ep9Component",
+          "line": 166,
+          "local": [
+            "Eo6Component"
+          ],
+          "tags": [
+            "Eo6Component",
+            "div",
+            "ed.ToolbarColorPicker",
+            "eu.ToolbarNumberStepper",
+            "q.ToolbarDivider"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onChange",
+            "onCommit"
+          ],
+          "messages": [
+            "Icon color",
+            "Icon size"
+          ],
+          "local_bindings": [
+            "a",
+            "e",
+            "h",
+            "i",
+            "l",
+            "n",
+            "o",
+            "p",
+            "r",
+            "s",
+            "t",
+            "u"
+          ],
+          "dynamic_loads": [],
+          "review": "双端本地图标支持颜色、尺寸与前后层级；图标目录和全部样式仍缺"
+        },
+        {
+          "symbol": "Ev4Component",
+          "line": 246,
+          "local": [
+            "Eb4Component",
+            "Eo6Component"
+          ],
+          "tags": [
+            "Eb4Component",
+            "Eo6Component",
+            "div",
+            "input",
+            "q.ToolbarDivider"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onChange",
+            "onClick"
+          ],
+          "messages": [
+            "Replace",
+            "Crop image",
+            "Duplicate"
+          ],
+          "local_bindings": [
+            "a",
+            "e",
+            "h",
+            "i",
+            "l",
+            "nRef",
+            "o",
+            "p",
+            "r",
+            "s",
+            "t",
+            "u"
+          ],
+          "dynamic_loads": [],
+          "review": "双端本地图片支持替换、复制及非旋转裁剪；旋转裁剪和完整源文件行为仍缺"
+        },
+        {
+          "symbol": "Eo6Component",
+          "line": 75,
+          "local": [],
+          "tags": [
+            "$.ChevronDownIcon",
+            "button",
+            "ea.default",
+            "ee.ToolbarDropdownMenu",
+            "el.ToolbarDropdownMenuItem",
+            "es.ToolbarPopover"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onMouseDown"
+          ],
+          "messages": [
+            "Layer order",
+            "Bring to front",
+            "Bring forward",
+            "Send backward",
+            "Send to back"
+          ],
+          "local_bindings": [
+            "className",
+            "disabled",
+            "e",
+            "e_icon",
+            "n"
+          ],
+          "dynamic_loads": [],
+          "review": "双端以本地动作调整元素前后层级；源码菜单及完整多选层级仍缺"
+        },
+        {
+          "symbol": "Ex3Component",
+          "line": 203,
+          "local": [],
+          "tags": [
+            "ed.ToolbarColorPicker",
+            "eg.ToolbarBorderStyleSelect",
+            "eu.ToolbarNumberStepper"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onChange",
+            "onCommit"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "b",
+            "border",
+            "colorTitle",
+            "defaultColor",
+            "defaultWidth",
+            "e",
+            "f",
+            "g",
+            "h",
+            "m",
+            "onChange",
+            "onCommit",
+            "styleTitle",
+            "t",
+            "theme",
+            "v",
+            "widthTitle",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "双端形状工具提供部分边框颜色、线型和宽度；完整边框组合与视觉待核对"
+        },
+        {
+          "symbol": "Ew3Component",
+          "line": 353,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "表格边框工具的静态图标；视觉待核对"
+        },
+        {
+          "symbol": "EG3Component",
+          "line": 491,
+          "local": [],
+          "tags": [
+            "$.ChevronDownIcon",
+            "button",
+            "div",
+            "ee.ToolbarDropdownMenu",
+            "el.ToolbarDropdownMenuItem",
+            "es.ToolbarPopover",
+            "span"
+          ],
+          "call_tags": [
+            "icon"
+          ],
+          "handlers": [
+            "onClick",
+            "onMouseDown"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "children",
+            "className",
+            "content",
+            "d",
+            "e",
+            "e_icon",
+            "icon",
+            "items",
+            "label",
+            "title"
+          ],
+          "dynamic_loads": [],
+          "review": "双端文字工具提供水平和垂直对齐等本地选择；源码全部子菜单和视觉待核对"
+        },
+        {
+          "symbol": "EZ2Component",
+          "line": 513,
+          "local": [],
+          "tags": [
+            "span"
+          ],
+          "call_tags": [
+            "r"
+          ],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "direction",
+            "r"
+          ],
+          "dynamic_loads": [],
+          "review": "增大或减小字号的静态图形；视觉待核对"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "Eb4Component.icon",
+          "reason": "local-jsx-binding"
+        },
+        {
+          "symbol": "EE2Component.I",
+          "reason": "local-jsx-binding"
+        },
+        {
+          "symbol": "EE2Component.L",
+          "reason": "local-jsx-binding"
+        },
+        {
+          "symbol": "EG3Component.icon",
+          "reason": "local-jsx-binding"
+        },
+        {
+          "symbol": "EZ2Component.r",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "679160:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-679160.tsx",
+      "source_sha256": "417a03366e90c293f363dec581c1c6f484e99efad613f3a9dbed910684bb35d1",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 2647,
+          "alias": "eN"
+        },
+        {
+          "symbol": "eN",
+          "line": 2629,
+          "local": [
+            "eI"
+          ],
+          "tags": [],
+          "call_tags": [
+            "eI"
+          ],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "e",
+            "n",
+            "rRef"
+          ],
+          "dynamic_loads": [],
+          "review": "表格组件的引用转发包装；不是独立业务卡"
+        },
+        {
+          "symbol": "eI",
+          "line": 2118,
+          "local": [
+            "VComponent"
+          ],
+          "tags": [
+            "Component",
+            "S.default",
+            "VComponent",
+            "div",
+            "g.default",
+            "p.default",
+            "x.default"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "Component",
+            "EComponent",
+            "I",
+            "N",
+            "O",
+            "a",
+            "action",
+            "b",
+            "bordered",
+            "bottom",
+            "c",
+            "children",
+            "childrenColumnName",
+            "childrenColumnName_1",
+            "className",
+            "column",
+            "columnKey",
+            "columns",
+            "current",
+            "d",
+            "dataSource",
+            "direction",
+            "dropdownPrefixCls",
+            "dropdownPrefixCls_1",
+            "e",
+            "e0",
+            "e1",
+            "e2",
+            "e3",
+            "e4",
+            "e5",
+            "e5_position",
+            "e6",
+            "e7",
+            "e8",
+            "e9",
+            "eA",
+            "eB",
+            "eD",
+            "eH",
+            "eJ",
+            "eL",
+            "eP",
+            "eQ",
+            "eR",
+            "eS",
+            "eT",
+            "eURef",
+            "eV",
+            "eX",
+            "eY",
+            "eZ",
+            "ed",
+            "ej",
+            "ep",
+            "eqRef",
+            "ex",
+            "expandIcon",
+            "expandIconColumnIndex",
+            "expandType",
+            "expandable",
+            "expandedRowRender",
+            "ey",
+            "ez",
+            "f",
+            "filterMode",
+            "filterMultiple",
+            "filterOnClose",
+            "filterSearch",
+            "filterState",
+            "filterStates",
+            "filteredKeys",
+            "filters",
+            "fontSize",
+            "g",
+            "getContainerWidth",
+            "getPopupContainer",
+            "getPopupContainer_1",
+            "getPopupContainer_2",
+            "getPrefixCls",
+            "getRecordByKey",
+            "i",
+            "indentSize",
+            "internalRefs",
+            "key",
+            "kvMap",
+            "l",
+            "lineHeight",
+            "lineWidth",
+            "loading",
+            "locale",
+            "locale_1",
+            "m",
+            "mergedColumns",
+            "n",
+            "o",
+            "onChange",
+            "onFilterChange",
+            "onSorterChange",
+            "p",
+            "padding",
+            "paddingSM",
+            "paddingXS",
+            "pageSize",
+            "pagination",
+            "prefixCls",
+            "r",
+            "renderEmpty",
+            "rootClassName",
+            "rootClassName_1",
+            "rowClassName",
+            "rowKey",
+            "rowSelection",
+            "s",
+            "scroll",
+            "setD",
+            "setS",
+            "showSorterTooltip",
+            "size",
+            "sortColumns",
+            "sortDirections",
+            "sortOrder",
+            "sorter",
+            "sorterStates",
+            "style",
+            "t",
+            "ta",
+            "table",
+            "tableLocale",
+            "tablePrefixCls",
+            "te",
+            "ti",
+            "tl",
+            "to",
+            "top",
+            "total",
+            "tr",
+            "transformColumns",
+            "triggerFilter",
+            "ts",
+            "tt",
+            "u",
+            "virtual"
+          ],
+          "dynamic_loads": [],
+          "review": "通用表格本体，支持列、选择与状态；本地任务表已有部分能力，完整交互待核对"
+        },
+        {
+          "symbol": "VComponent",
+          "line": 86,
+          "local": [
+            "F",
+            "WComponent"
+          ],
+          "tags": [
+            "A.default",
+            "D.default",
+            "F",
+            "I.default",
+            "M.default",
+            "P.default",
+            "T.default",
+            "WComponent",
+            "div",
+            "j.default",
+            "span",
+            "z.OverrideProvider"
+          ],
+          "call_tags": [
+            "d"
+          ],
+          "handlers": [
+            "onChange",
+            "onCheck",
+            "onClick",
+            "onDeselect",
+            "onOpenChange",
+            "onSelect"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "G",
+            "J",
+            "Q",
+            "Y",
+            "Z",
+            "c",
+            "checked",
+            "children",
+            "clearFilters",
+            "closeDropdown",
+            "column",
+            "columnKey",
+            "confirm",
+            "d",
+            "defaultFilteredValue",
+            "direction",
+            "dropdownPrefixCls",
+            "e",
+            "ea",
+            "ec",
+            "ed",
+            "ee",
+            "eg",
+            "em",
+            "en",
+            "ep",
+            "et",
+            "eu",
+            "ev",
+            "ey",
+            "filterDropdownOpen",
+            "filterDropdownProps",
+            "filterDropdownVisible",
+            "filterMode",
+            "filterMultiple",
+            "filterOnClose",
+            "filterResetToDefaultFilteredValue",
+            "filterSearch",
+            "filterState",
+            "filteredKeys",
+            "filters",
+            "getPopupContainer",
+            "i",
+            "items",
+            "l",
+            "locale",
+            "n",
+            "nRef",
+            "node",
+            "onCheck",
+            "onFilterDropdownOpenChange",
+            "onFilterDropdownVisibleChange",
+            "onOpenChange",
+            "openKeys",
+            "prefixCls",
+            "r",
+            "renderEmpty",
+            "rootClassName",
+            "s",
+            "searchValue",
+            "selectedKeys",
+            "setEa",
+            "setG",
+            "setOpenKeys",
+            "t",
+            "tablePrefixCls",
+            "triggerFilter",
+            "u",
+            "value"
+          ],
+          "dynamic_loads": [],
+          "review": "通用表格列筛选菜单；本地任务表尚未覆盖完整分支"
+        },
+        {
+          "symbol": "F",
+          "line": 69,
+          "local": [],
+          "tags": [
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onKeyDown"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "e",
+            "n"
+          ],
+          "dynamic_loads": [],
+          "review": "表格筛选层的点击及键盘事件边界；待核对"
+        },
+        {
+          "symbol": "WComponent",
+          "line": 48,
+          "local": [],
+          "tags": [
+            "H.default",
+            "L.default",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onChange"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "filterSearch",
+            "locale",
+            "onChange",
+            "tablePrefixCls",
+            "value"
+          ],
+          "dynamic_loads": [],
+          "review": "表格筛选项搜索输入；本地对应状态待核对"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "eI.Component",
+          "reason": "local-jsx-binding"
+        },
+        {
+          "symbol": "VComponent.d",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "735688:FileActionsDropdown",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-735688.tsx",
+      "source_sha256": "d31e92a4d633024821226b071f7dd2b28d4b42d7851f8f0e94152f5667a6788c",
+      "nodes": [
+        {
+          "symbol": "FileActionsDropdown",
+          "line": 675,
+          "alias": "_"
+        },
+        {
+          "symbol": "_",
+          "line": 70,
+          "local": [],
+          "tags": [
+            "H.ChevronRightIcon",
+            "I.DropdownMenu",
+            "L.DropdownMenuItem",
+            "M.Popover",
+            "P.Tooltip",
+            "T.EllipsisIcon",
+            "U.DownloadIcon",
+            "V.ConnectorFileActionList",
+            "W.FileIcon",
+            "button",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onMouseDown",
+            "onVisibleChange"
+          ],
+          "messages": [
+            "PPTX",
+            "PDF",
+            "Markdown",
+            "DOCX",
+            "Download",
+            "More options"
+          ],
+          "local_bindings": [
+            "$",
+            "JRef",
+            "K",
+            "N",
+            "Q",
+            "a",
+            "connectorSource",
+            "contextItems",
+            "dismiss",
+            "e",
+            "eC",
+            "ea",
+            "eb",
+            "ec",
+            "ed",
+            "ee",
+            "ef",
+            "eg",
+            "eh",
+            "ei",
+            "el",
+            "em",
+            "en",
+            "ep",
+            "er",
+            "error",
+            "es",
+            "et",
+            "eu",
+            "ev",
+            "ew",
+            "ex",
+            "exportItems",
+            "exposeDownloadButton",
+            "ey",
+            "fileItem",
+            "fileName",
+            "fileType",
+            "fileUrl",
+            "footerItems",
+            "handleFileActionDownload",
+            "i",
+            "k",
+            "onBeforeConvert",
+            "onDownload",
+            "primaryItems",
+            "q",
+            "r",
+            "sessionFileType",
+            "setK",
+            "setN",
+            "showConnectorActions",
+            "showDownloadInMenu",
+            "t",
+            "trigger"
+          ],
+          "dynamic_loads": [],
+          "review": "文件操作菜单，按来源和格式分派下载、转换及其他动作；本地只实现部分文件操作"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "755363:QrCodeWithLogo",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-755363.tsx",
+      "source_sha256": "01007b572a83517852ad9dfbdd66a9303c172ba548ec80d9b978bec35054ee17",
+      "nodes": [
+        {
+          "symbol": "QrCodeWithLogo",
+          "line": 2673,
+          "alias": "ESComponent"
+        },
+        {
+          "symbol": "ESComponent",
+          "line": 2255,
+          "local": [],
+          "tags": [
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "cRef",
+            "className",
+            "cornersDotType",
+            "cornersSquareType",
+            "d",
+            "dotsOptions",
+            "dotsType",
+            "logo",
+            "r",
+            "rest",
+            "size",
+            "url"
+          ],
+          "dynamic_loads": [],
+          "review": "带中心标识的二维码绘制；只在存在可用链接时才适用，本地待实现"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "788018:MobileDevThumbnail",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-788018.tsx",
+      "source_sha256": "675982819af26bedc619b9cc8d474e4d6fd7fc266cd717dfc762715ddbe63488",
+      "nodes": [
+        {
+          "symbol": "MobileDevThumbnail",
+          "line": 2044,
+          "alias": "Tt2Component"
+        },
+        {
+          "symbol": "Tt2Component",
+          "line": 1367,
+          "local": [],
+          "tags": [
+            "div",
+            "img"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "logo"
+          ],
+          "dynamic_loads": [],
+          "review": "移动项目封面中的手机轮廓和标识缩略图；本地项目卡部分覆盖，视觉待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "941411:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-941411.tsx",
+      "source_sha256": "be2ce62a4ab31f09dd13dc6623e87ba4bf9d01d7577c86e2713b7029f247992a",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 103,
+          "local": [],
+          "tags": [
+            "button",
+            "i.Loading",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "children",
+            "className",
+            "color",
+            "disabled",
+            "hidden",
+            "icon",
+            "iconPosition",
+            "loading",
+            "loadingColor",
+            "onClick",
+            "rest",
+            "shape",
+            "size",
+            "variant"
+          ],
+          "dynamic_loads": [],
+          "review": "通用按钮尺寸、颜色、形状、加载和禁用；使用现有 DSH 控件，逐状态待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "185434:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-185434.tsx",
+      "source_sha256": "0506ca915ff93f3c1a31ae36fea2cbb6c5615d83d08e4c41bfdc404f91f4d4a5",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 25,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 22,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 panels-top-left 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "23377:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-23377.tsx",
+      "source_sha256": "ebeb1731a856e0dd6d9ddd1280f0217c93ab1bbee0f86a61715c76dbc5f60cec",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 26,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 23,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 folder-key 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "379627:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-379627.tsx",
+      "source_sha256": "95ad0073d51850449e8da8d437ca4c135c911b64877c35f3343176a8f1249ce1",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 41,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 38,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 waypoints 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "394466:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-394466.tsx",
+      "source_sha256": "56f39d227e7559dcf1749d992ee7dddfe3189b9ae03bb897195c64186d999ee9",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 20,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 17,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 circle-check 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "450762:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-450762.tsx",
+      "source_sha256": "872c2b9e98b135c0ab76af28fe9163b0395cd392838f982cb5b142fc1f8e4315",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 30,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 27,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 audio-lines 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "473475:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-473475.tsx",
+      "source_sha256": "bd7ac4b19b65402dc60161ed5f118e5cba64bdf4d9c36d1985aa3fbb6e759fa8",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 24,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 21,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 file-down 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "515328:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-515328.tsx",
+      "source_sha256": "34170766d337d5c837176631e0e84a7bf8056ad4045dde40f00c9e6b5530acd7",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 29,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 26,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 circle-alert 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "535271:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-535271.tsx",
+      "source_sha256": "e93dd2dbcadc78182a824bf9653b80c61e2f78a056a7160c2407120c8d49ce65",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 39,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 36,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 gamepad-2 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "649073:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-649073.tsx",
+      "source_sha256": "1d805027bd670bf77aa7f99c500824e75b38480cdc93c7f903a01abb309ad637",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 21,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 18,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 square-arrow-out-up-right 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "662183:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-662183.tsx",
+      "source_sha256": "84816abc64e872a010e6fe9e050eca67868295558089f4f7be04049451504ab3",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 23,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 20,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 circle-x 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "722240:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-722240.tsx",
+      "source_sha256": "3bd00078aedd1a5d892e858035c7cf5849de48e37691190ab7b3f80acfb41454",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 21,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 18,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 moon-star 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "723351:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-723351.tsx",
+      "source_sha256": "4d8720accf361764514e3a0d469775082bb77cd6a1af9b8aca442b69f716fb2b",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 23,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 20,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 rss 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "794102:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-794102.tsx",
+      "source_sha256": "68c5071d647b4349b5d4c9c03ab0d6bd0025cbee282839b54399ec40028cb2f3",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 27,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 24,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 package-check 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "895784:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-895784.tsx",
+      "source_sha256": "f604e9bc30c5ccad2e7a4e8870854689127a1bcfc106b0457e92e5354b08525a",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 21,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 18,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 message-circle-question-mark 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "944921:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-944921.tsx",
+      "source_sha256": "31dfeed3ba506c490704451a5cdd0c87ef7d374e994acbc24c2f85e27450ca10",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 24,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 21,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 arrow-right-left 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "95057:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-95057.tsx",
+      "source_sha256": "31364dd92d27e3a2f75e1371f7eb7b7e4f3707754f2b160feb7d4dae73d10cce",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 32,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 29,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 package-search 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "966653:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-966653.tsx",
+      "source_sha256": "a4c65cc1fdd9ddf1b8e59c65671a5ed3c5fbb0991b39d2b2dd3e71dcbab1abff",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 18,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 15,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 circle-check-big 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "997110:default",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-997110.tsx",
+      "source_sha256": "6b9504b2c316dce67129742d4325004743397375cb3d802b55a777f3d7b2930b",
+      "nodes": [
+        {
+          "symbol": "default",
+          "line": 26,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 23,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "图标工厂生成的 file-search-corner 图标，属于基础图标而非独立对话业务组件；本地图标视觉待统一校准"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "610354:SkillIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-610354.tsx",
+      "source_sha256": "42b3f05cbe38138b13080125ca2f3df53a396905824903ceda9b1c0d554d63b2",
+      "nodes": [
+        {
+          "symbol": "SkillIcon",
+          "line": 2190,
+          "local": [
+            "D"
+          ],
+          "tags": [
+            "D",
+            "r.CustomSkillIcon"
+          ],
+          "call_tags": [
+            "s"
+          ],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "e",
+            "i",
+            "icon",
+            "name",
+            "rest",
+            "s",
+            "t"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "D",
+          "line": 2126,
+          "local": [],
+          "tags": [
+            "P.default"
+          ],
+          "call_tags": [
+            "fallback"
+          ],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "e",
+            "fallback",
+            "i",
+            "name",
+            "rest",
+            "setA"
+          ],
+          "dynamic_loads": [],
+          "review": "技能图标按名称映射及回退图标，动态属性不是独立组件"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "SkillIcon.s",
+          "reason": "local-jsx-binding"
+        },
+        {
+          "symbol": "D.fallback",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "636514:Checkbox",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-636514.tsx",
+      "source_sha256": "ae7634bbcf1b5a0a7be198edc0996923ecd4ffbb42f2aba2dba18c63c37cba64",
+      "nodes": [
+        {
+          "symbol": "Checkbox",
+          "line": 1000,
+          "alias": "SComponent"
+        },
+        {
+          "symbol": "SComponent",
+          "line": 93,
+          "local": [],
+          "tags": [
+            "input",
+            "label",
+            "span"
+          ],
+          "call_tags": [
+            "j"
+          ],
+          "handlers": [
+            "onChange",
+            "onClick",
+            "onMouseEnter",
+            "onMouseLeave"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "N",
+            "S",
+            "T",
+            "checked",
+            "children",
+            "className",
+            "defaultChecked",
+            "disabled",
+            "e",
+            "iconSize",
+            "indeterminate",
+            "inputClassName",
+            "inputRef",
+            "j",
+            "k",
+            "onChange",
+            "onClick",
+            "onMouseEnter",
+            "onMouseLeave",
+            "rest",
+            "setK",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "复选框含选中、半选及未选图标，依照受控状态呈现"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "SComponent.j",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "735824:SlateEditor",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-735824.tsx",
+      "source_sha256": "aa790ab09fa2b13cb38e99649ddeaebbbdbed1d7e119b369ea13bb042c89ece6",
+      "nodes": [
+        {
+          "symbol": "SlateEditor",
+          "line": 1839,
+          "alias": "ESComponent"
+        },
+        {
+          "symbol": "ESComponent",
+          "line": 1787,
+          "local": [
+            "ew"
+          ],
+          "tags": [
+            "div",
+            "r.Loading"
+          ],
+          "call_tags": [
+            "ew"
+          ],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "d",
+            "e",
+            "f",
+            "hRef",
+            "o",
+            "p",
+            "r",
+            "s",
+            "setD",
+            "setO",
+            "setP",
+            "t"
+          ],
+          "dynamic_loads": [],
+          "review": "富文本入口；大文件按字节数和行数延迟加载并显示占位，本地计划内容限长，未实现大文件惰性加载"
+        },
+        {
+          "symbol": "ew",
+          "line": 1478,
+          "local": [
+            "J"
+          ],
+          "tags": [
+            "J",
+            "div",
+            "f.Editable",
+            "f.Slate",
+            "w.EditorMenuBar"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onAsk",
+            "onComment",
+            "onFocus",
+            "onKeyDown",
+            "onPointerDown",
+            "onTouchCancel",
+            "onTouchEnd",
+            "onTouchMove",
+            "onTouchStart",
+            "onValueChange"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "$",
+            "BRef",
+            "BRef_current",
+            "FRef",
+            "G",
+            "H",
+            "KRef",
+            "O",
+            "URef",
+            "URef_current",
+            "V",
+            "Y",
+            "Y_children",
+            "_",
+            "a",
+            "autoFocus",
+            "bgColor",
+            "className",
+            "content",
+            "content_length",
+            "disableContainer",
+            "e",
+            "eA",
+            "eI",
+            "eL",
+            "eN",
+            "eT",
+            "e_parentElement",
+            "ec",
+            "ed",
+            "ef",
+            "eg",
+            "eh",
+            "ej",
+            "ek",
+            "er",
+            "error",
+            "es",
+            "et",
+            "fontStyle",
+            "htmlAttrs",
+            "htmlStyle",
+            "i",
+            "isDark",
+            "l",
+            "onContentChange",
+            "onMount",
+            "onReady",
+            "onSelectionAsk",
+            "onSelectionComment",
+            "onTouchCancel",
+            "onTouchEnd",
+            "onTouchMove",
+            "onTouchStart",
+            "overflowX",
+            "overflowY",
+            "p",
+            "placeholder",
+            "placeholderAsHeading",
+            "printMode",
+            "q",
+            "r",
+            "readOnly",
+            "setG",
+            "showMenuBar",
+            "showTableCopyTool",
+            "style",
+            "t",
+            "tokens",
+            "u"
+          ],
+          "dynamic_loads": [],
+          "review": "富文本 Slate 内容、选区工具栏及只读／编辑分派；本地计划卡常用格式已实现，其余场景待核对"
+        },
+        {
+          "symbol": "J",
+          "line": 292,
+          "local": [
+            "U",
+            "Y",
+            "_"
+          ],
+          "tags": [
+            "A.SelectionCommentInput",
+            "N",
+            "U",
+            "Y",
+            "_",
+            "div",
+            "k.Portal",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onAsk",
+            "onCancel",
+            "onComment",
+            "onConfirm",
+            "onMouseDown",
+            "onMouseUp"
+          ],
+          "messages": [
+            "Describe the change"
+          ],
+          "local_bindings": [
+            "A",
+            "C",
+            "D",
+            "E",
+            "IRef",
+            "IRef_current",
+            "LRef",
+            "M",
+            "N",
+            "P",
+            "S",
+            "T",
+            "a",
+            "acc",
+            "c",
+            "containerRef",
+            "containerRef_current",
+            "d",
+            "e",
+            "g",
+            "i",
+            "item",
+            "jRef",
+            "k",
+            "onAsk",
+            "onComment",
+            "p",
+            "readOnly",
+            "s",
+            "selection",
+            "setC",
+            "setD",
+            "setG",
+            "setP",
+            "setY",
+            "t",
+            "w",
+            "y",
+            "z"
+          ],
+          "dynamic_loads": [],
+          "review": "富文本选区工具栏；引用与批注取决于调用方回调，计划卡未提供这两项；扫描器对同名变量作用域误报"
+        },
+        {
+          "symbol": "U",
+          "line": 90,
+          "local": [],
+          "tags": [
+            "I.DropdownMenu",
+            "L.DropdownMenuItem",
+            "M.Popover",
+            "P.ChevronDownIcon",
+            "div"
+          ],
+          "call_tags": [
+            "p"
+          ],
+          "handlers": [
+            "onClick",
+            "onVisibleChange"
+          ],
+          "messages": [
+            "Heading 1",
+            "Heading 2",
+            "Heading 3",
+            "Heading 4",
+            "Heading 5",
+            "Heading 6"
+          ],
+          "local_bindings": [
+            "a",
+            "acc",
+            "c",
+            "d",
+            "e",
+            "i",
+            "icon",
+            "l",
+            "n",
+            "o",
+            "p",
+            "r",
+            "s",
+            "setE",
+            "t",
+            "text",
+            "u"
+          ],
+          "dynamic_loads": [],
+          "review": "富文本块类型选择项；双端段落、标题、普通列表和待办块已实现，其余类型待核查。"
+        },
+        {
+          "symbol": "Y",
+          "line": 275,
+          "local": [],
+          "tags": [
+            "B.Tooltip",
+            "br",
+            "div",
+            "span"
+          ],
+          "call_tags": [
+            "data_icon"
+          ],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "data",
+            "data_icon",
+            "isMac",
+            "n",
+            "o"
+          ],
+          "dynamic_loads": [],
+          "review": "富文本格式按钮；双端粗体、斜体、行内代码及链接已实现，其他格式仍待核查"
+        },
+        {
+          "symbol": "_",
+          "line": 226,
+          "local": [],
+          "tags": [
+            "B.Tooltip",
+            "O.LinkIcon",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [
+            "Add link"
+          ],
+          "local_bindings": [
+            "e",
+            "i",
+            "link",
+            "r",
+            "r_selection",
+            "t",
+            "text",
+            "textChanged"
+          ],
+          "dynamic_loads": [],
+          "review": "富文本选区添加链接的浮动入口；本地计划编辑已有链接动作，完整选区浮层待核对"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "J.N",
+          "reason": "local-jsx-binding"
+        },
+        {
+          "symbol": "U.p",
+          "reason": "local-jsx-binding"
+        },
+        {
+          "symbol": "Y.data_icon",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "829677:DropdownMenu",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-829677.tsx",
+      "source_sha256": "8186619c2e0233bc115b3a1cacd703a800de7855f9a4e4af39100f44272e54a9",
+      "nodes": [
+        {
+          "symbol": "DropdownMenu",
+          "line": 44,
+          "local": [
+            "L11"
+          ],
+          "tags": [
+            "L11",
+            "div",
+            "i.default.Fragment"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "children",
+            "childrenClassName",
+            "className",
+            "contentRef",
+            "e",
+            "iconSize",
+            "items",
+            "o",
+            "s",
+            "width"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "L11",
+          "line": 13,
+          "local": [],
+          "tags": [
+            "a.CheckIcon",
+            "div"
+          ],
+          "call_tags": [
+            "b"
+          ],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "active",
+            "b",
+            "children",
+            "childrenWrapperClassName",
+            "className",
+            "disabled",
+            "e",
+            "hideActiveIcon",
+            "icon",
+            "iconColor",
+            "iconFill",
+            "iconSize",
+            "iconWrapperClassName",
+            "loading",
+            "onClick",
+            "rest"
+          ],
+          "dynamic_loads": [],
+          "review": "共享下拉菜单项的状态和加载／调用方图标"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "L11.b",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "829677:DropdownMenuItem",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-829677.tsx",
+      "source_sha256": "8186619c2e0233bc115b3a1cacd703a800de7855f9a4e4af39100f44272e54a9",
+      "nodes": [
+        {
+          "symbol": "DropdownMenuItem",
+          "line": 43,
+          "alias": "L11"
+        },
+        {
+          "symbol": "L11",
+          "line": 13,
+          "local": [],
+          "tags": [
+            "a.CheckIcon",
+            "div"
+          ],
+          "call_tags": [
+            "b"
+          ],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "active",
+            "b",
+            "children",
+            "childrenWrapperClassName",
+            "className",
+            "disabled",
+            "e",
+            "hideActiveIcon",
+            "icon",
+            "iconColor",
+            "iconFill",
+            "iconSize",
+            "iconWrapperClassName",
+            "loading",
+            "onClick",
+            "rest"
+          ],
+          "dynamic_loads": [],
+          "review": "共享下拉菜单项的状态和加载／调用方图标"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "L11.b",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "933351:ProjectIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-933351.tsx",
+      "source_sha256": "ba3107e3f6d966a8dba9e3b79a676c4caa34b3de1bce68ffe33ba685816a595a",
+      "nodes": [
+        {
+          "symbol": "ProjectIcon",
+          "line": 138,
+          "local": [],
+          "tags": [],
+          "call_tags": [
+            "a"
+          ],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "name",
+            "rest"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "ProjectIcon.a",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "991339:Anchor",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-991339.tsx",
+      "source_sha256": "80102c8f509daa06266521ff3b9f75dc34739f24b03340412f91b78becc7e221",
+      "nodes": [
+        {
+          "symbol": "Anchor",
+          "line": 552,
+          "alias": "DComponent"
+        },
+        {
+          "symbol": "DComponent",
+          "line": 307,
+          "local": [
+            "DComponent",
+            "Z10"
+          ],
+          "tags": [
+            "A.ArrowUpRightIcon",
+            "DComponent",
+            "T.default",
+            "Z10",
+            "a",
+            "a.Image",
+            "div",
+            "img",
+            "n.Popover",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onAuxClick",
+            "onClick",
+            "onContextMenu",
+            "onError",
+            "onLoad",
+            "onMouseEnter",
+            "onMouseLeave"
+          ],
+          "messages": [
+            "Sorry, the task no longer exists.",
+            "Open in Manus browser",
+            "Open in external browser",
+            "Copy link",
+            "The file no longer exists at this path.",
+            "This file is too large to preview."
+          ],
+          "local_bindings": [
+            "$",
+            "B",
+            "F",
+            "G",
+            "H",
+            "J",
+            "K",
+            "O",
+            "Q",
+            "RRef",
+            "U",
+            "X",
+            "Y",
+            "_",
+            "allowLocalFiles",
+            "c",
+            "children",
+            "className",
+            "d",
+            "e",
+            "e_currentTarget",
+            "ea",
+            "ec",
+            "ed",
+            "ee",
+            "ei",
+            "el",
+            "en",
+            "eo",
+            "es",
+            "et",
+            "eu",
+            "f",
+            "g",
+            "h",
+            "i",
+            "l",
+            "localBasePath",
+            "o",
+            "onPreview",
+            "openSourceLink",
+            "q",
+            "r",
+            "rest",
+            "s",
+            "setF",
+            "setG",
+            "showFavicon",
+            "t"
+          ],
+          "dynamic_loads": [],
+          "review": "网页、引用、任务深链及授权本地文件的链接处理；本地只实现部分网页和引用能力，桌面专有行为待实现"
+        },
+        {
+          "symbol": "Z10",
+          "line": 131,
+          "local": [],
+          "tags": [
+            "E_default",
+            "I.Avatar",
+            "a",
+            "div",
+            "n.Popover",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onContextMenu",
+            "onVisibleChange"
+          ],
+          "messages": [
+            "{count} files"
+          ],
+          "local_bindings": [
+            "A",
+            "E_default",
+            "S",
+            "T",
+            "a",
+            "b",
+            "cRef",
+            "children",
+            "dRef",
+            "e",
+            "fRef",
+            "fRef_current",
+            "g",
+            "hRef",
+            "j",
+            "mRef",
+            "pRef",
+            "r",
+            "s",
+            "setA",
+            "setS",
+            "t",
+            "url",
+            "v",
+            "x"
+          ],
+          "dynamic_loads": [],
+          "review": "PR 等链接的状态图标映射，真实远程状态未接入"
+        }
+      ],
+      "unresolved": [
+        {
+          "symbol": "Z10.E_default",
+          "reason": "local-jsx-binding"
+        }
+      ]
+    },
+    {
+      "key": "49078:Image",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-49078.tsx",
+      "source_sha256": "3a6f9b423143e289f710362d1e26a7207ee205581025bfaa68f7c7a7733709f2",
+      "nodes": [
+        {
+          "symbol": "Image",
+          "line": 98,
+          "alias": "d"
+        },
+        {
+          "symbol": "d",
+          "line": 28,
+          "local": [
+            "N10",
+            "O1Component"
+          ],
+          "tags": [
+            "N10",
+            "O1Component",
+            "c.When",
+            "div",
+            "img"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onError",
+            "onLoad"
+          ],
+          "messages": [
+            "Failed to load preview."
+          ],
+          "local_bindings": [
+            "E",
+            "L",
+            "M",
+            "P",
+            "S",
+            "T",
+            "allowPreview",
+            "alt",
+            "className",
+            "downloadFilename",
+            "e",
+            "errorClassName",
+            "errorComponent",
+            "imagePreviewDialog",
+            "isLoading",
+            "k",
+            "loadingComponent",
+            "loadingType",
+            "onClick",
+            "previewBackgroundColor",
+            "rest",
+            "run",
+            "setK",
+            "setT",
+            "src",
+            "style",
+            "t"
+          ],
+          "dynamic_loads": [
+            {
+              "module": 518905,
+              "line": 73,
+              "receiver": "e"
+            }
+          ],
+          "review": "图片控件含加载、错误及可选预览；本地已覆盖本地资源和预览，来源授权与视觉待核对"
+        },
+        {
+          "symbol": "N10",
+          "line": 11,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "通用图片加载失败图标；不属于独立业务组件"
+        },
+        {
+          "symbol": "O1Component",
+          "line": 22,
+          "local": [],
+          "tags": [
+            "circle",
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "className"
+          ],
+          "dynamic_loads": [],
+          "review": "生成中图片加载动画图标；不属于独立业务组件"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "49078:ImageGenerating",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-49078.tsx",
+      "source_sha256": "3a6f9b423143e289f710362d1e26a7207ee205581025bfaa68f7c7a7733709f2",
+      "nodes": [
+        {
+          "symbol": "ImageGenerating",
+          "line": 97,
+          "alias": "O1Component"
+        },
+        {
+          "symbol": "O1Component",
+          "line": 22,
+          "local": [],
+          "tags": [
+            "circle",
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "className"
+          ],
+          "dynamic_loads": [],
+          "review": "生成中图片加载动画图标；不属于独立业务组件"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "343826:MarkdownContent",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-343826.tsx",
+      "source_sha256": "6f6d5bdd0240b34da63cc29f917d1330d39da89df00585b8a7cf763575e2dafd",
+      "nodes": [
+        {
+          "symbol": "MarkdownContent",
+          "line": 151,
+          "alias": "SComponent"
+        },
+        {
+          "symbol": "SComponent",
+          "line": 86,
+          "local": [
+            "w"
+          ],
+          "tags": [
+            "div"
+          ],
+          "call_tags": [
+            "w"
+          ],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "b",
+            "b_blocks",
+            "className",
+            "components",
+            "content",
+            "disableBlockSplit",
+            "disableContainer",
+            "e",
+            "enableThumbnailMode",
+            "i",
+            "isLoading",
+            "l",
+            "r",
+            "rehypePlugins",
+            "remarkPlugins",
+            "renderApprovedImage",
+            "renderLocalImage",
+            "t",
+            "urlTransform",
+            "vRef",
+            "vRef_current"
+          ],
+          "dynamic_loads": [],
+          "review": "Markdown 容器按块解析，支持流式尾部修复、公式、来源及引用；本地已有共享解析与流式分块"
+        },
+        {
+          "symbol": "w",
+          "line": 45,
+          "local": [],
+          "tags": [
+            "m.Img",
+            "s.default"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "S",
+            "T",
+            "baseOffset",
+            "components",
+            "content",
+            "definitions",
+            "e",
+            "index",
+            "isLastBlock",
+            "rehypePlugins",
+            "rehypePlugins_1",
+            "remarkPlugins",
+            "remarkPlugins_1",
+            "renderApprovedImage",
+            "renderLocalImage",
+            "t",
+            "urlTransform"
+          ],
+          "dynamic_loads": [],
+          "review": "单个 Markdown 块的渲染器及插件分发；本地已有共享消息块实现"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "127698:Popover",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-127698.tsx",
+      "source_sha256": "348687499f0d6665c27617f96d4517851a85bbef55928d91341ad7b07e589f6d",
+      "nodes": [
+        {
+          "symbol": "Popover",
+          "line": 356,
+          "local": [
+            "D1Component"
+          ],
+          "tags": [
+            "D1Component",
+            "c.FloatingTree"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "e"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "D1Component",
+          "line": 19,
+          "local": [],
+          "tags": [
+            "c.FloatingArrow",
+            "c.FloatingNode",
+            "c.FloatingPortal",
+            "div",
+            "h.Tooltip"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onWheel"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "$",
+            "B",
+            "FRef",
+            "I",
+            "K",
+            "QRef",
+            "S",
+            "VRef",
+            "Y",
+            "_",
+            "a",
+            "afterClose",
+            "anchorPosition",
+            "arrowProps",
+            "cRef",
+            "children",
+            "className",
+            "closeAllParentsWhenClickPopoverContent",
+            "closeWhenClickPopoverContent",
+            "content",
+            "context",
+            "d",
+            "disabled",
+            "dismissProps",
+            "e",
+            "eS",
+            "ea",
+            "ei",
+            "el",
+            "en",
+            "enabled",
+            "eo",
+            "er",
+            "es",
+            "et",
+            "floatingStyles",
+            "getFloatingProps",
+            "getReferenceProps",
+            "getTooltipContainer",
+            "hRef",
+            "isMounted",
+            "lRef",
+            "longPressDuration",
+            "longPressInMobile",
+            "middlewareOptions",
+            "oRef",
+            "onContextMenu",
+            "onOpenChange",
+            "onPointerCancel",
+            "onPointerDown",
+            "onPointerMove",
+            "onPointerUp",
+            "onVisibleChange",
+            "p",
+            "placement",
+            "placement_1",
+            "r",
+            "ref",
+            "refs",
+            "rest",
+            "setB",
+            "showArrow",
+            "styles",
+            "t",
+            "tooltipProps",
+            "transitionDuration",
+            "transitionOpacity",
+            "trigger",
+            "useClickProps",
+            "useHoverProps",
+            "visible",
+            "x",
+            "y",
+            "z"
+          ],
+          "dynamic_loads": [],
+          "review": "通用浮层支持受控／非受控、点击或悬浮触发、父级关闭和退出时序；本地浮层原语已有，嵌套与全部状态待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "195183:Avatar",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-195183.tsx",
+      "source_sha256": "c091a07290332d52ae80ad97efb4dff66b9871d20d82223b5ebe8b963f68cbe5",
+      "nodes": [
+        {
+          "symbol": "Avatar",
+          "line": 63,
+          "alias": "L10"
+        },
+        {
+          "symbol": "L10",
+          "line": 19,
+          "local": [
+            "I10"
+          ],
+          "tags": [
+            "I10",
+            "div",
+            "img"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onError"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "avatar",
+            "className",
+            "e",
+            "g",
+            "h",
+            "m",
+            "name",
+            "onClick",
+            "setH",
+            "showDefaultUserIcon",
+            "size",
+            "style"
+          ],
+          "dynamic_loads": [],
+          "review": "用户头像按 URL 加载并在错误后回退到首字母或默认图标；本地头像可展示，完整状态与视觉待核对"
+        },
+        {
+          "symbol": "I10",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "n",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "头像无名称时使用的用户轮廓 SVG 图标"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "195183:TeamAvatar",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-195183.tsx",
+      "source_sha256": "c091a07290332d52ae80ad97efb4dff66b9871d20d82223b5ebe8b963f68cbe5",
+      "nodes": [
+        {
+          "symbol": "TeamAvatar",
+          "line": 64,
+          "local": [
+            "L10"
+          ],
+          "tags": [
+            "L10",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "d",
+            "m",
+            "name",
+            "onClick",
+            "p",
+            "size",
+            "u"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "L10",
+          "line": 19,
+          "local": [
+            "I10"
+          ],
+          "tags": [
+            "I10",
+            "div",
+            "img"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onError"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "avatar",
+            "className",
+            "e",
+            "g",
+            "h",
+            "m",
+            "name",
+            "onClick",
+            "setH",
+            "showDefaultUserIcon",
+            "size",
+            "style"
+          ],
+          "dynamic_loads": [],
+          "review": "用户头像按 URL 加载并在错误后回退到首字母或默认图标；本地头像可展示，完整状态与视觉待核对"
+        },
+        {
+          "symbol": "I10",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "n",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "头像无名称时使用的用户轮廓 SVG 图标"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "206493:Translations",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-206493.tsx",
+      "source_sha256": "76163f1b2b28edfaad1c8d63a5d9d09698ae2fc13e320dbc181932dfeb25baf5",
+      "nodes": [
+        {
+          "symbol": "Translations",
+          "line": 11,
+          "local": [],
+          "tags": [
+            "a.Fragment",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "S",
+            "c",
+            "className",
+            "components",
+            "d",
+            "data",
+            "e",
+            "k",
+            "s",
+            "style",
+            "t"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "28094:SimpleBar",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-28094.tsx",
+      "source_sha256": "e9fefd78570d57d05913772cd68a7253a2808413e314a33e73261b0f67ae98a1",
+      "nodes": [
+        {
+          "symbol": "SimpleBar",
+          "line": 740,
+          "local": [],
+          "tags": [
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "cRef",
+            "children",
+            "d",
+            "e",
+            "m",
+            "oRef",
+            "p",
+            "rest",
+            "sRef",
+            "scrollableNodeProps",
+            "t",
+            "u"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "285730:Skeleton",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-285730.tsx",
+      "source_sha256": "fb7078814272e9b6939a38d5e21b75b535000dc9ba6326a5606e9ba4c0d9e3fd",
+      "nodes": [
+        {
+          "symbol": "Skeleton",
+          "line": 10,
+          "local": [],
+          "tags": [
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "rest"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "292370:OverflowTooltip",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-292370.tsx",
+      "source_sha256": "574249aa007bd699abf39e3fab9a15b917c62cf5f9cdb2f588e8c62617189e6d",
+      "nodes": [
+        {
+          "symbol": "OverflowTooltip",
+          "line": 99,
+          "local": [],
+          "tags": [
+            "C.Tooltip",
+            "as"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "as",
+            "children",
+            "className",
+            "column",
+            "delay",
+            "e",
+            "f",
+            "hRef",
+            "hRef_current",
+            "placement",
+            "rest",
+            "scrollable",
+            "setF",
+            "t",
+            "tooltipMaxHeight",
+            "tooltipTitle",
+            "trigger",
+            "variant",
+            "y"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "476368:DatePicker",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-476368.tsx",
+      "source_sha256": "a508444063efac9f96aef8a22fcfba3e3096539e58a953ba155ffc6a3cae41f9",
+      "nodes": [
+        {
+          "symbol": "DatePicker",
+          "line": 186,
+          "alias": "M"
+        },
+        {
+          "symbol": "M",
+          "line": 123,
+          "local": [
+            "L"
+          ],
+          "tags": [
+            "L"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "c",
+            "classNames",
+            "e",
+            "l",
+            "o",
+            "rest",
+            "setL",
+            "suffixIcon"
+          ],
+          "dynamic_loads": [],
+          "review": "按当前语言加载日期选择器并挂载到对话框根；本地日历输入可用，完整日期浮层待核对"
+        },
+        {
+          "symbol": "L",
+          "line": 122,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [],
+          "dynamic_loads": [],
+          "review": "由日期库生成的选择器基础实例，具体输入与弹层由 M 包装"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "632621:Textarea",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-632621.tsx",
+      "source_sha256": "b60adda7b21339351f22139328093283653ca3947ea2b2f5b5f08f19ebab57f4",
+      "nodes": [
+        {
+          "symbol": "Textarea",
+          "line": 13,
+          "local": [],
+          "tags": [
+            "div",
+            "textarea"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onBlur",
+            "onChange",
+            "onCompositionEnd",
+            "onCompositionStart",
+            "onFocus",
+            "onKeyDown"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "A",
+            "C",
+            "DComponent",
+            "E",
+            "I",
+            "S",
+            "a",
+            "autoFocus",
+            "autoResize",
+            "className",
+            "defaultValue",
+            "e",
+            "e_scrollTop",
+            "encoded",
+            "encrypted",
+            "i",
+            "l",
+            "maxLength",
+            "n",
+            "o",
+            "onBlur",
+            "onChange",
+            "onCompositionEnd",
+            "onCompositionEnd_1",
+            "onCompositionStart",
+            "onCompositionStart_1",
+            "onFocus",
+            "onKeyDown",
+            "onKeyDown_1",
+            "r",
+            "rest",
+            "sensitive",
+            "setA",
+            "setS",
+            "showLength",
+            "value",
+            "wRef",
+            "wRef_current",
+            "z"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "704637:When",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-704637.tsx",
+      "source_sha256": "9a539355873f48c99f7df5144b98a35f833b4ba54aa85aaf527afd8be0e413f6",
+      "nodes": [
+        {
+          "symbol": "When",
+          "line": 7,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "children",
+            "condition"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "71484:LifeCycle",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-71484.tsx",
+      "source_sha256": "56fbb125806aeac8ba5a650338ddf6f5bd07eb7d0ddeb4d305480237846c168b",
+      "nodes": [
+        {
+          "symbol": "LifeCycle",
+          "line": 9,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "children",
+            "onMount",
+            "onUnmount"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "72320:Loading",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-72320.tsx",
+      "source_sha256": "9bb323171ff4b5bda2f25de9fb1340e6fb930ef9abeda54c037c4c2847b005e1",
+      "nodes": [
+        {
+          "symbol": "Loading",
+          "line": 21,
+          "local": [],
+          "tags": [
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "borderWidth",
+            "className",
+            "color",
+            "e",
+            "elementRef",
+            "fullScreen",
+            "i",
+            "mask",
+            "maskColor",
+            "n",
+            "r",
+            "shouldUseCSSAnimation",
+            "size",
+            "syncedAnimationKey",
+            "syncedAnimationKey_1",
+            "t",
+            "tRef",
+            "tRef_current",
+            "tRef_current_1",
+            "text",
+            "trackOpacity"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "911593:Switch",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-911593.tsx",
+      "source_sha256": "8fed0d6b89dbe65ef33c78569c21e8f4c21fcc3543674cd7c93d34353ff69dcc",
+      "nodes": [
+        {
+          "symbol": "Switch",
+          "line": 73,
+          "local": [],
+          "tags": [
+            "button",
+            "div",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "checked",
+            "className",
+            "color",
+            "disabled",
+            "e",
+            "label",
+            "onCheckedChange",
+            "onClick",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "240513:Highlighter",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-240513.tsx",
+      "source_sha256": "760eaae0240de5d13a04b09203238955678afe1356ffdf527f554edcba48fef9",
+      "nodes": [
+        {
+          "symbol": "Highlighter",
+          "line": 72,
+          "alias": "D15"
+        },
+        {
+          "symbol": "D15",
+          "line": 18,
+          "local": [],
+          "tags": [
+            "c.default"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "autoEscape",
+            "rest"
+          ],
+          "dynamic_loads": [],
+          "review": "高亮基础包装，默认对搜索内容自动转义；目标实现属于外部通用组件"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "259158:LinkItemIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-259158.tsx",
+      "source_sha256": "bc47e9bbe35cf91610d0aa56ab5faa94d23806bfe0fab177ecd6aed87f8bae78",
+      "nodes": [
+        {
+          "symbol": "LinkItemIcon",
+          "line": 905,
+          "alias": "Eo5Component"
+        },
+        {
+          "symbol": "Eo5Component",
+          "line": 393,
+          "local": [
+            "En5Component"
+          ],
+          "tags": [
+            "En5Component",
+            "div",
+            "ea.Loading",
+            "el.GlobeIcon",
+            "es.LinkIcon"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "e",
+            "isLoading",
+            "link",
+            "n"
+          ],
+          "dynamic_loads": [],
+          "review": "链接类型与沙箱、发布和空间状态决定图标及加载标记；本地完整状态映射待实现"
+        },
+        {
+          "symbol": "En5Component",
+          "line": 385,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "275148:StyledTextarea",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-275148.tsx",
+      "source_sha256": "705e487a7a2b8eea6dad3957d1448efafa543560c5867c91bec7dfaa8b7b66d8",
+      "nodes": [
+        {
+          "symbol": "StyledTextarea",
+          "line": 23425,
+          "alias": "EL6Component"
+        },
+        {
+          "symbol": "EL6Component",
+          "line": 1037,
+          "local": [],
+          "tags": [
+            "textarea"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onCompositionEnd",
+            "onCompositionStart",
+            "onKeyDown"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "onCompositionEnd",
+            "onCompositionEnd_1",
+            "onCompositionStart",
+            "onCompositionStart_1",
+            "onKeyDown",
+            "onKeyDown_1",
+            "ref",
+            "rest"
+          ],
+          "dynamic_loads": [],
+          "review": "文本域包装处理输入法组合及禁用、占位、焦点样式；本地各入口待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "390271:UserAvatar",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-390271.tsx",
+      "source_sha256": "043ba7036130fdafb731f74e1888dc9a67116c6d3aaaf1db061a576188a242b0",
+      "nodes": [
+        {
+          "symbol": "UserAvatar",
+          "line": 2119,
+          "alias": "TE1Component"
+        },
+        {
+          "symbol": "TE1Component",
+          "line": 162,
+          "local": [
+            "Tz1Component"
+          ],
+          "tags": [
+            "Tz1Component",
+            "div",
+            "img"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick",
+            "onError"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "avatar",
+            "className",
+            "e",
+            "f",
+            "g",
+            "imgClassName",
+            "isVip",
+            "m",
+            "onClick",
+            "p",
+            "setM",
+            "size",
+            "userName",
+            "vipTag",
+            "vipTagSize"
+          ],
+          "dynamic_loads": [],
+          "review": "用户头像、图片失败回退及首字母颜色；会员标签由子组件控制"
+        },
+        {
+          "symbol": "Tz1Component",
+          "line": 196,
+          "local": [],
+          "tags": [
+            "tM.default"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "isVip",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "会员标识的尺寸与显示条件；本地是否展示会员标识待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "565160:FileIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-565160.tsx",
+      "source_sha256": "49d61e09242976328bb81a37380edef87fd2186932d153d98f0de323b45f98f1",
+      "nodes": [
+        {
+          "symbol": "FileIcon",
+          "line": 37,
+          "local": [],
+          "tags": [
+            "A.OneDriveIcon",
+            "C.FigmaLogoIcon",
+            "I.Gamepad2Icon",
+            "N.FolderClosedIcon",
+            "S.JsonFileIcon",
+            "T.YamlFileIcon",
+            "a.AppIcon",
+            "b.AttachmentZipIcon",
+            "c.AttachmentExcelIcon",
+            "d.default",
+            "div",
+            "f.AttachmentSlidesIcon",
+            "g.AttachmentUnknownIcon",
+            "h.AttachmentPPTIcon",
+            "j.SkillIcon",
+            "k.MusicFileIcon",
+            "l.AttachmentCodeIcon",
+            "m.AttachmentPdfIcon",
+            "n.ArchiveSkillIcon",
+            "o.AttachmentEmailIcon",
+            "p.AttachmentLinkIcon",
+            "s.AttachmentDocIcon",
+            "span",
+            "u.AttachmentImageIcon",
+            "v.DockerFileIcon",
+            "w.GoogleDriveIcon",
+            "x.AttachmentVideoIcon",
+            "y.AttachmentWebsiteIcon"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "BadgeIcon",
+            "F",
+            "G",
+            "V",
+            "W",
+            "Z",
+            "e",
+            "extra",
+            "extraClassName",
+            "extraIconSize",
+            "fileName",
+            "skillIcon",
+            "skillIconName",
+            "type"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "839420:LiveStatusLoading",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-839420.tsx",
+      "source_sha256": "2b0dd9a73282a5d0cc50cc0001fcc17b53a2326904841e32bd9479749d98c58d",
+      "nodes": [
+        {
+          "symbol": "LiveStatusLoading",
+          "line": 375,
+          "alias": "P10"
+        },
+        {
+          "symbol": "P10",
+          "line": 19,
+          "local": [],
+          "tags": [
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "container",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "实时状态循环 Lottie 画布容器；本地具体动效待实现"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "865047:ConnectorIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-865047.tsx",
+      "source_sha256": "62858efece16bbdb00e6dbc8e6e5c2e20793705be77539b2eecf368b31d62ba5",
+      "nodes": [
+        {
+          "symbol": "ConnectorIcon",
+          "line": 33,
+          "local": [
+            "C10"
+          ],
+          "tags": [
+            "C10",
+            "img",
+            "l.default"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onError"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "b",
+            "className",
+            "color",
+            "defaultIcon",
+            "defaultIconUrl",
+            "defaultIconUrlDark",
+            "g",
+            "isDark",
+            "setG",
+            "size",
+            "t",
+            "uid",
+            "y"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "C10",
+          "line": 16,
+          "local": [],
+          "tags": [
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "className",
+            "n",
+            "name",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "连接器首字母及尺寸响应式计算；具体图标状态待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "865047:ConnectorInitialsIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-865047.tsx",
+      "source_sha256": "62858efece16bbdb00e6dbc8e6e5c2e20793705be77539b2eecf368b31d62ba5",
+      "nodes": [
+        {
+          "symbol": "ConnectorInitialsIcon",
+          "line": 32,
+          "alias": "C10"
+        },
+        {
+          "symbol": "C10",
+          "line": 16,
+          "local": [],
+          "tags": [
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "className",
+            "n",
+            "name",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "连接器首字母及尺寸响应式计算；具体图标状态待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "895028:Input",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-895028.tsx",
+      "source_sha256": "87b6a33df590f5803f87201fd967d50f3b9bb2e95f243cade4fcb68b1fdfd055",
+      "nodes": [
+        {
+          "symbol": "Input",
+          "line": 118,
+          "local": [
+            "L1Component"
+          ],
+          "tags": [
+            "L1Component",
+            "div",
+            "input",
+            "u.When"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "F",
+            "L",
+            "N",
+            "bgColor",
+            "className",
+            "e",
+            "encoded",
+            "encrypted",
+            "error",
+            "inputSize",
+            "j",
+            "kRef",
+            "onBlur",
+            "onBlur_1",
+            "onClear",
+            "onCompositionEnd",
+            "onCompositionEnd_1",
+            "onCompositionStart",
+            "onCompositionStart_1",
+            "onFocus",
+            "onFocus_1",
+            "onInputRef",
+            "onKeyDown",
+            "onKeyDown_1",
+            "outline",
+            "paddingSize",
+            "prefixIcon",
+            "rest",
+            "sensitive",
+            "setN",
+            "suffixIcon",
+            "t",
+            "value"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "L1Component",
+          "line": 54,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "单行输入清除按钮所用的静态 SVG 图形"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "907608:IconButton",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-907608.tsx",
+      "source_sha256": "6365b07e27abebb9d9139895c6d79c76444f7f9baeea0761bd46465b04bebf9e",
+      "nodes": [
+        {
+          "symbol": "IconButton",
+          "line": 11,
+          "local": [],
+          "tags": [
+            "div",
+            "icon",
+            "n.Tooltip"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "bg",
+            "children",
+            "className",
+            "disabled",
+            "getTooltipContainer",
+            "icon",
+            "iconClassName",
+            "iconFill",
+            "iconNode",
+            "keepFloatingElVisible",
+            "onClick",
+            "rest",
+            "size",
+            "title",
+            "tooltipSide",
+            "variant",
+            "x"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "912398:Tooltip",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-912398.tsx",
+      "source_sha256": "2b5cc97ab814aa293678d23bdf310a227dc93a6b4d0cc041686ff98cf671e572",
+      "nodes": [
+        {
+          "symbol": "Tooltip",
+          "line": 1805,
+          "local": [
+            "E",
+            "PComponent",
+            "YComponent"
+          ],
+          "tags": [
+            "E",
+            "PComponent",
+            "YComponent",
+            "eh.motion.span",
+            "ev.AnimatePresence"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onClick"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "$",
+            "D",
+            "G",
+            "HRef",
+            "J",
+            "N",
+            "W",
+            "_",
+            "arrowProps",
+            "c",
+            "children",
+            "className",
+            "closeWhenClickTooltipTitle",
+            "context",
+            "delay",
+            "delayGroup",
+            "delay_1",
+            "dismissProps",
+            "e",
+            "ee",
+            "en",
+            "er",
+            "fill",
+            "floatingStyles",
+            "getFloatingProps",
+            "getReferenceProps",
+            "getTooltipContainer",
+            "keepFloatingElVisible",
+            "maxHeight",
+            "n",
+            "offset",
+            "onVisibleChange",
+            "placement",
+            "q",
+            "refs",
+            "rest",
+            "setN",
+            "showArrow",
+            "stroke",
+            "t",
+            "title",
+            "trigger",
+            "variant",
+            "visible"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "E",
+          "line": 54,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "A",
+            "C",
+            "D",
+            "E",
+            "F",
+            "I",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "S",
+            "T",
+            "arrow",
+            "d_1",
+            "d_2",
+            "e",
+            "floating",
+            "height",
+            "j",
+            "k",
+            "n",
+            "placement",
+            "rest",
+            "rest_1",
+            "setE",
+            "shift",
+            "staticOffset",
+            "stroke",
+            "strokeWidth",
+            "tipRadius",
+            "transform",
+            "width",
+            "x"
+          ],
+          "dynamic_loads": [],
+          "review": "提示箭头的静态 SVG 图形"
+        },
+        {
+          "symbol": "PComponent",
+          "line": 161,
+          "local": [],
+          "tags": [
+            "TContext.Provider"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "children",
+            "id",
+            "o"
+          ],
+          "dynamic_loads": [],
+          "review": "浮层上下文提供者，不是独立业务卡"
+        },
+        {
+          "symbol": "YComponent",
+          "line": 610,
+          "local": [
+            "z"
+          ],
+          "tags": [
+            "QContext.Provider",
+            "span"
+          ],
+          "call_tags": [
+            "z"
+          ],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "aRef",
+            "cRef",
+            "children",
+            "e",
+            "gRef",
+            "i",
+            "id",
+            "n",
+            "o",
+            "pRef",
+            "portalNode",
+            "preserveTabOrder",
+            "r",
+            "root",
+            "setA",
+            "setI",
+            "t",
+            "u",
+            "vRef",
+            "w",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "提示浮层传送与焦点顺序管理；本地嵌套焦点状态待核对"
+        },
+        {
+          "symbol": "z",
+          "line": 591,
+          "local": [],
+          "tags": [
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "e",
+            "i",
+            "n",
+            "r",
+            "setR"
+          ],
+          "dynamic_loads": [],
+          "review": "浮层焦点守卫；本地键盘焦点边界待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "997473:Radio",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-997473.tsx",
+      "source_sha256": "76ddde3028e2a5472c95f47374fb8756b67692a840fc81e74771bce62fd8c869",
+      "nodes": [
+        {
+          "symbol": "Radio",
+          "line": 43,
+          "local": [
+            "A10",
+            "L12",
+            "N12",
+            "S10"
+          ],
+          "tags": [
+            "A10",
+            "L12",
+            "N12",
+            "S10",
+            "div"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "checked",
+            "children",
+            "className",
+            "disabled",
+            "f",
+            "iconPosition",
+            "iconSize",
+            "rest"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "A10",
+          "line": 10,
+          "local": [],
+          "tags": [
+            "circle",
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "单选已选且禁用状态的静态 SVG"
+        },
+        {
+          "symbol": "L12",
+          "line": 24,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "单选未选且禁用状态的静态 SVG"
+        },
+        {
+          "symbol": "N12",
+          "line": 17,
+          "local": [],
+          "tags": [
+            "circle",
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "单选已选且可用状态的静态 SVG"
+        },
+        {
+          "symbol": "S10",
+          "line": 31,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "单选未选且可用状态的静态 SVG"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "506904:AnimatePresence",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-506904.tsx",
+      "source_sha256": "6f35d9c942bfccbab544609d99fc98244f5913a52d4c7f58f74be3b8d4c123b9",
+      "nodes": [
+        {
+          "symbol": "AnimatePresence",
+          "line": 8343,
+          "local": [
+            "XComponent"
+          ],
+          "tags": [
+            "XComponent"
+          ],
+          "call_tags": [],
+          "handlers": [
+            "onExitComplete"
+          ],
+          "messages": [],
+          "local_bindings": [
+            "ARef",
+            "C",
+            "E",
+            "M",
+            "R",
+            "a",
+            "anchorX",
+            "anchorY",
+            "bRef",
+            "children",
+            "custom",
+            "e",
+            "f",
+            "forceRender",
+            "g",
+            "i",
+            "initial",
+            "isPresent",
+            "mode",
+            "n",
+            "onExitComplete",
+            "presenceAffectsLayout",
+            "propagate",
+            "root",
+            "setC",
+            "setM",
+            "t",
+            "v",
+            "wRef",
+            "y"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "XComponent",
+          "line": 155,
+          "local": [
+            "V1Component"
+          ],
+          "tags": [
+            "DContext.Provider",
+            "V1Component"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "P",
+            "T",
+            "anchorX",
+            "anchorY",
+            "children",
+            "custom",
+            "e",
+            "f",
+            "gRef",
+            "id_1",
+            "initial",
+            "isPresent",
+            "mode",
+            "onExitComplete",
+            "presenceAffectsLayout",
+            "root",
+            "t",
+            "xRef"
+          ],
+          "dynamic_loads": [],
+          "review": "动画存在状态和退出回调的上下文包装，不是独立业务卡"
+        },
+        {
+          "symbol": "V1Component",
+          "line": 66,
+          "local": [
+            "G1"
+          ],
+          "tags": [
+            "G1"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "anchorX",
+            "anchorY",
+            "bottom",
+            "c",
+            "children",
+            "direction",
+            "e",
+            "g",
+            "hRef",
+            "height",
+            "i",
+            "isPresent",
+            "l",
+            "left",
+            "n",
+            "nonce",
+            "pop",
+            "right",
+            "root",
+            "t",
+            "top",
+            "uRef",
+            "v",
+            "w",
+            "width",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "退出动画的位置与布局包装，不是独立业务卡"
+        },
+        {
+          "symbol": "G1",
+          "line": 42,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "current",
+            "i",
+            "n",
+            "r",
+            "s",
+            "t"
+          ],
+          "dynamic_loads": [],
+          "review": "退出动画时记录元素布局的内部包装，不是独立业务卡"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "506904:motion",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-506904.tsx",
+      "source_sha256": "6f35d9c942bfccbab544609d99fc98244f5913a52d4c7f58f74be3b8d4c123b9",
+      "nodes": [
+        {
+          "symbol": "motion",
+          "line": 8466,
+          "alias": "rq"
+        },
+        {
+          "symbol": "rq",
+          "line": 7597,
+          "local": [],
+          "tags": [],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "C",
+            "E",
+            "M",
+            "P",
+            "S",
+            "T",
+            "V",
+            "a",
+            "amount",
+            "animate",
+            "animateChanges",
+            "animate_1",
+            "animation",
+            "animation_1",
+            "b",
+            "c",
+            "current",
+            "current_1",
+            "custom",
+            "d",
+            "delayChildren",
+            "dragControls",
+            "dragControls_1",
+            "e",
+            "f",
+            "g",
+            "globalTapTarget",
+            "h",
+            "i",
+            "initial",
+            "isIntersecting",
+            "isPresent",
+            "isPresent_1",
+            "k",
+            "l",
+            "m",
+            "margin",
+            "n",
+            "o",
+            "onExitComplete",
+            "onPan",
+            "onPanEnd",
+            "onPanSessionStart",
+            "onPanStart",
+            "onViewportEnter",
+            "onViewportLeave",
+            "once",
+            "options",
+            "p",
+            "parent",
+            "prevProps",
+            "prevResolvedValues",
+            "propagate",
+            "props",
+            "r",
+            "register",
+            "rest",
+            "root",
+            "s",
+            "success",
+            "t",
+            "t_currentTarget",
+            "transition",
+            "transitionEnd",
+            "u",
+            "v",
+            "viewport",
+            "viewport_1",
+            "w",
+            "x",
+            "y"
+          ],
+          "dynamic_loads": [],
+          "review": "动画元素工厂代理，不是独立业务卡"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "236788:ShopifyAppIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-236788.tsx",
+      "source_sha256": "8552b96ff5295b9487e164d7cef2ce23490a3fbc50e7d60ab2df4abf60f3c153",
+      "nodes": [
+        {
+          "symbol": "ShopifyAppIcon",
+          "line": 6138,
+          "alias": "Id1Component"
+        },
+        {
+          "symbol": "Id1Component",
+          "line": 5019,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "236788:SlackIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-236788.tsx",
+      "source_sha256": "8552b96ff5295b9487e164d7cef2ce23490a3fbc50e7d60ab2df4abf60f3c153",
+      "nodes": [
+        {
+          "symbol": "SlackIcon",
+          "line": 6014,
+          "alias": "R11"
+        },
+        {
+          "symbol": "R11",
+          "line": 4610,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "259158:DeployCardEditIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-259158.tsx",
+      "source_sha256": "bc47e9bbe35cf91610d0aa56ab5faa94d23806bfe0fab177ecd6aed87f8bae78",
+      "nodes": [
+        {
+          "symbol": "DeployCardEditIcon",
+          "line": 900,
+          "alias": "_"
+        },
+        {
+          "symbol": "_",
+          "line": 218,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "259158:ExitIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-259158.tsx",
+      "source_sha256": "bc47e9bbe35cf91610d0aa56ab5faa94d23806bfe0fab177ecd6aed87f8bae78",
+      "nodes": [
+        {
+          "symbol": "ExitIcon",
+          "line": 901,
+          "alias": "K"
+        },
+        {
+          "symbol": "K",
+          "line": 225,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "259158:UploadIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-259158.tsx",
+      "source_sha256": "bc47e9bbe35cf91610d0aa56ab5faa94d23806bfe0fab177ecd6aed87f8bae78",
+      "nodes": [
+        {
+          "symbol": "UploadIcon",
+          "line": 903,
+          "alias": "$"
+        },
+        {
+          "symbol": "$",
+          "line": 243,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "275148:CustomSkillIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-275148.tsx",
+      "source_sha256": "705e487a7a2b8eea6dad3957d1448efafa543560c5867c91bec7dfaa8b7b66d8",
+      "nodes": [
+        {
+          "symbol": "CustomSkillIcon",
+          "line": 23323,
+          "alias": "_"
+        },
+        {
+          "symbol": "_",
+          "line": 256,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "320301:SparklesSoftFilledIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-320301.tsx",
+      "source_sha256": "fcd40232ff06614a40f66602c2e44c6f448894ce0f56255783c0d96ab139676c",
+      "nodes": [
+        {
+          "symbol": "SparklesSoftFilledIcon",
+          "line": 702,
+          "alias": "ElComponent"
+        },
+        {
+          "symbol": "ElComponent",
+          "line": 544,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "523565:Logo",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-523565.tsx",
+      "source_sha256": "10f3be34d669753abda4da0eedb55efc5bed6e29f305c3bddbbdfee6edb8178f",
+      "nodes": [
+        {
+          "symbol": "Logo",
+          "line": 10,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "mask",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "c",
+            "className",
+            "color",
+            "height",
+            "o",
+            "size",
+            "width"
+          ],
+          "dynamic_loads": []
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "530345:PresentationChartIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-530345.tsx",
+      "source_sha256": "684df6e2f66fce99d08aed28638b4b47200109635a4a7558157fd9f5e481e1f8",
+      "nodes": [
+        {
+          "symbol": "PresentationChartIcon",
+          "line": 1783,
+          "alias": "e3"
+        },
+        {
+          "symbol": "e3",
+          "line": 1277,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "577260:EndIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-577260.tsx",
+      "source_sha256": "63995445b049e9d5f3adf53286fafcbc491827898e26941d30535069a8cdc22e",
+      "nodes": [
+        {
+          "symbol": "EndIcon",
+          "line": 33,
+          "alias": "r"
+        },
+        {
+          "symbol": "r",
+          "line": 8,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "595349:DesktopDownloadIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-595349.tsx",
+      "source_sha256": "7ea266bce6d98a668d41b507598d5ebaa01acec0bc0d24a605a5e08f16fcc96c",
+      "nodes": [
+        {
+          "symbol": "DesktopDownloadIcon",
+          "line": 51,
+          "alias": "D12"
+        },
+        {
+          "symbol": "D12",
+          "line": 16,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "610354:SlidesIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-610354.tsx",
+      "source_sha256": "42b3f05cbe38138b13080125ca2f3df53a396905824903ceda9b1c0d554d63b2",
+      "nodes": [
+        {
+          "symbol": "SlidesIcon",
+          "line": 2181,
+          "alias": "slider"
+        },
+        {
+          "symbol": "slider",
+          "line": 22,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "636514:SquareCheckIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-636514.tsx",
+      "source_sha256": "ae7634bbcf1b5a0a7be198edc0996923ecd4ffbb42f2aba2dba18c63c37cba64",
+      "nodes": [
+        {
+          "symbol": "SquareCheckIcon",
+          "line": 998,
+          "alias": "VComponent"
+        },
+        {
+          "symbol": "VComponent",
+          "line": 72,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "636514:SquareUncheckIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-636514.tsx",
+      "source_sha256": "ae7634bbcf1b5a0a7be198edc0996923ecd4ffbb42f2aba2dba18c63c37cba64",
+      "nodes": [
+        {
+          "symbol": "SquareUncheckIcon",
+          "line": 999,
+          "alias": "WComponent"
+        },
+        {
+          "symbol": "WComponent",
+          "line": 86,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "643011:TriggerClockIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-643011.tsx",
+      "source_sha256": "b47cb5f28454a3ff98bcd5025b3526575e491653c1a12cc9ca8d44cb223a293b",
+      "nodes": [
+        {
+          "symbol": "TriggerClockIcon",
+          "line": 17,
+          "alias": "r"
+        },
+        {
+          "symbol": "r",
+          "line": 8,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "672724:EditImageSelectionLineIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-672724.tsx",
+      "source_sha256": "6b7ca6256845eb93a12954c665664d30c5d7f95d970f6eeadf886b32ea69f1b8",
+      "nodes": [
+        {
+          "symbol": "EditImageSelectionLineIcon",
+          "line": 17,
+          "alias": "r"
+        },
+        {
+          "symbol": "r",
+          "line": 8,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "685794:TeamIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-685794.tsx",
+      "source_sha256": "807f39c84cff06a00270aa26db9759ab52a269972b6a5a82a8042d255e2007ae",
+      "nodes": [
+        {
+          "symbol": "TeamIcon",
+          "line": 375,
+          "alias": "i"
+        },
+        {
+          "symbol": "i",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "723117:MailManusIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-723117.tsx",
+      "source_sha256": "cf5e77395ce2bb999419be173d839038d7b7fafeb9649004be8ae23a6c15800b",
+      "nodes": [
+        {
+          "symbol": "MailManusIcon",
+          "line": 473,
+          "alias": "R"
+        },
+        {
+          "symbol": "R",
+          "line": 303,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "733674:LinkPayIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-733674.tsx",
+      "source_sha256": "027a73d2b5c7bbbb48856fb1522c77660add67eb6cdfc938b33d46d421b4ff49",
+      "nodes": [
+        {
+          "symbol": "LinkPayIcon",
+          "line": 615,
+          "alias": "EmComponent"
+        },
+        {
+          "symbol": "EmComponent",
+          "line": 589,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "736460:MeetingIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-736460.tsx",
+      "source_sha256": "1efdfe1174c5a1e75c503f504e266fc62a37cfed305d795d507abd4c425a3fcc",
+      "nodes": [
+        {
+          "symbol": "MeetingIcon",
+          "line": 312,
+          "alias": "CComponent"
+        },
+        {
+          "symbol": "CComponent",
+          "line": 182,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "i",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "75398:ShieldCheckIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-75398.tsx",
+      "source_sha256": "9d6bc8b5a93d377af7e74d758e032fce7c0ee40744a91d2876a21546731b6249",
+      "nodes": [
+        {
+          "symbol": "ShieldCheckIcon",
+          "line": 335,
+          "alias": "v"
+        },
+        {
+          "symbol": "v",
+          "line": 56,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "75398:SparklesStarIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-75398.tsx",
+      "source_sha256": "9d6bc8b5a93d377af7e74d758e032fce7c0ee40744a91d2876a21546731b6249",
+      "nodes": [
+        {
+          "symbol": "SparklesStarIcon",
+          "line": 336,
+          "alias": "C"
+        },
+        {
+          "symbol": "C",
+          "line": 63,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "788018:WideResearchIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-788018.tsx",
+      "source_sha256": "675982819af26bedc619b9cc8d474e4d6fd7fc266cd717dfc762715ddbe63488",
+      "nodes": [
+        {
+          "symbol": "WideResearchIcon",
+          "line": 2052,
+          "alias": "TlComponent"
+        },
+        {
+          "symbol": "TlComponent",
+          "line": 1521,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "796048:QuoteIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-796048.tsx",
+      "source_sha256": "e2d875b7898c0108ca50f966782f35b0f3ac39115e7f08d359198b11217bd4aa",
+      "nodes": [
+        {
+          "symbol": "QuoteIcon",
+          "line": 25,
+          "alias": "I11"
+        },
+        {
+          "symbol": "I11",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "891212:WindowCodeIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-891212.tsx",
+      "source_sha256": "5a60dbfb0a7b609211fb3d6ed1c743b6c72952fb82645316d547b8af50d83f53",
+      "nodes": [
+        {
+          "symbol": "WindowCodeIcon",
+          "line": 669,
+          "alias": "NComponent"
+        },
+        {
+          "symbol": "NComponent",
+          "line": 645,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "141393:AttachmentLoadingIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-141393.tsx",
+      "source_sha256": "aad9c2e25e2946f306c6ed87372d75aeebfa29aeb6077557d9b098384b8b5d8b",
+      "nodes": [
+        {
+          "symbol": "AttachmentLoadingIcon",
+          "line": 19,
+          "local": [
+            "IComponent"
+          ],
+          "tags": [
+            "IComponent",
+            "div",
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "progress",
+            "size"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "IComponent",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "circle",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "l",
+            "progress",
+            "progressAnimationClassName",
+            "progressBgClassName"
+          ],
+          "dynamic_loads": [],
+          "review": "双端已按显式记录显示文件底图、确定及未知进度圆环、上传失败及不可打开状态；本地附件专项通过，真实上传未接入"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "275148:GeistLoading",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-275148.tsx",
+      "source_sha256": "705e487a7a2b8eea6dad3957d1448efafa543560c5867c91bec7dfaa8b7b66d8",
+      "nodes": [
+        {
+          "symbol": "GeistLoading",
+          "line": 23324,
+          "alias": "Y"
+        },
+        {
+          "symbol": "Y",
+          "line": 266,
+          "local": [],
+          "tags": [
+            "div",
+            "span"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "className",
+            "e",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "三个依次闪烁的基础加载点；本地加载状态待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "339618:AttachmentSlidesIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-339618.tsx",
+      "source_sha256": "b7ef2db399c016b11fc0e714b1833510ddf3cf5504788b683cb473d5c6efbf16",
+      "nodes": [
+        {
+          "symbol": "AttachmentSlidesIcon",
+          "line": 144,
+          "local": [
+            "O2Component",
+            "S12"
+          ],
+          "tags": [
+            "O2Component",
+            "S12"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "isDark",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": []
+        },
+        {
+          "symbol": "O2Component",
+          "line": 43,
+          "local": [],
+          "tags": [
+            "defs",
+            "linearGradient",
+            "path",
+            "rect",
+            "stop",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        },
+        {
+          "symbol": "S12",
+          "line": 35,
+          "local": [],
+          "tags": [
+            "defs",
+            "linearGradient",
+            "path",
+            "rect",
+            "stop",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "942392:VisualizationIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-942392.tsx",
+      "source_sha256": "48f375b387c426d3878d6e2065f82f0bd8125bd73c2fcd9518c1c4a5f3c0827f",
+      "nodes": [
+        {
+          "symbol": "VisualizationIcon",
+          "line": 2516,
+          "alias": "TL1Component"
+        },
+        {
+          "symbol": "TL1Component",
+          "line": 2479,
+          "local": [],
+          "tags": [
+            "tI.default"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "对 Shapes 基础图标增加线宽的包装；本地图标待核对"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "318150:CheckIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-318150.tsx",
+      "source_sha256": "600635fd934307a031f624a597628f8692a0437dba3a4d337704147ed413e9fe",
+      "nodes": [
+        {
+          "symbol": "CheckIcon",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "44465:MailIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-44465.tsx",
+      "source_sha256": "461d1c147a90c1225817a26750e6ae6f02507a4871c791f30cc2faef68d72fbe",
+      "nodes": [
+        {
+          "symbol": "MailIcon",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "e"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "841846:CloseIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-841846.tsx",
+      "source_sha256": "38189eb267724ec848871737a7ff46ebaeb14b6f54d42125c366732f28981531",
+      "nodes": [
+        {
+          "symbol": "CloseIcon",
+          "line": 10,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "a",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "872844:InfoIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-872844.tsx",
+      "source_sha256": "854d9883708e501b6df716e76a97fb3cdb887c6a58c270cfa62f46d70aaaefd0",
+      "nodes": [
+        {
+          "symbol": "InfoIcon",
+          "line": 9,
+          "local": [],
+          "tags": [
+            "clipPath",
+            "defs",
+            "g",
+            "path",
+            "rect",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "key": "942392:RecordSkillIcon",
+      "file": "/data/code/personal/research/forma/working/manus-source-recovery/recovered/modules/module-942392.tsx",
+      "source_sha256": "48f375b387c426d3878d6e2065f82f0bd8125bd73c2fcd9518c1c4a5f3c0827f",
+      "nodes": [
+        {
+          "symbol": "RecordSkillIcon",
+          "line": 2507,
+          "local": [],
+          "tags": [
+            "path",
+            "svg"
+          ],
+          "call_tags": [],
+          "handlers": [],
+          "messages": [],
+          "local_bindings": [
+            "color",
+            "rest",
+            "size"
+          ],
+          "dynamic_loads": [],
+          "review": "上层图标导出的内部符号，静态标签仅含 SVG 图形；图形与视觉尚未验收"
+        }
+      ],
+      "unresolved": []
+    }
+  ]
+}
