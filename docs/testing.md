@@ -74,14 +74,14 @@ UI 等待具体状态或元素，不用固定延时判断成功。浏览器回�
 | Settings / Capabilities 与导航 controller | 单层弹窗、搜索/空态、栏目切换、关闭、焦点返回、滚动容器 | settings、connectors、workspace-navigation |
 | TurnNavigator / ConversationParticipants、SheetTransition | 打开、退出、打断、inert、焦点、短视口、平板横竖屏、减少动效 | ui-states、motion；阅读位置加 navigation / flow-polish |
 | ArtifactWorkspace 与 preview hooks | 打开、切换、调整宽度、批注、关闭返回、未保存内容 | assistant-ui、workspace-interactions、flow-polish、reading |
-| 报销参考子任务、代码与本地应用 | 问题预览、子任务展开、摘要来源定位及复制、应用版本和代码共用项目页签、文件选择及预览/源码切换、模式返回恢复、语法高亮、成果选项、固定版本及说明比较、虚构票据、审批和刷新恢复 | expense-components、expense-preview；摘要交互加 workspace-interactions 和 work-trace，自动通过不等于官方像素验收 |
+| 报销参考子任务、代码与本地应用 | 问题预览及桌面键盘打开后关闭恢复焦点、子任务展开、摘要来源定位及复制、应用版本和代码共用项目页签、文件选择及预览/源码切换、桌面项目文件阅读位置在当前标签页刷新后恢复、模式返回恢复、语法高亮、成果选项、固定版本及说明比较、虚构票据、审批和刷新恢复 | expense-components、expense-preview、expense-workbench；摘要交互加 workspace-interactions 和 work-trace，自动通过不等于官方像素验收 |
 | 本地文件阅读器与项目管理模拟 | 音视频解码、播放、暂停、进度和音量、视频全屏切换、错误与关闭焦点、对象 URL 释放及刷新后的缺失提示；源码安全阅读；项目版本、设置、空数据库及不可用构建入口 | message-content、expense-preview、development；这些检查不代表媒体生成、真实数据库或应用发布已接入 |
 
 表中是验证归属，不是全部自动覆盖声明。`ui-states` 固定检查桌面深浅主题的默认/展开面层与键盘返回、折叠选中态，移动 834×1112 与 1024×768 平板、320×568 短屏、390×844 手机的面层、面板边界与跨尺寸焦点；hover/pressed 的美学和未列状态按实际改动补充。触控与真实软键盘仍需设备验证。路径到套件的机器映射唯一归属 `scripts/verification_manifest.py`。
 
 实现前查清样式、布局、业务状态和焦点各自的 owner，修改共享实现后核对所有消费者。禁止以父层强制覆盖掩盖子组件状态错误；必要适配须说明边界。迁移旧入口时同步修订验收的真实路径，保留原业务断言；不得因测试过期删除其业务保障。
 
-每轮交付分别报告：自动检查、人工视觉复核、动效/生命周期、结构、参考对齐、产品基线比较。`verify-targeted` 的 `result=PASS` 仅指自动断言；报告明确 `result_scope=automated_checks_only`，视觉复核默认为 pending，参考对齐默认为 not_run。截图记录视口、主题、DPR、减少动效与 SHA-256；启用截图归档时直接写入本轮独立目录，报告与基线比较使用该目录，不先覆盖共享截图；`verify-ui` 拒绝覆盖同名归档。报告保留构建摘要、检出 revision、脏树标记、验证脚本摘要和实际命令；revision 不能独立代表当前脏树源码。
+每轮交付分别报告：自动检查、人工视觉复核、动效/生命周期、结构、参考对齐、产品基线比较。`verify-targeted` 的 `result=PASS` 仅指自动断言；报告明确 `result_scope=automated_checks_only`，视觉复核默认为 pending，参考对齐默认为 not_run。截图记录视口、主题、DPR、减少动效与 SHA-256；启用截图归档时直接写入本轮独立目录，拒绝同轮重名或越界路径，报告通过前重新校验全部截图的路径唯一性与摘要。报告与基线比较使用该目录，不先覆盖共享截图；`verify-ui` 拒绝覆盖同名归档。报告保留构建摘要、检出 revision、脏树标记、验证脚本摘要和实际命令；revision 不能独立代表当前脏树源码。
 
 人工复核必须实际打开候选截图，检查层级、留白、字号、对齐、按钮和悬浮表面的融合。动效改动另取关键帧或录屏，验证退出、打断和焦点，不能用静态图代替。发现同类问题回到 owner 修复、补所属回归，再重跑受影响部分；通过适用检查且无未解决阻断后结束本轮。剩余设计差异与未覆盖状态明确保留，不写“绝对无回归”或“完全一致”。
 
@@ -89,7 +89,45 @@ UI 等待具体状态或元素，不用固定延时判断成功。浏览器回�
 
 ### Manus 视觉回归
 
-`scripts/verify_manus_conversation.py <manifest.json> --report <new-report.json>` 只比较已有截图，不创建或覆盖产品基线。清单中 `reference` 与 `actual` 各提供 `file`、截图 `sha256`、`viewport`、`dpr`、`theme`、`scroll`、`content_sha256`、`state` 和 `expanded`；后一组条件必须完全一致，且内容摘要须由采集者核实。`regions` 必须声明 `conversation`、`tools`、`workspace`，值为物理像素 `[x,y,width,height]`，当前状态确无该区域可填 `null`。`exclusions` 每项包含 `reason`（仅 `brand` 或 `privacy`）、`description` 与 `rect`；`protected` 声明正文和状态的矩形，排除区不得与其相交。工具分别报告全图与各适用分区中 RGB 任一通道差值大于 16 的像素比例，任何区域超过 1% 即失败。采集者仍须核实清单确实保护了全部正文和状态；缺少同内容、同状态证据时不得制造清单宣称比较通过。`test_manus_visual.py` 验证阈值、元数据、排除区和保护区契约。
+`scripts/verify_manus_conversation.py <manifest.json> --report <new-report.json>` 只比较已有截图，不创建或覆盖产品基线。清单提供 `client`（`desktop` 或 `mobile`）；`reference` 与 `actual` 各提供 `file`、截图 `sha256`、`viewport`、`dpr`、`theme`、`scroll`、`content_sha256`、`state`、`expanded` 和 `environment`，两侧采集条件必须完全一致。`state` 使用比较器 `VISUAL_STATES` 中的已定义状态，内容摘要须由采集者核实。`scroll` 为非负数或以阅读区域命名的非负位置映射；`expanded` 为展开项名称列表，未展开时为空列表。`environment` 包含已知的 `browser`、`browser_version`、`os`、`font_fingerprint`、`render_mode`、`timezone`、`locale` 及正数 `zoom`；字体指纹应标识实际使用的字体组合，双方同时填“未知”等占位值不能通过。`regions` 必须声明 `conversation`、`tools`、`workspace`，值为物理像素 `[x,y,width,height]`；该状态及客户端不需要的区域可为 `null`，缺少必需区域则失败。`key_regions` 必须逐项声明该状态的关键组件矩形；每项须位于对应分区，并被 `protected` 中至少一个正文或状态矩形完整包含。`simulation_regions` 必须列出实际可见的本地模拟标识区域，并纳入保护区；其差异计入比较。`exclusions` 每项包含 `reason`（仅 `brand` 或 `privacy`）、`description` 与 `rect`，不得与保护区相交。全图、适用分区及每个关键组件分别计算 RGB 任一通道差值大于 16 的像素比例，任何区域超过 1% 即失败。工具同时输出 `.overlay.png` 和 `.diff.png`：前者左右并列原始截图，青色、绿色、红色、黄色和紫红色边框分别代表分区、保护区、排除区、关键组件和模拟标识；后者以红色标出超阈值像素、蓝色标出登记的排除区，暗色背景为参考图。报告与两张图均以独占方式预留，已有文件不覆盖。报告 `pass` 仅指像素计算，`visual_review` 始终为 `pending`，不能证明文字、组件或模拟标识确实存在，也不能证明人工对照通过。采集者须实际核实组件、内容、身份和完整保护范围；缺少同内容、同状态证据时不得制造清单宣称验收通过。`test_manus_visual.py` 覆盖双端必需分区、关键组件、阈值、元数据、排除区和保护区。
+
+报销长会话可通过 `node scripts/fixtures/render-expense-checkpoint.mjs --catalog` 从录制事件流列出轮次、事件及可定位状态，再用 `node scripts/fixtures/render-expense-checkpoint.mjs <turn> <phase> [event]` 生成仅供测试的模型快照；例如 `travel running receipt-example` 定位子任务的模拟运行态，`initial present accounting-question` 停在尚未回答的问题，`recovery done` 回放至恢复完成。脚本通过真实模型、可控时钟及问题选择推进，沿用已记录的每轮 UTC 时间，不注入应用运行包；运行态使用本地模拟标记。`expense-checkpoint` 浏览器专项在任务专属会话固定时钟并渲染双端；采集前仍须使浏览器时区与参考一致，不能以本地截图代替官方同状态证据。
+
+先按项目隔离构建流程生成交付，再执行 `python3 scripts/expense_workbench.py --delivery <隔离构建目录> --port 0`，访问命令输出的回环地址，选择轮次、事件和状态后打开桌面或移动演示。常用检查点覆盖问题、方案、收据子任务、失败、恢复及第三版成果；网页预设只选择录制事件和阶段，打开后的面板操作按提示完成。预设引用不存在或不兼容的事件时，工作台拒绝启动。工作台校验构建与当前源码一致，使用独立端口和浏览器源站、隔离存储及固定时钟；同一工作台内重新选择会替换其模拟数据，浏览器返回可重新选择。`Ctrl+C` 退出；远程访问可自行转发该回环端口。运行态明确标记为模拟，不连接真实 Agent。`expense-workbench` 浏览器专项验证状态选择、双端组件与本地网络边界。
+
+桌面 `expense-workbench` 在 1392×654 捕获 `TODO.md` 预览及源码，检查已选文件身份、项目内嵌源码逐行不折行、连续行间距、键盘聚焦与方向键横向滚动，并确认独立问题文档仍按原方式折行；预览内容另检查垂直阅读位置和不可达偏移；工作台还在窄桌面核对项目 TypeScript 源码的键盘横向滚动，以及同类型源码文件、Markdown 文件之间切换时各自的位置恢复，`expense-preview` 核对 Markdown 源码横向位置与预览纵向位置各自恢复，包括切换与关闭重开。截图仅为本地状态证据，正式官方比较仍需核对两侧环境。
+
+桌面子任务详情可通过 `--preset child-running|child-succeeded --client desktop` 配合 `--child-expand none|assignment|activity|both`、`--child-focus assignment|activity` 定位展开状态和焦点。参数只适用于这两个桌面预设；工作台操作真实控件并核对身份和焦点，不存在或不可达时失败。运行态是本地模拟。
+
+桌面阶段可使用 `TEAM_BUILD_OUTPUT=<绝对隔离目录> python3 scripts/build_demo.py --client desktop` 构建，再运行 `python3 scripts/verify_targeted.py --client desktop --delivery <绝对隔离目录> --suite expense-workbench --suite expense-replay --archive-screenshots --report <新报告路径.json>`。桌面交付不包含移动入口；桌面模式还支持 `expense-components`、`expense-checkpoint`、`expense-preview`、`workspace-interactions`、`approval`、`reading`、`history`、`motion`、`visual`、`work-trace` 和 `mobile-project`，未列出的专项会在启动浏览器前明确拒绝，不能把现有覆盖称为全部桌面组件回归。`history` 以 160 轮验证窗口化历史的刷新恢复，包含在桌面核心分片中；`work-trace` 独立覆盖通用过程流及其串联组件；`mobile-project` 检查桌面上的移动应用项目卡及网页／游戏项目，不启动移动客户端，后二者不包含在桌面核心分片中。桌面模式必须使用新路径归档截图；运行中若误调用移动入口也会失败；运行前后都校验构建版本、客户端范围、当前源码和交付摘要。默认双端入口保持不变。
+
+`expense-replay` 桌面旅程在打开方案后确认已录制选项，等待新轮次首条说明出现，核对回答出现在对话区顶部附近且方案保持打开；缩短窗口时检查末轮最小高度跟随对话区变化。续轮内容增长后可以继续向下滚动，手动阅读位置由 `reading` 和 `expense-components` 独立检查。
+
+桌面 `expense-replay` 从失败轮次的项目工具打开匹配第二版成果的本地模拟设置与数据库，返回工具后验证预览切换到同一版本；`workspace-interactions` 检查无对应成果的初始方案不能打开这些入口。设置与数据库均不连接真实服务。
+
+同一五轮回放完成后，桌面 `expense-replay` 从第三版成果进入版本历史，依次打开第一、二、三版并核对成果链、页签、预览及资源身份，再关闭工作区回看历史工具。
+
+桌面 `expense-workbench` 另通过 `--project-panel` 的导航逻辑核对第三版设置及第二版数据库，并拒绝与文件选项、其他预设或移动客户端组合。
+
+桌面 `expense-checkpoint` 使用模型生成的出差轮次运行检查点，通过实际停止控件验证终止、刷新、草稿保留和继续操作；继续仅准备草稿，不生成新轮次或成果。该运行态为本地模拟。
+
+桌面 `expense-preview` 在 600px 窗口检查项目设置的模拟提示、构建区水平边界及键盘打开和关闭构建弹窗，并在恢复窗口后继续验证设置与数据库操作。
+
+恢复完成轮次的本地五星问卷由 `expense-replay` 检查未评分展示、桌面左对齐、尝试身份、键盘评分、本地模拟提示、跳过及刷新后状态；其他轮次不得凭空创建问卷。真实官网问卷未提交，评分后的官方行为不在该检查范围。
+
+桌面 `workspace-interactions` 使用本地合成的文件写入记录核对修改前、修改后与行级增删差异，并检查切到没有前后文件的其他工具事件时不出现差异入口。差异复用已有有界文本比较，超过 400 行时提示截断；该夹具不代表报销任务的原始文件内容已采集。
+
+`python3 scripts/test_desktop_build.py` 使用一次性夹具验证桌面输入范围、客户端标识和交付摘要失效；该检查不构建或运行移动客户端。
+
+同一桌面交付可通过 `python3 scripts/verify_full_sharded.py --client desktop --delivery <绝对隔离目录> --report-root <reports 下的新绝对目录> --jobs 2` 运行当前支持的桌面核心分片。它要求桌面专用构建、隔离报告和截图归档，逐个核对子报告的客户端、构建及截图摘要；`workspace-interactions` 已包含 `approval`，不重复执行。汇总的 `desktop-core` 只代表所列自动检查，官方对照、人工视觉和其余未支持的桌面专项仍为未运行或待验收，不等于完整桌面回归。默认双端全量分片入口保持不变。
+
+也可执行 `python3 scripts/expense_workbench.py --delivery <隔离构建目录> --preset plan-source --client desktop`，由独立 `agent-browser` 会话通过实际界面点击到达方案源码；`--preset` 与 `--client` 须同时指定，其他可用预设见 `--help`。例如 `recovery-todo-reading` 会验证失败父轮次及第三版成果后，进入代码、展开 `lib`、选择 `TODO.md`、聚焦文件并定位最后一条清单。命令确认身份及相应面板后输出浏览器会话名；浏览器及回环服务保持运行，供该会话继续检查，`Ctrl+C` 关闭本轮浏览器和服务。自动定位失败不输出到达成功；本入口只控制本轮会话，不使用共享浏览器。
+
+`travel-tool-summary` 和 `travel-tool-detail` 通过实际控件展开录制工具组及打开已采集的策略文件片段；`recovery-version2` 从第三版成果的版本历史切换到已记录的第二版并校验资源身份。`travel-retry` 通过实际重试按钮创建第二次尝试，再显式推进工作台专属测试时钟以驱动真实模型计时器到达本地模拟终态；业务状态不由测试代码直接改写，初次尝试必须保留。普通检查点仍保持固定时间，测试时钟不进入产品构建。
+
+`python3 scripts/verify_targeted.py --delivery <隔离构建目录> --suite mobile-reset` 单独验证移动端从已有答复创建继承上下文、重置后清除界面与持久化分支，再成功创建新任务；完整 `chat` 专项复用同一检查。
+
+采集滚动状态时应确认滚轮事件实际命中对话滚动区，并在布局完成后再次读取位置。本机曾出现分开调用浏览器 CLI 的鼠标移动和滚轮时，滚轮落在 `(0,0)` 的情况；可在同一 Playwright 浏览器上下文中连续操作，并核对事件坐标与 `isTrusted`，避免将采集工具的鼠标状态误判为产品缺陷。自动化中的模拟输入应与真实设备或可信浏览器事件的验证结果区分。
 
 共享规格由 packages/demo/visual/design.json 与 icons.ts 拥有。scripts/verify_visual.py 在现有浏览器回归中覆盖六类页面、深浅主题和各四种视口，共 96 个组合，并在 1440px 桌面宽度断言统一助手首页的标题/输入/建议顺序与 768px Composer；旧 team/machines/settings 地址验证其设置弹窗目的地；同时验证预览最小宽度与键盘调整、手机全屏预览返回、缓存页查询参数和 Shift+Enter/Enter 提交。
 
@@ -98,6 +136,8 @@ verify_demo.py/verify_context.py 覆盖本地分享访问计数与复制分享�
 scripts/verify_motion.py 检查编辑器焦点边框、首页三张 Manus 分层插画在减少动效下保持静态、以及手机面板检查退出动画、inert、即时焦点返回及路由清理。
 
 完整产品截图使用固定 Chromium 153、共享系统字体栈与系统 CJK 回退、DPR 1 和重置后的演示数据。桌面 1440×900、手机 390×844 各六类页面、两种主题，共 24 张，基线位于 tests/visual/baseline。检查先校验基线 SHA-256，再比较全部像素，不遮罩产品文字。任一 RGB 通道差值超过 16 记为差异，比例不得超过 1%；失败不得自动更新基线。截图等待字体、布局和有限动画完成；无限循环加载动效不阻塞截图。
+
+当前阶段可对隔离桌面交付执行 `python3 scripts/verify_targeted.py --client desktop --suite visual --visual-scope full --delivery <绝对交付目录> --report <reports 下新路径.json> --archive-screenshots`，覆盖桌面 48 个页面／主题／宽度组合并比较 12 张既有桌面产品基线；`conversation` 范围为 8 个组合、2 张截图。桌面模式不会调用移动端，双端默认契约不变。完成比较但超差标记 `baseline_comparison: failed`；采集或比较尚未完成标记 `incomplete`。此基线属于本产品，不是官方 Manus 同状态视觉验收。
 
 scripts/verify_manus_reference.py 同时提供 PNG 读取、raw 4173 首页卡片与连接器舞台对照：两主题三张首页卡片的几何误差为 0px，每张卡片的像素差异远低于 1%，13 条插画轨道在六个时间点的 156 个样本一致；Plugins 初始化后的 768px 舞台、280×114 推荐卡、36px 搜索与 32px 分类按钮在两主题下几何误差也均为 0px。该项为参考素材的历史对照证据；当前统一助手首页结构由 assistant-ui 与完整视觉矩阵验证，连接器外壳由该实机对照和 verify_connectors 的桌面几何断言共同校验；参考数据没有连接器条目，因此不伪造候选卡片的像素对照。参考素材许可与哈希继续由构建校验。
 

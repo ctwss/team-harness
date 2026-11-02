@@ -96,6 +96,8 @@ python3 scripts/verify_targeted.py --delivery "$task_build_dir/dist" --suite mob
 
 `TEAM_BUILD_OUTPUT` 必须是绝对目录，`--delivery` 只更改专项静态服务的读取目录；报告仍写入 `reports`。使用共享预览时才构建默认 `dist`，浏览器和共享服务均不由上述隔离验证关闭。
 
+完整分片回归可复用同一隔离构建：`python3 scripts/verify_full_sharded.py --delivery "$task_build_dir/dist" --report-root "$PWD/reports/my-full-cycle" --jobs 3`。报告目录必须是 `reports/` 内尚不存在的新目录；基础流程和每个专项使用各自的子目录，视觉矩阵与下载文件也写入对应子目录。目录已存在、交付缺少构建印章及双端入口，或构建摘要与当前源码不符时直接失败，不清除已有报告；运行期间源码或输出变化也会令回归失败。不带这两个参数时保留原有默认行为。
+
 提交前的 smoke 也可以使用同一隔离交付和独立报告目录，避免提前更新共享预览或覆盖其他检查的截图：`TEAM_BUILD_OUTPUT="$task_build_dir/dist" TEAM_VERIFY_DELIVERY="$task_build_dir/dist" TEAM_VERIFY_REPORT_ROOT="$PWD/reports/my-smoke" make verify-smoke`。报告目录必须位于项目 `reports/` 内；报告会记录实际交付路径和构建印章。
 
 verify-smoke 与 verify-demo 都先执行 check-fast，再以已通过类型检查的状态构建；冷构建不会重复执行严格类型检查。verify-smoke 运行双端基础产品流、网络/控制台门禁、框架卸载与启动失败检查，跳过专项矩阵、故障恢复和冻结截图比较，报告写入 reports/browser-smoke.json；verify-demo 默认由 verify_full_sharded.py 并行运行 foundation、独立专项、故障恢复和完整 96 组视觉矩阵，聚合报告写入 reports/browser.json；需要复现单体串行流程时使用 verify-demo-serial。两者都通过独立 agent-browser 会话验证双端真实入口、操作、主题、尺寸、分享、下载、资源与销毁。等待具体状态，失败非零退出；截图写入 reports，脚本结束释放自己的浏览器和临时服务，不停止预览服务。它不验证真实 Agent、原生设备或生产授权。

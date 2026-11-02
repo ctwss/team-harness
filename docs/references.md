@@ -185,3 +185,10 @@ Plugins 页的可见元素实测补充在 `reports/manus-compare-home/raw-plugin
 现场确认的对话组织是阶段性正文、按文件/命令/网页聚合的可展开过程、末尾当前动作、输入器上方状态带与独立资源区；完成后保留可折叠耗时、绿色完成行、反馈及后续问题，续改沿用同一任务与项目。侧栏以任务类型图标及运行环表达不同语义。短暂“需要你的输入”随后自行恢复，不能仅凭截图判断真正阻塞；Agent 打开文件曾切走正在使用的预览，属于需改进的现场行为。版本历史只读核实到一条初始化记录，不能把轮次完成等同于自动保存版本。报告优先级属于参考建议，本轮未修改产品实现。
 
 本轮 UI 实现同时复核本地 Manus 2.0.6 编译 chunk 的过程组织：`Thinking process` 独立折叠，工具投影区分运行尾部与已完成记录，并结合 run 结束和最终答复决定折叠。字符偏移、文件摘要及适用边界见源码对照证据（本机证据 `reports/ui-manus-flow-20261027/source-evidence.json`）。本项目据此重写自身只读投影与双端组件，未复制编译组件或依赖；线上实测与本地提取版分开作为依据，交互和视觉复核见本轮报告（本机证据 `reports/ui-manus-flow-20261027/report.md`）。
+
+## 可重复参考与组件验证方法
+
+- [Playwright 视觉比较](https://playwright.dev/docs/test-snapshots)说明截图受系统、浏览器、硬件及运行模式影响；[可控时钟](https://playwright.dev/docs/clock)可复现时间相关状态。本项目参考其固定环境和时间的原则，正式像素口径仍由[复刻执行方案](manus-replication-execution.md)规定。
+- [Storybook 组件交互测试](https://storybook.js.org/docs/writing-tests/interaction-testing)与 [XState 状态路径](https://stately.ai/docs/graph)提供隔离组件状态、验证交互与选择覆盖路径的方法；本项目复用现有组件、事件模型和测试入口，不因参考而引入第二套生产状态。
+- [Pixelmatch](https://github.com/mapbox/pixelmatch)可生成图像差异，其感知阈值和默认抗锯齿处理不等同本项目的逐 RGB 通道验收；[rrweb 记录原理](https://github.com/rrweb-io/rrweb/blob/main/docs/observer.md)可辅助观察页面变化，DOM 回放不执行原页面脚本，不能代替真实操作。
+- [Anthropic 的 Agent 工具设计](https://www.anthropic.com/engineering/writing-tools-for-agents)指出 Agent 在相同初始条件下可能有不同响应；因此复刻样本保存同一次参考任务实际观察到的内容，不以相同提示词再次生成的结果当作同一回答。
