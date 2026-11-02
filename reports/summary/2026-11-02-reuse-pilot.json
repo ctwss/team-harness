@@ -1,0 +1,41 @@
+{
+ "round": "2026-11-02 component reuse pilot",
+ "target": {
+  "component": "ImageGalleryPreview",
+  "module": 358947
+ },
+ "build": {
+  "script": "scripts/manus_reuse_pilot.py",
+  "delivery": "reports/manus-reuse/image-gallery-preview/",
+  "closureModules": 16,
+  "bundleBytes": 1066591,
+  "bundleGzipBytes": 171638,
+  "tailwindBytes": 347523,
+  "tokensBytes": 20281,
+  "fullGalleryBundleBytes": 29788947,
+  "sizeRatioVsFullGallery": 0.0358
+ },
+ "runtime": {
+  "readyMsLocal": 167.3,
+  "renderedImages": 4,
+  "iframeHost": "reports/manus-reuse/image-gallery-preview/iframe-host.html",
+  "screenshot": "reports/manus-reuse/image-gallery-preview/iframe-host.png",
+  "reference": "reports/manus-reuse/image-gallery-preview/gallery-reference.png"
+ },
+ "visual": "Pilot shows the same large preview plus thumbnail strip structure as the 4201 gallery card; code and Tailwind/tokens are the recovered originals, so fidelity is by construction rather than reimplementation.",
+ "decision": "keep-local-reference-only",
+ "rationale": [
+  "Pruned registry works: 16 modules instead of the 2669-module full registry, 1.02 MB raw / 168 KB gzip per component.",
+  "The page reaches ready in ~167 ms locally and renders without console errors in both standalone and iframe modes.",
+  "It still needs the recovered Tailwind build plus tokens.css (368 KB shared), which conflicts with the product design system and adds a second styling language.",
+  "Recovered code remains private-demo material; shipping it in the product build would increase licence and maintenance exposure."
+ ],
+ "notAdoptedFor": [
+  "product build",
+  "shared component library",
+  "mobile"
+ ],
+ "next": [
+  "Use the pilot as a local visual oracle for hard components (canvas, slides) rather than as a runtime dependency."
+ ]
+}

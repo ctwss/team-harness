@@ -439,3 +439,6 @@ BrowserSkill 升级后在任务专属窗口只读查看同一已完成任务，�
 
 
 密钥请求与定时任务族收口：`SecretRequestCard` 补上源规格里的连接器导入（“从 {name} 连接器导入 · 立即导入”）、未填满提示、设置管理提示与“仅用于当前项目”说明，`secret` 模型新增可选 `importFrom` 并校验边界；`secret-request` 双端专项通过。定时任务族按现有 `ScheduledTask` 与 `scheduled-task` 专项逐项核对，`T5q`、`T5X` 记为已实现并验证；远端真实调度明确记为 mock 范围外。两族在符号级与审计状态上均达到本地完成，`scripts/component_matrix.py` 输出 57 族矩阵、2 族完成、6 族有审计、32/36 状态覆盖。双端 `secret-request` 与 `scheduled-task` 专项通过（报告 `reports/ui-iteration/secret-scheduled-20261102-r2/browser.json`），无外联、资源失败或控制台错误；本轮重建 `dist/` 后 3004 为当前构建，移动端只做编译与只读渲染，未运行移动专项。
+
+
+组件级复用试点：`scripts/manus_reuse_pilot.py` 对 `ImageGalleryPreview`（module 358947）按 `__lazy` 闭包裁剪出 16 个模块，生成独立 ES 模块包与 iframe 宿主页。结果：bundle 1,066,591 字节（gzip 171,638）、共享 Tailwind 347,523 + tokens 20,281 字节，本地 ready 约 167 ms，页面渲染出大图与缩略图条，iframe 内 4 张图片无控制台错误；对照 4201 画廊同一组件的结构一致（代码与样式均为恢复原件，保真度由构造保证）。决定为“仅本地参考渲染、不进产品构建”：闭包裁剪可行，但 Tailwind/tokens 与产品设计系统冲突且带许可与维护成本；理由记入[决策](decisions.md)与 `reports/summary/2026-11-02-reuse-pilot.json`。

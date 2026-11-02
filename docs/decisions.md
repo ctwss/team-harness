@@ -16,6 +16,7 @@ status: design
 - 当前先实现两套静态 Web 演示，业务使用 mock；后台沿用 DSH 前端框架与效果，移动由 uni-app x 工程交付 Web。范围见 [demo.md](demo.md)。
 - 对话的 Web 展示采用与 Manus 参考提取物同一技术家族的 Tiptap/ProseMirror、react-markdown 和 Motion；保留 React 桌面、uni-app x 移动工程与现有 DSH 数据和插件权威。共用编辑器、文本显示和过程动画核心，避免为参考界面重建业务状态；不承诺与未知的 Manus 内部版本或原生平台直接兼容。
 - 参考仓库保持只读。引用版本和事实只在 [参考资料](references.md)维护。
+- 恢复源码的组件级复用只作为本地参考渲染（裁剪注册表 + iframe，私有演示），不进入产品构建或共享组件库；产品界面继续在本项目设计系统内实现。
 
 ## 暂定设计建议
 
