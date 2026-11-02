@@ -12,6 +12,9 @@ dist/
 # Local tools and verification output; reviewed baselines live in tests/visual.
 .serena/
 /reports/*
+# Per-round machine-readable summaries are versioned; see docs/testing.md.
+!/reports/summary/
+!/reports/summary/*
 !/reports/ui-iteration/
 /reports/ui-iteration/*
 !/reports/ui-iteration/manus-component-inventory-20261030/

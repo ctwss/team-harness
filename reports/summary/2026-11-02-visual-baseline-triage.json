@@ -1,0 +1,264 @@
+{
+ "round": "2026-11-02 desktop visual baseline triage",
+ "scope": "desktop product baseline only (12 of 24 reviewed screenshots)",
+ "inputs": {
+  "delivery": "/tmp/team-harness-desktop-visualfix-20261102",
+  "buildSourceDigest": "0db9fa5ebbec41646fa91c43dde55bc4de516a79fc2d9309a87123e8ce7dcd5a",
+  "buildOutputDigest": "6eefeb25fea000e557594f9090974f0bb7b732c70fb245e1ccd2e766419678f6",
+  "report": "reports/ui-iteration/desktop-visual-fixture-fixed-20261102/browser.json",
+  "comparison": "reports/ui-iteration/desktop-visual-fixture-fixed-20261102/browser/screenshots/manus-ui/baseline-comparison.json",
+  "fixture": "scripts/verify_visual.py install_recorded_task_answer (mock-derived answer text for task-demo, no deliveryKind injected)",
+  "threshold": "per-pixel any-channel delta > 16, ratio <= 1%, no masks, baseline read-only",
+  "comparator": "scripts/verify_visual_baselines.py",
+  "rerun": "The same suite ran twice on the same delivery: the earlier report reports/ui-iteration/desktop-visual-fixture-20261102/browser.json produced identical per-file ratios; 11 of 12 screenshots are byte-identical and desktop-machines-dark.png differs only by render noise at the same 0.634% ratio."
+ },
+ "checks": {
+  "visualContracts": "PASS 48 page/theme/viewport combinations, 12 archived screenshots",
+  "fixtureRender": "PASS visual fixture renders the recorded demo answer",
+  "productBaseline": "FAIL 9 of 12 screenshots exceed 1%"
+ },
+ "result": {
+  "failed": 9,
+  "passed": 3,
+  "confirmedRegressions": 0,
+  "fixtureDefects": 1,
+  "baselineDrift": 9,
+  "caveat": "Pixel comparison cannot prove the absence of a regression. Each image still needs design sign-off before the baseline set is replaced; this file records the classification, not an approval."
+ },
+ "files": [
+  {
+   "file": "desktop-artifacts-dark.png",
+   "differenceRatio": 0.140346,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "shell-geometry",
+   "evidence": "Rail runs 0-239px in the baseline and 0-299px now; main background starts at 240px and 300px; the first artifact card starts at 343px and 373px; content padding therefore shrinks from 103px to 73px. Card set, copy and grid order are unchanged (measured from pixel runs at y=95 and y=860 of the light artifacts pair).",
+   "bandDiffPixels": {
+    "x<300": 22341,
+    "x>=768": 98564,
+    "300<=x<768": 60983
+   },
+   "bbox": [
+    12,
+    12,
+    1421,
+    899
+   ]
+  },
+  {
+   "file": "desktop-artifacts-light.png",
+   "differenceRatio": 0.111899,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "shell-geometry",
+   "evidence": "Rail runs 0-239px in the baseline and 0-299px now; main background starts at 240px and 300px; the first artifact card starts at 343px and 373px; content padding therefore shrinks from 103px to 73px. Card set, copy and grid order are unchanged (measured from pixel runs at y=95 and y=860 of the light artifacts pair).",
+   "bandDiffPixels": {
+    "x>=768": 76742,
+    "x<300": 22361,
+    "300<=x<768": 45918
+   },
+   "bbox": [
+    12,
+    8,
+    1421,
+    899
+   ]
+  },
+  {
+   "file": "desktop-machines-dark.png",
+   "differenceRatio": 0.00634,
+   "pass": true,
+   "classification": "pass",
+   "reason": "within-threshold",
+   "evidence": "The screenshot is identical to the reviewed baseline within the 1% budget; it stays in the set but is not evidence about the redesigned rail.",
+   "bandDiffPixels": {
+    "x<300": 5754,
+    "x>=768": 1195,
+    "300<=x<768": 1268
+   },
+   "bbox": [
+    14,
+    12,
+    1421,
+    880
+   ]
+  },
+  {
+   "file": "desktop-machines-light.png",
+   "differenceRatio": 0.017802,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "shell-only",
+   "evidence": "Differences sit in the rail band (19646 of 19646+1263+1182 sampled difference pixels) while the dialog body and list rows match; the dark pair of the same page passes at 0.56%.",
+   "bandDiffPixels": {
+    "x>=768": 1878,
+    "x<300": 19646,
+    "300<=x<768": 1547
+   },
+   "bbox": [
+    11,
+    8,
+    1421,
+    884
+   ]
+  },
+  {
+   "file": "desktop-overview-dark.png",
+   "differenceRatio": 0.059587,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "home-redesign",
+   "evidence": "Baseline home is the welcome + suggestion-card layout with a centered composer; current home is the brand wordmark, three entry cards and a bottom composer. Captured once per theme from the same fixture.",
+   "bandDiffPixels": {
+    "x<300": 20654,
+    "x>=768": 36987,
+    "300<=x<768": 19584
+   },
+   "bbox": [
+    12,
+    12,
+    1421,
+    899
+   ]
+  },
+  {
+   "file": "desktop-overview-light.png",
+   "differenceRatio": 0.058428,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "home-redesign",
+   "evidence": "Baseline home is the welcome + suggestion-card layout with a centered composer; current home is the brand wordmark, three entry cards and a bottom composer. Captured once per theme from the same fixture.",
+   "bandDiffPixels": {
+    "x>=768": 38295,
+    "x<300": 20678,
+    "300<=x<768": 16750
+   },
+   "bbox": [
+    12,
+    8,
+    1421,
+    899
+   ]
+  },
+  {
+   "file": "desktop-settings-dark.png",
+   "differenceRatio": 0.005584,
+   "pass": true,
+   "classification": "pass",
+   "reason": "within-threshold",
+   "evidence": "The screenshot is identical to the reviewed baseline within the 1% budget; it stays in the set but is not evidence about the redesigned rail.",
+   "bandDiffPixels": {
+    "x<300": 5754,
+    "x>=768": 499,
+    "300<=x<768": 984
+   },
+   "bbox": [
+    14,
+    12,
+    1421,
+    880
+   ]
+  },
+  {
+   "file": "desktop-settings-light.png",
+   "differenceRatio": 0.017046,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "shell-only",
+   "evidence": "Differences sit in the rail band (19646 of 19646+1263+1182 sampled difference pixels) while the dialog body and list rows match; the dark pair of the same page passes at 0.56%.",
+   "bandDiffPixels": {
+    "x>=768": 1182,
+    "x<300": 19646,
+    "300<=x<768": 1263
+   },
+   "bbox": [
+    11,
+    8,
+    1421,
+    884
+   ]
+  },
+  {
+   "file": "desktop-task-dark.png",
+   "differenceRatio": 0.051992,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "shell-and-conversation-layout;fixture-fixed",
+   "evidence": "Before the fixture fix this pair rendered \"本轮回复已完成\" with no reply body because the long fixture seeds task-demo with an explicit empty answer. The visual suite now installs the mock-derived answer, the capture shows the full reply, and the remaining difference is the rail plus the added 成果检查 row and redesigned composer.",
+   "bandDiffPixels": {
+    "x<300": 22241,
+    "x>=768": 18124,
+    "300<=x<768": 27017
+   },
+   "bbox": [
+    12,
+    12,
+    1421,
+    899
+   ]
+  },
+  {
+   "file": "desktop-task-light.png",
+   "differenceRatio": 0.048023,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "shell-and-conversation-layout;fixture-fixed",
+   "evidence": "Before the fixture fix this pair rendered \"本轮回复已完成\" with no reply body because the long fixture seeds task-demo with an explicit empty answer. The visual suite now installs the mock-derived answer, the capture shows the full reply, and the remaining difference is the rail plus the added 成果检查 row and redesigned composer.",
+   "bandDiffPixels": {
+    "x<300": 22247,
+    "300<=x<768": 25314,
+    "x>=768": 14677
+   },
+   "bbox": [
+    12,
+    12,
+    1421,
+    899
+   ]
+  },
+  {
+   "file": "desktop-team-dark.png",
+   "differenceRatio": 0.005584,
+   "pass": true,
+   "classification": "pass",
+   "reason": "within-threshold",
+   "evidence": "The screenshot is identical to the reviewed baseline within the 1% budget; it stays in the set but is not evidence about the redesigned rail.",
+   "bandDiffPixels": {
+    "x<300": 5754,
+    "x>=768": 499,
+    "300<=x<768": 984
+   },
+   "bbox": [
+    14,
+    12,
+    1421,
+    880
+   ]
+  },
+  {
+   "file": "desktop-team-light.png",
+   "differenceRatio": 0.017046,
+   "pass": false,
+   "classification": "baseline-drift",
+   "reason": "shell-only",
+   "evidence": "Differences sit in the rail band (19646 of 19646+1263+1182 sampled difference pixels) while the dialog body and list rows match; the dark pair of the same page passes at 0.56%.",
+   "bandDiffPixels": {
+    "x>=768": 1182,
+    "x<300": 19646,
+    "300<=x<768": 1263
+   },
+   "bbox": [
+    11,
+    8,
+    1421,
+    884
+   ]
+  }
+ ],
+ "notCovered": [
+  "mobile product baseline (12 screenshots) and the 96-image dual-client matrix",
+  "official Manus same-state pixel comparison: the capture browser on the Windows host is closed and no new official state was collected",
+  "motion suite on this build",
+  "the other desktop core suites on this build (only the visual suite ran)"
+ ]
+}

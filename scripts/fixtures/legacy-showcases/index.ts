@@ -7,6 +7,7 @@ import {knowledgeProject} from './knowledge'
 import {businessReview} from './business'
 import {releaseProject} from './release'
 import {loginProject} from './login'
+import {mockAnswer} from '../../../packages/demo/mock/replies'
 
 const entries=[
  {key:'knowledge-project',title:'团队知识库选型：从资料对比到试点决定',category:'research',capabilities:['conversation','sources','data','document','team','long']},
@@ -21,3 +22,11 @@ export function longFixture():Snapshot {
  return data
 }
 export function installLongFixture(storage:StoragePort):void {storage.setItem(STORAGE_KEY,JSON.stringify(longFixture()))}
+
+/** The completed demo task's reply, produced by the shared mock rather than transcribed by hand. */
+export function demoTaskAnswer():string {
+ const data=longFixture()
+ const task=data.tasks.find(item=>item.id==='task-demo')
+ if(!task)throw new Error('long fixture lost the recorded demo task')
+ return mockAnswer(data,task)
+}

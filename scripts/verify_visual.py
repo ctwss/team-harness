@@ -1,5 +1,5 @@
 """Visual and interaction contract checks, called by the existing browser verifier."""
-from verify_helpers import reset_desktop, reset_mobile, role_clicker, install_long_fixture, report_root
+from verify_helpers import reset_desktop, reset_mobile, role_clicker, install_long_fixture, install_recorded_task_answer, report_root
 from verification_manifest import VISUAL_SCOPE_CONTRACTS as SCOPE_CONTRACTS, DESKTOP_VISUAL_SCOPE_CONTRACTS
 import json
 from pathlib import Path
@@ -28,6 +28,10 @@ def verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overf
     reset_desktop(desktop, click, wait)
     install_long_fixture(command,evaluate,wait)
     # Fixtures are restored through the same product operation as a presenter.
+    recorded_answer = install_recorded_task_answer(command,evaluate,wait)
+    desktop('task/task-demo')
+    wait("document.body.innerText.includes("+json.dumps(recorded_answer.splitlines()[0].strip('*'))+")")
+    check('visual fixture renders the recorded demo answer')
     for theme,label in THEMES:
         desktop('settings')
         click('外观')
