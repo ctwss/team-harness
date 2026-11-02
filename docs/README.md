@@ -16,7 +16,7 @@ status: docs-only
 | [architecture.md](architecture.md) | 系统组合、职责、数据权威和跨模块调用方向 |
 | [decisions.md](decisions.md) | 已确定方向、暂定建议与实现前须解决的选择 |
 | [roadmap.md](roadmap.md) | 依赖顺序、最小完整切片与各阶段验收条件 |
-| [Manus 复刻执行方案](manus-replication-execution.md) | 报销长会话、组件实现顺序、可重放参考和 99% 对照验收 |
+| [Manus 复刻执行方案](manus-replication-execution.md) | 报销长会话、组件实现顺序、可重放参考和状态覆盖验收 |
 | [会话内容与交互合并设计](conversation-ui-design.md) | 会话渲染、上下文引用和关联视图的合并设计与首期实施范围，包含阅读前后记录入口 |
 | [Claude 组件对照审查](claude-components-comparison.md) | 优化前的组件、布局与交互证据，区分官方能力和第三方复刻 |
 
@@ -34,7 +34,7 @@ status: docs-only
 | 文档 | 唯一主要职责 |
 | --- | --- |
 | [development.md](development.md) | 当前可执行的文档维护步骤和代码接入前置条件 |
-| [验证记录](verification.md) | 当前源码、工具链、执行检查和未验证限制 |
+| [验证记录](verification.md) | 当前状态与工具链事实、本轮执行检查和未验证限制；2026-10-15 至 11-01 的条目见[历史验证记录](archive/verification-history.md) |
 | [后台模块](../apps/desktop/README.md) | 真实框架启动、插件及后台页面入口 |
 | [移动模块](../apps/mobile/README.md) | 实际 Web 编译、页面与原生边界 |
 | [共享 mock](../packages/demo/README.md) | 当前业务操作、持久化与恢复行为 |

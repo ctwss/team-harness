@@ -4,7 +4,7 @@ status: docs-only
 ---
 # 对话组件与 Claude 的比较
 
-本文件保留优化前的只读审查；后续实施结果见[验证记录](verification.md#2026-10-17-对话关联阅读组件优化)。截图属于本地生成证据，保存在 `reports/claude-comparison/`，不作为仓库文档依赖。
+本文件保留优化前的只读审查；后续实施结果见[历史验证记录](archive/verification-history.md#2026-10-17-对话关联阅读组件优化)，当前状态见[验证记录](verification.md#当前状态2026-11-02)。截图属于本地生成证据，保存在 `reports/claude-comparison/`，不作为仓库文档依赖。
 
 调查日期：2026-10-17。本次只读调查，没有修改产品源码、提交或推送。
 
