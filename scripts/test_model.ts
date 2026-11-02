@@ -261,3 +261,4 @@ await import('./test_expense_demo')
 await import('./test_component_fixtures')
 
 await import('./test_expense_replay')
+await import('./test_expense_checkpoint')

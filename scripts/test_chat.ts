@@ -107,6 +107,7 @@ assert.equal(doneTurn.statusLabel,'chatSettled')
 assert.equal(doneTurn.followups.length,0)
 const supplied={...done,suggestion:{schema:1 as const,id:'test-suggestion',commands:[{content:'第一条'},{content:'第二条'},{content:'第三条'}]}}
 assert.deepEqual(followUpSuggestions(supplied).map(item=>item.prompt),['第一条','第二条','第三条'])
+assert.equal(followUpSuggestions({...supplied,suggestion:{...supplied.suggestion,commands:[{content:'幻灯片',commandType:'slides'}]}})[0].commandType,'slides','suggestion projection preserves the recorded command type')
 const reviewArtifact={...restored.getSnapshot().artifacts[0],taskId:done.id,approved:false,reviewRequired:true,development:{stage:'build' as const,name:'应用',direction:'clear',changes:{}}}
 assert.deepEqual(followUpSuggestions(done),[],'no supplied suggestion means no template fallback')
 const foreign=restored.getSnapshot().artifacts.find(artifact=>artifact.taskId!==done.id)!

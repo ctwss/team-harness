@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compile local clients and atomically assemble their independent static delivery."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import os
@@ -52,13 +53,16 @@ def hash_file(digest, path):
     digest.update(path.read_bytes())
 
 
-def source_digest():
+def source_digest(clients=('desktop', 'mobile')):
     digest = hashlib.sha256(CACHE_VERSION.encode())
     hbuilder = Path(os.environ.get("HBUILDER_DIR", "/opt/HBuilderX"))
-    digest.update(str(hbuilder).encode())
+    if clients == ('desktop',):
+        digest.update(b'desktop-only')
+    else:
+        digest.update(str(hbuilder).encode())
     node = subprocess.run(["node", "--version"], capture_output=True, text=True, check=True)
     digest.update(node.stdout.strip().encode())
-    for name in ("vue", "@vue/runtime-core", "@vue/runtime-dom", "@vue/reactivity", "@vue/shared", "@dcloudio/uni-h5", "@dcloudio/uni-shared", "@dcloudio/uni-components", "@dcloudio/vite-plugin-uni"):
+    for name in (() if clients == ('desktop',) else ("vue", "@vue/runtime-core", "@vue/runtime-dom", "@vue/reactivity", "@vue/shared", "@dcloudio/uni-h5", "@dcloudio/uni-shared", "@dcloudio/uni-components", "@dcloudio/vite-plugin-uni")):
         relative = "plugins/uniapp-cli-vite/node_modules/" + name + "/package.json"
         manifest = hbuilder / relative
         if manifest.is_file():
@@ -69,6 +73,8 @@ def source_digest():
         if manifest.is_file():
             hash_file(digest, manifest)
     for entry in INPUTS:
+        if clients == ('desktop',) and entry.startswith('apps/mobile/'):
+            continue
         path = ROOT / entry
         if not path.exists():
             if entry in OPTIONAL_INPUTS:
@@ -96,12 +102,12 @@ def output_digest(directory):
     return digest.hexdigest()
 
 
-def cache_matches(digest, destination=None):
+def cache_matches(digest, destination=None, clients=('desktop', 'mobile')):
     destination = destination or ROOT / "dist"
     stamp = destination / STAMP_NAME
     if os.environ.get("TEAM_BUILD_FORCE") == "1":
         return False
-    if not stamp.is_file() or not (destination / "desktop/index.html").is_file() or not (destination / "mobile/index.html").is_file():
+    if not stamp.is_file() or not all((destination / client / 'index.html').is_file() for client in clients):
         return False
     try:
         cache = json.loads(stamp.read_text())
@@ -109,6 +115,7 @@ def cache_matches(digest, destination=None):
         return False
     return (
         cache.get("version") == CACHE_VERSION
+        and tuple(cache.get('clients', ('desktop', 'mobile'))) == clients
         and cache.get("digest") == digest
         and cache.get("outputs") == output_digest(destination)
     )
@@ -122,8 +129,10 @@ def check_reference():
     )
 
 
-def assemble(staging):
+def assemble(staging, clients=('desktop', 'mobile')):
     for source, name in ((ROOT / "apps/desktop/dist", "desktop"), (ROOT / "apps/mobile/unpackage/dist/build/web", "mobile")):
+        if name not in clients:
+            continue
         target = staging / name
         shutil.copytree(source, target)
         shutil.copyfile(ROOT / "THIRD_PARTY_NOTICES.txt", target / "THIRD_PARTY_NOTICES.txt")
@@ -145,7 +154,13 @@ def install_staging(staging, destination):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--client', choices=('both', 'desktop'), default='both')
+    args = parser.parse_args()
+    clients = ('desktop',) if args.client == 'desktop' else ('desktop', 'mobile')
     requested = os.environ.get("TEAM_BUILD_OUTPUT")
+    if clients == ('desktop',) and not requested:
+        raise SystemExit('Desktop-only builds require an explicit isolated TEAM_BUILD_OUTPUT')
     destination = Path(requested) if requested else ROOT / "dist"
     if not destination.is_absolute() or destination.name in ("", ".", ".."):
         raise SystemExit("TEAM_BUILD_OUTPUT must be an absolute delivery directory")
@@ -153,9 +168,13 @@ def main():
         raise SystemExit("Delivery destination must be a directory, not a file or symbolic link")
     if requested and destination.exists() and not (destination / STAMP_NAME).is_file():
         raise SystemExit("Refusing to replace an existing directory without a Team Harness build stamp")
+    if clients == ('desktop',) and destination.exists():
+        existing = json.loads((destination / STAMP_NAME).read_text())
+        if tuple(existing.get('clients', ('desktop', 'mobile'))) != clients:
+            raise SystemExit('Refusing to replace a delivery with a different client scope')
     destination.parent.mkdir(parents=True, exist_ok=True)
-    digest = source_digest()
-    if cache_matches(digest, destination):
+    digest = source_digest(clients)
+    if cache_matches(digest, destination, clients):
         check_reference()
         print("PASS static delivery reused: " + str(destination) + " (source unchanged)")
         raise SystemExit(0)
@@ -163,19 +182,20 @@ def main():
     check_reference()
     staging = Path(tempfile.mkdtemp(prefix="." + destination.name + "-staging-", dir=destination.parent))
     try:
-        subprocess.run(["node", "scripts/build_visual_assets.mjs"], cwd=ROOT, check=True)
+        subprocess.run(["node", "scripts/build_visual_assets.mjs", *(['--desktop-only'] if clients == ('desktop',) else [])], cwd=ROOT, check=True)
         subprocess.run(["python3", "scripts/collect_licenses.py"], cwd=ROOT, check=True)
-        prepared_digest = source_digest()
+        prepared_digest = source_digest(clients)
         if os.environ.get("TEAM_BUILD_SKIP_TYPECHECK") != "1":
             subprocess.run(["node", "scripts/typecheck.mjs"], cwd=ROOT / "apps/desktop", check=True)
         subprocess.run(["node", "scripts/build.mjs"], cwd=ROOT / "apps/desktop", check=True)
-        subprocess.run(["bash", "build.sh"], cwd=ROOT / "apps/mobile", check=True)
-        assemble(staging)
-        final_digest = source_digest()
+        if 'mobile' in clients:
+            subprocess.run(["bash", "build.sh"], cwd=ROOT / "apps/mobile", check=True)
+        assemble(staging, clients)
+        final_digest = source_digest(clients)
         if final_digest != prepared_digest:
             raise RuntimeError("Build inputs changed during compilation; rerun make build-demo before verification.")
         outputs = output_digest(staging)
-        (staging / STAMP_NAME).write_text(json.dumps({"version": CACHE_VERSION, "digest": final_digest, "outputs": outputs, "created": int(time.time())}, indent=2) + "\n")
+        (staging / STAMP_NAME).write_text(json.dumps({"version": CACHE_VERSION, "digest": final_digest, "outputs": outputs, "clients": clients, "created": int(time.time())}, indent=2) + "\n")
         install_staging(staging, destination)
     finally:
         if staging.exists():

@@ -110,9 +110,9 @@ export function taskActivity(task:Task,delivery:TurnDelivery=projectTurnDelivery
 }
 export function activityEventLabel(status:ChatEventStatus):Word {return status==='succeeded'?'chatSettled':status}
 
-export interface FollowUpSuggestion {id:string;label:Word;prompt:string}
+export interface FollowUpSuggestion {id:string;label:Word;prompt:string;commandType?:string}
 export function followUpSuggestions(task:Task):FollowUpSuggestion[] {
- return task.suggestion?.commands.map((command,index)=>({id:`${task.suggestion!.id}:${index}`,label:command.content as Word,prompt:command.content}))??[]
+ return task.suggestion?.commands.map((command,index)=>({id:`${task.suggestion!.id}:${index}`,label:command.content as Word,prompt:command.content,commandType:command.commandType}))??[]
 }
 export function answerActionsAllowed(task:Task):boolean {return task.answer.deliveryKind===undefined||task.answer.deliveryKind==='result'}
 export function presentChatTurn(data:Snapshot,task:Task) {

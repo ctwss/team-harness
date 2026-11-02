@@ -50,10 +50,10 @@ def verify_related_menu(command,evaluate,wait,screenshot,no_overflow,phone):
     assert evaluate("document.querySelector('[data-primary-editor=true]').dataset.editorSource==='阅读时保留的追问草稿'")
 
 
-def verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+def verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     install_long_fixture(command,evaluate,wait)
     click = role_clicker(command)
-    for phone in [False,True]:
+    for phone in [client=='mobile' for client in clients]:
         client='mobile' if phone else 'desktop'
         desktop('settings');click('外观');click('浅色')
         command('click','[data-settings-dialog] button[aria-label=关闭]')
@@ -61,6 +61,18 @@ def verify_reading(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         command('set','viewport',*(['390','844'] if phone else ['1440','900']))
         mobile('task','?id=example-project-32') if phone else desktop('task/example-project-32')
         wait("document.querySelectorAll('[data-turn-id]').length===32")
+        if not phone:
+            assert evaluate("(()=>{const n=document.querySelector('[data-turn-id=example-project-32]');return !n.hasAttribute('data-question-continuation')&&getComputedStyle(n).minHeight==='0px'})()"), 'ordinary latest turns do not inherit the question continuation spacer'
+            command('scroll','up','1300','--selector','[data-chat-scroll]')
+            wait("!!document.querySelector('[data-testid=chat-latest]')")
+            anchor=evaluate("(()=>{const s=document.querySelector('[data-chat-scroll]'),top=s.getBoundingClientRect().top,items=[...document.querySelectorAll('[data-turn-id]')].filter(n=>n.getBoundingClientRect().top<=top+24);const n=items.at(-1);return n?{id:n.dataset.turnId,offset:n.getBoundingClientRect().top-top}:null})()")
+            assert anchor and anchor['id']!='example-project-32', 'the test must actually reach a historical turn'
+            command('reload');wait('!!document.querySelector('+repr('[data-turn-id='+anchor['id']+']')+')')
+            wait("(()=>{const n=document.querySelector("+repr('[data-turn-id='+anchor['id']+']')+"),s=document.querySelector('[data-chat-scroll]');return !!n&&!!s&&Math.abs(n.getBoundingClientRect().top-s.getBoundingClientRect().top-("+str(anchor['offset'])+"))<4&&!!document.querySelector('[data-testid=chat-latest]')})()")
+            screenshot('reading-refinement/desktop-history-after-reload.png')
+            command('click','[data-testid=chat-latest]');wait("!document.querySelector('[data-testid=chat-latest]')")
+            command('reload');wait("!!document.querySelector('[data-turn-id=example-project-32]') && !document.querySelector('[data-testid=chat-latest]')")
+            check('desktop historical reading anchor survives reload and following resumes after jumping to latest')
         command('fill','[data-primary-editor=true]','阅读时保留的追问草稿')
         verify_related_menu(command,evaluate,wait,screenshot,no_overflow,phone)
         source='[data-testid=turn-sources]'

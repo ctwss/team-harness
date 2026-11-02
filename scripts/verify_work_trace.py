@@ -5,9 +5,9 @@ from pathlib import Path
 from verify_helpers import STORE, reset_desktop, role_clicker, composer_tool
 
 
-def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients=('desktop', 'mobile')):
     click = role_clicker(command)
-    for client in ('desktop', 'mobile'):
+    for client in clients:
         command('set', 'viewport', '1440' if client == 'desktop' else '390', '900' if client == 'desktop' else '844')
         reset_desktop(desktop, click, wait)
         if client == 'mobile':
@@ -179,11 +179,11 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
         verify_resource_access(command,evaluate,wait,desktop,mobile,no_overflow,check,client)
         verify_trace_status(command,evaluate,wait,desktop,mobile,no_overflow,check,client)
     from verify_media_generation import verify_media_generation
-    verify_media_generation(command,evaluate,wait,desktop,mobile,no_overflow,check)
+    verify_media_generation(command,evaluate,wait,desktop,mobile,no_overflow,check,clients)
     from verify_new_task_suggestion import verify_new_task_suggestion
-    verify_new_task_suggestion(command,evaluate,wait,desktop,mobile,no_overflow,check)
+    verify_new_task_suggestion(command,evaluate,wait,desktop,mobile,no_overflow,check,clients)
     from verify_queue_card import verify_queue_card
-    verify_queue_card(command,evaluate,wait,desktop,mobile,no_overflow,check)
+    verify_queue_card(command,evaluate,wait,desktop,mobile,no_overflow,check,clients)
 
 
 def verify_job_groups(command,evaluate,wait,desktop,mobile,no_overflow,check,client):

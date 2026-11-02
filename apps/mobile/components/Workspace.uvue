@@ -109,7 +109,7 @@ import {isArtifactReference,wholeFileReference,type ContextReference,type Conver
 import {newFileAnnotationId} from '../../../packages/demo/browser/file-annotation'
 import Composer from './conversation/Composer.uvue'
 import Settings from './Settings.uvue'
-import {getMobileModel,clearMobileComposers,mobileComposer,saveMobileComposer} from '../model'
+import {getMobileModel,mobileComposer,saveMobileComposer} from '../model'
 import {shallowRef,ref,computed,onMounted,onUnmounted,watch,nextTick,provide} from 'vue'
 import type {ReplyLink,ToolSelection} from '../../../packages/demo/conversation/tool-detail'
 import type {AnswerLinkCommand} from '../../../packages/demo/conversation/answer-link'
@@ -207,7 +207,7 @@ const instructionHistory=computed(()=>{const projectId=conversationInfo(data.val
 const workDialogId=computed(()=>'team-work-'+page.value)
 const previewDialogId=computed(()=>'team-preview-'+page.value)
 const activePage=ref(true)
-const {branch,draft,canvasMarks,canvasMarkPort,restoreCanvasMarks,question,canAnswer,answerSubmitting,attachments,connectorIds,references,failed,addReference,sourceArtifact,reuseHistory,recover,sending,panels,conversation,currentTask,work:currentWork,files:currentFiles,routing:composerRouting,botId:composerBotId,machineId:composerMachineId,recipientHint,blocked:composerBlockMessage,queued:conversationQueue,removeQueued,sendQueuedNow,editQueued,activeConnectorIds,statusLabel:currentStatusLabel,submit,stop:stopCurrent}=useConversationController({data,scope:conversationScope,selectedBot,selectedMachine,mode:composerMode,model:()=>model,run,navigate:key=>go('task',key),active:()=>activePage.value})
+const {branch,draft,canvasMarks,canvasMarkPort,restoreCanvasMarks,question,canAnswer,answerSubmitting,attachments,connectorIds,references,failed,resetComposers,addReference,sourceArtifact,reuseHistory,recover,sending,panels,conversation,currentTask,work:currentWork,files:currentFiles,routing:composerRouting,botId:composerBotId,machineId:composerMachineId,recipientHint,blocked:composerBlockMessage,queued:conversationQueue,removeQueued,sendQueuedNow,editQueued,activeConnectorIds,statusLabel:currentStatusLabel,submit,stop:stopCurrent}=useConversationController({data,scope:conversationScope,selectedBot,selectedMachine,mode:composerMode,model:()=>model,run,navigate:key=>go('task',key),active:()=>activePage.value})
 const queuePaused=computed(()=>conversationQueue.value.length>0&&conversationQueue.value.every(item=>item.paused===true))
 const {toolSelection,selectedTool,selectedJob,selectedGroup,selectedQuestion,selectedAttachment,selectedSources,selectedLink,attachmentSelection,attachmentSource,attachmentShareRequest,history:toolHistory,selectTool,selectJob,selectQuestion,selectSources,selectLink,selectAttachment,resources:taskResources,openTool,selectedTask:contextTask,panel:workPanel,tabs:workTabs,pluginPanels,open:openWorkPanel,close:closeWorkPanel,insert:insertPluginContext,toggleGoal:toggleGoalStatus,toggleTodo:toggleWorkTodo}=useConversationContext({modal:previewModal,covered:computed(()=>menu.value||settingsVisible.value),data,task:currentTask,work:currentWork,files:currentFiles,panels,scope:id,dialogId:workDialogId,onReference:action=>quoteReference(action.intent.reference,action.intent.prompt),screen:currentScreen,model:()=>model,run})
 function openAttachment(taskId:string,attempt:number,file:ChatAttachment,trigger:EventTarget|null,origin?:'upload'|'reply'){const selection=resolveAttachmentSelection(data.value,id.value,{taskId,attempt,...(origin?{origin}:{})},file);if(!selection)return false;selectAttachment(selection,trigger);return true}
@@ -362,7 +362,7 @@ function download(artifact:Artifact){downloadArtifact(artifact);notice.value=tex
 function copyPreviewContent(){const artifact=previewArtifact.value;if(!artifact)return;void copyBrowserText(artifact.title+'\n\n'+artifact.content).then(ok=>{notice.value=text(ok?'contentCopied':'copyFailed')})}
 function reset(empty:boolean){confirmation.value=empty?'empty':'reset'}
 function confirmRevokeShare(){void run(async()=>{await model.revoke(id.value);shareRevokeConfirm.value=false})}
-function confirmReset(){void run(async()=>{await model.reset(confirmation.value==='empty');capabilityCache.value=capabilitySession();clearMobileComposers();clearChatReadingPositions();draft.value='';attachments.value=[];connectorIds.value=[];references.value=[];failed.value=undefined;confirmation.value=null;go('overview')})}
+function confirmReset(){void run(async()=>{await model.reset(confirmation.value==='empty');capabilityCache.value=capabilitySession();resetComposers();clearChatReadingPositions();confirmation.value=null;go('overview')})}
 function selectCoordinator(key:string){if(page.value==='task')void run(()=>model.coordinator(id.value,key));else chooseBot(data.value.bots.findIndex(bot=>bot.id===key))}
 function chooseBot(index:number){botIndex.value=index;const bot=data.value.bots[index];if(bot)machineIndex.value=Math.max(0,data.value.machines.findIndex(m=>m.id===preferredMachine(data.value,bot.id)))}
 async function experienceAction(action:ExperienceAction):Promise<boolean>{

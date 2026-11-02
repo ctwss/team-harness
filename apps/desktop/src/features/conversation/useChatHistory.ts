@@ -1,12 +1,12 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 import {conversationEntries,type ConversationTimeline} from '../../../../../packages/demo/conversation/presentation'
 import {historyEntries,historyForTurn,type ChatHistoryWindow,type HistoryRange} from '../../../../../packages/demo/conversation/history'
-import {chatReadingAnchor} from '../../../../../packages/demo/web-ui'
+import {chatReadingAnchor,type ChatReadingStorage} from '../../../../../packages/demo/web-ui'
 
 /** React commits the requested range before the scroll owner measures its anchors. */
-export function useChatHistory(timeline:ConversationTimeline,scope:string){
+export function useChatHistory(timeline:ConversationTimeline,scope:string,storage?:ChatReadingStorage){
  const entries=conversationEntries(timeline),metadata=historyEntries(entries)
- const [range,setRange]=useState(()=>historyForTurn(metadata,chatReadingAnchor(scope)))
+ const [range,setRange]=useState(()=>historyForTurn(metadata,chatReadingAnchor(scope,storage)))
  const current=useRef({metadata,range})
  useLayoutEffect(()=>{current.current={metadata,range}},[metadata,range])
  const pending=useRef<(()=>void)[]>([])

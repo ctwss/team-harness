@@ -11,11 +11,12 @@ def history_fixture():
 
 
 def verify_history(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
-    from verify_helpers import reset_both,role_clicker
+    from verify_helpers import reset_both,reset_desktop,role_clicker
     fixture=history_fixture()
     for client in clients:
         phone=client=='mobile'
-        reset_both(desktop,mobile,role_clicker(command),wait)
+        if clients==('desktop',):reset_desktop(desktop,role_clicker(command),wait)
+        else:reset_both(desktop,mobile,role_clicker(command),wait)
         command('set','viewport',*(['834','1194'] if phone else ['1440','900']))
         desktop()
         evaluate(fixture)
@@ -82,7 +83,14 @@ def verify_history(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,c
         command('click','[data-testid=project-outline]>summary')
         command('click','[data-testid=project-outline] nav section:nth-child(4)>:is(button,[role=button]):first-child')
         wait("(()=>{const n=document.querySelector('[data-turn-id=history-61]');return n&&n.getBoundingClientRect().top>=0&&n.getBoundingClientRect().top<250})()")
+        if not phone:evaluate("(async()=>{const s=document.querySelector('[data-chat-scroll]');let last=-1,stable=0;for(let i=0;i<180;i++){await new Promise(requestAnimationFrame);const current=s.scrollTop;stable=Math.abs(current-last)<.1?stable+1:0;if(stable>=5)return;last=current}throw Error('history scroll did not settle')})()")
         before=evaluate("document.querySelector('[data-turn-id=history-61]').getBoundingClientRect().top")
+        if not phone:
+            command('reload')
+            wait("!!document.querySelector('[data-turn-id=history-61]') && !document.querySelector('[data-turn-id=history-160]')")
+            wait("Math.abs(document.querySelector('[data-turn-id=history-61]').getBoundingClientRect().top-("+str(before)+"))<=4")
+            assert evaluate("document.querySelectorAll('[data-turn-id]').length===60"), 'reload keeps the historical render window bounded'
+            check('desktop 160-turn history restores the evicted middle window and anchor after reload')
         if phone:
             evaluate("location.hash='#/pages/index/index'")
             wait("!document.querySelector('[data-testid=chat-transcript]')")

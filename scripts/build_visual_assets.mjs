@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto'
 import { iconPaths } from '../packages/demo/icons.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const desktopOnly = process.argv.includes('--desktop-only')
+const targets = ['apps/desktop/public/visual', ...(desktopOnly ? [] : ['apps/mobile/static/visual'])]
 const source = path.join(root, 'packages/demo/visual')
 const manifest = JSON.parse(await fs.readFile(path.join(source, 'asset-sources.json'), 'utf8'))
 for (const asset of manifest.assets) {
@@ -13,7 +15,7 @@ for (const asset of manifest.assets) {
     throw new Error('Visual reference asset checksum changed: ' + asset.file)
   }
 }
-for (const directory of ['apps/desktop/public/visual', 'apps/mobile/static/visual']) {
+for (const directory of targets) {
   const target = path.join(root, directory)
   await fs.rm(target, { recursive: true, force: true })
   await fs.cp(source, target, { recursive: true })
@@ -29,10 +31,10 @@ css += ':root{' + Object.entries(design.motion).filter(([,value])=>typeof value 
 const existing = await fs.readFile(path.join(source,'visual.css'),'utf8')
 css += existing.slice(existing.indexOf('.th-typing'))
 await fs.writeFile(path.join(source,'visual.css'),css)
-for (const directory of ['apps/desktop/public/visual', 'apps/mobile/static/visual']) {
+for (const directory of targets) {
  await fs.writeFile(path.join(root,directory,'visual.css'),css)
 }
-for (const [theme, values] of Object.entries(design.themes)) {
+if (!desktopOnly) for (const [theme, values] of Object.entries(design.themes)) {
  const tones={primary:values.text,secondary:values.secondary,tertiary:values.muted,'on-accent':values['on-accent'],success:values.success,error:values.error,warning:values.warning}
  for(const [tone,color] of Object.entries(tones)) {
   const directory=path.join(root,'apps/mobile/static/icons',theme,tone)

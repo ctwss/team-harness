@@ -1,0 +1,8 @@
+.documentIcon{display:block;flex:none;width:20px;height:22px}
+.previewHeading.previewHeading{padding-left:14px}
+:global(.th-question) textarea.questionNote.questionNote{field-sizing:content;height:auto;min-height:40px;max-height:160px;padding:8px 12px;overflow-y:auto;resize:none}
+.questionForm{scroll-margin-bottom:48px}
+.previewExcerpt.previewExcerpt{position:relative;box-sizing:border-box;aspect-ratio:16/9;max-height:none;padding:14px 16px 8px;overflow:hidden}
+.previewExcerpt::after{content:'';position:absolute;inset:auto 0 0;height:40px;background:linear-gradient(transparent,var(--surface));pointer-events:none}
+.previewExcerpt :global(.th-chat-markdown),.previewExcerpt :global(.th-chat-markdown p){font-size:12px;line-height:18px}
+.previewExcerpt :global(.th-chat-markdown h2){font-size:16px;line-height:22px;margin:0 0 4px}

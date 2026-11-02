@@ -1,5 +1,5 @@
 """Exercise the optional software workflow through real, compiled UI actions."""
-from verify_helpers import STORE, reset_desktop, role_clicker
+from verify_helpers import STORE, reset_desktop, role_clicker, report_root
 from pathlib import Path
 import json
 
@@ -100,7 +100,8 @@ def verify_development(command, evaluate, wait, desktop, mobile, screenshot, no_
     command('press','Escape')
     wait("!document.querySelector('[role=dialog][aria-label=版本历史]')")
     screenshot('eazo/desktop-revision.png')
-    download = Path(__file__).resolve().parents[1] / 'reports/eazo/development-download.txt'
+    download = report_root() / 'eazo/development-download.txt'
+    download.parent.mkdir(parents=True, exist_ok=True)
     click('更多操作')
     evaluate("Array.from(document.querySelectorAll('[role=menuitem]')).find(item=>item.textContent.includes('下载')).setAttribute('data-download-item','')")
     command('download', '[role=menuitem][data-download-item]', str(download))

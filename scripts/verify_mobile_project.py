@@ -3,9 +3,9 @@ import json
 from verify_helpers import STORE,reset_desktop,role_clicker,install_component_fixture
 
 
-def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check):
+def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check,clients=('desktop','mobile'),screenshot=None):
     click=role_clicker(command)
-    for client in ('desktop','mobile'):
+    for client in clients:
         command('set','viewport','1416','827');reset_desktop(desktop,click,wait)
         wait(f"{STORE}.tasks.some(task=>task.id==='example-manus-long-expense-5')")
         if client=='desktop':desktop('task?id=example-manus-long-expense-5')
@@ -15,6 +15,21 @@ def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check
         old='[data-mobile-project='+json.dumps(older)+']';new='[data-mobile-project='+json.dumps(latest)+']'
         viewer="aside[data-open=true] [data-testid=expense-preview]" if client=='desktop' else ".mobile-preview [data-testid=expense-preview]"
         wait('!!document.querySelector('+json.dumps(old+' [data-mobile-project-action=rollback]')+') && !!document.querySelector('+json.dumps(new+' [data-mobile-project-action=publish]')+')')
+        if client=='desktop':
+            assert evaluate("(()=>{const a=document.querySelector("+json.dumps(old+' [data-mobile-project-action=rollback]')+"),s=getComputedStyle(a);return s.borderTopWidth==='1px' && s.borderTopStyle==='solid'})()"), 'the earlier version rollback action has a visible theme border'
+            evaluate("(()=>{const data="+STORE+";data.theme='dark';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+            command('reload');wait("document.documentElement.dataset.theme==='dark' && !!document.querySelector("+json.dumps(old+' [data-mobile-project-action=rollback]')+")")
+            dark_action=old+' [data-mobile-project-action=rollback]'
+            command('scrollintoview',dark_action)
+            assert evaluate("(()=>{const a=document.querySelector("+json.dumps(dark_action)+"),card=a.closest('[data-testid=task-result]'),probe=document.createElement('i');probe.style.border='1px solid var(--line-strong)';card.append(probe);const expected=getComputedStyle(probe).borderTopColor;probe.remove();return [a,card].every(n=>{const s=getComputedStyle(n);return s.borderTopStyle==='solid' && s.borderTopWidth==='1px' && s.borderTopColor===expected})})()"), 'dark result card and rollback button use the current theme border'
+            command('click',dark_action)
+            dark_dialog='[role=dialog][aria-label="回滚到此版本？"]';wait('!!document.querySelector('+json.dumps(dark_dialog)+')')
+            assert evaluate("(()=>{const d=document.querySelector("+json.dumps(dark_dialog)+"),b=d.querySelector('footer button'),p=document.createElement('i');p.style.border='1px solid var(--line-strong)';d.append(p);const expected=getComputedStyle(p).borderTopColor;p.remove();const s=getComputedStyle(b);return s.borderTopStyle==='solid'&&s.borderTopWidth==='1px'&&s.borderTopColor===expected})()"), 'dark rollback dialog cancel uses the current theme border'
+            if screenshot:screenshot('project-delivery/desktop-rollback-dialog-dark.png')
+            command('press','Escape');wait('!document.querySelector('+json.dumps(dark_dialog)+')')
+            evaluate("(()=>{const data="+STORE+";data.theme='light';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+            command('reload');wait("document.documentElement.dataset.theme==='light' && !!document.querySelector("+json.dumps(old+' [data-mobile-project-action=rollback]')+")")
+            check('desktop dark result card and rollback dialog follow the theme border and close without action')
         command('scrollintoview',old+' [data-preview-open]');command('click',old+' [data-preview-open]')
         wait('document.querySelector('+json.dumps(viewer)+')?.dataset.expenseRelease==="3"')
         def close_preview():
@@ -27,6 +42,9 @@ def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check
         close_preview()
         action=old+' [data-mobile-project-action=rollback]';command('scrollintoview',action);command('focus',action);command('press','Enter')
         dialog='[role=dialog][aria-label="回滚到此版本？"]';wait('!!document.querySelector('+json.dumps(dialog)+')');no_overflow()
+        if client=='desktop':
+            assert evaluate("(()=>{const buttons=[...document.querySelectorAll("+json.dumps(dialog+' footer button')+")],probe=document.createElement('i');probe.style.border='1px solid var(--line-strong)';document.querySelector("+json.dumps(dialog)+").append(probe);const expected=getComputedStyle(probe).borderTopColor;probe.remove();const s=getComputedStyle(buttons[0]);return buttons.length===2 && s.borderTopWidth==='1px' && s.borderTopStyle==='solid' && s.borderTopColor===expected})()"), 'rollback cancel action has the visible theme border'
+            if screenshot:screenshot('project-delivery/desktop-rollback-dialog.png')
         command('click',dialog+' [data-mobile-project-confirm]')
         wait(f"{STORE}.projectDeliveries?.[0]?.activeArtifactId==={json.dumps(older)}")
         wait('document.querySelector('+json.dumps(viewer)+')?.dataset.expenseRelease==="2"')
@@ -49,7 +67,7 @@ def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check
 
     # Website and game cards consume the same version state; the game record is
     # changed only inside this isolated browser fixture.
-    for client in ('desktop','mobile'):
+    for client in clients:
         command('set','viewport',*(['1416','827'] if client=='desktop' else ['390','844']))
         reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()

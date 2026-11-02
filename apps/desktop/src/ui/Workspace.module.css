@@ -70,6 +70,7 @@
 .discussion strong{font-size:13px;font-weight:550}
 .discussion p{margin:9px 0 0;padding:14px 18px;line-height:1.8;border-radius:12px;background:var(--surface2);overflow-wrap:anywhere;font-size:13px}
 .previewContent{overflow:auto;flex:1;padding:16px;min-height:0}
+.previewContent :global(.th-child-result code){font-size:11px}
 .recordedToolContent{padding:0}
 .previewFooter{display:flex;gap:8px;justify-content:flex-end;padding:12px;border-top:1px solid var(--line)}
 .result{background:#eef0fb;color:#29304d;padding:22px;border-radius:10px;overflow:hidden}.resultNav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:55px}.resultNav strong{font-size:12px;letter-spacing:1.5px}.resultNav span{font-size:9px;color:#64708c}.resultPill{font-size:8px;letter-spacing:1px;padding:5px 8px;border:1px solid #ccd2e8;border-radius:14px}.result h2{font-size:26px;font-weight:550;line-height:1.5;margin:20px 0 10px;letter-spacing:-.7px;overflow-wrap:anywhere}.result p{font-size:11px;color:#69728d}.result button{font-size:10px;background:#4c609f;color:#fff;border-radius:6px;padding:10px 13px;margin-top:10px}.orbit{height:174px;position:relative;display:grid;place-items:center;margin:10px 0}.orbitInner{width:105px;height:105px;background:radial-gradient(circle at 35% 30%,#f8fbff,#a9b7e5);box-shadow:12px 13px 40px #687fb72b;border-radius:30px;transform:rotate(-18deg);display:grid;place-items:center;font-size:60px;color:#7183ba}.orbit>span{position:absolute;right:7px;top:19px;font-size:38px;color:#8e9eca}.orbit>i{position:absolute;left:10px;bottom:12px;font-size:32px;color:#9ba8c9}.resultFoot{display:flex;justify-content:space-between;border-top:1px solid #d8dceb;padding-top:16px;font-size:10px;color:#77809a}.design{margin-top:24px;padding:20px 4px}.design h2{font-size:16px;margin:12px 0}.design p{font-size:12px;color:var(--muted);line-height:1.9;white-space:pre-wrap}.sharedCanvas{max-width:640px;margin:28px auto}.sharedCanvas .result{padding:40px}.shareInput{display:block;width:100%;margin:10px 0 20px;font-size:12px}
@@ -314,7 +315,7 @@
 .taskHeader{display:flex;align-items:center;gap:4px;height:32px;min-height:32px;padding:0;border:0;background:transparent;position:static}
 .taskHeader :global(.conversation-resources) button{height:28px!important;min-height:28px!important;padding:0 8px!important;font-size:12px!important}
 .taskHeader :global(.conversation-resources) button>span{display:none}
-.taskScroll{overflow:auto;min-height:0;flex:1;scrollbar-gutter:stable both-edges}
+.taskScroll{overflow:auto;min-height:0;flex:1;scrollbar-gutter:stable both-edges;container-type:size}
 .conversationPage{width:100%;max-width:800px;padding:16px 16px 24px;margin:0 auto;box-sizing:border-box}
 .taskInput{flex:none;width:100%;max-width:800px;padding:8px 16px 9px;align-self:center}
 .taskFooter{margin:0;padding-top:9px;text-align:center;color:var(--muted);font-size:11px;line-height:16px}

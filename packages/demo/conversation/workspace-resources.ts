@@ -12,7 +12,8 @@ import {answerLinkDetail} from './answer-link-reader'
 
 export type WorkspaceTarget={kind:'artifact';artifactId:string}|{kind:'tool';selection:ToolSelection}|{kind:'job';selection:ToolSelection}|{kind:'question';selection:ToolSelection}|{kind:'sources';selection:ToolSelection}|{kind:'link';selection:ToolSelection}|{kind:'attachment';selection:AttachmentSelection}|{kind:'panel';panel:'plan'|'files'|'plugin'|'details';taskId:string}
 export interface WorkspaceResource {id:string;label:string;description:string;version?:number;icon:'tasks'|'terminal'|'folder'|'cable'|'info'|'subagents'|'paperclip'|'browser';target:WorkspaceTarget}
-const artifactReaderId=(data:Snapshot,artifact:Artifact)=>artifact.projectCode?'project:'+JSON.stringify([conversationKey(data,artifact.taskId),artifact.projectCode.id]):'artifact:'+artifact.id+':'+artifact.version
+const projectReaderId=(data:Snapshot,taskId:string,projectId:string)=>'project:'+JSON.stringify([conversationKey(data,taskId),projectId])
+const artifactReaderId=(data:Snapshot,artifact:Artifact)=>artifact.projectCode?projectReaderId(data,artifact.taskId,artifact.projectCode.id):'artifact:'+artifact.id+':'+artifact.version
 /** Open readers are UI history only; the existing preview/context selection remains authoritative. */
 export function workspaceResource(data:Snapshot,scope:string,target:WorkspaceTarget):WorkspaceResource|undefined {
  const tasks=conversationTasks(data,scope)
@@ -64,6 +65,7 @@ export function workspaceResource(data:Snapshot,scope:string,target:WorkspaceTar
   const detail=questionPreview(data,scope,target.selection)
   if(!detail)return
   const selection={taskId:detail.task.id,attempt:detail.task.attempt,itemId:detail.question.id}
+  if(detail.workspace)return {id:projectReaderId(data,detail.task.id,detail.workspace.id),label:detail.workspace.title,description:detail.preview.title,icon:'tasks',target:{kind:'question',selection}}
   return {id:'question:'+JSON.stringify([selection.taskId,selection.attempt,selection.itemId]),label:detail.preview.title,description:detail.preview.title,icon:'tasks',target:{kind:'question',selection}}
  }
  const task=tasks.find(task=>task.id===target.taskId)

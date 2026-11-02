@@ -1,6 +1,6 @@
 """Workspace navigation, aliases and draft ownership through actual product controls."""
 import json
-from verify_helpers import STORE, composer_tool, reset_desktop
+from verify_helpers import STORE, composer_tool, reset_desktop, report_root
 
 def verify_menu_loading(command,evaluate,wait,mobile,screenshot,check):
     """Sample first-use menu transitions, including with later JS unavailable."""
@@ -9,7 +9,7 @@ def verify_menu_loading(command,evaluate,wait,mobile,screenshot,check):
     import os
     import time
     evidence=[]
-    path=Path(__file__).resolve().parents[1]/'reports/menu-loading'/f'frames-{os.getpid()}-{time.time_ns()}.json'
+    path=report_root()/'menu-loading'/f'frames-{os.getpid()}-{time.time_ns()}.json'
     path.parent.mkdir(parents=True,exist_ok=True)
     def click(name):
         command('find','role','button','click','--name',name,'--exact')

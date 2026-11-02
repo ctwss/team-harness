@@ -23,6 +23,8 @@ COMMANDS = [
     ("manus-lexical-syntax", ["node", "--check", "scripts/inventory_manus_lexical.cjs"], ROOT),
     ("manus-canvas-syntax", ["node", "--check", "scripts/inventory_manus_canvas.cjs"], ROOT),
     ("verification-plan", ["python3", "scripts/test_verify_plan.py"], ROOT),
+    ("full-sharded-isolation", ["python3", "scripts/test_full_sharded_isolation.py"], ROOT),
+    ("expense-workbench", ["python3", "scripts/test_expense_workbench.py"], ROOT),
     ("manus-visual-contract", ["python3", "scripts/test_manus_visual.py"], ROOT),
     ("build-cache", ["python3", "scripts/test_build_cache.py"], ROOT),
     ("typecheck", ["node", "scripts/typecheck.mjs"], ROOT / "apps/desktop"),

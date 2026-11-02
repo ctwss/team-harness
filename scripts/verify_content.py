@@ -1,10 +1,10 @@
 """Content readers and nonmodal context checks through existing product operations."""
-from verify_helpers import STORE, role_clicker, open_composer_context
+from verify_helpers import STORE, role_clicker, open_composer_context, report_root
 from pathlib import Path
 import json
 
 def verify_content(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
-    (Path(__file__).resolve().parents[1]/'reports/conversation-upgrade').mkdir(exist_ok=True)
+    (report_root()/'conversation-upgrade').mkdir(parents=True,exist_ok=True)
     store=STORE
     latest=store+'.tasks[0]'
     composer=':is([data-testid=task-composer],.task-composer)'

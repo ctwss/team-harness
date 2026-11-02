@@ -508,9 +508,10 @@ def verify_media_canvas_video_generator(command, evaluate, wait, desktop, mobile
         no_overflow();check(client+' '+str(width)+' video generation saves scoped references and settings as a labelled local event')
 
 
-def verify_media_generation(command, evaluate, wait, desktop, mobile, no_overflow, check):
+def verify_media_generation(command, evaluate, wait, desktop, mobile, no_overflow, check, clients=('desktop','mobile')):
     click = role_clicker(command)
     for client,width,height in [('desktop',1440,900),('mobile',390,844),('mobile',320,740)]:
+        if client not in clients: continue
         command('set', 'viewport', str(width), str(height))
         reset_desktop(desktop, click, wait)
         if client == 'mobile':

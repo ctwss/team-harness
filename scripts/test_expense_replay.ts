@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import {DemoModel,type StoragePort} from '../packages/demo/model'
 import {activeQuestion,waitingForAnswer} from '../packages/demo/conversation/question'
 import {expenseBudgetPrompt,expenseOriginalPrompt,expenseTravelPrompt} from '../packages/demo/mock/recorded-expense-conversation'
+import {recordedExpenseProjectCode} from '../packages/demo/mock/recorded-expense-tool'
+import {projectCodeFiles} from '../packages/demo/conversation/project-code'
 import {taskActivity} from '../packages/demo/conversation/presentation'
 import {projectTurnDelivery} from '../packages/demo/conversation/delivery'
 import {workspaceResource} from '../packages/demo/conversation/workspace-resources'
@@ -21,6 +23,10 @@ model.dispose();model=new DemoModel(storage,()=>now,false,false)
 assert.equal(find(root).replay?.cursor,1,'reload preserves playback progress')
 now+=10000;model.advance()
 const question=activeQuestion(find(root))!
+assert.equal(recordedExpenseProjectCode.files.find(file=>file.path==='plan.md')?.content,'# '+question.preview?.title+'\n\n'+question.preview?.excerpt,'the question and project workspace share the captured plan')
+assert.deepEqual(projectCodeFiles(recordedExpenseProjectCode,1).map(file=>file.id),['plan'],'v1 cannot present the v2 code excerpt as its own')
+assert.deepEqual(projectCodeFiles(recordedExpenseProjectCode,2).map(file=>file.id),['policy','plan'])
+assert.deepEqual(projectCodeFiles(recordedExpenseProjectCode,3).map(file=>file.id),['policy','plan','todo'])
 assert.ok(waitingForAnswer(find(root)))
 assert.equal(question.response,undefined,'recorded selection must not be pre-applied')
 assert.equal(find(root).contentStream.items.at(-1)?.type,'question')
@@ -38,6 +44,7 @@ now+=700;model.advance()
 assert.equal(find(build.id).contentStream.items.find(item=>item.id===activeJob?.id&&item.type==='job')?.status,'succeeded','the same child identity receives its recorded result')
 now+=20000;model.advance()
 assert.equal(find(build.id).status,'succeeded')
+assert.equal(find(build.id).responseSurvey,undefined,'a survey is not invented for other recorded turns')
 assert.equal(model.getSnapshot().artifacts.find(item=>item.taskId===build.id)?.version,1)
 now+=1
 const budget=await model.converse(root,expenseBudgetPrompt)
@@ -63,6 +70,9 @@ const recovery=await model.converse(root,'请继续。')
 now+=20000;model.advance()
 assert.equal(find(recovery).status,'succeeded')
 assert.equal(find(recovery).recoveryOf,travel)
+assert.deepEqual(find(recovery).responseSurvey,{attempt:1,status:'offered',allowCollectInfo:false},'the observed recovery survey is local and tied to the current attempt')
+const recoveryCheck=find(recovery).contentStream.items.find(item=>item.id===recovery+':1:recovery-1')
+assert.ok(recoveryCheck?.type==='tool'&&recoveryCheck.observedActions?.some(action=>action.icon==='terminal'&&action.title.includes('命令片段')&&!action.detail),'the recorded command fragment is visible without inventing terminal output')
 const data=model.getSnapshot(),v2=data.artifacts.find(item=>item.taskId===budget)!,selection={taskId:travel,attempt:2,itemId:travel+':2:travel-1:observed:0'}
 const code=workspaceResource(data,recovery,{kind:'tool',selection}),preview=workspaceResource(data,recovery,{kind:'artifact',artifactId:v2.id})
 assert.equal(code?.id,preview?.id,'a new run opens the exact captured project version without a fixed task ID')
@@ -72,6 +82,10 @@ assert.equal(model.getSnapshot().artifacts.find(item=>item.taskId===recovery)?.v
 const noAnswer=structuredClone(find(recovery));noAnswer.answer={text:''}
 assert.equal(noAnswer.answer.text,'','an empty recorded answer remains empty')
 assert.equal(projectTurnDelivery(noAnswer).hasFinalMessage,false)
+await model.updateResponseSurvey(recovery,1,{kind:'rate',score:4})
+await model.updateResponseSurvey(recovery,1,{kind:'skip'})
+assert.equal(find(recovery).responseSurvey?.status,'skipped')
+await assert.rejects(model.updateResponseSurvey(recovery,2,{kind:'rate',score:3}),'another attempt cannot modify the local survey')
 model.dispose()
 const otherValues=new Map<string,string>(),otherStorage:StoragePort={getItem:key=>otherValues.get(key)??null,setItem:(key,value)=>{otherValues.set(key,value)}}
 const alternative=new DemoModel(otherStorage,()=>now,false,false),other=await alternative.create(expenseOriginalPrompt)

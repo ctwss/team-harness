@@ -2,7 +2,7 @@ import type {BranchContext} from '../../../packages/demo/conversation/branch'
 import {activeQuestion,questionFollowup,waitingForAnswer} from '../../../packages/demo/conversation/question'
 import {useQuestionDraft} from './useQuestionDraft'
 import {mobileQuestionDrafts} from '../model'
-import {consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,addArtifactSource,addCanvasMark,restoreCanvasMarksFromEditor,continueFromHistory,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
+import {emptyComposer,consumeSubmission,submissionSnapshot,restoreSubmission,addComposerReference,addArtifactSource,addCanvasMark,restoreCanvasMarksFromEditor,continueFromHistory,type ComposerDraft,type SubmittedDraft} from '../../../packages/demo/browser/composers'
 import {insertCanvasMark,removeCanvasMark} from '../../../packages/demo/browser/chat-editor'
 import {cloneCanvasDraftMarks,type CanvasDraftMark} from '../../../packages/demo/conversation/canvas-mark'
 import type {CanvasMarkPort} from '../../../packages/demo/browser/image-canvas-marks'
@@ -15,7 +15,7 @@ import {conversationKey} from '../../../packages/demo/conversation/queries'
 import {presentConversation,taskStatusLabel} from '../../../packages/demo/conversation/presentation'
 import {conversationComposer} from '../../../packages/demo/composer'
 import {enabledConnections} from '../../../packages/demo/connectors'
-import {mobileComposer,saveMobileComposer,mobileConversationPanels} from '../model'
+import {clearMobileComposers,mobileComposer,saveMobileComposer,mobileConversationPanels} from '../model'
 import {text} from '../../../packages/demo/i18n'
 
 type Run=<T>(operation:()=>Promise<T>)=>Promise<T|undefined>
@@ -34,6 +34,7 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  const composerScope=computed(()=>conversationKey(data.value,scope.value))
  let restoring=false
  function restore(saved:ComposerDraft){restoring=true;draft.value=saved.draft;attachments.value=saved.attachments;connectorIds.value=saved.connectorIds;references.value=saved.references??[];canvasMarks.value=saved.canvasMarks;branch.value=saved.branch;failed.value=saved.failed;restoring=false}
+ function resetComposers(){clearMobileComposers();restore(emptyComposer())}
  watch(()=>({key:composerScope.value,visible:active()}),({key,visible})=>{if(visible)restore(mobileComposer(key))},{immediate:true,flush:'sync'})
  watch([draft,attachments,connectorIds,references,canvasMarks,branch,failed],()=>{if(!restoring)saveMobileComposer(composerScope.value,{draft:draft.value,attachments:attachments.value,connectorIds:connectorIds.value,references:references.value,...(canvasMarks.value?{canvasMarks:canvasMarks.value}:{}),branch:branch.value,failed:failed.value})},{flush:'sync'})
  function addReference(reference:ContextReference,prompt?:string){const next=addComposerReference(mobileComposer(composerScope.value),reference,prompt);saveMobileComposer(composerScope.value,next);restore(next)}
@@ -90,5 +91,5 @@ export function useConversationController({data,scope,selectedBot,selectedMachin
  function editQueued(item:QueuedTurn){const next={draft:item.draft??item.prompt,attachments:item.attachments,connectorIds:item.connectorIds,references:item.references??[],...(item.canvasMarks?.length?{canvasMarks:cloneCanvasDraftMarks(item.canvasMarks)}:{})};saveMobileComposer(composerScope.value,next);restore(next);void run(()=>model().removeQueued(item.id))}
  let queueWatch=false
  watch([()=>data.value.revision,()=>queued.value.length],()=>{if(!scope.value)return;if(queued.value.length){queueWatch=true;return}if(!queueWatch)return;const latest=latestTask(data.value.tasks.filter(task=>conversationScope(data.value,task.id)===composerScope.value));queueWatch=false;if(latest&&latest.id!==scope.value)navigate(latest.id)})
- return {branch,queued,removeQueued,sendQueuedNow,editQueued,draft:editorDraft,canvasMarks,canvasMarkPort,restoreCanvasMarks,question,canAnswer,answerSubmitting:computed(()=>answerDraft.value.submitting),attachments,connectorIds,references,failed,addReference,sourceArtifact,reuseHistory,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
+ return {branch,queued,removeQueued,sendQueuedNow,editQueued,draft:editorDraft,canvasMarks,canvasMarkPort,restoreCanvasMarks,question,canAnswer,answerSubmitting:computed(()=>answerDraft.value.submitting),attachments,connectorIds,references,failed,resetComposers,addReference,sourceArtifact,reuseHistory,recover,sending,panels,conversation,currentTask,currentInfo,work,goal,files,routing,botId,machineId,recipientHint,blocked,activeConnectorIds,statusLabel,submit,stop}
 }

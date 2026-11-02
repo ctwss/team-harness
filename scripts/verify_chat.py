@@ -1,5 +1,6 @@
 """Conversation contracts through both compiled clients; fixture writes use isolated storage."""
 from verify_helpers import composer_tool, message_tool, STORE, reset_both, reset_desktop, role_clicker, install_long_fixture
+from verify_mobile_reset import verify_mobile_reset
 import json
 from pathlib import Path
 
@@ -341,6 +342,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
         no_overflow();screenshot('chat-ui/'+client+'-markdown.png')
     command('set','viewport','1440','900');reset_desktop(desktop, click, wait)
     install_long_fixture(command,evaluate,wait)
+    replace_answer('官网的演示版已完成，可继续在新任务中细化。')
     desktop('task/task-demo');wait("!!document.querySelector('[data-turn-id=task-demo] [aria-label=更多消息操作]')")
     original_tasks=evaluate(f"{store}.tasks.length")
     message_tool(command,evaluate,wait,'在新任务中继续')
@@ -349,14 +351,7 @@ def verify_chat(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,chec
     assert evaluate("!!document.querySelector('[data-testid=branch-context]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource===''")
     assert evaluate("document.querySelector('[data-testid=branch-context]').textContent.includes('共 1 轮')")
     screenshot('chat-ui/desktop-fork.png')
-    command('set','viewport','390','844');reset_desktop(desktop, click, wait);install_long_fixture(command,evaluate,wait);mobile('task','?id=task-demo')
-    wait("!!document.querySelector('[aria-label=更多消息操作]')")
-    mobile_tasks=evaluate(f"{store}.tasks.length")
-    message_tool(command,evaluate,wait,'在新任务中继续')
-    wait("location.hash.includes('/pages/index/index') && !!document.querySelector('[data-primary-editor=true]')")
-    assert evaluate(f"{store}.tasks.length==="+str(mobile_tasks))
-    assert evaluate("!!document.querySelector('[data-testid=branch-context]') && document.querySelector('[data-primary-editor=true]').dataset.editorSource===''")
-    screenshot('chat-ui/mobile-fork.png')
+    verify_mobile_reset(command,evaluate,wait,desktop,mobile,screenshot,check)
     command('set','viewport','1440','900');reset_desktop(desktop, click, wait);install_long_fixture(command,evaluate,wait);desktop('task/example-project-32')
     wait("!!document.querySelector('[aria-label=任务操作]')")
     click('任务操作');wait("document.querySelector('[role=menu]')?.textContent.includes('重命名任务')")

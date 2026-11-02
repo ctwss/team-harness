@@ -63,6 +63,7 @@ export function advanceExpenseReplay(state:Snapshot,task:Task,now:number):void {
  finishPreviousJob()
  task.status=turn.status??'succeeded';task.step=4;task.answer=scoped(structuredClone(turn.answer) as TaskAnswer,task);task.answer.deliveryKind='result';if(turn.duration!==undefined)task.recordedDurationSeconds=turn.duration/1000
  if(turn.suggestion)task.suggestion=scoped(structuredClone(turn.suggestion),task)
+ if(turn.responseSurvey&&task.status==='succeeded')task.responseSurvey={...structuredClone(turn.responseSurvey),attempt:task.attempt}
  if(turn.recoveryOf&&task.parentTaskId)task.recoveryOf=task.parentTaskId
  if(task.answer.text||task.answer.contents?.blocks.length)updateContentEvent(task.contentStream,{id:task.id+':'+task.attempt+':answer',type:'answer'})
  if(turn.development&&task.status==='succeeded'){

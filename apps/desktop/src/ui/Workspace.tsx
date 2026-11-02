@@ -3,6 +3,7 @@ import {ConversationActions} from './ConversationActions'
 import {appendComposerPrompt} from '../../../../packages/demo/browser/composers'
 import {assistantExamples} from '../../../../packages/demo/assistant-home'
 import {rememberResourceScroll} from '../../../../packages/demo/browser/resource-scroll'
+import {flushProjectScroll,projectScrollPositions,scheduleProjectScroll} from './project-scroll-state'
 import {conversationInfo,conversationTask} from '../../../../packages/demo/collaboration'
 import {taskStatusLabel} from '../../../../packages/demo/conversation/presentation'
 import {artifactKind,artifactLibrarySummary,artifactStatusLabel} from '../../../../packages/demo/artifacts/presentation'
@@ -72,8 +73,7 @@ export function Shell(props:UIProps&PropsRenderSlots<'team.sidebar'|'team.main'|
  const previousScope=useRef(previewScope)
  useLayoutEffect(()=>{if(previousScope.current!==previewScope){const keep=route.page==='task'&&state.preview&&state.selectedForTask===route.id;previousScope.current=previewScope;if(!keep)actions.preview(false);actions.context(false)}},[previewScope,route.page,route.id,state.preview,state.selectedForTask,actions])
  const preview=!!artifact&&(route.page==='task'&&!!conversation||route.page==='artifacts')
- const resourcePositions=useRef(new Map<string,number>())
- useEffect(()=>{if(workspace.current)return rememberResourceScroll(workspace.current,resourcePositions.current)},[])
+ useEffect(()=>{if(!workspace.current)return;const stop=rememberResourceScroll(workspace.current,projectScrollPositions(),scheduleProjectScroll);window.addEventListener('pagehide',flushProjectScroll);return()=>{stop();window.removeEventListener('pagehide',flushProjectScroll);flushProjectScroll()}},[])
  const panelOpen=!!(state.contextOpen&&route.page==='task'||preview&&state.preview)
  const canvasActive=useData(s=>route.page==='task'&&state.contextOpen&&state.workPanel==='tool'&&!!toolDetail(s,route.id??'',state.toolSelection)?.imageGeneration)
  const canExpandReader=state.workPanel==='attachment'||state.workPanel==='job'||canvasActive

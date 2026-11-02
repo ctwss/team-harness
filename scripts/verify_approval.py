@@ -3,9 +3,9 @@ import json
 from verify_helpers import STORE,reset_desktop,role_clicker
 
 
-def verify_approval(command,evaluate,wait,desktop,mobile,no_overflow,check):
+def verify_approval(command,evaluate,wait,desktop,mobile,no_overflow,check,clients=('desktop','mobile')):
     click=role_clicker(command)
-    for client in ('desktop','mobile'):
+    for client in clients:
         draft_text='请求结束后保留的草稿'+('草'*1050)
         command('set','viewport',*(['1440','900'] if client=='desktop' else ['320','740']))
         reset_desktop(desktop,click,wait)

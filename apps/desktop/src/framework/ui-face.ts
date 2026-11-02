@@ -1,4 +1,5 @@
 import {conversationTasks} from '../../../../packages/demo/conversation/queries'
+import {conversationScope} from '../../../../packages/demo/collaboration'
 import {questionFollowup} from '../../../../packages/demo/conversation/question'
 import type {BranchContext} from '../../../../packages/demo/conversation/branch'
 import {requestConversationLocate} from '../../../../packages/demo/browser/conversation-tools'
@@ -22,6 +23,8 @@ import {serializePortableArtifact} from '../../../../packages/demo/model'
 import { downloadArtifact } from '../../../../packages/demo/browser/download'
 import type { createConversationPanels,ConversationPanelView } from '../../../../packages/demo/conversation-panels'
 import {clearChatReadingPositions} from '../../../../packages/demo/web-ui'
+import {clearProjectScroll} from '../ui/project-scroll-state'
+import {clearDesktopChatReading} from '../features/conversation/chat-reading-state'
 import {text,type Word} from '../../../../packages/demo/i18n'
 interface DocumentSource {artifactId:string;range:{start:number;end:number};request:number}
 export const DEFAULT_PREVIEW_WIDTH=.568
@@ -73,7 +76,7 @@ export function uiFace(ctx:Context,actions:BoundActions<ReturnType<typeof create
  openReference:(reference:ContextReference,taskId?:string,remember=false)=>{if(reference.kind==='file'){try{resolveReferences(model.getSnapshot(),reference.taskId,[reference])}catch{model.notify(text('referenceUnavailable'));return}const selection={taskId:reference.taskId,attempt:reference.version,fileId:reference.fileId,origin:reference.origin},route=ctx.teamNavigation.getSnapshot(),open=()=>{actions.preview(false);actions.attachment(selection,reference.range)};if(route.page!=='task'||!route.id||!conversationTasks(model.getSnapshot(),route.id).some(task=>task.id===reference.taskId)){ctx.teamNavigation.go({page:'task',id:reference.taskId});requestAnimationFrame(()=>{const current=ctx.teamNavigation.getSnapshot();if(current.page==='task'&&current.id===reference.taskId)open()})}else open();return}if(reference.kind==='message'){try{resolveReferences(model.getSnapshot(),reference.conversationId,[reference])}catch{model.notify(text('referenceUnavailable'));return}actions.preview(false);actions.context(false);requestConversationLocate({scope:reference.conversationId,turnId:reference.taskId,role:reference.role,attempt:reference.version,start:reference.range.start,end:reference.range.end});const route=ctx.teamNavigation.getSnapshot();if(route.page!=='task'||!route.id||!conversationTasks(model.getSnapshot(),route.id).some(task=>task.id===reference.taskId))ctx.teamNavigation.go({page:'task',id:reference.taskId});return}const artifact=model.getSnapshot().artifacts.find(item=>item.id===reference.artifactId&&item.version===reference.version);if(!artifact){model.notify(text('referenceUnavailable'));return}actions.revealReference(artifact,reference,taskId,remember)},
  converse:(scope:string|undefined,prompt:string,bot:string,machine:string,attachments:ChatAttachment[]=[],connectorIds?:string[],references:ContextReference[]=[],mode:ConversationMode='auto',branch?:BranchContext,messageFeature?:MessageFeature,canvasMarks?:CanvasDraftMark[])=>safe(()=>model.converse(scope,prompt,bot,machine,attachments,connectorIds,references,mode,branch,messageFeature,canvasMarks)),
  submitIntent:(scope:string,intent:Extract<ConversationIntent,{kind:'submit'}>)=>safe(async()=>{const id=await model.submitIntent(scope,intent);ctx.teamNavigation.go({page:'task',id});return id}),
- answerQuestion:(id:string,questionId:string,selected:string[],note:string)=>safe(async()=>{const ok=await model.answerQuestion(id,questionId,selected,note),next=questionFollowup(model.getSnapshot(),id,questionId),route=ctx.teamNavigation.getSnapshot();if(ok&&next&&route.page==='task'&&route.id===id)ctx.teamNavigation.go({page:'task',id:next.id});return ok}),
+ answerQuestion:(id:string,questionId:string,selected:string[],note:string)=>safe(async()=>{const ok=await model.answerQuestion(id,questionId,selected,note),snapshot=model.getSnapshot(),next=questionFollowup(snapshot,id,questionId),route=ctx.teamNavigation.getSnapshot();if(ok&&next&&route.page==='task'&&route.id===id){requestConversationLocate({scope:conversationScope(snapshot,id),turnId:next.id,followLatest:true});ctx.teamNavigation.go({page:'task',id:next.id})}return ok}),
  resolveNewTaskSuggestion:(taskId:string,eventId:string,decision:'accepted'|'dismissed')=>safe(()=>model.resolveNewTaskSuggestion(taskId,eventId,decision)),
  updateWorkCard:(taskId:string,attempt:number,eventId:string,action:import('../../../../packages/demo/conversation/work-card-action').WorkCardAction)=>safe(()=>model.updateWorkCard(taskId,attempt,eventId,action)),
  coordinator:(scope:string,bot:string)=>safe(()=>model.coordinator(scope,bot)),
@@ -114,7 +117,7 @@ export function uiFace(ctx:Context,actions:BoundActions<ReturnType<typeof create
  openShare:(id:string)=>safe(async()=>{await model.openShare(id);return true}),
  share:(id:string)=>safe(async()=>{const key=await model.share(id);const share=model.getSnapshot().shares.find(g=>g.id===key);ctx.teamNavigation.go({page:'share',id:key,snapshot:share?serializePortableArtifact(share.artifact):undefined})}),
  revoke:(id:string)=>safe(()=>model.revoke(id)),theme:(theme:'light'|'dark')=>safe(()=>model.theme(theme)),
- reset:(empty=false)=>safe(async()=>{await model.reset(empty);clearChatReadingPositions();ctx.teamNavigation.go({page:'overview'});return true}),
+ reset:(empty=false)=>safe(async()=>{await model.reset(empty);clearChatReadingPositions();clearDesktopChatReading();clearProjectScroll();ctx.teamNavigation.go({page:'overview'});return true}),
  notify:(message:string)=>model.notify(message),download:(artifact:Artifact)=>{downloadArtifact(artifact);model.notify(text('downloadStarted'))}}
 }
 export type UIProps=InjectFace<ReturnType<typeof uiFace>>&PropsLocale<'team'>&PropsStore<ReturnType<typeof createViewStore>>

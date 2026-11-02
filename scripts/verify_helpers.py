@@ -1,6 +1,16 @@
 """Shared low-level actions for the browser acceptance suites."""
 STORE = "JSON.parse(localStorage.getItem('team-harness.demo.v1'))"
 
+def report_root():
+    """Return the task's report directory, constrained to the project reports tree."""
+    import os
+    from pathlib import Path
+    base=(Path(__file__).resolve().parents[1]/'reports').resolve()
+    root=Path(os.environ.get('TEAM_VERIFY_REPORT_ROOT',str(base))).resolve()
+    if not root.is_relative_to(base):
+        raise ValueError('TEAM_VERIFY_REPORT_ROOT must be within the project reports directory')
+    return root
+
 def install_long_fixture(command, evaluate, wait):
     """Explicit test-only long history for cross-version and reference regressions."""
     import base64

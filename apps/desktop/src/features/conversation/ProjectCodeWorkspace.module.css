@@ -1,0 +1,17 @@
+.fileIcon{display:inline-block;width:22px;color:var(--secondary);font:600 10px/1 ui-monospace,monospace;vertical-align:middle}
+.layout.layout{height:100%;min-height:0}
+.layout :global(.th-project-code-body){overflow:hidden}
+.layout :global(.th-project-code-tree){max-height:none;min-height:0}
+.layout :global(.th-project-code-file){min-height:0;overscroll-behavior:contain}
+.layout :global(.th-project-code-file):focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.layout :global(.th-project-code-file)>header{position:sticky;top:0;z-index:1;padding:3px 12px}
+.layout :global(.th-project-document){padding-top:48px}
+.layout.layout :global(.th-project-document .th-chat-markdown h1){font-family:var(--th-font)}
+.layout.layout :global(.th-project-document .th-chat-markdown ul.contains-task-list){padding-left:0}
+.layout.layout :global(.th-project-document .th-chat-markdown li.task-list-item){margin:0 0 10px;padding:0}
+.layout[data-project-embedded=true] :global(.th-project-code-file [data-project-source=true]){overflow-x:auto}
+.layout[data-project-embedded=true] :global(.th-project-code-file [data-project-source=true] pre){min-width:max-content;overflow:visible}
+.layout[data-project-embedded=true] :global(.th-project-code-file [data-format=markdown] pre){padding-top:15px}
+.layout[data-project-embedded=true] :global(.th-project-code-file [data-project-source=true]):focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.layout[data-project-embedded=true] :global(.th-project-code-file [data-format=markdown] .shiki .line),
+.layout[data-project-embedded=true] :global(.th-project-code-file [data-format=markdown] pre>span){white-space:pre;overflow-wrap:normal}

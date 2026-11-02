@@ -1,10 +1,10 @@
 """Focused conversation refinements through compiled desktop/mobile product controls."""
-from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context
+from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context, report_root
 import json
 from pathlib import Path
 
 def verify_refinement(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
-    (Path(__file__).resolve().parents[1]/'reports/conversation-refinement').mkdir(exist_ok=True)
+    (report_root()/'conversation-refinement').mkdir(parents=True,exist_ok=True)
     store=STORE
     latest=store+'.tasks[0]'
     click = role_clicker(command)

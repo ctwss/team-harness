@@ -1,0 +1,6 @@
+.projectCard.projectCard{border:1px solid var(--line-strong)}
+.projectCard.projectCard :global(.th-mobile-project-action){border:1px solid var(--line-strong)}
+.projectCard.projectCard :global(.th-mobile-project-action[data-mobile-project-action=publish]){border-color:var(--text)}
+.projectDialog.projectDialog :global(footer button){border:1px solid var(--line-strong)}
+.projectDialog.projectDialog :global(footer .th-mobile-project-confirm){border-color:var(--text)}
+.expenseIcon.expenseIcon{background:#2e6b62;color:#fff}

@@ -1,11 +1,11 @@
 """Fixed-version context feedback through the compiled desktop and mobile UI."""
-from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context, install_long_fixture
+from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context, install_long_fixture, report_root
 from pathlib import Path
 import json
 
 
 def verify_context(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
-    (Path(__file__).resolve().parents[1] / 'reports/conversation-content').mkdir(exist_ok=True)
+    (report_root() / 'conversation-content').mkdir(parents=True,exist_ok=True)
     store = STORE
     latest = store + '.tasks[0]'
 
@@ -151,7 +151,7 @@ def verify_context(command, evaluate, wait, desktop, mobile, screenshot, no_over
 
 def verify_artifact_details(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
     """Regress element drafts, source reveals and toolbar fit at actual pane widths."""
-    (Path(__file__).resolve().parents[1] / 'reports/conversation-details').mkdir(exist_ok=True)
+    (report_root() / 'conversation-details').mkdir(parents=True,exist_ok=True)
     store = STORE
     composer = ':is([data-testid=task-composer],.task-composer)'
     app = '[data-testid=development-app]'

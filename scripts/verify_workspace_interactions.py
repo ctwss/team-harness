@@ -6,10 +6,10 @@ from pathlib import Path
 from verify_helpers import STORE, reset_desktop, role_clicker, open_composer_context, install_long_fixture
 
 
-def verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+def verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients=('desktop','mobile')):
     """Recorded fixture data, then real steps, tabs and history controls on both clients."""
     click = role_clicker(command)
-    for client in ('desktop', 'mobile'):
+    for client in clients:
         command('set', 'viewport', '1440' if client == 'desktop' else '390', '900' if client == 'desktop' else '844')
         reset_desktop(desktop, click, wait);install_long_fixture(command,evaluate,wait)
         evaluate("""(()=>{const d=JSON.parse(localStorage.getItem('team-harness.demo.v1')),t=d.tasks.find(t=>t.id==='task-demo');
@@ -61,10 +61,17 @@ def verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot
         click('下一条记录')
         click('下一条记录')
         wait("document.querySelector('[data-testid=tool-detail]')?.dataset.toolKind==='file'")
-        command('click','[data-testid=tool-detail] [role=button][aria-pressed=false]' if client=='mobile' else '[data-testid=tool-detail] button[aria-pressed=false]')
+        if client=='desktop':command('find','role','button','click','--name','修改前','--exact')
+        else:command('click','[data-testid=tool-detail] [role=button][aria-pressed=false]')
         wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('原始说明')")
         screenshot('resource-workspace/'+client+'-file-before.png')
-        command('click','[data-testid=tool-detail] [role=button][aria-pressed=false]' if client=='mobile' else '[data-testid=tool-detail] button[aria-pressed=false]')
+        if client=='desktop':
+            command('find','role','button','click','--name','内容差异','--exact')
+            wait("!!document.querySelector('[data-testid=tool-file-diff]')")
+            assert evaluate("(()=>{const n=document.querySelector('[data-testid=tool-file-diff]'),removed=[...n.querySelectorAll('[data-kind=remove]')].map(x=>x.textContent).join(''),added=[...n.querySelectorAll('[data-kind=add]')].map(x=>x.textContent).join('');return removed.includes('原始说明。')&&added.includes('已补充资源切换和历史定位。')&&!removed.includes('已补充')&&!added.includes('原始说明')})()"), 'the diff separates the recorded removed and added lines'
+            screenshot('resource-workspace/desktop-file-diff.png')
+            command('find','role','button','click','--name','修改后','--exact')
+        else:command('click','[data-testid=tool-detail] [role=button][aria-pressed=false]')
         wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('已补充资源切换')")
         command('click','[data-testid=tool-detail] [data-resource-artifact=workspace-artifact]')
         wait("Array.from(document.querySelectorAll('[data-testid=resource-tabs] [role=tab]')).filter(node=>!node.closest('[inert],[aria-hidden=true]')).length===2")
@@ -84,6 +91,7 @@ def verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot
         wait("document.querySelector('[data-resource-tab=tool]')?.getAttribute('aria-selected')==='true'&&document.activeElement?.getAttribute('data-resource-tab')==='tool'")
         click('返回最新记录')
         wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('当前尝试的构建通过')")
+        if client=='desktop':assert evaluate("!document.querySelector('[data-testid=tool-file-diff]') && ![...document.querySelectorAll('[data-testid=tool-detail] button')].some(b=>b.textContent==='内容差异')"), 'a different tool event without before/after content must not expose a diff'
         assert evaluate(f"{STORE}.tasks.find(t=>t.id==='task-demo').status==='succeeded'")
         if client == 'mobile':
             command('set','viewport','320','568')
@@ -107,12 +115,12 @@ def verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot
             wait("document.querySelector('.mobile-preview')?.getAttribute('data-docked')==='true'")
             no_overflow()
             screenshot('resource-workspace/mobile-tablet-dark.png')
-        check(client+' resource readers: saved search results, exact old attempt, before/after content, fixed document tabs, scroll restoration, deduplication, keyboard switch, close focus and latest record without execution changes; dark theme and mobile tablet')
+        check(client+' resource readers: saved search results, exact old attempt, before/after content, fixed document tabs, scroll restoration, deduplication, keyboard switch, close focus and latest record without execution changes; dark theme'+(' and mobile tablet' if client=='mobile' else ''))
 
 
-def verify_question_between_work(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+def verify_question_between_work(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     click=role_clicker(command)
-    for client in ('desktop','mobile'):
+    for client in clients:
         command('set','viewport','1440' if client=='desktop' else '390','900' if client=='desktop' else '844')
         reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()
@@ -148,11 +156,11 @@ def verify_question_between_work(command,evaluate,wait,desktop,mobile,screenshot
         check(client+' recorded work, user answer and resumed work retain order through reload and independent expansion')
 
 
-def verify_immediate_choice(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+def verify_immediate_choice(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     """A recorded single-choice question sends on selection on both clients."""
     click=role_clicker(command)
     root='example-manus-long-expense'
-    for client in ('desktop','mobile'):
+    for client in clients:
         # Import through the visible desktop navigation before switching to a phone viewport.
         command('set','viewport','1416','827')
         reset_desktop(desktop,click,wait)
@@ -170,14 +178,109 @@ def verify_immediate_choice(command,evaluate,wait,desktop,mobile,screenshot,no_o
             mobile('task','?id='+root)
         card='[data-turn-id="'+root+'"] [data-testid=question-card]'
         wait('!!document.querySelector('+json.dumps(card)+')')
+        wait("document.querySelector('[data-testid=question-card]').getAnimations({subtree:true}).every(a=>a.effect?.getTiming().iterations===Infinity||a.playState==='finished')")
+        reading=evaluate("""(async()=>{const question=document.querySelector("""+json.dumps(card)+"""),root=question.closest('[data-testid=chat-transcript]');let port=root.parentElement;while(port&&!['auto','scroll'].includes(getComputedStyle(port).overflowY))port=port.parentElement;
+        if(!port||question.offsetHeight<=port.clientHeight-40)throw Error('recorded question does not overflow the reading viewport');
+        const before=port.scrollTop;if("""+json.dumps(client)+"""==='desktop')port.dispatchEvent(new WheelEvent('wheel',{deltaY:30,bubbles:true}));
+        else for(const [type,y] of [['touchstart',200],['touchmove',170]]){const event=new Event(type);Object.defineProperty(event,'touches',{value:[{clientY:y}]});port.dispatchEvent(event)}
+        port.scrollTop=Math.min(port.scrollHeight-port.clientHeight,before+60);port.dispatchEvent(new Event('scroll'));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const reading=port.scrollTop;window.dispatchEvent(new Event('resize'));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const after=port.scrollTop;port.scrollTop=port.scrollHeight-port.clientHeight;port.dispatchEvent(new Event('scroll'));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const bottom=port.scrollTop;window.dispatchEvent(new Event('resize'));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        return {before,reading,after,bottom,bottomAfter:port.scrollTop}})()""")
+        assert reading['reading']>reading['before']+10, 'the long question has room for an actual downward reading position: '+repr(reading)
+        assert abs(reading['after']-reading['reading'])<=2, 'layout refresh preserves manual reading inside an oversized question: '+repr(reading)
+        assert abs(reading['bottomAfter']-reading['bottom'])<=2, 'reaching the bottom of an oversized question does not re-enable following and jump to its start: '+repr(reading)
+        check(client+' long question preserves downward reading through a layout refresh')
+        if client=='desktop':
+            assert evaluate("(()=>{const n=document.querySelector('[data-testid=question-preview] .th-question-preview-excerpt');return n?.querySelector('h2')?.textContent==='产品与实现' && !!n.querySelector('li') && n.textContent.includes('结构') && n.hasAttribute('inert')})()"), 'the desktop thumbnail renders the recorded Markdown structure in an inert clipped preview'
+        else:
+            assert evaluate("document.querySelector('[data-testid=question-preview] .th-question-preview-subheading')?.textContent==='产品与实现' && !document.querySelector('[data-testid=question-preview] .th-question-preview-excerpt').textContent.includes('##')"), 'the compact preview presents the observed heading and first section without raw Markdown'
+        if client=='desktop':
+            def thumbnail_ratio():return evaluate("(()=>{const r=document.querySelector('[data-testid=question-preview] .th-question-preview-excerpt').getBoundingClientRect();return Math.abs(r.width/r.height-16/9)<0.02})()")
+            assert thumbnail_ratio(), 'the desktop plan thumbnail keeps the recorded 16:9 shape'
+            command('set','viewport','900','700');wait("innerWidth===900")
+            assert thumbnail_ratio(), 'the thumbnail keeps its proportions in a narrow desktop window'
+            command('set','viewport','1416','827');wait("innerWidth===1416")
         command('scrollintoview',card+' [data-testid=question-preview]')
-        command('click',card+' [data-testid=question-preview]')
+        if client=='desktop':
+            command('focus',card+' [data-testid=question-preview]')
+            assert evaluate("(()=>{const root=document.querySelector('[data-testid=question-preview]'),inside=root.querySelector('.th-question-preview-excerpt'),link=document.createElement('a');link.href='#';inside.append(link);link.focus();const stayed=document.activeElement===root;link.remove();return stayed})()"), 'inert thumbnail contents cannot take focus from the preview control'
+            command('press','Enter')
+        else:command('click',card+' [data-testid=question-preview]')
         wait("document.querySelector('[data-testid=question-document]')?.textContent.includes('费阅移动应用：实施方案')")
+        assert evaluate("!!document.querySelector('[data-testid=question-document] .th-project-code-tree [data-code-file-id=plan][aria-current=page]') && !!document.querySelector('[data-testid=question-document] [data-testid=project-code-markdown-preview]')"), 'the observed plan opens the project code workspace and its selected file'
+        assert evaluate("(()=>{const root=document.querySelector('[data-testid=project-code-markdown-preview]'),h1=root?.querySelector('h1'),h2=root?.querySelector('h2'),p=root?.querySelector('p');return !!(h1&&h2&&p)&&getComputedStyle(h1).fontSize==='30px'&&getComputedStyle(h1).marginTop==='0px'&&getComputedStyle(h2).fontSize==='24px'&&getComputedStyle(p).fontSize==='16px'&&getComputedStyle(p).lineHeight==='24px'})()"), 'the document reader uses the recovered heading and paragraph typography'
+        if client=='desktop':
+            assert evaluate("(()=>{const t=document.querySelector('[data-testid=question-document] .th-project-code-toolbar');return t?.querySelector('button:first-child')?.disabled && t.querySelector('[aria-label=设置未采集]')?.disabled && t.querySelector('[aria-label=数据库未采集]')?.disabled})()"), 'a plan without a matching artifact cannot open preview or simulated administration'
+            geometry=evaluate("(()=>{const r=document.querySelector('[data-testid=project-code-markdown-preview]'),h=r.querySelector('h1'),p=r.parentElement,header=p.querySelector(':scope > header');return {header:header.getBoundingClientRect().height,gap:h.getBoundingClientRect().top-header.getBoundingClientRect().bottom,scroll:p.scrollTop,padding:getComputedStyle(r).paddingTop,margin:getComputedStyle(h).marginTop}})()")
+            assert abs(geometry['header']-37)<1 and abs(geometry['gap']-48)<1 and geometry['scroll']==0, 'desktop document header and initial title follow the recorded vertical geometry: '+repr(geometry)
+            assert evaluate("(()=>{const r=document.querySelector('[data-testid=project-code-markdown-preview]');return getComputedStyle(r.querySelector('h1')).fontFamily===getComputedStyle(r.querySelector('p')).fontFamily})()"), 'the desktop document title uses the system font for closer Chinese reference alignment'
+            assert evaluate("(()=>{const excerpt=document.querySelector('[data-testid=question-preview] .th-question-preview-excerpt');return excerpt.scrollHeight>excerpt.clientHeight && getComputedStyle(excerpt).overflowY==='hidden'})()"), 'the thumbnail clips the full recorded excerpt while the reader exposes its contents'
+            assert evaluate("(()=>{const tabs=document.querySelector('[data-testid=resource-tabs]').getBoundingClientRect(),toolbar=document.querySelector('[data-testid=question-document] .th-project-code-toolbar').getBoundingClientRect();return Math.abs(tabs.bottom-toolbar.top)<2})()"), 'the project toolbar follows the resource tabs without an extra reader header'
+            assert evaluate("(()=>{const label=document.querySelector('[data-testid=resource-tabs] [data-resource-tab^=\"project:\"] span');return label.scrollWidth<=label.clientWidth+1})()"), 'the project tab keeps the observed title readable'
+        assert evaluate("(()=>{const tree=document.querySelector('[data-testid=question-document] .th-project-code-tree').textContent;return tree.includes('.gitignore')&&!tree.includes('TODO.md')&&!tree.includes('expo-env.d.ts')})()"), 'the initial project tree uses the earlier observed state'
         assert evaluate("document.querySelector('[data-testid=question-document]').textContent.includes('完整原文件未采集')")
+        assert evaluate("document.querySelector('[data-testid=question-document]').textContent.includes('视觉探索') && document.querySelector('[data-testid=question-document]').textContent.includes('Expo Router 根布局和入口')"), 'the reader includes the additional sections observed in the official task'
+        command('click','[data-testid=question-document] [data-testid=project-code-preview-toggle]')
+        wait("document.querySelector('[data-testid=question-document] [data-testid=tool-output]')?.textContent.includes('## 视觉探索')")
+        if client=='desktop':assert evaluate("Math.abs(document.querySelector('[data-testid=question-document] .th-project-code-file > header').getBoundingClientRect().height-37)<1"), 'the same compact file header remains in source mode'
+        command('click','[data-testid=question-document] [data-testid=project-code-preview-toggle]')
+        wait("!!document.querySelector('[data-testid=question-document] [data-testid=project-code-markdown-preview]')")
         no_overflow();screenshot('expense-recording/'+client+'-question-document.png')
+        if client=='desktop':
+            # Probe whether the question can scroll to the position seen in the official capture.
+            evaluate("document.querySelector('[data-testid=question-preview]').scrollIntoView({block:'start',inline:'nearest',behavior:'instant'})")
+            screenshot('expense-recording/desktop-question-scroll-probe.png')
         wait("(()=>{const n=document.querySelector('[data-testid=resource-tabs] .th-resource-tab-close'),r=n.getBoundingClientRect();return r.width>0&&n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()")
         command('click','[data-testid=resource-tabs] [data-active] .th-resource-tab-close')
         wait("!document.querySelector('[data-testid=question-document]')")
+        if client=='desktop':
+            wait("document.activeElement===document.querySelector("+json.dumps(card+' [data-testid=question-preview]')+")")
+            command('scrollintoview',card+' [data-testid=question-preview]');command('focus',card+' [data-testid=question-preview]');command('press','Space')
+            wait("!!document.querySelector('[data-testid=question-document] .th-project-code-tree')")
+            command('click','[data-testid=resource-tabs] [data-active] .th-resource-tab-close')
+            wait("!document.querySelector('[data-testid=question-document]')")
+            wait("document.activeElement===document.querySelector("+json.dumps(card+' [data-testid=question-preview]')+")")
+            check('desktop plan thumbnail blocks inner focus, opens with Enter and Space, and restores focus after closing')
+        evaluate("(()=>{const data="+STORE+",task=data.tasks.find(t=>t.id==="+json.dumps(root)+");delete task.contentStream.items.find(i=>i.type==='question').question.preview.project;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
+        command('reload');wait('!!document.querySelector('+json.dumps(card+' [data-testid=question-preview]')+')')
+        command('scrollintoview',card+' [data-testid=question-preview]');command('click',card+' [data-testid=question-preview]')
+        wait("!!document.querySelector('[data-testid=question-document].th-question-document')")
+        assert evaluate("!document.querySelector('[data-testid=question-document] .th-project-code-tree')"), 'a plan without explicit project identity remains an independent reader'
+        command('click','[data-testid=resource-tabs] [data-active] .th-resource-tab-close')
+        wait("!document.querySelector('[data-testid=question-document]')")
+        if client=='desktop':
+            note=card+' textarea'
+            command('scrollintoview',note)
+            sizing=evaluate("(()=>{const n=document.querySelector("+json.dumps(note)+"),s=getComputedStyle(n);return {supported:CSS.supports('field-sizing','content'),resize:s.resize,height:n.getBoundingClientRect().height,padding:s.padding}})()")
+            assert sizing['supported'] and sizing['resize']=='none' and abs(sizing['height']-40)<1, 'empty recorded answer starts at 40px without a manual resize grip: '+repr(sizing)
+            command('fill',note,'第一行\n第二行\n第三行\n第四行')
+            assert evaluate("(()=>{const n=document.querySelector("+json.dumps(note)+");return n.getBoundingClientRect().height>40 && n.getBoundingClientRect().height<160})()"), 'multi-line answer grows to show its contents'
+            screenshot('expense-recording/desktop-question-answer-multiline.png')
+            command('fill',note,'\n'.join(['较长的回答']*15))
+            assert evaluate("(()=>{const n=document.querySelector("+json.dumps(note)+");return Math.abs(n.getBoundingClientRect().height-160)<1 && n.scrollHeight>n.clientHeight && getComputedStyle(n).overflowY==='auto'})()"), 'long answer is capped at 160px and remains scrollable'
+            wait("(()=>{const n=document.querySelector("+json.dumps(note)+"),c=document.querySelector('[data-testid=composer-activity]'),b=n.form.querySelector('[type=submit]'),r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),jump=document.querySelector('[data-testid=chat-latest]')?.getBoundingClientRect();return document.activeElement===n && n.getBoundingClientRect().bottom<=c.getBoundingClientRect().top+1 && r.bottom<=c.getBoundingClientRect().top+1 && b.contains(hit) && (!jump || r.right<=jump.left || jump.right<=r.left || r.bottom<=jump.top || jump.bottom<=r.top)})()")
+            screenshot('expense-recording/desktop-question-answer-long.png')
+            command('fill',note,'')
+            assert evaluate("Math.abs(document.querySelector("+json.dumps(note)+").getBoundingClientRect().height-40)<1"), 'clearing an answer restores the compact height'
+            command('set','viewport','900','700');wait('innerWidth===900 && innerHeight===700')
+            long_answer='\n'.join(['较长的回答']*14)
+            command('fill',note,long_answer)
+            submit=card+' button[type=submit]'
+            wait("(()=>{const n=document.querySelector("+json.dumps(note)+"),b=n.form.querySelector('[type=submit]'),r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),port=document.querySelector('[data-testid=chat-transcript]').getBoundingClientRect();return document.activeElement===n && b.contains(hit) && n.getBoundingClientRect().top>=port.top-1})()")
+            no_overflow();screenshot('expense-recording/desktop-question-answer-narrow.png')
+            command('click',submit)
+            wait(f"{STORE}.tasks.find(t=>t.id==={json.dumps(root)}).contentStream.items.find(i=>i.type==='question').question.response?.text==="+json.dumps(long_answer,ensure_ascii=False))
+            check('desktop narrow window submits the complete long question answer by clicking its visible button')
+            evaluate("""(()=>{const data="""+STORE+""",task=data.tasks.find(t=>t.id==='example-manus-long-expense');
+            const q=task.contentStream.items.find(item=>item.type==='question').question;
+            delete q.response;delete q.replyInNextTurn;task.status='running';task.started=Date.now();task.step=1;
+            task.events=[{status:'queued',at:task.started},{status:'running',at:task.started+1}];
+            data.tasks=data.tasks.filter(t=>!t.id.startsWith('example-manus-long-expense-'));
+            localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()""")
+            command('set','viewport','1416','827');command('reload');wait('!!document.querySelector('+json.dumps(card)+')')
+            check('desktop recorded question answer grows and scrolls within the observed height bounds')
         command('scrollintoview',card+' textarea');command('fill',card+' textarea','先输入的其他想法')
         command('scrollintoview',card+' .th-question-option:first-child')
         command('click',card+' .th-question-option:first-child')
@@ -231,9 +334,9 @@ def verify_immediate_choice(command,evaluate,wait,desktop,mobile,screenshot,no_o
         no_overflow();check(client+' deferred multiple-choice and optionless questions submit and reopen their recorded answer')
 
 
-def verify_recorded_child(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+def verify_recorded_child(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     click=role_clicker(command)
-    for client in ('desktop','mobile'):
+    for client in clients:
         command('set','viewport','1416','827')
         reset_desktop(desktop,click,wait)
         wait(f"{STORE}.tasks.some(t=>t.id==='example-manus-long-expense-4')")
@@ -352,10 +455,10 @@ def verify_recorded_child(command,evaluate,wait,desktop,mobile,screenshot,no_ove
             check('desktop latest conversation revisits the fourth-turn child with its original event identity')
 
 
-def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     click=role_clicker(command)
     task='example-manus-long-expense-5'
-    for client in ('desktop','mobile'):
+    for client in clients:
         command('set','viewport','1416','827')
         reset_desktop(desktop,click,wait)
         wait(f"{STORE}.artifacts.some(a=>a.taskId==={json.dumps(task)} && a.version===3)")
@@ -368,6 +471,31 @@ def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_ov
         wait("document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='3'")
         assert evaluate("document.querySelector('[data-testid=expense-preview]').textContent.includes('本地演示')")
         toolbar='[data-testid=development-toolbar]'
+        if client=='desktop':
+            command('click',toolbar+' [aria-label=代码]')
+            wait("!!document.querySelector('[data-code-file-id=plan]')")
+            command('scrollintoview','[data-code-file-id=plan]');command('click','[data-code-file-id=plan]')
+            wait("!!document.querySelector('[data-testid=project-code-markdown-preview]')")
+            command('set','viewport','820','700')
+            wait("!!document.querySelector('[data-preview-only=true] main[inert]') && !!document.querySelector('aside[data-open=true] [data-testid=project-code-markdown-preview]')")
+            assert evaluate("document.querySelector('[data-code-file-id=plan]')?.getAttribute('aria-current')==='page'")
+            no_overflow()
+            screenshot('expense-recording/desktop-narrow-code.png')
+            command('focus','aside[data-open=true]')
+            command('press','Escape')
+            wait("!document.querySelector('aside[data-open=true]') && !document.querySelector('main[inert]')")
+            wait('document.activeElement===document.querySelector('+json.dumps(card)+')')
+            command('click',card)
+            wait("!!document.querySelector('[data-preview-only=true] [data-testid=project-code-markdown-preview]')")
+            command('set','viewport','1416','827')
+            wait("!document.querySelector('[data-preview-only=true]') && !!document.querySelector('aside[data-open=true] [data-testid=project-code-markdown-preview]')")
+            assert evaluate("document.querySelector('[data-code-file-id=plan]')?.getAttribute('aria-current')==='page'")
+            preview_button=toolbar+' button[aria-label=预览]'
+            command('focus',preview_button)
+            assert evaluate('document.activeElement===document.querySelector('+json.dumps(preview_button)+')'), 'the preview button must receive keyboard focus after resizing'
+            command('press','Enter')
+            wait("document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='3'")
+            check('desktop narrow workspace retains the selected file across resizing, supports keyboard preview and restores focus after closing')
         command('click',toolbar+' [aria-label=设置]')
         wait("(()=>{const n=document.querySelector('[data-testid=project-admin]');return n?.dataset.pane==='settings'&&n.getClientRects().length>0})()")
         assert evaluate("document.querySelector('[data-testid=project-admin]').textContent.includes('本地模拟')"), 'settings must identify their local-only scope'
@@ -375,6 +503,17 @@ def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_ov
         wait("document.querySelector('[data-testid=project-admin]').textContent.includes('未连接后端服务')")
         command('click','[data-testid=project-admin] [data-settings-section=general]')
         wait("!!document.querySelector('[data-testid=project-manage-build]')")
+        if client=='desktop':
+            command('set','viewport','600','700')
+            wait("!!document.querySelector('[data-preview-only=true] [data-testid=project-admin]')")
+            assert evaluate("(()=>{const a=document.querySelector('[data-testid=project-admin]'),b=a?.querySelector('[data-testid=project-manage-build]'),p=b?.parentElement?.parentElement;return !!b && !!p && a.scrollWidth<=a.clientWidth+1 && p.scrollWidth<=p.clientWidth+1 && a.textContent.includes('本地模拟')})()"), 'narrow desktop settings must not clip the build controls or simulation notice'
+            command('scrollintoview','[data-testid=project-manage-build]')
+            command('focus','[data-testid=project-manage-build]');command('press','Enter')
+            wait("!!document.querySelector('[role=dialog][aria-label=构建与发布]')")
+            command('press','Escape');wait("!document.querySelector('[role=dialog][aria-label=构建与发布]')")
+            command('set','viewport','1416','827')
+            wait("!document.querySelector('[data-preview-only=true]') && !!document.querySelector('[data-testid=project-manage-build]')")
+            check('desktop narrow project settings keep the mock build dialog reachable by keyboard')
         command('click','[data-testid=project-badge]')
         assert evaluate("document.querySelector('[data-testid=project-badge]').getAttribute('aria-checked')==='true'")
         command('click','[data-testid=project-manage-build]')
@@ -388,6 +527,14 @@ def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_ov
         command('click',toolbar+' [aria-label=数据库]')
         wait("(()=>{const n=document.querySelector('[data-testid=project-admin]');return n?.dataset.pane==='database'&&n.getClientRects().length>0})()")
         assert evaluate("document.querySelector('[data-testid=project-admin]').textContent.includes('未连接数据库')")
+        if client=='desktop':
+            assert evaluate("(()=>{const a=document.querySelector('[data-testid=project-admin]'),note=[...a.querySelectorAll('p')].find(n=>n.textContent.includes('未连接数据库')),empty=[...a.querySelectorAll('div')].find(n=>n.textContent.trim()==='暂无数据');if(!note||!empty)return false;const range=document.createRange();range.selectNodeContents(empty);return range.getBoundingClientRect().top-note.getBoundingClientRect().bottom<40})()"), 'the empty-table state follows the database notice near the toolbar'
+            assert evaluate("(()=>{const n=document.querySelector('[data-testid=project-admin] nav[aria-label=数据库分页]');return !!n && n.querySelector('[aria-current=page]')?.textContent==='1' && [...n.querySelectorAll('button')].length===2 && [...n.querySelectorAll('button')].every(b=>b.disabled)})()"), 'empty local data shows page one with both navigation controls disabled'
+            screenshot('expense-recording/desktop-database-empty.png')
+            command('set','viewport','600','700')
+            wait("!!document.querySelector('[data-preview-only=true] [data-testid=project-admin]')")
+            assert evaluate("(()=>{const f=document.querySelector('[data-testid=project-admin] footer');return !!f && f.scrollWidth<=f.clientWidth+1})()"), 'database pagination fits the narrow desktop workspace'
+            command('set','viewport','1416','827');wait("!document.querySelector('[data-preview-only=true]')")
         if client=='mobile':
             command('set','viewport','320','844');no_overflow();command('set','viewport','390','844')
         command('click','[data-testid=project-db-columns]')
@@ -419,14 +566,42 @@ def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_ov
         command('focus',dialog+' [data-version-id]:nth-child(2)');command('press','Enter')
         wait("document.querySelector('[role=dialog][aria-label=版本历史] [data-version-id]:nth-child(2)').getAttribute('aria-pressed')==='true'")
         assert evaluate("document.querySelector('[role=dialog][aria-label=版本历史] [aria-label=所选版本详情]').textContent.includes('v2')"), 'selection must update the actual version detail'
-        command('click',dialog+' [aria-label=所选版本详情] :is(button,uni-button)')
+        command('click',dialog+' [aria-label=所选版本详情] > :is(button,uni-button)')
         wait("!document.querySelector('[role=dialog][aria-label=版本历史]') && document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='2'")
         wait("document.activeElement?.getAttribute('aria-label')==='版本历史'")
         command('click',history)
+        wait("!!document.querySelector('[role=dialog][aria-label=版本历史] [data-version-id]:nth-child(3)')")
+        command('click',dialog+' [data-version-id]:nth-child(3)')
+        command('click',dialog+' [aria-label=所选版本详情] > :is(button,uni-button)')
+        wait("!document.querySelector('[role=dialog][aria-label=版本历史]') && document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='1'")
+        command('click',toolbar+' [aria-label=代码]')
+        wait("document.querySelector('[data-testid=project-code-markdown-preview]')?.textContent.includes('产品与实现')")
+        first_folder='[data-testid=project-code-folder][data-folder-name=lib]'
+        command('scrollintoview',first_folder);command('click',first_folder)
+        wait("!!document.querySelector("+json.dumps(first_folder)+").parentElement.querySelector('[data-testid=project-folder-unrecorded]')")
+        assert evaluate("!document.querySelector('[data-code-file-id=policy]') && !document.querySelector('[data-code-file-id=todo]') && !!document.querySelector('[data-code-file-id=plan]')"), 'v1 must not show excerpts first observed in later versions'
+        no_overflow();screenshot('expense-recording/'+client+'-expense-v1-plan.png')
+        command('click',first_folder)
+        if client=='desktop':
+            evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(resolve=>{window.__finishVersionCopy=resolve})}});true")
+            command('focus','[data-testid=project-code-copy]');command('press','Enter')
+            wait("typeof window.__finishVersionCopy==='function'")
+        command('click',toolbar+' :is(button,uni-button)[aria-label=预览]')
+        wait("document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='1'")
+        command('click',history)
         wait("!!document.querySelector('[role=dialog][aria-label=版本历史] [data-version-id]:first-child')")
         command('click',dialog+' [data-version-id]:first-child')
-        command('click',dialog+' [aria-label=所选版本详情] :is(button,uni-button)')
+        command('click',dialog+' [aria-label=所选版本详情] > :is(button,uni-button)')
         wait("!document.querySelector('[role=dialog][aria-label=版本历史]') && document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='3'")
+        if client=='desktop':
+            command('click',toolbar+' [aria-label=代码]')
+            wait("!!document.querySelector('[data-testid=project-code-copy]')")
+            evaluate("window.__finishVersionCopy();delete window.__finishVersionCopy;true")
+            evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+            assert evaluate("document.querySelector('[data-testid=project-code-copy]')?.getAttribute('aria-label')==='复制文件内容'"), 'a previous version cannot mark the current version as copied'
+            evaluate("delete navigator.clipboard;true")
+            command('click',toolbar+' :is(button,uni-button)[aria-label=预览]')
+            wait("document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='3'")
         assert evaluate("(()=>{const n=document.querySelector('[data-testid=development-toolbar]');return !!n&&!n.textContent.includes('全部页面')&&!n.querySelector('[aria-label=选择引用],[aria-label=添加批注],[aria-label=显示选项]')})()"), 'the expense preview must not offer page tools it cannot use'
         assert evaluate("(()=>{const s=getComputedStyle(document.querySelector('.th-expense-quick [type=button]'));return s.borderTopWidth==='0px'&&s.display==='flex'})()"), 'quick actions must use the designed controls on both clients'
         assert evaluate("document.querySelector('[data-testid=expense-options]').getAttribute('aria-expanded')==='false'")
@@ -446,36 +621,121 @@ def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_ov
         if evaluate("document.querySelector('[data-testid=expense-options]').getAttribute('aria-expanded')==='true'"):command('click','[data-testid=expense-options]')
         no_overflow();screenshot('expense-recording/'+client+'-expense-home.png')
         command('click','[data-testid=development-toolbar] [aria-label=代码]')
+        if client=='desktop':
+            folder='[data-testid=project-code-folder][data-folder-name=lib]'
+            command('scrollintoview',folder);command('click',folder)
+            wait("!!document.querySelector('[data-code-file-id=policy]')")
+            command('click','[data-code-file-id=policy]');command('click',folder)
         wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('MONTHLY_BUDGET_CENTS')")
         assert evaluate("document.querySelector('.th-project-code-file').textContent.includes('v2 的片段')"), 'the code view must identify the recorded version and incomplete source'
         if client=='desktop':assert evaluate("(()=>{const tree=document.querySelector('.th-project-code-tree').getBoundingClientRect(),pane=document.querySelector('[data-testid=development-scroll]').getBoundingClientRect();return Math.abs(tree.width-180)<1&&Math.abs(tree.left-pane.left)<1&&document.querySelector('[data-testid=development-toolbar]').getBoundingClientRect().height===56})()"), 'the recorded desktop tree begins at the workspace edge and preserves the observed dimensions'
+        assert evaluate("document.querySelector('.th-project-code-tree').textContent.includes('.manus-starter-init.json') && document.querySelector('.th-project-code-tree').textContent.includes('tsconfig.json')"), 'the root tree preserves full observed names, including entries below the viewport'
+        folder='[data-testid=project-code-folder][data-folder-name=lib]'
+        assert evaluate("document.querySelector("+json.dumps(folder)+").getAttribute('aria-expanded')==='false' && !document.querySelector('[data-code-file-id=policy]')"), 'the captured code view keeps lib collapsed even while its file is open'
+        command('scrollintoview',folder);command('focus',folder);command('press','Enter')
+        wait("document.querySelector("+json.dumps(folder)+").getAttribute('aria-expanded')==='true' && !!document.querySelector('[data-code-file-id=policy]')")
+        command('click',folder);wait("document.querySelector("+json.dumps(folder)+").getAttribute('aria-expanded')==='false' && !document.querySelector('[data-code-file-id=policy]')")
+        assert evaluate("document.querySelector('[data-testid=tool-output]').textContent.includes('MONTHLY_BUDGET_CENTS')"), 'collapsing a directory must not change the open file'
+        command('click',folder);wait("document.querySelector("+json.dumps(folder)+").getAttribute('aria-expanded')==='true' && !!document.querySelector('[data-code-file-id=policy]')")
+        unknown='[data-testid=project-code-folder][data-folder-name=".expo"]'
+        command('scrollintoview',unknown);command('click',unknown)
+        wait("document.querySelector("+json.dumps(unknown)+").parentElement.querySelector('[data-testid=project-folder-unrecorded]')?.textContent.includes('未采集')")
+        command('click',unknown)
         no_overflow();screenshot('expense-recording/'+client+'-expense-code.png')
+        plan='[data-code-file-id=plan]'
+        command('scrollintoview',plan);command('focus',plan);command('press','Enter')
+        wait("document.querySelector('[data-testid=project-code-markdown-preview]')?.textContent.includes('视觉探索')")
+        assert evaluate("document.querySelector('[data-testid=project-code-provenance]').getAttribute('title').includes('未取得原文件')"), 'the shared recorded plan remains labeled as an excerpt'
+        assert evaluate("document.querySelector('[data-testid=project-code-markdown-preview]').textContent.includes('Expo Router 根布局和入口')"), 'the file tree opens the same observed plan as the question card'
+        if client=='desktop':assert evaluate("getComputedStyle(document.querySelector('[data-testid=project-code-markdown-preview] ul:not(.contains-task-list)')).paddingLeft==='26px'"), 'ordinary document lists keep their original indentation'
         todo='[data-code-file-id=todo]'
         command('scrollintoview',todo);command('focus',todo);command('press','Enter')
         wait("document.querySelector('[data-testid=project-code-markdown-preview]')?.textContent.includes('交付范围与当前状态')")
         assert evaluate("document.querySelector('.th-project-code-file').textContent.includes('未取得原文件')"), 'the v3 preview must identify reconstructed content'
         assert evaluate("document.querySelectorAll('[data-testid=project-code-markdown-preview] input[type=checkbox]').length===14"), 'the observed checklist remains structured in the preview'
         assert evaluate("getComputedStyle(document.querySelector('[data-testid=project-code-markdown-preview] li:has(input[type=checkbox])')).listStyleType==='none'"), 'checklist items must not gain extra list bullets'
+        if client=='desktop':assert evaluate("(()=>{const root=document.querySelector('[data-testid=project-code-markdown-preview]'),heading=root.querySelector('h1'),list=root.querySelector('ul.contains-task-list'),checkbox=list?.querySelector('input[type=checkbox]');return !!(heading&&list&&checkbox) && getComputedStyle(list).paddingLeft==='0px' && Math.abs(heading.getBoundingClientRect().left-checkbox.getBoundingClientRect().left)<2})()"), 'the project checklist aligns its checkbox column with the document heading'
         assert evaluate("document.querySelector('[aria-label=\"原文件未取得，不能下载\"]').disabled"), 'the unknown original cannot be downloaded'
         if client=='mobile':assert evaluate("[...document.querySelectorAll('.th-project-file-actions [type=button]')].every(n=>{const r=n.getBoundingClientRect();return r.width>=44&&r.height>=44})"), 'mobile file actions keep a 44px touch target'
         no_overflow();screenshot('expense-recording/'+client+'-project-code-markdown-preview.png')
         if client=='desktop':
             command('set','viewport','1392','654');no_overflow();screenshot('expense-recording/desktop-project-code-markdown-preview-1392.png');command('set','viewport','1416','827')
+            reader='.th-project-code-file'
+            assert evaluate("(()=>{const n=document.querySelector("+json.dumps(reader)+");return !!n&&n.scrollHeight>n.clientHeight+200})()"), 'the file reader scrolls independently of the project tree'
+            tree_top=evaluate("document.querySelector('.th-project-code-tree').getBoundingClientRect().top")
+            command('focus',reader);command('press','PageDown')
+            wait("document.querySelector("+json.dumps(reader)+").scrollTop>40")
+            command('scroll','down','420','--selector',reader)
+            wait("document.querySelector("+json.dumps(reader)+").scrollTop>200")
+            saved=evaluate("document.querySelector("+json.dumps(reader)+").scrollTop")
+            assert evaluate("Math.abs(document.querySelector('.th-project-code-tree').getBoundingClientRect().top-"+str(tree_top)+")<2"), 'reading a file does not scroll the project tree'
+            assert evaluate("(()=>{const n=document.querySelector("+json.dumps(reader)+"),h=n.querySelector('header');return Math.abs(h.getBoundingClientRect().top-n.getBoundingClientRect().top)<2})()"), 'file actions stay visible while the document scrolls'
+            screenshot('expense-recording/desktop-project-code-scrolled.png')
+            command('scrollintoview',plan);command('click',plan)
+            wait("document.querySelector('[data-code-file-id=plan]')?.getAttribute('aria-current')==='page' && document.querySelector("+json.dumps(reader)+").scrollTop<2")
+            command('scrollintoview',todo);command('click',todo)
+            wait("document.querySelector('[data-code-file-id=todo]')?.getAttribute('aria-current')==='page' && Math.abs(document.querySelector("+json.dumps(reader)+").scrollTop-"+str(saved)+")<3")
+            command('click','[data-testid=project-code-preview-toggle]')
+            wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('交付范围与当前状态')")
+            source='[data-testid=tool-output][data-format=markdown]'
+            wait("!!document.querySelector('[data-format=markdown] .shiki .line')")
+            command('focus',source);command('press','ArrowRight')
+            wait("document.querySelector("+json.dumps(source)+").scrollLeft>0")
+            saved_source=evaluate("""(async()=>{const n=document.querySelector("""+json.dumps(source)+""");let previous=-1,stable=0;for(let i=0;i<180;i++){await new Promise(requestAnimationFrame);const current=n.scrollLeft;stable=Math.abs(current-previous)<.1?stable+1:0;if(stable>=5)return current;previous=current}throw new Error('horizontal scrolling did not settle')})()""")
+            assert saved_source>0, 'keyboard scrolling reaches a nonzero source position'
+            command('click','[data-testid=project-code-preview-toggle]')
+            wait("!!document.querySelector('[data-testid=project-code-markdown-preview]') && Math.abs(document.querySelector("+json.dumps(reader)+").scrollTop-"+str(saved)+")<3")
+            command('scroll','up','2000','--selector',reader)
+            wait("document.querySelector("+json.dumps(reader)+").scrollTop<2")
+            # Resolve the clipboard only after a different file is selected.
+            # Its old completion must not change the new file's copy control.
+            evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(resolve=>{window.__finishProjectCopy=resolve})}});true")
+            command('click','[data-testid=project-code-copy]')
+            wait("typeof window.__finishProjectCopy==='function'")
+            command('scrollintoview',plan);command('click',plan)
+            wait("document.querySelector('[data-code-file-id=plan]')?.getAttribute('aria-current')==='page'")
+            evaluate("window.__finishProjectCopy();delete window.__finishProjectCopy;true")
+            evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+            assert evaluate("document.querySelector('[data-testid=project-code-copy]')?.getAttribute('aria-label')==='复制文件内容'"), 'completion for the previous file must not mark the new file as copied'
+            evaluate("window.__copyRequests=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise((resolve,reject)=>window.__copyRequests.push({resolve,reject}))}});window.__savedCopyCommand=document.execCommand;document.execCommand=()=>false;true")
+            command('focus','[data-testid=project-code-copy]');command('press','Enter');command('press','Enter')
+            wait("window.__copyRequests.length===2")
+            evaluate("window.__copyRequests[1].resolve();true")
+            wait("document.querySelector('[data-testid=project-code-copy]')?.getAttribute('aria-label')==='已复制'")
+            evaluate("window.__copyRequests[0].reject(new Error('older copy failed'));true")
+            evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+            assert evaluate("document.querySelector('[data-testid=project-code-copy]')?.getAttribute('aria-label')==='已复制' && !document.querySelector('.th-project-copy-status')?.textContent.includes('无法自动复制')"), 'an older failed copy cannot replace the latest successful feedback'
+            evaluate("document.execCommand=window.__savedCopyCommand;delete window.__savedCopyCommand;delete window.__copyRequests;true")
+            evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('simulated clipboard failure'))}});window.__savedCopyCommand=document.execCommand;document.execCommand=()=>false;true")
+            command('focus','[data-testid=project-code-copy]');command('press','Enter')
+            wait("document.querySelector('.th-project-copy-status')?.textContent.includes('无法自动复制')")
+            evaluate("delete navigator.clipboard;document.execCommand=window.__savedCopyCommand;delete window.__savedCopyCommand;true")
+            command('scrollintoview',todo);command('click',todo)
+            wait("document.querySelector('[data-code-file-id=todo]')?.getAttribute('aria-current')==='page'")
         command('click','[data-testid=project-code-preview-toggle]')
         wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('交付范围与当前状态')")
         assert evaluate("document.querySelector('[data-testid=project-code-preview-toggle]').getAttribute('aria-label')==='显示预览'"), 'the source toggle exposes the inverse action'
         wait("!!document.querySelector('[data-format=markdown] .shiki .line')")
-        assert evaluate("getComputedStyle(document.querySelector('[data-format=markdown] .shiki .line')).whiteSpace==='pre-wrap'"), 'the Markdown source wraps long lines like the recorded viewer'
+        assert evaluate("getComputedStyle(document.querySelector('[data-format=markdown] .shiki .line')).whiteSpace==="+json.dumps('pre' if client=='desktop' else 'pre-wrap')), 'Markdown source wrapping matches the selected client'
+        if client=='desktop':wait("Math.abs(document.querySelector('[data-testid=tool-output][data-format=markdown]').scrollLeft-"+str(saved_source)+")<2")
         assert evaluate("(()=>{const n=document.querySelectorAll('[data-format=markdown] .shiki .line');return n.length>1&&n[1].getBoundingClientRect().top-n[0].getBoundingClientRect().bottom<=2})()"), 'source lines must not gain an extra blank row between entries'
         if client=='desktop':
             command('set','viewport','1392','654');no_overflow();screenshot('expense-recording/desktop-expense-todo-source-1392.png');command('set','viewport','1416','827')
         command('click','[data-testid=project-code-copy]')
         wait("document.querySelector('[data-testid=project-code-copy]')?.getAttribute('aria-label')==='已复制'")
         no_overflow();screenshot('expense-recording/'+client+'-expense-todo-source.png')
+        command('scrollintoview',folder);command('click',folder)
+        wait("document.querySelector("+json.dumps(folder)+").getAttribute('aria-expanded')==='false'")
         command('click','[data-testid=development-toolbar] :is(button,uni-button)[aria-label=预览]')
         wait("document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='3'")
         command('click','[data-testid=development-toolbar] [aria-label=代码]')
         wait("document.querySelector('[data-testid=project-code-preview-toggle]')?.getAttribute('aria-label')==='显示预览' && document.querySelector('[data-testid=tool-output]')?.textContent.includes('交付范围与当前状态')")
+        assert evaluate("document.querySelector("+json.dumps(folder)+").getAttribute('aria-expanded')==='false' && !document.querySelector('[data-code-file-id=policy]')"), 'directory state survives switching workspace modes'
+        if client=='desktop':
+            reader='[data-testid=tool-output][data-format=markdown]'
+            wait("!!document.querySelector('[data-format=markdown] .shiki .line')")
+            wait("Math.abs(document.querySelector("+json.dumps(reader)+").scrollLeft-"+str(saved_source)+")<2")
+            saved_reopen=evaluate("document.querySelector("+json.dumps(reader)+").scrollLeft")
         if client=='mobile':
             command('click','[data-testid=expense-options-close]')
             wait("!document.querySelector('.mobile-preview')")
@@ -484,8 +744,13 @@ def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_ov
             wait("(()=>{const n=document.querySelector('[data-testid=project-code-preview-toggle]'),p=n?.closest('aside');return !n||!!p&&p.getAttribute('aria-hidden')==='true'&&p.hasAttribute('inert')&&p.getBoundingClientRect().width===0})()")
         command('scrollintoview',card);command('click',card)
         wait("document.querySelector('[data-testid=project-code-preview-toggle]')?.getAttribute('aria-label')==='显示预览' && document.querySelector('[data-testid=tool-output]')?.textContent.includes('交付范围与当前状态')")
+        if client=='desktop':
+            wait("!!document.querySelector('[data-format=markdown] .shiki .line') && Math.abs(document.querySelector('[data-testid=tool-output][data-format=markdown]').scrollLeft-"+str(saved_reopen)+")<3")
+        assert evaluate("document.querySelector("+json.dumps(folder)+").getAttribute('aria-expanded')==='false'"), 'directory state survives closing and reopening the project'
         command('click','[data-testid=project-code-preview-toggle]')
         wait("!!document.querySelector('[data-testid=project-code-markdown-preview]')")
+        command('scrollintoview',folder);command('click',folder)
+        wait("document.querySelector("+json.dumps(folder)+").getAttribute('aria-expanded')==='true' && !!document.querySelector('[data-code-file-id=policy]')")
         command('click','[data-code-file-id=policy]')
         wait("document.querySelector('[data-testid=tool-output]')?.textContent.includes('MONTHLY_BUDGET_CENTS')")
         command('click','[data-testid=development-toolbar] :is(button,uni-button)[aria-label=预览]')
@@ -516,14 +781,14 @@ def verify_expense_preview(command,evaluate,wait,desktop,mobile,screenshot,no_ov
         check(client+' expense preview preserves fictional receipt, edited fields and two approval stages across reload')
 
 
-def verify_expense_components(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
-    verify_immediate_choice(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    verify_recorded_child(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
+def verify_expense_components(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
+    verify_immediate_choice(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients)
+    verify_recorded_child(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients)
 
 
-def verify_recovered_tool_history(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check):
+def verify_recovered_tool_history(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients=('desktop','mobile')):
     click=role_clicker(command)
-    for client in ('desktop','mobile'):
+    for client in clients:
         command('set','viewport',*(['1440','900'] if client=='desktop' else ['390','844']))
         reset_desktop(desktop,click,wait);install_long_fixture(command,evaluate,wait)
         evaluate("""(()=>{const data=JSON.parse(localStorage.getItem('team-harness.demo.v1'));
@@ -554,14 +819,14 @@ def verify_recovered_tool_history(command,evaluate,wait,desktop,mobile,screensho
         check(client+' a recovered failure stays in collapsed history and is inspectable after a successful delivery')
 
 
-def verify_workspace_interactions(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check):
+def verify_workspace_interactions(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients=('desktop','mobile')):
     from verify_approval import verify_approval
-    verify_approval(command,evaluate,wait,desktop,mobile,no_overflow,check)
-    verify_recovered_tool_history(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    verify_question_between_work(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check)
-    verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    verify_approval(command,evaluate,wait,desktop,mobile,no_overflow,check,clients)
+    verify_recovered_tool_history(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients)
+    verify_question_between_work(command,evaluate,wait,desktop,mobile,screenshot,no_overflow,check,clients)
+    verify_resource_readers(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check,clients)
     click = role_clicker(command)
-    for client in ('desktop', 'mobile'):
+    for client in clients:
         command('set', 'viewport', '1440' if client == 'desktop' else '390', '900' if client == 'desktop' else '844')
         reset_desktop(desktop, click, wait)
         if client == 'mobile':

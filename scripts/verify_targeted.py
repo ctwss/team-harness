@@ -17,11 +17,13 @@ import sys
 import threading
 import time
 from serve_demo import Handler
-from verify_helpers import role_clicker, reset_both, is_local_resource, replace_chat_editor
-from verification_manifest import SUITE_NAMES
+from verify_helpers import role_clicker, reset_both, reset_desktop, is_local_resource, replace_chat_editor, report_root
+from verification_manifest import SUITE_NAMES, DESKTOP_TARGETED_SUITES
+from build_demo import CACHE_VERSION, output_digest, source_digest
+from verify_visual_baselines import VisualBaselineMismatch
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORTS = ROOT / "reports"
+REPORTS = report_root()
 REPORTS.mkdir(exist_ok=True)
 for directory in ("manus-ui", "chat-ui", "conversation-polish", "reading-refinement", "long-detail-fix", "complete-project"):
     (REPORTS / directory).mkdir(parents=True, exist_ok=True)
@@ -39,12 +41,31 @@ class QuietHandler(Handler):
 
 server = None
 BASE = ""
+DELIVERY = None
+CLIENTS = ('desktop', 'mobile')
 SESSION = "team-harness-targeted-" + str(os.getpid())
 session = SESSION
 sessions = {SESSION}
 report = {"profile": "targeted", "suites": [], "checks": [], "screenshots": [], "result": "RUNNING"}
 archive_root = None
-ISOLATED_SUITES = {"content-recovery"}
+ISOLATED_SUITES = {"content-recovery", "expense-checkpoint", "expense-workbench"}
+
+
+def verified_delivery(delivery):
+    """Require a current, complete delivery before and after desktop checks."""
+    try:
+        stamp=json.loads((delivery / '.build-stamp.json').read_text())
+        if not isinstance(stamp,dict):
+            raise ValueError('build stamp is not an object')
+        clients=tuple(stamp.get('clients',('desktop','mobile')))
+        if clients not in (('desktop',),('desktop','mobile')):
+            raise ValueError('invalid client scope')
+        actual=tuple(name for name in ('desktop','mobile') if (delivery / name / 'index.html').is_file())
+        if actual!=clients or stamp.get('version')!=CACHE_VERSION or stamp.get('digest')!=source_digest(clients) or stamp.get('outputs')!=output_digest(delivery):
+            raise ValueError('source, client scope or build outputs differ')
+        return stamp
+    except (OSError,ValueError,TypeError) as error:
+        raise ValueError('Desktop delivery is not current or has been modified: '+str(error)) from error
 
 
 def invoke(target_session, *args):
@@ -78,19 +99,36 @@ def wait(expression):
 
 
 def screenshot(name):
+    root = archive_root if archive_root is not None else REPORTS
+    path = (root / name).resolve()
+    if not path.is_relative_to(root.resolve()):
+        raise ValueError('screenshot path must remain inside its report directory')
+    if archive_root is not None and path.exists():
+        raise FileExistsError('archived screenshot already exists: ' + name)
     wait("document.fonts.status === 'loaded' && !document.querySelector('[data-markdown-loading]')")
     wait("!document.querySelector('.ms-popover-enter-active,.ms-popover-leave-active')")
     wait("document.getAnimations().every(animation=>animation.effect?.getTiming().iterations===Infinity || animation.playState==='finished' || (animation.playState==='paused' && animation.effect?.target?.closest('[data-home-art][data-motion=settled],.home-art[data-motion=settled],[data-motion=suspended]')))")
-    path = (archive_root if archive_root is not None else REPORTS) / name
     path.parent.mkdir(parents=True, exist_ok=True)
     command("screenshot", str(path))
     report["screenshots"].append(str(path.relative_to(REPORTS)))
     report.setdefault("screenshot_evidence", []).append({
         "file": str(path.relative_to(REPORTS)),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-        "context": evaluate("({url:location.hash,width:innerWidth,height:innerHeight,dpr:devicePixelRatio,theme:document.documentElement.dataset.theme||(document.querySelector('.screen')?.classList.contains('dark')?'dark':'light'),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})"),
+        "context": evaluate("({url:location.hash,width:innerWidth,height:innerHeight,dpr:devicePixelRatio,theme:document.documentElement.dataset.theme||(document.querySelector('.screen')?.classList.contains('dark')?'dark':'light'),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:navigator.language,userAgent:navigator.userAgent,declaredRootFont:getComputedStyle(document.body).fontFamily})"),
     })
     return path
+
+
+def verify_screenshot_evidence():
+    """Ensure an archived report still refers to distinct, unchanged files."""
+    evidence=report.get('screenshot_evidence',[])
+    paths=[item['file'] for item in evidence]
+    if paths!=report.get('screenshots',[]) or len(paths)!=len(set(paths)):
+        raise ValueError('archived screenshot entries are missing or duplicated')
+    for item in evidence:
+        path=(REPORTS/item['file']).resolve()
+        if not path.is_relative_to(archive_root.resolve()) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:
+            raise ValueError('archived screenshot is missing, changed or outside its archive: '+item['file'])
 
 
 def desktop(page="overview"):
@@ -99,6 +137,8 @@ def desktop(page="overview"):
 
 
 def mobile(page="index", query=""):
+    if 'mobile' not in CLIENTS:
+        raise RuntimeError('Desktop-only verification cannot open a mobile client')
     command("open", BASE + "/mobile/#/pages/" + page + "/index" + query)
     command("reload")
     wait("!!document.querySelector('.screen .topbar') && document.querySelector('.screen').classList.contains('dark') === (JSON.parse(localStorage.getItem('team-harness.demo.v1') || '{}').theme === 'dark')")
@@ -129,7 +169,10 @@ def clean_network():
     return len(requests)
 
 
-def load_suite(name, visual_scope="full"):
+def load_suite(name, visual_scope="full", clients=('desktop','mobile')):
+    if name == "expense-workbench":
+        from verify_expense_workbench import verify_expense_workbench
+        return lambda: verify_expense_workbench(command, evaluate, wait, screenshot, check, DELIVERY, clients)
     if name == "ui-states":
         from verify_ui_states import verify_ui_states
         return lambda: verify_ui_states(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
@@ -156,7 +199,7 @@ def load_suite(name, visual_scope="full"):
         return lambda: verify_project_integration(command, evaluate, wait, desktop, mobile, no_overflow, check)
     if name == "mobile-project":
         from verify_mobile_project import verify_mobile_project
-        return lambda: verify_mobile_project(command, evaluate, wait, desktop, mobile, no_overflow, check)
+        return lambda: verify_mobile_project(command, evaluate, wait, desktop, mobile, no_overflow, check, clients, screenshot)
     if name == "project-qr":
         from verify_project_qr import verify_project_qr
         return lambda: verify_project_qr(command, evaluate, wait, desktop, mobile, no_overflow, check)
@@ -171,7 +214,7 @@ def load_suite(name, visual_scope="full"):
         return lambda: verify_message_attachments(command, evaluate, wait, desktop, mobile, no_overflow, check)
     if name == "history":
         from verify_history import verify_history
-        return lambda: verify_history(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+        return lambda: verify_history(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients)
     if name == "flow-polish":
         from verify_flow_polish import verify_flow_polish
         return lambda: verify_flow_polish(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
@@ -180,7 +223,7 @@ def load_suite(name, visual_scope="full"):
         return lambda: verify_assistant_ui(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "workspace-interactions":
         from verify_workspace_interactions import verify_workspace_interactions
-        return lambda: verify_workspace_interactions(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+        return lambda: verify_workspace_interactions(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients)
     if name == "file-batch":
         from verify_file_batch import verify_file_batch
         return lambda: verify_file_batch(command, evaluate, wait, desktop, mobile, no_overflow, check)
@@ -264,13 +307,16 @@ def load_suite(name, visual_scope="full"):
         return lambda: verify_task_files_dialog(command, evaluate, wait, desktop, mobile, no_overflow, check)
     if name == "expense-components":
         from verify_workspace_interactions import verify_expense_components
-        return lambda: verify_expense_components(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+        return lambda: verify_expense_components(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients)
+    if name == "expense-checkpoint":
+        from verify_expense_checkpoint import verify_expense_checkpoint
+        return lambda: verify_expense_checkpoint(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clean_network, clients)
     if name == "expense-preview":
         from verify_workspace_interactions import verify_expense_preview
-        return lambda: verify_expense_preview(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+        return lambda: verify_expense_preview(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients)
     if name == "work-trace":
         from verify_work_trace import verify_work_trace
-        return lambda: verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+        return lambda: verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients)
     if name == "job-groups":
         from verify_work_trace import verify_job_groups
         return lambda: [verify_job_groups(command, evaluate, wait, desktop, mobile, no_overflow, check, client) for client in ('desktop','mobile')]
@@ -291,7 +337,7 @@ def load_suite(name, visual_scope="full"):
         return lambda: [verify_connector_inspection(command, evaluate, wait, desktop, mobile, no_overflow, check, client) for client in ('desktop','mobile')]
     if name == "approval":
         from verify_approval import verify_approval
-        return lambda: verify_approval(command, evaluate, wait, desktop, mobile, no_overflow, check)
+        return lambda: verify_approval(command, evaluate, wait, desktop, mobile, no_overflow, check, clients)
     if name == "resource-access":
         from verify_work_trace import verify_resource_access
         return lambda: [verify_resource_access(command, evaluate, wait, desktop, mobile, no_overflow, check, client) for client in ('desktop','mobile')]
@@ -475,6 +521,9 @@ def load_suite(name, visual_scope="full"):
     if name == "chat":
         from verify_chat import verify_chat
         return lambda: verify_chat(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+    if name == "mobile-reset":
+        from verify_mobile_reset import verify_mobile_reset
+        return lambda: verify_mobile_reset(command, evaluate, wait, desktop, mobile, screenshot, check)
     if name == "chat-editor":
         from verify_chat import verify_chat
         return lambda: verify_chat(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, composer_only=True)
@@ -498,7 +547,7 @@ def load_suite(name, visual_scope="full"):
         return lambda: verify_ui_detail(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "motion":
         from verify_motion import verify_motion
-        return lambda: verify_motion(command, evaluate, wait, desktop, mobile, check)
+        return lambda: verify_motion(command, evaluate, wait, desktop, mobile, check, clients)
     if name == "navigation":
         from verify_navigation import verify_navigation
         return lambda: verify_navigation(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
@@ -516,13 +565,13 @@ def load_suite(name, visual_scope="full"):
         return lambda: verify_long_details(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "reading":
         from verify_reading import verify_reading
-        return lambda: verify_reading(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+        return lambda: verify_reading(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients)
     if name == "refinement":
         from verify_refinement import verify_refinement
         return lambda: verify_refinement(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "expense-replay":
         from verify_expense_replay import verify_expense_replay
-        return lambda: verify_expense_replay(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
+        return lambda: verify_expense_replay(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, clients)
     if name == "showcase":
         from verify_showcase import verify_showcase
         return lambda: verify_showcase(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
@@ -531,7 +580,7 @@ def load_suite(name, visual_scope="full"):
         return lambda: verify_complete_project(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check)
     if name == "visual":
         from verify_visual import verify_visual
-        return lambda: verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, scope=visual_scope)
+        return lambda: verify_visual(command, evaluate, wait, desktop, mobile, screenshot, no_overflow, check, scope=visual_scope, clients=clients)
     if name == "content-recovery":
         from verify_content_recovery import verify_content_recovery
         return lambda: verify_content_recovery(command, evaluate, wait, desktop, mobile, screenshot, check)
@@ -539,9 +588,10 @@ def load_suite(name, visual_scope="full"):
 
 
 def main():
-    global server, BASE, session, archive_root
+    global server, BASE, session, archive_root, DELIVERY, CLIENTS
     parser = argparse.ArgumentParser(description="Run selected Team Harness browser suites")
     parser.add_argument("--suite", action="append", default=[], help="suite name; can be repeated")
+    parser.add_argument('--client', choices=('both','desktop'), default='both', help='client scope; desktop supports selected workspace and expense suites')
     parser.add_argument("--visual-scope", choices=["full", "conversation"], help="visual matrix scope")
     parser.add_argument("--report", default="browser-targeted.json", help="report path relative to reports/")
     parser.add_argument("--archive-screenshots", action="store_true", help="preserve screenshots beside this report, with hashes and capture context")
@@ -559,9 +609,21 @@ def main():
         raise SystemExit("Unknown suite(s): " + ", ".join(unknown))
     if not suites:
         raise SystemExit("At least one --suite is required")
+    clients = ('desktop',) if args.client == 'desktop' else ('desktop','mobile')
+    desktop_suites = set(DESKTOP_TARGETED_SUITES)
+    if clients == ('desktop',) and set(suites) - desktop_suites:
+        raise SystemExit('Desktop-only mode does not support: '+', '.join(sorted(set(suites)-desktop_suites)))
+    if clients == ('desktop',) and not args.archive_screenshots:
+        raise SystemExit('Desktop-only verification requires --archive-screenshots to preserve prior evidence')
+    CLIENTS = clients
     delivery = args.delivery.resolve()
-    if not all((delivery / name / 'index.html').is_file() for name in ('desktop', 'mobile')):
-        raise SystemExit("Delivery must contain desktop/index.html and mobile/index.html")
+    DELIVERY = delivery
+    if not all((delivery / name / 'index.html').is_file() for name in clients):
+        raise SystemExit('Delivery is missing a requested client entry')
+    if clients == ('desktop',):
+        try: initial_build=verified_delivery(delivery)
+        except ValueError as error: raise SystemExit(str(error)) from error
+    else: initial_build=None
     report_path = (REPORTS / args.report).resolve()
     if not report_path.is_relative_to(REPORTS) or report_path.suffix != '.json':
         raise SystemExit("Report must be a .json path within reports/")
@@ -586,6 +648,7 @@ def main():
         'command': [sys.executable, *sys.argv],
     }
     report['result_scope'] = 'automated_checks_only'
+    report['clients'] = clients
     report['visual_review'] = 'pending'
     report['reference_comparison'] = 'not_run'
     report['baseline_comparison'] = 'not_run'
@@ -602,7 +665,7 @@ def main():
     failed_suite = None
     try:
         desktop()
-        mobile()
+        if 'mobile' in clients: mobile()
         for name in suites:
             failed_suite = name
             before = time.monotonic()
@@ -612,10 +675,11 @@ def main():
                 sessions.add(session)
                 report.setdefault("isolated_suites", []).append(name)
             else:
-                reset_both(desktop, mobile, click, wait)
+                if clients == ('desktop',): reset_desktop(desktop, click, wait)
+                else: reset_both(desktop, mobile, click, wait)
             if name == 'visual':
                 report['baseline_comparison'] = 'incomplete'
-            load_suite(name, visual_scope)()
+            load_suite(name, visual_scope, clients)()
             if name == 'visual':
                 report['baseline_comparison'] = 'passed'
             elapsed = round(time.monotonic() - before, 2)
@@ -628,8 +692,14 @@ def main():
             print("PASS suite " + name + " (" + str(elapsed) + "s)", flush=True)
         report["local_request_count"] = clean_network()
         check("targeted suites completed with no external requests, resource failures or console errors")
+        if archive_root is not None:
+            verify_screenshot_evidence()
+            check('archived screenshots have unique paths and verified content digests')
+        if initial_build is not None and verified_delivery(delivery)!=initial_build:
+            raise ValueError('Desktop delivery stamp changed during verification')
         report["result"] = "PASS"
     except Exception as error:
+        if failed_suite=='visual' and isinstance(error,VisualBaselineMismatch):report['baseline_comparison']='failed'
         report["failure"] = str(error)
         report["failed_suite"] = failed_suite
         try:

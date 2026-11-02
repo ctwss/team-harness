@@ -4,7 +4,7 @@ import {findConversationMatches} from '../conversation/search'
 import {normalizeMessageText} from '../conversation/message-text'
 import type {followChatTranscript} from '../web-ui'
 
-export interface ConversationLocate {scope:string;turnId:string;role?:'user'|'assistant';attempt?:number;query?:string;start?:number;end?:number}
+export interface ConversationLocate {scope:string;turnId:string;role?:'user'|'assistant';attempt?:number;query?:string;start?:number;end?:number;followLatest?:boolean}
 const pending=new Map<string,ConversationLocate>()
 export function requestConversationLocate(request:ConversationLocate){pending.set(request.scope,request);if(pending.size>20)pending.delete(pending.keys().next().value!);replayConversationLocate(request.scope)}
 /** Cached transcripts can keep their scope while a different ancestry commits. */
@@ -76,7 +76,7 @@ export function bindConversationTools(root:HTMLElement,options:{scope:string;doc
   if(offset<0)return
   selection={document:doc,start:offset,end:offset+selectedText.length};const bounds=range.getBoundingClientRect();quote.hidden=false;quote.style.left=Math.max(8,Math.min(innerWidth-quote.offsetWidth-8,bounds.left))+'px';quote.style.top=Math.max(8,Math.min(innerHeight-quote.offsetHeight-8,bounds.top-quote.offsetHeight-8))+'px'
  }
- const locate=(request:ConversationLocate)=>{if(request.scope!==options.scope||!root.getClientRects().length)return;const doc=options.documents().find(doc=>doc.turnId===request.turnId&&(!request.role||doc.role===request.role)&&(!request.attempt||doc.attempt===request.attempt));if(!doc)return;panel.hidden=true;trigger.hidden=false;bookmark=undefined;const match=request.start!==undefined?{document:doc,start:request.start,end:request.end??request.start}:findConversationMatches([doc],request.query??'')[0]??{document:doc,start:0,end:0};void reveal(match).then(revealed=>{if(revealed&&!disposed&&pending.get(options.scope)===request)pending.delete(options.scope)})}
+ const locate=(request:ConversationLocate)=>{if(request.scope!==options.scope||!root.getClientRects().length)return;const doc=options.documents().find(doc=>doc.turnId===request.turnId&&(!request.role||doc.role===request.role)&&(!request.attempt||doc.attempt===request.attempt));if(!doc)return;if(request.followLatest){cancelNavigation();if(pending.get(options.scope)===request)pending.delete(options.scope);void options.controller.jump();return}panel.hidden=true;trigger.hidden=false;bookmark=undefined;const match=request.start!==undefined?{document:doc,start:request.start,end:request.end??request.start}:findConversationMatches([doc],request.query??'')[0]??{document:doc,start:0,end:0};void reveal(match).then(revealed=>{if(revealed&&!disposed&&pending.get(options.scope)===request)pending.delete(options.scope)})}
  const locateEvent=(event:Event)=>locate((event as CustomEvent<ConversationLocate>).detail)
  trigger.onclick=open;input.oninput=update;previous.onclick=()=>move(-1);next.onclick=()=>move(1);close.onclick=dismiss
  quote.onpointerdown=event=>event.preventDefault();quote.onclick=()=>{if(selection)options.quote(selection.document,{start:selection.start,end:selection.end});quote.hidden=true;document.getSelection()?.removeAllRanges()}

@@ -40,6 +40,8 @@ export interface ShowcaseTurn {
  contentStream?:ContentStream
  messageFeature?:MessageFeature
  suggestion?:TaskSuggestion
+ /** An observed offered survey; later responses remain local to the attempt. */
+ responseSurvey?:Omit<NonNullable<Task['responseSurvey']>,'attempt'>
  teamwork?:boolean
 }
 export interface ShowcaseExample {

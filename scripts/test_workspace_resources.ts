@@ -6,7 +6,8 @@ import {conversationResources,toolDetail,toolNavigation,toolRecords} from '../pa
 import {workspaceResource,rememberWorkspaceResource,rememberWorkspaceVisit,closeWorkspaceResource} from '../packages/demo/conversation/workspace-resources'
 import {taskMarkdownResources,resolveMarkdownResource,attachmentHref} from '../packages/demo/conversation/markdown-resources'
 import {jobActivityVisible,jobDetail,jobGroupDetail,jobResultView} from '../packages/demo/conversation/job-detail'
-import {questionPreview} from '../packages/demo/conversation/question-preview'
+import {questionPreview,questionPreviewSummary} from '../packages/demo/conversation/question-preview'
+import {validateQuestion} from '../packages/demo/conversation/question'
 import {answerLinkDetail} from '../packages/demo/conversation/answer-link-reader'
 import {attachmentDetail,resolveAttachmentSelection,uploadedAttachmentSelection} from '../packages/demo/conversation/attachment-reader'
 import {conversationFiles} from '../packages/demo/conversation/queries'
@@ -174,6 +175,8 @@ assert.equal(jobGroupDetail(groupedChild,task.id,groupSelection)?.item.title,'�
 assert.equal(jobDetail(groupedChild,'missing',child),undefined,'grouped child readers cannot cross conversations')
 assert.equal(jobDetail(scoped,'missing',child),undefined,'child readers cannot cross conversations')
 assert.equal(questionPreview(scoped,task.id,question)?.preview.excerpt,'已记录的内容')
+assert.deepEqual(questionPreviewSummary('## 第一节\n\n正文\n\n## 第二节\n\n其他'),{heading:'第一节',body:'正文'})
+assert.deepEqual(questionPreviewSummary('不含标题的摘录'),{body:'不含标题的摘录'})
 const childTab=workspaceResource(scoped,task.id,{kind:'job',selection:child})!,questionTab=workspaceResource(scoped,task.id,{kind:'question',selection:question})!
 assert.notEqual(childTab.id,questionTab.id,'child and question readers have independent identities')
 const groupTab=workspaceResource(groupedChild,task.id,{kind:'job',selection:groupSelection})!
@@ -186,6 +189,19 @@ assert.equal(jobDetail(scoped,task.id,child)?.item.jobId,'child-job','a prior at
 assert.equal(questionPreview(scoped,task.id,question)?.preview.title,'实施方案','a prior attempt retains its document')
 const recordedStorage=new Map<string,string>(),recordedModel=new DemoModel({getItem:key=>recordedStorage.get(key)??null,setItem:(key,value)=>{recordedStorage.set(key,value)}},()=>100000,false)
 const recorded=structuredClone(recordedModel.getSnapshot()),travel=recorded.tasks.find(item=>item.id==='example-manus-long-expense-4')!
+const initial=recorded.tasks.find(item=>item.id==='example-manus-long-expense')!,latest=recorded.tasks.find(item=>item.id==='example-manus-long-expense-5')!
+const planSelection={taskId:initial.id,attempt:1,itemId:'expense-recording:accounting-question'}
+const planDetail=questionPreview(recorded,latest.id,planSelection)!
+assert.match(planDetail.workspace?.files[0].content??'',/^# 费阅移动应用：实施方案\n\n## 产品与实现/,'the project plan uses the question title and recorded excerpt')
+const planTab=workspaceResource(recorded,latest.id,{kind:'question',selection:planSelection})!
+const firstArtifact=recorded.artifacts.find(item=>item.version===1&&item.projectCode?.id==='expense-project')!
+assert.equal(planTab.id,workspaceResource(recorded,latest.id,{kind:'artifact',artifactId:firstArtifact.id})?.id,'the question and later artifact reuse one project tab')
+const invalidPlan=structuredClone(planDetail.question)
+invalidPlan.preview!.project!.file.path='missing/plan.md'
+assert.throws(()=>validateQuestion(invalidPlan),'a project plan must refer to an observed root entry')
+invalidPlan.preview!.project!.file.path='plan.md'
+invalidPlan.preview!.project!.tree.find(entry=>entry.name==='plan.md')!.folder=true
+assert.throws(()=>validateQuestion(invalidPlan),'a root file cannot be presented as a directory')
 const receipt={taskId:travel.id,attempt:1,itemId:'expense-recording:receipt-example'}
 assert.equal(jobDetail(recorded,travel.id,receipt)?.result?.includes('pnpm check'),true)
 assert.equal(jobDetail(recorded,travel.id,receipt)?.steps.length,7,'captured child steps belong to the event')

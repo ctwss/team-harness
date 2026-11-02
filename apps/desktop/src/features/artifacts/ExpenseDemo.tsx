@@ -1,10 +1,10 @@
 import {useState} from 'react'
-import {changeExpenseDemo,expenseBudget,expenseDemoRisk,loadExpenseDemo,saveExpenseDemo,type ExpenseAction} from '../../../../../packages/demo/artifacts/expense-demo'
+import {changeExpenseDemo,expenseBudget,expenseDemoInitial,expenseDemoRisk,loadExpenseDemo,saveExpenseDemo,type ExpenseAction} from '../../../../../packages/demo/artifacts/expense-demo'
 
 const money=(cents:number)=>'¥'+(cents/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
 const statusLabel={draft:'草稿','pending-first':'待一级审批','pending-second':'待二级审批',approved:'审批通过',rejected:'已退回'} as const
-export function ExpenseDemo({scope,release,mini=false}:{scope:string;release:1|2|3;mini?:boolean}){
- const [state,setState]=useState(()=>loadExpenseDemo(localStorage,scope)),[notice,setNotice]=useState('')
+export function ExpenseDemo({scope,release,mini=false,staticPreview=false}:{scope:string;release:1|2|3;mini?:boolean;staticPreview?:boolean}){
+ const [state,setState]=useState(()=>staticPreview?expenseDemoInitial():loadExpenseDemo(localStorage,scope)),[notice,setNotice]=useState('')
  const budget=expenseBudget(state),risk=expenseDemoRisk(state),pending=state.status==='pending-first'||state.status==='pending-second'
  const apply=(action:ExpenseAction)=>{const next=changeExpenseDemo(state,action);if(action.type==='submit'&&next===state){setNotice('请核对有效的商户、日期和金额后再提交。');return}try{saveExpenseDemo(localStorage,scope,next);setState(next);setNotice('')}catch{setNotice('保存失败，请检查浏览器存储后重试。')}}
  const page=(value:typeof state.page)=>apply({type:'page',page:value})

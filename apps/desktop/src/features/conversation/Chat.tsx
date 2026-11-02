@@ -3,10 +3,12 @@ import {ChatMarkdown} from './ChatMarkdown'
 import {bindConversationTools,requestConversationLocate,replayConversationLocate} from '../../../../../packages/demo/browser/conversation-tools'
 import {conversationSearchDocuments} from '../../../../../packages/demo/conversation/search'
 import {taskAtAttempt} from '../../../../../packages/demo/conversation/attempts'
+import {questionFollowup} from '../../../../../packages/demo/conversation/question'
 import {timelineClock,timelineFullTime,timelineTimeDividers,timelineTimeLabel} from '../../../../../packages/demo/conversation/timeline-time'
 import {observeTimelineTooltips} from '../../../../../packages/demo/browser/time-tooltip'
 import '../../../../../packages/demo/visual/time-tooltip.css'
 import {useChatHistory} from './useChatHistory'
+import {createChatReadingStorage} from './chat-reading-state'
 import {MessageActions} from './MessageActions'
 import {ReplyCreate} from './ReplyCreate'
 import {WebsiteSuggestion} from './WebsiteSuggestion'
@@ -161,19 +163,20 @@ export function ChatTranscript({
 }) {
   const root = useRef<HTMLDivElement>(null),
     controller = useRef<ReturnType<typeof followChatTranscript>>()
+  const [readingStorage]=useState(createChatReadingStorage)
   const [navigation,setNavigation]=useState<ChatNavigationState>()
   const [latest, setLatest] = useState(false)
   const [attachment,setAttachment]=useState<ChatAttachment|null>(null)
   const attachmentTrigger=useRef<HTMLElement|null>(null)
   const openAttachment=(file:ChatAttachment,trigger?:HTMLElement)=>{attachmentTrigger.current=trigger??(document.activeElement as HTMLElement|null);setAttachment(file)}
   const openTurnAttachment=(taskId:string,attempt:number,file:ChatAttachment,trigger?:HTMLElement,origin?:'upload'|'reply')=>{if(!onOpenAttachment(taskId,attempt,file,origin))openAttachment(file,trigger)}
-  const {entries,range,history}=useChatHistory(timeline,scope+':'+(turns.at(-1)?.task.id??'messages'))
+  const {entries,range,history}=useChatHistory(timeline,scope+':'+(turns.at(-1)?.task.id??'messages'),readingStorage)
   useEffect(() => {
     const node = root.current
     if (!node) return
-    controller.current = followChatTranscript(node, (following) => setLatest(!following),setNavigation,history)
+    controller.current = followChatTranscript(node, (following) => setLatest(!following),setNavigation,history,readingStorage)
     return () => controller.current?.dispose()
-  }, [history])
+  }, [history,readingStorage])
   useEffect(()=>root.current?observeTimelineTooltips(root.current):undefined,[])
   const live=useRef({timeline,onQuote,notify});useLayoutEffect(()=>{live.current={timeline,onQuote,notify}},[timeline,onQuote,notify])
   useEffect(()=>{if(!root.current||!controller.current)return;return bindConversationTools(root.current,{scope,controller:controller.current,documents:()=>conversationSearchDocuments(live.current.timeline),notice:message=>live.current.notify(message),quote:(document,range)=>{const item=live.current.timeline.find(item=>item.id===document.turnId);if(item?.kind!=='turn')return;const task=taskAtAttempt(item.turn.task,document.attempt);if(task)live.current.onQuote(messageReference(scope,task,document.role,range))}})},[scope,history])
@@ -197,6 +200,8 @@ export function ChatTranscript({
           </article></section>
         }
         const {task,bot,response,busy,activity,sources,followups}=item.turn
+        const parent=item.turn.isLatest&&task.parentTaskId?turns.find(turn=>turn.task.id===task.parentTaskId)?.task:undefined
+        const questionContinuation=parent?.contentStream.items.some(event=>event.type==='question'&&questionFollowup({tasks:turns.map(turn=>turn.task)},parent.id,event.question.id)?.id===task.id)
         const complete=task.status==='succeeded'||task.status==='approved'
         const completedAt=activity.completedAt?timelineClock(activity.completedAt):''
         const handoff=task.initiator?.kind==='bot'
@@ -209,6 +214,7 @@ export function ChatTranscript({
             data-turn-id={task.id}
             data-state={activity.paused ? 'paused' : busy ? 'streaming' : task.status}
             data-latest={item.turn.isLatest?'true':undefined}
+            data-question-continuation={questionContinuation?'true':undefined}
           >
             {timeDivider}
             {task.branch&&showBranchOrigin(task)&&<BranchOrigin title={task.branch.title} ariaLabel={t('branchContinuedFrom')+' '+task.branch.title+' · '+t('branchCount').replace('{count}',String(task.branch.turns.length))} onOpen={()=>{requestConversationLocate({scope:task.branch!.conversationId,turnId:task.branch!.taskId,role:'user',attempt:task.branch!.turns.at(-1)!.attempt});onBranch(task.branch!.taskId)}}/>}
@@ -265,7 +271,7 @@ export function ChatTranscript({
               {settled&&item.turn.showResponseSurvey&&task.responseSurvey&&<ResponseSurvey key={task.id+':survey:'+task.attempt} survey={task.responseSurvey} onAction={command=>onResponseSurvey(task.id,task.attempt,command)}/>}
               {item.turn.searchSources&&<SearchSourcesTrigger metadata={item.turn.searchSources.metadata} onOpen={()=>onSearchSources(task.id,task.attempt,item.turn.searchSources!.eventId)}/>}
               {item.turn.showSources&&<details className={css.turnSources} data-testid="turn-sources"><summary aria-label={t('contextReferences')+' · '+sources.length}><Icon name="paperclip" size={14}/><span>{t('contextReferences')}</span><small>{sources.length}</small><Icon name="down" size={12}/></summary><ul>{sources.map(reference=><li key={reference.id}><button onClick={()=>onReference(reference)} title={reference.summary}><span>{referenceLabel(reference)}</span><Icon name="chevron" size={13}/></button></li>)}</ul></details>}
-              {item.turn.showFollowups&&settled&&<section className={css.followups} data-testid="turn-followups" role="group">{followups.slice(0,3).map(suggestion=><button type="button" key={suggestion.id} data-followup-id={suggestion.id} data-followup-prompt={suggestion.prompt} onClick={()=>applySuggestion(suggestion.id,suggestion.prompt)}><Icon name="activity" size={16}/><span data-testid="suggestion-text">{suggestion.prompt}</span><span className={css.suggestionArrow} data-testid="suggestion-arrow"><Icon name="forward" size={16}/></span></button>)}</section>}
+              {item.turn.showFollowups&&settled&&<section className={css.followups} data-testid="turn-followups" role="group">{followups.slice(0,3).map(suggestion=><button type="button" key={suggestion.id} data-followup-id={suggestion.id} data-followup-prompt={suggestion.prompt} onClick={()=>applySuggestion(suggestion.id,suggestion.prompt)}><Icon name={suggestion.commandType==='slides'?'briefcase':'activity'} size={16}/><span data-testid="suggestion-text">{suggestion.prompt}</span><span className={css.suggestionArrow} data-testid="suggestion-arrow"><Icon name="forward" size={16}/></span></button>)}</section>}
               </>}/>
             </article>
           </section>

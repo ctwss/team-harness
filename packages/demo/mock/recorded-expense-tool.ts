@@ -1,8 +1,10 @@
 import type {RecordedTraceAction} from '../model'
 
 import type {ProjectCodeWorkspace} from '../conversation/project-code'
+import {recordedExpensePlan} from './recorded-expense-plan'
 
-export const recordedExpenseTree=['.expo','.gitignore','.manus-starter-init…','.npmrc','.watchmanconfig','TODO.md','app','app.config.ts','assets','babel.config.js','components','constants','drizzle','drizzle.config.ts','eslint.config.js','expo-env.d.ts','global.css','hooks','lib','metro.config.js','nativewind-env.d.ts','package.json','plan.md','pnpm-lock.yaml','scripts','server']
+// The full root names were visible in the captured official accessibility snapshot.
+export const recordedExpenseTree=['.expo','.gitignore','.manus-starter-init.json','.npmrc','.watchmanconfig','TODO.md','app','app.config.ts','assets','babel.config.js','components','constants','drizzle','drizzle.config.ts','eslint.config.js','expo-env.d.ts','global.css','hooks','lib','metro.config.js','nativewind-env.d.ts','package.json','plan.md','pnpm-lock.yaml','scripts','server','shared','tailwind.config.js','tests','theme.config.d.ts','theme.config.js','tsconfig.json']
 /** Reconstructed from the visible v3 Markdown preview and source view; not the original file. */
 export const recordedExpenseTodo=[
  '# 交付范围与当前状态','',
@@ -50,10 +52,20 @@ export type PolicyEvaluation = {
   projectedCents: number;
   duplicateIds: string[];
   findings: PolicyFinding[];
-};`
-const folders=new Set(['.expo','app','assets','components','constants','drizzle','hooks','lib','scripts','server'])
+};
+
+/** 本机一致性标记，不是身份认证或密码学签名。 */
+export function policyRiskFingerprint(expense: Expen…
+  return JSON.stringify([
+    expense.date,
+    normalizeMerchant(expense.merchant),
+    amountInCents(expense.amount),
+    evaluation.projectedCents,
+    [...evaluation.duplicateIds].sort(),`
+const folders=new Set(['.expo','app','assets','components','constants','drizzle','hooks','lib','scripts','server','shared','tests'])
 export const recordedExpenseProjectCode:ProjectCodeWorkspace={id:'expense-project',title:'费阅 · 报销与审批',tree:recordedExpenseTree.map(name=>({name,folder:folders.has(name)})),files:[
- {id:'policy',path:'lib/expense-policy.ts',content:capturedSource.replace('// 以下仅为官方画面可见的文件片段，并非完整文件。\n',''),language:'typescript',notice:'本地回放：仅记录官方画面中的代码片段，省略号表示截断，并非完整文件。',embeddedNotice:'官方录屏中 v2 的片段，省略号表示截断，并非当前版本的完整文件。'},
+ {id:'policy',path:'lib/expense-policy.ts',content:capturedSource.replace('// 以下仅为官方画面可见的文件片段，并非完整文件。\n',''),language:'typescript',notice:'本地回放：仅记录官方画面中的代码片段，省略号表示截断，并非完整文件。',embeddedNotice:'官方录屏中 v2 的片段，省略号表示截断，并非当前版本的完整文件。',minVersion:2},
+ {id:'plan',path:'plan.md',content:'# 费阅移动应用：实施方案\n\n'+recordedExpensePlan,language:'markdown',notice:'根据官方可见内容转录的实施方案摘录，未取得原文件。'},
  {id:'todo',path:'TODO.md',content:recordedExpenseTodo,language:'markdown',notice:'根据官方可见内容重建的 v3 本地模拟，未取得原文件。',minVersion:3},
 ]}
 export const recordedExpensePolicyActions:RecordedTraceAction[]=[

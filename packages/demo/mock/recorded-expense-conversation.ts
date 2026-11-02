@@ -2,6 +2,7 @@ import type {ShowcaseExample} from '../showcase-types'
 import type {RecordedTraceAction,WorkTraceItem} from '../model'
 import {recordedExpensePolicyActions,recordedExpenseProjectCode} from './recorded-expense-tool'
 import {recordedReceiptJob} from './recorded-expense-job'
+import {recordedExpensePlan} from './recorded-expense-plan'
 
 // Visible text recorded from the private Manus task on 2026-10-30. The
 // transcript is a local simulation; it does not contain the original app.
@@ -18,8 +19,6 @@ export const expenseOriginalPrompt='构建一个报销及审批应用，具备�
 export const expenseBudgetPrompt='完善预算占用与政策校验，覆盖超预算、重复报销等情况，并继续预留会计系统接口。'
 export const expenseTravelPrompt='请基于目前的本机演示，增加出差行程信息，并用虚构数据演示从选择或拍摄收据、手动核对金额、日期和商户，到提交和两级审批的流程。保留既有预算规则，不连接真实服务、不发布；如设备不支持相机，请明确提示。'
 
-const planExcerpt='产品与实现\n\n使用现有 Expo Router / React Native / TypeScript 移动项目，围绕「工作台、报销、审批、预算、我的」提供单手可操作的移动端流程。工作台展示预算、待办和近期记录；报销支持收据采集入口、金额及商户等字段、分类、说明、政策校验、草稿与提交；审批展示多级流转、待办、同意和退回；预算提供分类进度和趋势；消息、搜索、筛选、设置提供必要反馈。明确区分真实能力和演示数据：未指定会计供应商时，集成入口展示未连接，不伪造同步；相机权限、扫描识别与后端协作若未完成则向用户明示。优先采用安全而适合当前范围的持久化，避免将演示数据描述为企业级协同系统。'
-
 export const recordedExpenseConversation:ShowcaseExample={turns:[
  {
   key:'initial',startedAt:Date.UTC(2026,9,30,8,9),duration:62000,messageFeature:'mobile-app',
@@ -32,7 +31,7 @@ export const recordedExpenseConversation:ShowcaseExample={turns:[
    {id:prefix+':accounting-question',type:'question',question:{schema:1,id:prefix+':accounting-question',multiple:false,selectSends:true,replyInNextTurn:true,
     introduction:'我计划先构建“费阅”移动应用：以工作台、报销、审批、预算和我的为主导航，提供报销创建、合规提示、多级审批、预算分析、通知及设置，并覆盖常见异常状态。详细的界面与技术思路见实施方案。',
     prompt:'会计系统尚未指定。是否先按上述方案构建可体验版本，并将会计系统接入标记为“未连接”，待你指定系统后再完成真实对接？',
-    preview:{title:'费阅移动应用：实施方案',excerpt:planExcerpt},
+    preview:{title:'费阅移动应用：实施方案',excerpt:recordedExpensePlan,project:{id:recordedExpenseProjectCode.id,title:recordedExpenseProjectCode.title,tree:recordedExpenseProjectCode.tree.filter(entry=>!['.expo','TODO.md','expo-env.d.ts'].includes(entry.name)),file:{id:'plan',path:'plan.md',notice:'根据官方可见内容转录的实施方案摘录，完整原文件未采集。'}}},
     options:[{id:'continue',label:'按方案继续，先预留会计系统接入'},{id:'provide',label:'我会提供要对接的会计系统'}],
     response:{selected:['continue'],text:'',at:Date.UTC(2026,9,30,8,11)}}},
   ]},
@@ -98,15 +97,16 @@ export const recordedExpenseConversation:ShowcaseExample={turns:[
   key:'recovery',recoveryOf:'travel',startedAt:Date.UTC(2026,9,30,8,46,10),duration:1071000,
   projectCode:recordedExpenseProjectCode,development:{stage:'build',expenseRelease:3,name:'费阅 · 报销与审批',direction:'clear',changes:{}},deliverable:{key:'expense',title:'费阅 · 报销与审批'},
   prompt:'请继续。',
+  responseSurvey:{status:'offered',allowCollectInfo:false},
   answer:{text:'已完成出差报销的本机演示。请在预览中点击 **“体验出差报销”**，选择虚构收据，核对金额、日期和商户后提交，再依次体验两级审批。\n\n原有预算和政策规则已保留；相机不可用时会提示改用相册或虚构收据。网页演示流程已验证，但原生相机和相册仍需真机验证。\n\n应用未连接真实会计服务，未发布。'},
   contentStream:{schema:1,items:[chat('recovery-intro','我会继续验证虚构收据核对、提交和两级审批，并保留未发布状态。'),
-   summary('recovery-1','浏览了 2 个网页 · 已运行 1 个命令',[{title:'通过虚构报销的一级审批',icon:'browser'}]),
+   summary('recovery-1','浏览了 2 个网页 · 已运行 1 个命令',[{title:'运行检查（仅记录命令片段）',icon:'terminal'},{title:'通过虚构报销的一级审批',icon:'browser'}]),
    chat('recovery-progress','虚构报销已进入第二级演示审批；我会完成最后的流程验证，并确认应用没有发布。'),
    summary('recovery-2','浏览了 1 个网页 · 已运行 3 个命令 · 读取了 1 个文件',[{title:'查看已处理审批记录',icon:'browser'}])]},
   suggestion:{schema:1,id:prefix+':recovery-suggestions',commands:[
    {content:'增加审批驳回、修改重提和预算占用释放的本机演示场景。'},
    {content:'制定相机和相册的真机验证清单，覆盖权限拒绝、不支持相机及恢复操作。'},
-   {content:'将出差报销演示流程、两级审批和预算规则整理成演示幻灯片。'},
+   {content:'将出差报销演示流程、两级审批和预算规则整理成演示幻灯片。',commandType:'slides'},
   ]},
  },
  ]}

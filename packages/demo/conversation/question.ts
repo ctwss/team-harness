@@ -1,5 +1,6 @@
 import type {Snapshot,Task} from '../model'
 import {text} from '../i18n'
+import {validProjectCodeWorkspace,type ProjectCodeWorkspace} from './project-code'
 const secretFields=new Set(['mode','stage','keys','result'])
 
 export interface TaskQuestion {
@@ -12,7 +13,7 @@ export interface TaskQuestion {
  /** Recorded replies can be represented by the next conversation turn instead. */
  replyInNextTurn?:true
  introduction?:string
- preview?:{title:string;excerpt:string}
+ preview?:{title:string;excerpt:string;project?:{id:string;title:string;tree:ProjectCodeWorkspace['tree'];file:{id:string;path:string;notice:string}}}
  /** A recorded mock request; its answer never grants local or API access. */
  approval?:{kind:'folder'|'file'|'terminal'|'workspace';device:string;target:string;purpose?:string}|{kind:'manus-api';actions:string[];description:string}|{kind:'media';description:string}|{kind:'data-control';source:string;sourceType:'tool'|'connector';requiredLevel:string;currentLevel?:string;detail?:{type:'text'|'file';content:string;filename?:string}}|{kind:'touchpoint';action:'call'|'sms';targets:string[]}
  /** A sensitive local terminal action linked to an explicit tool event. */
@@ -30,6 +31,15 @@ export function approvalTitle(kind:NonNullable<TaskQuestion['approval']>['kind']
 export function approvalIcon(kind:NonNullable<TaskQuestion['approval']>['kind']):'terminal'|'folder'|'cable'|'artifacts'|'info'{return kind==='terminal'?'terminal':kind==='manus-api'?'cable':kind==='media'?'artifacts':kind==='data-control'||kind==='touchpoint'?'info':'folder'}
 export function queueWaitText(seconds?:number){return seconds===undefined?text('queueCardUnknown'):seconds<=0?text('queueCardNoWait'):text('queueCardMinutes').replace('{minutes}',String(Math.ceil(seconds/60)))}
 export function questionCardPresentation(question:TaskQuestion){return !!question.selectSends||question.presentation!==undefined}
+/** A recorded project plan uses the same reader as other project files. */
+export function questionProjectWorkspace(preview:NonNullable<TaskQuestion['preview']>):ProjectCodeWorkspace|undefined {
+ const project=preview.project
+ if(!project||typeof project!=='object'||!project.file||typeof project.file!=='object'||Object.keys(project).some(key=>!['id','title','tree','file'].includes(key))||Object.keys(project.file).some(key=>!['id','path','notice'].includes(key)))return
+ const workspace={id:project.id,title:project.title,tree:project.tree,files:[{...project.file,content:'# '+preview.title+'\n\n'+preview.excerpt,language:'markdown' as const}]}
+ if(!validProjectCodeWorkspace(workspace))return
+ const root=project.file.path.split('/')[0]
+ return workspace.tree.some(entry=>entry.name===root&&entry.folder===project.file.path.includes('/'))?workspace:undefined
+}
 export function secretAcknowledgement(key:string){return 'secret-placeholder:'+key}
 export function activeQuestion(task:Task):TaskQuestion|undefined {
  const item=task.contentStream.items.find(item=>item.type==='question'&&!item.question.response)
@@ -78,6 +88,7 @@ export function validateQuestion(value:unknown):asserts value is TaskQuestion {
  const q=value as Partial<TaskQuestion>
  if(q.schema!==1||typeof q.id!=='string'||!q.id||q.id.length>200||typeof q.prompt!=='string'||!q.prompt.trim()||q.prompt.length>1000||typeof q.multiple!=='boolean'||!Array.isArray(q.options)||q.options.length>8)throw new Error(text('schemaError'))
  if(q.selectSends!==undefined&&(q.selectSends!==true||q.multiple)||q.replyInNextTurn!==undefined&&q.replyInNextTurn!==true||q.introduction!==undefined&&(typeof q.introduction!=='string'||q.introduction.length>2000)||q.preview!==undefined&&(!q.preview||typeof q.preview.title!=='string'||!q.preview.title||q.preview.title.length>255||typeof q.preview.excerpt!=='string'||q.preview.excerpt.length>4000))throw new Error(text('schemaError'))
+ if(q.preview?.project!==undefined&&!questionProjectWorkspace(q.preview))throw new Error(text('schemaError'))
  if(q.presentation!==undefined&&(!['cascade','deferred'].includes(q.presentation)||q.approval!==undefined||q.queue!==undefined||q.secret!==undefined||q.presentation==='cascade'&&!q.options.length||q.options.length>0&&!q.multiple&&q.selectSends!==true))throw new Error(text('schemaError'))
  if(q.approval!==undefined){
   const a=q.approval,bounded=(value:unknown,max:number)=>typeof value==='string'&&value.trim().length>0&&value.length<=max

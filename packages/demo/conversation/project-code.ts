@@ -1,4 +1,5 @@
 import type {Artifact,RecordedTraceDetail} from '../model'
+import type {CodeWorkspaceView} from '../artifacts/view-state'
 
 /** Captured project code; file contents may be partial or locally reconstructed. */
 export interface ProjectCodeWorkspace {
@@ -6,6 +7,16 @@ export interface ProjectCodeWorkspace {
  title:string
  tree:{name:string;folder:boolean}[]
  files:{id:string;path:string;content:string;language:'typescript'|'markdown'|'text';notice:string;embeddedNotice?:string;minVersion?:number}[]
+}
+
+/** An observed file is available only from the version it was recorded for. */
+export function projectCodeFiles(workspace:ProjectCodeWorkspace,version?:number):ProjectCodeWorkspace['files'] {
+ return workspace.files.filter(file=>file.minVersion===undefined||version!==undefined&&version>=file.minVersion)
+}
+/** The reference can show an open file while its parent folder remains closed. */
+export function toggleProjectFolder(view:CodeWorkspaceView,name:string):CodeWorkspaceView {
+ const expanded=view.expandedFolders??[]
+ return {...view,expandedFolders:expanded.includes(name)?expanded.filter(folder=>folder!==name):[...expanded,name]}
 }
 export function validProjectCodeWorkspace(value:unknown):value is ProjectCodeWorkspace {
  if(!value||typeof value!=='object')return false

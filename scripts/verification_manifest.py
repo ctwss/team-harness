@@ -10,6 +10,8 @@ FULL_SUITES = (
     "work-trace",
     "workspace-interactions",
     "expense-components",
+    "expense-checkpoint",
+    "expense-workbench",
     "expense-preview",
     "assistant-ui",
     "ui-states",
@@ -36,8 +38,13 @@ FULL_SUITES = (
     "content-recovery",
 )
 SUITE_NAMES = FULL_SUITES + ("thought", "chat-editor", "job-groups", "wide-research", "skill-tool", "connector-inspection", "approval", "resource-access", "trace-status", "media-generation", "media-canvas-tablet", "media-canvas-states", "media-canvas-generator", "new-task-suggestion", "queue-card", "integration-read", "secret-request", "email-drafts", "calendar-cards", "memory-update", "data-control", "touchpoint", "slides", "fork-event", "markdown-write", "plan-card", "scheduled-task", "payment-request", "feature-plan", "workflow-cards", "interaction-cards", "service-notices", "client-auth", "meeting-record", "shopify-delete", "video-approval", "session-events", "config-suggestion", "browser-choice", "addon-card", "quality-advice", "browser-suggestion", "social-search", "social-post", "marketing", "marketing-mode", "project-card", "workspace-attachment", "reply-create", "latex-preview", "website-suggestion", "response-feedback", "terminal-confirmation", "message-attachments", "response-survey", "mobile-project", "project-integration", "pdf-preview", "archive-preview", "office-preview", "agent-email", "tool-presentation", "file-batch", "inline-audio", "voice-message", "answer-link", "answer-skill", "message-references", "search-sources", "inline-html", "document-cover", "task-files-dialog", "game-template", "execution-target", "message-inline", "video-settings", "inline-session", "image-annotation", "user-plan-attachment", "inline-quote", "project-instructions", "answer-link-preview", "fork-workspace", "video-reference", "gpt-image-loading", "time-tooltip", "image-preview")
-SUITE_NAMES += ("expense-replay",)
+SUITE_NAMES += ("expense-replay", "mobile-reset")
+# Desktop-only suites with verified client selection. Approval is included by
+# workspace-interactions, so the core run does not execute it twice.
+DESKTOP_TARGETED_SUITES = ('expense-workbench','expense-replay','expense-components','expense-checkpoint','expense-preview','workspace-interactions','approval','reading','history','motion','visual','work-trace','mobile-project')
+DESKTOP_CORE_SUITES = tuple(name for name in DESKTOP_TARGETED_SUITES if name not in ('approval','motion','visual','work-trace','mobile-project'))
 VISUAL_SCOPE_CONTRACTS = {"full": (96, 24), "conversation": (16, 4)}
+DESKTOP_VISUAL_SCOPE_CONTRACTS = {"full": (48, 12), "conversation": (8, 2)}
 
 DOC_PREFIXES = ("docs/", "README.md", "AGENTS.md", "apps/desktop/README.md", "apps/mobile/README.md", "packages/demo/README.md")
 BUILD_FILES = {"Makefile", "scripts/build_demo.py", "scripts/build_visual_assets.mjs", "scripts/collect_licenses.py", "scripts/test_build_cache.py", "apps/desktop/scripts/build.mjs", "apps/mobile/build.sh", "apps/mobile/vite.config.mjs", "THIRD_PARTY_NOTICES.txt", "package.json", "package-lock.json"}
@@ -58,6 +65,10 @@ READER_PREFIXES = (
 VISUAL_PREFIXES = ("packages/demo/visual/",)
 VISUAL_FILES = {"packages/demo/icons.ts", "packages/demo/typing.ts"}
 FILE_SUITES = {
+    "scripts/expense_workbench.py": {"expense-workbench"},
+    "scripts/expense_workbench_automation.py": {"expense-workbench"},
+    "apps/mobile/composables/useConversationController.ts": {"mobile-reset"},
+    "apps/mobile/components/Workspace.uvue": {"mobile-reset"},
     "apps/desktop/src/ui/GlobalSearch.module.css": {"ui-detail", "workspace-navigation"},
     "apps/desktop/src/ui/WorkspaceMenu.tsx": {"ui-states", "workspace-navigation", "motion"},
     "apps/desktop/src/ui/WorkspaceMenu.module.css": {"ui-states", "workspace-navigation", "motion"},
@@ -104,7 +115,7 @@ FILE_SUITES = {
     'apps/mobile/components/conversation/MessageText.uvue': {"message-content", "chat", "content"},
     'apps/mobile/components/conversation/ConversationTurn.uvue': {"message-content", "chat", "content"},
 
-    "packages/demo/web-ui.ts": {"chat", "history", "reading", "motion"},
+    "packages/demo/web-ui.ts": {"chat", "history", "reading", "motion", "navigation", "expense-components"},
     "apps/desktop/src/features/conversation/Chat.tsx": {"chat", "history", "polish"},
     "apps/mobile/components/conversation/Chat.uvue": {"chat", "history", "polish"},
     "apps/desktop/src/features/conversation/useChatHistory.ts": {"history", "reading"},
@@ -274,6 +285,16 @@ for path in ("packages/demo/artifacts/expense-demo.ts", "packages/demo/mock/reco
     FILE_SUITES.setdefault(path,set()).add("expense-components")
 for path in ("packages/demo/mock/expense-replay.ts", "packages/demo/conversation/project-code.ts", "apps/desktop/src/features/conversation/Composer.tsx", "apps/mobile/components/conversation/Composer.uvue", "scripts/verify_expense_replay.py"):
     FILE_SUITES.setdefault(path,set()).add("expense-replay")
+for path in ("packages/demo/mock/expense-replay.ts", "packages/demo/mock/recorded-expense-conversation.ts", "scripts/fixtures/expense-checkpoint.ts", "scripts/fixtures/render-expense-checkpoint.mjs", "scripts/verify_expense_checkpoint.py"):
+    FILE_SUITES.setdefault(path,set()).add("expense-checkpoint")
+for path in ("packages/demo/mock/recorded-expense-conversation.ts", "scripts/fixtures/expense-checkpoint.ts", "scripts/fixtures/render-expense-checkpoint.mjs"):
+    FILE_SUITES.setdefault(path,set()).add("expense-workbench")
+FILE_SUITES.setdefault("apps/mobile/components/conversation/QuestionPreview.uvue",set()).add("expense-components")
+FILE_SUITES.setdefault("packages/demo/mock/recorded-expense-plan.ts",set()).update({"expense-components","expense-preview","expense-checkpoint"})
+for path in ("apps/desktop/src/features/conversation/ToolDetail.tsx", "apps/mobile/components/conversation/ToolDetail.uvue"):
+    FILE_SUITES.setdefault(path,set()).update({"expense-components","expense-replay"})
+for path in ("packages/demo/conversation/question.ts", "apps/desktop/src/features/conversation/QuestionDocument.tsx", "apps/mobile/components/conversation/QuestionDocument.uvue"):
+    FILE_SUITES.setdefault(path,set()).update({"expense-components","workspace-interactions"})
 for path in ("packages/demo/browser/question-drafts.ts", "apps/mobile/components/web/TextArea.vue"):
     FILE_SUITES.setdefault(path,set()).add("expense-components")
 for path in ("packages/demo/conversation/answer-text.ts", "packages/demo/conversation/content-stream.ts", "packages/demo/conversation/presentation.ts", "packages/demo/conversation/message-text.ts", "packages/demo/conversation/attempts.ts", "packages/demo/composer.ts"):
@@ -449,6 +470,9 @@ for _path in ("packages/demo/conversation/ancestry.ts", "packages/demo/conversat
 for _path in ("packages/demo/attachments.ts", "apps/desktop/src/features/conversation/AttachmentWorkspace.tsx", "apps/desktop/src/features/conversation/AttachmentPreview.tsx", "apps/mobile/components/conversation/ConversationContext.uvue", "apps/mobile/components/web/AttachmentReader.vue"):
     FILE_SUITES.setdefault(_path,set()).add("agent-email")
 SUITE_BY_FILE = {
+    "verify_expense_workbench.py": "expense-workbench",
+    "verify_mobile_reset.py": "mobile-reset",
+    "verify_expense_checkpoint.py": "expense-checkpoint",
     "verify_project_qr.py": "project-qr",
     "verify_voice_input.py": "voice-input",
     "verify_thought.py": "thought",

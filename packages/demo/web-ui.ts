@@ -53,17 +53,20 @@ export async function copyBrowserText(value:string):Promise<boolean>{
 
 export interface ChatNavigationState {activeId:string;overflow:boolean;top:number;right:number;width:number;height:number}
 export interface ReadingPosition {following:boolean;reading?:{id:string;offset:number}}
+export interface ChatReadingStorage {load:(scope:string)=>ReadingPosition|undefined;save:(scope:string,position:ReadingPosition)=>void;flush:()=>void}
 const readingPositions=new Map<string,ReadingPosition>()
-export function chatReadingAnchor(scope:string){const saved=readingPositions.get(scope);return saved?.following?undefined:saved?.reading?.id}
-export function clearChatReadingPositions(){readingPositions.clear();clearDisclosures()}
+let readingGeneration=0
+export function chatReadingAnchor(scope:string,storage?:ChatReadingStorage){const saved=readingPositions.get(scope)??storage?.load(scope);return saved?.following?undefined:saved?.reading?.id}
+export function clearChatReadingPositions(){readingGeneration++;readingPositions.clear();clearDisclosures()}
 /** One owner for tail following, explicit navigation and semantic reading anchors. */
-export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean)=>void,onNavigation?:(value:ChatNavigationState)=>void,history?:ChatHistoryWindow){
+export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean)=>void,onNavigation?:(value:ChatNavigationState)=>void,history?:ChatHistoryWindow,storage?:ChatReadingStorage){
  const viewport=scrollingAncestor(root)
  const noop={load:(_direction:'earlier'|'later')=>{},jump:()=>{},navigateToTurn:(_id:string,_focus=false,_signal?:AbortSignal)=>{},bookmark:():ReadingPosition=>({following:true}),restore:async(_position:ReadingPosition)=>{},revealElement:(_element:HTMLElement,_range?:Range)=>{},refresh:()=>{},dispose:()=>{}}
  if(!viewport)return noop
  const scrollport=viewport
+ const generation=readingGeneration
  const layoutLocks=new Set<symbol>()
- const saved=readingPositions.get(root.dataset.readingScope??'')
+ const saved=readingPositions.get(root.dataset.readingScope??'')??storage?.load(root.dataset.readingScope??'')
  let following=saved?.following??true,disposed=false,touchY:number|undefined,frame=0,layoutFrame=0,navigating=false
  let anchors:{id:string;top:number}[]=[],reading=saved?.reading,lastState='',pendingWindows=0,restoringWindows=0,intent=0
  const releaseMotion=observeChatMotion(root,()=>restoringWindows>0)
@@ -78,6 +81,7 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
  const pause=()=>{if(following){following=false;onFollowing(false)}}
  const distance=()=>root.getBoundingClientRect().bottom-scrollport.getBoundingClientRect().bottom
  const inset=()=>16+Array.from(root.querySelectorAll<HTMLElement>('[data-chat-sticky]')).reduce((height,node)=>height+node.offsetHeight,0)
+ const overflowingQuestion=()=>{const question=root.querySelector<HTMLElement>('[data-question-id]');return question&&question.offsetHeight>scrollport.clientHeight-inset()-24?question:undefined}
  const sample=()=>{
   frame=0;if(disposed||pendingWindows)return
   const top=scrollport.scrollTop,rect=scrollport.getBoundingClientRect()
@@ -86,11 +90,12 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
   if(atTail()&&distance()<=24&&anchors.length)index=anchors.length-1
   const current=anchors[index]
   if(current&&!navigating)reading={id:current.id,offset:current.top-top}
+  const scope=root.dataset.readingScope;if(scope&&generation===readingGeneration)storage?.save(scope,{following,reading:reading?{...reading}:undefined})
   const state={activeId:current?.id??'',overflow:root.offsetHeight>scrollport.clientHeight+1,top:rect.top,right:rect.right,width:rect.width,height:rect.height}
   const key=JSON.stringify(state);if(key!==lastState){lastState=key;onNavigation?.(state)}
  }
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(sample)}
- const scrollTail=()=>{if(disposed||!scrollport.clientHeight)return;const question=root.querySelector<HTMLElement>('[data-question-id]');const bounds=scrollport.getBoundingClientRect();const top=question&&question.offsetHeight>scrollport.clientHeight-inset()-24?scrollport.scrollTop+question.getBoundingClientRect().top-bounds.top-inset():scrollport.scrollTop+root.getBoundingClientRect().bottom-bounds.bottom+12;scrollport.scrollTo({top:Math.max(0,top),behavior:'instant'});schedule()}
+ const scrollTail=()=>{if(disposed||!scrollport.clientHeight)return;const question=overflowingQuestion(),bounds=scrollport.getBoundingClientRect();const top=question?scrollport.scrollTop+question.getBoundingClientRect().top-bounds.top-inset():scrollport.scrollTop+root.getBoundingClientRect().bottom-bounds.bottom+12;scrollport.scrollTo({top:Math.max(0,top),behavior:'instant'});schedule()}
  const jump=async(restoring=true)=>{const request=++intent;navigating=false;following=true;onFollowing(true);if(history)await changeWindow(historyRange(history.entries().length),restoring);if(disposed||request!==intent)return;scrollTail()}
  const load=async(direction:'earlier'|'later')=>{if(!history||disposed)return;const request=++intent;pause();navigating=false;sample();await changeWindow(shiftHistory(history.range(),history.entries().length,direction));if(disposed||request!==intent)return;measure();const control=root.querySelector<HTMLElement>('[data-history-load='+direction+']')??Array.from(root.querySelectorAll<HTMLElement>('[data-turn-id]')).find(node=>node.dataset.turnId===reading?.id);if(document.activeElement===document.body&&control){if(!control.matches('button,[role=button]'))control.tabIndex=-1;control.focus({preventScroll:true})}}
  const measure=()=>{
@@ -124,18 +129,18 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
   scrollport.scrollTo({top:Math.max(0,anchor.top-offset),behavior:reduced()?'instant':'smooth'});schedule()
  }
  const disclose=(event:Event)=>{if(event.target instanceof Element&&event.target.closest('[data-chat-disclosure]')){navigating=false;pause();if(frame)cancelAnimationFrame(frame);sample()}}
- const wheel=(event:WheelEvent)=>{navigating=false;if(event.deltaY<0||distance()<event.deltaY-24)pause()}
+ const wheel=(event:WheelEvent)=>{navigating=false;if(event.deltaY<0||event.deltaY>0&&(!!overflowingQuestion()||distance()<event.deltaY-24))pause()}
  const touchstart=(event:TouchEvent)=>{navigating=false;touchY=event.touches[0]?.clientY}
- const touchmove=(event:TouchEvent)=>{const next=event.touches[0]?.clientY;if(next!==undefined&&touchY!==undefined){const movement=touchY-next;if(movement<-2||movement>2&&distance()<movement-24)pause()}touchY=next}
+ const touchmove=(event:TouchEvent)=>{const next=event.touches[0]?.clientY;if(next!==undefined&&touchY!==undefined){const movement=touchY-next;if(movement<-2||movement>2&&(!!overflowingQuestion()||distance()<movement-24))pause()}touchY=next}
  const keydown=(event:KeyboardEvent)=>{
   // An activated button may start a turn jump before the key bubbles here.
   if(event.defaultPrevented||!['ArrowUp','PageUp','Home','ArrowDown','PageDown','End',' '].includes(event.key)||event.target instanceof Element&&event.target.closest('input,textarea,select,[contenteditable=true]'))return
   navigating=false
-  if(['ArrowUp','PageUp','Home'].includes(event.key)||distance()<100)pause()
+  if(['ArrowUp','PageUp','Home'].includes(event.key)||!!overflowingQuestion()||distance()<100)pause()
  }
  const pointerdown=(event:PointerEvent)=>{navigating=false;if(event.clientX>=scrollport.getBoundingClientRect().right-16)pause()}
  let lastTop=scrollport.scrollTop
- const scroll=()=>{const top=scrollport.scrollTop;if(!layoutLocks.size&&!navigating&&following&&top<lastTop-4&&distance()>24)pause();lastTop=top;if(!layoutLocks.size&&!navigating&&!following&&atTail()&&Math.abs(distance())<=24){following=true;onFollowing(true)}if(frame)cancelAnimationFrame(frame);sample()}
+ const scroll=()=>{const top=scrollport.scrollTop;if(!layoutLocks.size&&!navigating&&following&&top<lastTop-4&&distance()>24)pause();lastTop=top;if(!layoutLocks.size&&!navigating&&!following&&atTail()&&Math.abs(distance())<=24&&!overflowingQuestion()){following=true;onFollowing(true)}if(frame)cancelAnimationFrame(frame);sample()}
  const observer=new ResizeObserver(refresh);observer.observe(root);observer.observe(scrollport)
  const lock=()=>{const token=Symbol();layoutLocks.add(token);return()=>{layoutLocks.delete(token);if(!disposed)refresh()}}
  const releaseLayoutOwner=registerLayoutLock(root,lock)
@@ -150,9 +155,11 @@ export function followChatTranscript(root:HTMLElement,onFollowing:(value:boolean
  scrollport.addEventListener('wheel',wheel,{passive:true});scrollport.addEventListener('touchstart',touchstart,{passive:true});scrollport.addEventListener('touchmove',touchmove,{passive:true});scrollport.addEventListener('keydown',keydown);scrollport.addEventListener('pointerdown',pointerdown);scrollport.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',refresh)
  refresh()
  const bookmark=():ReadingPosition=>({following,reading:reading?{...reading}:undefined})
+ const persist=()=>{if(generation!==readingGeneration)return;const scope=root.dataset.readingScope;if(scope)storage?.save(scope,bookmark());storage?.flush()}
+ window.addEventListener('pagehide',persist)
  const restore=async(position:ReadingPosition)=>{if(position.following){await jump();return}if(!position.reading)return;await navigateToTurn(position.reading.id);if(disposed)return;reading={...position.reading};navigating=false;measure()}
  const revealElement=(element:HTMLElement,range?:Range)=>{pause();navigating=false;const target=element.closest<HTMLElement>('[data-turn-id]');if(!target)return;const bounds=range?.getBoundingClientRect(),top=bounds&&bounds.height>0?bounds.top:element.getBoundingClientRect().top,offset=inset();reading={id:target.dataset.turnId!,offset:target.getBoundingClientRect().top-top+offset};scrollport.scrollTo({top:Math.max(0,scrollport.scrollTop+top-scrollport.getBoundingClientRect().top-offset),behavior:'instant'});schedule()}
- return {load,jump,navigateToTurn,bookmark,restore,revealElement,refresh,dispose:()=>{const scope=root.dataset.readingScope;if(scope){readingPositions.delete(scope);readingPositions.set(scope,{following,reading});if(readingPositions.size>100)readingPositions.delete(readingPositions.keys().next().value!)}disposed=true;intent++;releaseMotion();releaseProcessMotion();releaseLayoutOwner();if(navigating)scrollport.scrollTo({top:scrollport.scrollTop,behavior:'instant'});cancelAnimationFrame(frame);cancelAnimationFrame(layoutFrame);observer.disconnect();root.removeEventListener('team-chat-reveal',reveal);root.removeEventListener('click',disclose,true);scrollport.removeEventListener('wheel',wheel);scrollport.removeEventListener('touchstart',touchstart);scrollport.removeEventListener('touchmove',touchmove);scrollport.removeEventListener('keydown',keydown);scrollport.removeEventListener('pointerdown',pointerdown);scrollport.removeEventListener('scroll',scroll);window.removeEventListener('resize',refresh)}}
+ return {load,jump,navigateToTurn,bookmark,restore,revealElement,refresh,dispose:()=>{persist();window.removeEventListener('pagehide',persist);const scope=root.dataset.readingScope;if(scope&&generation===readingGeneration){readingPositions.delete(scope);readingPositions.set(scope,{following,reading});if(readingPositions.size>100)readingPositions.delete(readingPositions.keys().next().value!)}disposed=true;intent++;releaseMotion();releaseProcessMotion();releaseLayoutOwner();if(navigating)scrollport.scrollTo({top:scrollport.scrollTop,behavior:'instant'});cancelAnimationFrame(frame);cancelAnimationFrame(layoutFrame);observer.disconnect();root.removeEventListener('team-chat-reveal',reveal);root.removeEventListener('click',disclose,true);scrollport.removeEventListener('wheel',wheel);scrollport.removeEventListener('touchstart',touchstart);scrollport.removeEventListener('touchmove',touchmove);scrollport.removeEventListener('keydown',keydown);scrollport.removeEventListener('pointerdown',pointerdown);scrollport.removeEventListener('scroll',scroll);window.removeEventListener('resize',refresh)}}
 }
 
 /** uni-app Web buttons need native keyboard activation on their role host. */

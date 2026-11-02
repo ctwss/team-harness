@@ -1,7 +1,7 @@
 import type {DevelopmentAnchor,DevelopmentElement,DevelopmentPage,DevelopmentTurn,DirectionId} from '../development'
 export interface DevelopmentAppState {page:DevelopmentPage;index:number;history:string[];rounds?:{itemId:string;outcome:'guessed'|'skipped'}[]}
 export interface DevelopmentReveal {anchor:DevelopmentAnchor;request:number}
-export interface CodeWorkspaceView {file:string;sourceView:boolean}
+export interface CodeWorkspaceView {file:string;sourceView:boolean;expandedFolders?:string[]}
 /** Lightweight UI state only; fixed artifact content and execution remain in DemoModel. */
 export interface DevelopmentViewState {
  direction:DirectionId;mode:'preview'|'code'|'settings'|'database'|'dashboard';device:'mobile'|'desktop';overview:boolean

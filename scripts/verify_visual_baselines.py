@@ -5,6 +5,9 @@ from pathlib import Path
 from verify_manus_reference import read_png
 ROOT=Path(__file__).resolve().parents[1]
 
+class VisualBaselineMismatch(AssertionError):
+    """All selected screenshots were compared, but at least one exceeded tolerance."""
+
 def run(files=None,output=None,actual_dir=None):
     directory=ROOT/'tests/visual/baseline'
     manifest=json.loads((directory/'manifest.json').read_text())
@@ -37,6 +40,6 @@ def run(files=None,output=None,actual_dir=None):
     target=Path(output) if output else ROOT/'reports/manus-ui/baseline-comparison.json'
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(json.dumps(results,indent=2)+'\n')
-    assert all(row['pass'] for row in results),'Product screenshot regression; baseline must not be updated automatically'
+    if not all(row['pass'] for row in results):raise VisualBaselineMismatch('Product screenshot regression; baseline must not be updated automatically')
     print('PASS '+str(len(selected))+' reviewed product screenshots; no masks; baseline files unchanged')
 if __name__=='__main__':run()

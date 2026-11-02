@@ -6,11 +6,22 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from verify_changed import parallel_batches
-from verification_manifest import SUITE_BY_FILE, SUITE_NAMES, VISUAL_SCOPE_CONTRACTS as SCOPE_CONTRACTS, plan_for
+from verification_manifest import SUITE_BY_FILE, SUITE_NAMES, VISUAL_SCOPE_CONTRACTS as SCOPE_CONTRACTS, DESKTOP_VISUAL_SCOPE_CONTRACTS, DESKTOP_TARGETED_SUITES, DESKTOP_CORE_SUITES, plan_for
 from verify_targeted import load_suite
 from verify_visual_baselines import run as compare_baselines
 from verify_helpers import is_local_resource
 import json
+import inspect
+from verify_work_trace import verify_work_trace
+from verify_media_generation import verify_media_generation
+from verify_new_task_suggestion import verify_new_task_suggestion
+from verify_queue_card import verify_queue_card
+from verify_mobile_project import verify_mobile_project
+
+assert 'work-trace' in DESKTOP_TARGETED_SUITES and 'work-trace' not in DESKTOP_CORE_SUITES
+assert 'mobile-project' in DESKTOP_TARGETED_SUITES and 'mobile-project' not in DESKTOP_CORE_SUITES
+for scoped in (verify_work_trace,verify_media_generation,verify_new_task_suggestion,verify_queue_card,verify_mobile_project):
+    assert inspect.signature(scoped).parameters['clients'].default==('desktop','mobile'), scoped.__name__
 
 resource_base='http://127.0.0.1:3004'
 for url in [resource_base+'/asset.js','blob:'+resource_base+'/file','data:image/svg+xml,%3Csvg/%3E','data:font/woff2;base64,d09GMg==']:
@@ -102,12 +113,22 @@ assert plan("scripts/verify_changed.py")["smoke"] is False
 assert plan("scripts/verify_changed.py")["build"] is False
 assert set(SUITE_BY_FILE.values()) <= set(SUITE_NAMES), "targeted runner must implement every mapped suite"
 assert "expense-replay" in plan("packages/demo/mock/expense-replay.ts")["suites"]
+assert "mobile-reset" in plan("apps/mobile/composables/useConversationController.ts")["suites"]
+assert "mobile-reset" in plan("apps/mobile/components/Workspace.uvue")["suites"]
+assert plan("scripts/verify_mobile_reset.py")["suites"] == ["mobile-reset"]
+assert "expense-checkpoint" in plan("scripts/fixtures/expense-checkpoint.ts")["suites"]
+assert "expense-workbench" in plan("scripts/expense_workbench.py")["suites"]
+assert "expense-workbench" in plan("scripts/expense_workbench_automation.py")["suites"]
+assert "expense-components" in plan("apps/mobile/components/conversation/QuestionPreview.uvue")["suites"]
+assert {"expense-components","expense-preview","expense-checkpoint"} <= set(plan("packages/demo/mock/recorded-expense-plan.ts")["suites"])
+assert {"expense-components","workspace-interactions"} <= set(plan("apps/mobile/components/conversation/QuestionDocument.uvue")["suites"])
 assert "expense-components" in plan("scripts/verify_workspace_interactions.py")["suites"]
 for name in SUITE_NAMES:
     assert callable(load_suite(name)), "missing targeted suite loader: " + name
 assert parallel_batches([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]
 assert all(len(batch) <= 2 for batch in parallel_batches([1, 2, 3, 4, 5], 2))
 assert SCOPE_CONTRACTS == {"full": (96, 24), "conversation": (16, 4)}
+assert DESKTOP_VISUAL_SCOPE_CONTRACTS == {"full": (48, 12), "conversation": (8, 2)}
 manifest=json.loads((ROOT/"tests/visual/baseline/manifest.json").read_text())
 assert len(manifest["screenshots"]) == 24
 assert len({item["file"] for item in manifest["screenshots"]}) == 24
@@ -117,6 +138,24 @@ except AssertionError as error:
     assert "missing from manifest" in str(error)
 else:
     raise AssertionError("missing visual baseline must fail")
+from verify_manus_reference import write_png
+import verify_visual_baselines as visual_baselines
+import hashlib
+import tempfile
+with tempfile.TemporaryDirectory(prefix='desktop-baseline-contract-') as temporary:
+    root=Path(temporary);baseline=root/'tests/visual/baseline';baseline.mkdir(parents=True)
+    actual=root/'actual';actual.mkdir()
+    write_png(baseline/'test.png',10,10,[bytearray([0,0,0]*10) for _ in range(10)])
+    rows=[bytearray([0,0,0]*10) for _ in range(10)];rows[0][0]=17;rows[0][3]=17
+    write_png(actual/'test.png',10,10,rows)
+    (baseline/'manifest.json').write_text(json.dumps({'screenshots':[{'file':'test.png','sha256':hashlib.sha256((baseline/'test.png').read_bytes()).hexdigest()}]}))
+    previous=visual_baselines.ROOT;visual_baselines.ROOT=root
+    try:
+        try:visual_baselines.run(['test.png'],root/'comparison.json',actual)
+        except visual_baselines.VisualBaselineMismatch:pass
+        else:raise AssertionError('pixel mismatch must report a completed failed comparison')
+        assert json.loads((root/'comparison.json').read_text())[0]['pass'] is False
+    finally:visual_baselines.ROOT=previous
 assert parallel_batches([1, 2], 0) == [[1], [2]]
 print("PASS changed-file verification plan maps modules, tools, docs and visual baselines; targeted jobs stay bounded")
 
@@ -126,7 +165,7 @@ assert set(plan("apps/mobile/components/Capabilities.uvue")["suites"]) == {"conn
 assert set(plan("packages/demo/conversation/history.ts")["suites"]) == {"history", "reading"}
 assert set(plan("apps/mobile/composables/useSettingsController.ts")["suites"]) == {"settings", "workspace-navigation", "connectors"}
 
-assert set(plan("packages/demo/web-ui.ts")["suites"]) == {"chat", "history", "reading", "motion"}
+assert set(plan("packages/demo/web-ui.ts")["suites"]) == {"chat", "history", "reading", "motion", "navigation", "expense-components"}
 
 assert plan("scripts/verify_ui_states.py")["suites"] == ["ui-states"]
 assert "ui-states" in plan("apps/desktop/src/ui/Select.tsx")["suites"]
@@ -156,6 +195,37 @@ assert result.returncode != 0 and "within reports/" in result.stderr
 # An archived capture must never overwrite a prior shared screenshot, and the
 # report must point to the actual archived image rather than a stale path.
 import verify_targeted as targeted
+from unittest.mock import patch
+targeted.CLIENTS=('desktop',)
+try:targeted.mobile()
+except RuntimeError as error:assert 'Desktop-only' in str(error)
+else:raise AssertionError('desktop-only verification must reject mobile navigation')
+result=subprocess.run([sys.executable,str(ROOT/'scripts/verify_targeted.py'),'--client','desktop','--suite','ui-states'],capture_output=True,text=True)
+assert result.returncode and 'Desktop-only mode does not support' in result.stderr, 'unsupported suites must fail before launching a browser'
+result=subprocess.run([sys.executable,str(ROOT/'scripts/verify_targeted.py'),'--client','desktop','--suite','expense-replay'],capture_output=True,text=True)
+assert result.returncode and 'requires --archive-screenshots' in result.stderr, 'desktop runs must preserve prior screenshot evidence'
+with tempfile.TemporaryDirectory(prefix='desktop-delivery-contract-') as directory:
+    delivery=Path(directory); (delivery/'desktop').mkdir()
+    entry=delivery/'desktop/index.html';entry.write_text('original')
+    stamp={'version':targeted.CACHE_VERSION,'clients':['desktop'],'digest':'source','outputs':targeted.output_digest(delivery)}
+    (delivery/'.build-stamp.json').write_text(json.dumps(stamp))
+    with patch.object(targeted,'source_digest',return_value='source'):
+        assert targeted.verified_delivery(delivery)==stamp
+        entry.write_text('modified')
+        try:targeted.verified_delivery(delivery)
+        except ValueError:pass
+        else:raise AssertionError('a modified desktop delivery must fail verification')
+        entry.write_text('original');stamp['version']='unexpected'
+        (delivery/'.build-stamp.json').write_text(json.dumps(stamp))
+        try:targeted.verified_delivery(delivery)
+        except ValueError:pass
+        else:raise AssertionError('an incompatible build stamp must fail verification')
+    stamp['version']=targeted.CACHE_VERSION
+    (delivery/'.build-stamp.json').write_text(json.dumps(stamp))
+    with patch.object(targeted,'source_digest',return_value='changed source'):
+        try:targeted.verified_delivery(delivery)
+        except ValueError:pass
+        else:raise AssertionError('changed desktop source must invalidate the delivery')
 with tempfile.TemporaryDirectory(prefix="ui-screenshot-contract-", dir=ROOT / "reports") as directory:
     base=Path(directory)
     prior=base/'example'/'state.png'
@@ -172,6 +242,18 @@ with tempfile.TemporaryDirectory(prefix="ui-screenshot-contract-", dir=ROOT / "r
     assert captured.read_bytes()==b'new evidence'
     assert targeted.report['screenshots']==['current/screenshots/example/state.png']
     assert targeted.report['screenshot_evidence'][0]['file']==targeted.report['screenshots'][0]
+    targeted.verify_screenshot_evidence()
+    try:targeted.screenshot('example/state.png')
+    except FileExistsError:pass
+    else:raise AssertionError('a duplicate archive screenshot must be rejected')
+    assert captured.read_bytes()==b'new evidence' and len(targeted.report['screenshots'])==1
+    captured.write_bytes(b'changed after capture')
+    try:targeted.verify_screenshot_evidence()
+    except ValueError:pass
+    else:raise AssertionError('a changed screenshot must invalidate archived evidence')
+    try:targeted.screenshot('../outside.png')
+    except ValueError:pass
+    else:raise AssertionError('a screenshot must not escape its archive')
 print("PASS evidence archives preserve prior cycles and screenshots, and reject report path traversal before browser launch")
 
 # Documentation checks must not descend into reports while another check creates

@@ -1,6 +1,6 @@
 """Observe real animation progress, focus ownership and sheet leave lifecycles."""
 from verify_helpers import composer_tool
-def verify_motion(command,evaluate,wait,desktop,mobile,check):
+def verify_motion(command,evaluate,wait,desktop,mobile,check,clients=('desktop','mobile')):
     command('set','viewport','1440','900')
     desktop('settings')
     command('find','role','button','click','--name','外观','--exact')
@@ -52,26 +52,28 @@ def verify_motion(command,evaluate,wait,desktop,mobile,check):
     wait("!document.querySelector('[data-overlay-state=exiting]') && document.activeElement?.getAttribute('aria-label')==='设置'")
     check('desktop menu geometry, identity/action traversal, dialog handoff, inert exit, rapid menu/dialog reopening and focus return')
 
-    command('set','viewport','390','844')
-    mobile()
-    composer_tool(command,evaluate,wait,'执行位置')
-    wait("document.querySelector('.ms-sheet')?.contains(document.activeElement)")
-    assert evaluate("""(async()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(requestAnimationFrame);const mask=document.querySelector('.ms-mask');return mask?.inert===true && mask.getAttribute('aria-hidden')==='true' && mask.classList.contains('ms-popover-leave-active') && document.activeElement.getAttribute('aria-label')==='执行位置'})()""")
-    wait("!document.querySelector('.ms-mask')")
-    command('find','role','button','click','--name','执行位置','--exact')
-    wait("!!document.querySelector('.ms-sheet')")
-    evaluate("location.hash='#/pages/tasks/index'")
-    wait("!document.querySelector('.ms-mask')")
-    command('set','media','light','reduced-motion')
-    mobile()
-    composer_tool(command,evaluate,wait,'执行位置')
-    assert evaluate("getComputedStyle(document.querySelector('.ms-sheet')).transitionDuration==='0s'")
-    command('press','Escape')
-    wait("!document.querySelector('.ms-mask')")
-    command('set','media','light')
-    check('mobile sheet enter/leave, inert exiting controls, immediate focus return, route disposal and reduced-motion behavior')
+    if 'mobile' in clients:
+        command('set','viewport','390','844')
+        mobile()
+        composer_tool(command,evaluate,wait,'执行位置')
+        wait("document.querySelector('.ms-sheet')?.contains(document.activeElement)")
+        assert evaluate("""(async()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(requestAnimationFrame);const mask=document.querySelector('.ms-mask');return mask?.inert===true && mask.getAttribute('aria-hidden')==='true' && mask.classList.contains('ms-popover-leave-active') && document.activeElement.getAttribute('aria-label')==='执行位置'})()""")
+        wait("!document.querySelector('.ms-mask')")
+        command('find','role','button','click','--name','执行位置','--exact')
+        wait("!!document.querySelector('.ms-sheet')")
+        evaluate("location.hash='#/pages/tasks/index'")
+        wait("!document.querySelector('.ms-mask')")
+        command('set','media','light','reduced-motion')
+        mobile()
+        composer_tool(command,evaluate,wait,'执行位置')
+        assert evaluate("getComputedStyle(document.querySelector('.ms-sheet')).transitionDuration==='0s'")
+        command('press','Escape')
+        wait("!document.querySelector('.ms-mask')")
+        command('set','media','light')
+        check('mobile sheet enter/leave, inert exiting controls, immediate focus return, route disposal and reduced-motion behavior')
 
     for client,width,height in [('desktop',1440,900),('mobile',390,844)]:
+        if client not in clients: continue
         command('set','viewport',str(width),str(height))
         if client=='desktop':desktop()
         else:mobile()
