@@ -37,7 +37,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 | `expense-workbench`、`expense-replay`、`expense-components`、`expense-checkpoint`、`expense-preview`、`workspace-interactions`、`reading`、`history` | 桌面核心分片（8 项） | 构建 `a92cecca…` 的八项分片全部通过；最终构建 `0db9fa5e…` 只重跑其中三项 |
 | `approval` | 独立项，按 manifest 说明由 `workspace-interactions` 覆盖，核心分片不重复执行 | 本轮没有独立的 approval 运行记录 |
 | `motion` | 独立项 | 构建 `a92cecca…` 的独立动效专项通过，报告 `reports/ui-iteration/desktop-current-motion-audit-20261102/browser.json` |
-| `visual` | 独立项 | 同一构建的 48 个布局组合与分栏键盘检查通过，产品基线 9/12 超差，见下节 |
+| `visual` | 独立项 | 同一构建的 48 个布局组合与分栏键盘检查通过；9 张产品基线超差已逐图复核替换，刷新后 12/12 通过，见下节 |
 | `work-trace` | 独立项 | 本轮没有该桌面专项的结果 |
 | `mobile-project` | 独立项 | 本轮没有该桌面专项的结果；移动端未构建或验证 |
 
@@ -48,6 +48,8 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 最近一次只读产品基线比较在本轮夹具修复后的桌面完整视觉矩阵中执行，构建输入 `0db9fa5ebbec41646fa91c43dde55bc4de516a79fc2d9309a87123e8ce7dcd5a`、输出 `6eefeb25fea000e557594f9090974f0bb7b732c70fb245e1ccd2e766419678f6`，48 个页面、主题与视口组合通过，12 张产品基线仍有 9 张超过 1%：浅色首页 5.843%、任务 4.802%、团队 1.705%、运行环境 1.780%、成果 11.190%、设置 1.705%，深色首页 5.959%、任务 5.199%、成果 14.035%，其余三张通过；报告为 `reports/ui-iteration/desktop-visual-fixture-fixed-20261102/browser.json`；同一交付上先跑的一次 `desktop-visual-fixture-20261102` 逐图比例相同，12 张截图中 11 张字节一致。
 
 本轮修掉了一处测试输入缺陷：视觉套件安装的长历史夹具把已完成任务写成显式空答复，归档截图只有“本轮回复已完成”而没有正文；现由 `install_recorded_task_answer` 安装共享 mock 生成的答复并通过断言，正文按同一模型呈现。任务页两张的差异比例因此从 4.124%、4.588% 升到 4.802%、5.199%：正文恢复后与新版外壳一起比较，空状态不再掩盖排版差异。
+
+2026-11-02 晚按逐图评审替换了其中 9 张：确认 300px 侧栏、品牌头部、成果检查行与新输入区是当前设计；设置、协作成员、运行环境三张的弹窗主体与基线一致，成果页卡片集合、文案和顺序一致，仅网格随侧栏与内边距移动；九张在 1440×900 下未发现裁切、重叠、对比度或对齐缺陷。旧文件、旧哈希和逐图理由在 `reports/visual-baseline-review-20261102/`（`baseline-before/` 与 `baseline-review.json`），`tests/visual/baseline/manifest.json` 的 `policy` 追加本轮记录并更新对应 `sha256`。同一交付用新报告路径 `reports/ui-iteration/desktop-visual-baseline-refresh-20261102/browser.json` 复跑：48 个页面、主题与视口组合及 12 张产品基线全部通过，阈值仍为 1%、无遮罩。三张原本在阈值内的深色图未重新冻结；替换产品基线不代表官方同状态一致。
 
 逐图分类结果：9 张超差全部归为基线漂移，具体为侧栏 240→300px、内容内边距 103→73px、首页与成果页改版、任务页新增成果检查行和输入区改版；夹具缺陷 1 项已修复；未发现可确认的真实回归。逐图数值、证据与未覆盖范围在 `reports/summary/2026-11-02-visual-baseline-triage.json`，分类口径见[测试文档](testing.md#视觉证据双轨)。像素比较不能证明不存在回归，替换基线仍须逐图设计确认；本轮未改基线、未放宽 1% 阈值、未加遮罩，也没有用自动检查通过代替人工视觉复核。
 
@@ -61,25 +63,25 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 共享预览与运行环境
 
-共享 3004 预览由 `scripts/serve_demo.py` 直接服务仓库 `dist/`；当前 `dist/.build-stamp.json` 记录的构建输入摘要 `d75ee2e7f68025f595f6c6bd8fadb6ac1736d7298c2140af832b77cfcf4ecc57`、输出摘要 `6223ebd8b3d2dbcb730092742eead0b7a357aad5a1153164f151e11bf937e05f`，对应 2026-11-01 记录的那次构建。
+共享 3004 预览由 `scripts/serve_demo.py` 直接服务仓库 `dist/`。2026-11-02 晚经用户授权执行 `make build-demo` 重建双端交付：`dist/.build-stamp.json` 的构建输入摘要为 `84313387bc3f24acb31d1b83120ead49ba867012462b608b6348768e573f3915`、输出摘要 `4df7746c803298387454ade0f38157ee444350eafcbdd1bad410d8536f564adf`，桌面与移动入口均返回 200，服务端 `boot-graph.json` 与 `dist/desktop/boot-graph.json` 一致，插件 bundle 已换成新构建的 `team.mock.1ef87b…`、`team.ui.b5c875…` 等文件。此前 `dist/` 是 2026-11-01 的构建（`d75ee2e7…`／`6223ebd8…`），与当时源码的三个插件 bundle 和 `visual.css` 不一致。
 
-本轮桌面构建写入任务专属隔离目录，没有替换 `dist/` 或共享预览；仓库 `HEAD` 已是 `7aa4b48413eeb75a6f50cfb2bc3a841605eed4d4`（`b6cad70` 之后的 `e7af2df` 与 `7aa4b48` 两次提交）。共享 3004 因此不是当前 `HEAD` 的构建，不能作为本轮或当前源码的证据；预览的启停、端口与防火墙归属[开发指南](development.md#构建和访问)，本轮没有改动它们。
+重建使用当前工作树（`HEAD` `7aa4b48` 加本轮未提交改动；应用源码与 `HEAD` 相同），移动 Web 编译完成并保留既有编译器警告；预览进程本身没有重启或改配置。共享预览现在可以作为当前构建的本地查看入口，但仍不是官方同状态证据；预览的启停、端口与防火墙归属[开发指南](development.md#构建和访问)。
 
 ### 证据索引
 
 `reports/summary/` 是 `reports/` 下唯一入版本库的路径，每轮一份 `<YYYY-MM-DD>-<范围>.json` 机器可读摘要，字段与移交约定见[测试文档](testing.md#证据摘要与移交)；本轮对应文件是 `reports/summary/2026-11-02-visual-baseline-triage.json`（产品视觉基线超差的逐图分类），本文件只引用路径，不复制摘要内容。
 
-桌面关键本机报告：八项核心分片 `reports/ui-iteration/desktop-integrated-versions-stop-20261102/browser.json`、提交前修复 `reports/ui-iteration/desktop-review-fixed-20261102/`、失败对照 `reports/ui-iteration/desktop-review-core-20261102/`、产品基线比较 `reports/ui-iteration/desktop-current-baseline-audit-20261102/browser.json`、独立动效 `reports/ui-iteration/desktop-current-motion-audit-20261102/browser.json`。
+桌面关键本机报告：八项核心分片 `reports/ui-iteration/desktop-integrated-versions-stop-20261102/browser.json`、提交前修复 `reports/ui-iteration/desktop-review-fixed-20261102/`、失败对照 `reports/ui-iteration/desktop-review-core-20261102/`、产品基线比较 `reports/ui-iteration/desktop-current-baseline-audit-20261102/browser.json`、基线刷新复跑 `reports/ui-iteration/desktop-visual-baseline-refresh-20261102/browser.json`、基线替换评审 `reports/visual-baseline-review-20261102/`、独立动效 `reports/ui-iteration/desktop-current-motion-audit-20261102/browser.json`。
 
 官方采集材料在 `reports/ui-iteration/manus-expense-app-20261030/`，含只读截图、录屏和同名 JSON；这些是本机私有证据，采集条件随文件保存，不提交、不上传，也不当作公开资源。
 
 ### 已确认未验证范围
 
-移动端：本轮没有构建或验证移动端，`mobile-project` 桌面专项没有结果，更早记录的移动构建警告也未在本轮复核。
+移动端：本轮重建 `dist/` 时完成移动 Web 编译（VDOM，保留既有编译器警告），但没有运行任何移动专项或移动视觉矩阵，`mobile-project` 桌面专项也没有结果；移动端仍记为未验证。
 
 真实后端与外部服务：模型、Agent、插件运行时、连接器、数据库、构建和发布仍是本地 mock，报销旅程、设置、数据库和审批均为明确标记的模拟。
 
-视觉侧：官方同状态像素与官方动效按状态逐项记缺口，采集浏览器已关闭，恢复前无法补采；产品基线 9/12 超差已分类为基线漂移并修掉一处夹具缺陷，替换基线待逐图设计确认；共享 3004 仍是 2026-11-01 的构建，未随当前源码更新。
+视觉侧：官方同状态像素与官方动效按状态逐项记缺口，采集浏览器已关闭，恢复前无法补采；产品基线已按逐图评审替换 9 张并复跑 12/12 通过，产品基线通过不构成官方验收；共享 3004 已重建为当前构建（见下节）。
 
 交付侧：本轮未提交、未推送、未发布或部署，也未更新共享预览；这些动作需要当轮明确授权。
 
@@ -424,3 +426,6 @@ BrowserSkill 升级后在任务专属窗口只读查看同一已完成任务，�
 接手复核与视觉夹具修复：本轮先按交接文件核对现场——`HEAD` `7aa4b48` 加未提交工作树，`make check-fast` 通过（455 个源码严格类型、28.84 秒），`make docs-check` 通过（34 篇文档、407 条本地链接），共享 3004 服务的 `dist/` 仍是 2026-11-01 构建，与当前源码的三个插件 bundle 及 `visual.css` 不一致。视觉套件新增 `install_recorded_task_answer`：长历史夹具把已完成任务写成显式空答复，归档截图只有“本轮回复已完成”；现改为安装共享 mock 生成的答复并断言渲染，改动只作用于夹具，不改 `seed()` 的产品默认值。同一隔离构建输入 `0db9fa5ebbec41646fa91c43dde55bc4de516a79fc2d9309a87123e8ce7dcd5a`、输出 `6eefeb25fea000e557594f9090974f0bb7b732c70fb245e1ccd2e766419678f6` 重跑桌面 `visual` 专项：48 个页面、主题与视口组合及夹具断言通过，12 张产品基线 9 张超差，任务页两张因正文恢复从 4.124%、4.588% 变为 4.802%、5.199%，其余数值与修复前一致；报告 `reports/ui-iteration/desktop-visual-fixture-fixed-20261102/browser.json`，修复前的对照报告 `reports/ui-iteration/desktop-current-baseline-audit-20261102/browser.json` 保留。
 
 逐图分类与证据写入 `reports/summary/2026-11-02-visual-baseline-triage.json`：9 张超差全部为基线漂移（侧栏 240→300px、内容内边距 103→73px、首页与成果页改版、任务页新增成果检查行与输入区改版），夹具缺陷 1 项已修，未发现可确认的真实回归；像素比较不能证明不存在回归，替换基线仍待逐图设计确认。同一轮把本文件拆为“当前状态 + 本轮记录”，2026-10-15 至 2026-11-01 的条目整段归档到[历史验证记录](archive/verification-history.md)，并在[测试文档](testing.md#视觉证据双轨)明确视觉双轨、超差四类分类与 `reports/summary/` 摘要契约；官方同状态采集因用户关闭 Windows 主机采集浏览器而无法继续，官方对照改按[状态覆盖](manus-replication-execution.md#验收口径关键状态覆盖)逐项记缺口。本轮未改基线、未放宽阈值、未加遮罩，未构建或验证移动端，未更新共享 3004。
+
+
+产品基线替换与共享预览重建：经用户确认，按[测试文档](testing.md#视觉证据双轨)的更新流程替换了 9 张桌面产品基线——旧文件、旧哈希和逐图理由保存在 `reports/visual-baseline-review-20261102/`，`manifest.json` 的 `policy` 追加本轮记录并更新 `sha256`；同一隔离交付复跑 `visual` 专项，48 个组合与 12 张产品基线全部通过，报告 `reports/ui-iteration/desktop-visual-baseline-refresh-20261102/browser.json`。同轮执行 `make build-demo` 重建 `dist/`（构建输入 `84313387…`、输出 `4df7746c…`），桌面与移动入口均返回 200，服务端 boot graph 与新构建一致；移动 Web 编译完成但未运行移动专项，移动端仍记为未验证。
