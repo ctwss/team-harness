@@ -260,5 +260,15 @@
   "official Manus same-state pixel comparison: the capture browser on the Windows host is closed and no new official state was collected",
   "motion suite on this build",
   "the other desktop core suites on this build (only the visual suite ran)"
- ]
+ ],
+ "followUp": {
+  "decision": "replace",
+  "date": "2026-11-02",
+  "review": "reports/visual-baseline-review-20261102/baseline-review.json",
+  "backup": "reports/visual-baseline-review-20261102/baseline-before/",
+  "replacedFiles": 9,
+  "verification": "reports/ui-iteration/desktop-visual-baseline-refresh-20261102/browser.json",
+  "result": "12/12 product baselines pass after replacement (48 layout combinations unchanged); threshold 1%, no masks",
+  "note": "Product-baseline agreement is not official same-state acceptance; official comparison remains a recorded gap."
+ }
 }
