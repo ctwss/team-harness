@@ -69,7 +69,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 组件完整度基线
 
-`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 29、partial 54、missing 2、iconOnly 94、reviewedOnly 180；业务符号 265，implemented 约占 10.9%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。族级实施前用 `scripts/manus_spec_pack.py <组件族>` 生成规格包（符号、行范围、标签、事件、hook、文案与状态），本次已生成资源访问与日历两族。
+`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 32、partial 54、missing 2、iconOnly 94、reviewedOnly 177；业务符号 265，implemented 约占 12.1%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。族级实施前用 `scripts/manus_spec_pack.py <组件族>` 生成规格包（符号、行范围、标签、事件、hook、文案与状态），本次已生成资源访问与日历两族。`scripts/component_matrix.py` 把符号状态与本地状态证据合成“组件族 × 状态”矩阵：57 个族中 2 个达到本地 mock 范围完成（回复内密钥请求、附加的定时任务卡），6 个族有状态审计，32/36 个审计状态有专项证据；结果在 `reports/summary/2026-11-02-family-matrix.json`。
 
 ### 证据索引
 
@@ -436,3 +436,6 @@ BrowserSkill 升级后在任务专属窗口只读查看同一已完成任务，�
 
 
 日历检索卡补齐：按规格包实现 `CalendarSearch` 的读取、搜索、结果、空结果与失败五种状态（结果计数、未指定时间、查询词），接入共享模型、桌面工作区与移动端只读分支；`packages/demo/conversation/content-stream.ts` 的工作事件白名单同步放行 `calendar-search`，避免只改模型时被渲染层丢弃。双端 `calendar-cards` 专项通过（报告 `reports/ui-iteration/calendar-search-20261102-final2/browser.json`），无外联、资源失败或控制台错误；组件索引的 `RhW`、`Rmv` 标为已实现并验证，符号基线 implemented 从 27 升到 29、reviewedOnly 从 182 降到 180。本轮重建了 `dist/`（输入 `316de8ac…`、输出 `46193f9c…`），共享 3004 随之为当前构建；移动端只做只读渲染与编译，未运行移动专项。
+
+
+密钥请求与定时任务族收口：`SecretRequestCard` 补上源规格里的连接器导入（“从 {name} 连接器导入 · 立即导入”）、未填满提示、设置管理提示与“仅用于当前项目”说明，`secret` 模型新增可选 `importFrom` 并校验边界；`secret-request` 双端专项通过。定时任务族按现有 `ScheduledTask` 与 `scheduled-task` 专项逐项核对，`T5q`、`T5X` 记为已实现并验证；远端真实调度明确记为 mock 范围外。两族在符号级与审计状态上均达到本地完成，`scripts/component_matrix.py` 输出 57 族矩阵、2 族完成、6 族有审计、32/36 状态覆盖。双端 `secret-request` 与 `scheduled-task` 专项通过（报告 `reports/ui-iteration/secret-scheduled-20261102-r2/browser.json`），无外联、资源失败或控制台错误；本轮重建 `dist/` 后 3004 为当前构建，移动端只做编译与只读渲染，未运行移动专项。

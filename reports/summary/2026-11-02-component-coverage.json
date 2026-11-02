@@ -2,17 +2,17 @@
  "source": "reports/ui-iteration/manus-component-inventory-20261030/component-index.md",
  "method": "Status keyword classification of the reviewed symbol index; symbols are not business components.",
  "totals": {
-  "implemented": 29,
+  "implemented": 32,
   "partial": 54,
   "missing": 2,
   "iconOnly": 94,
-  "reviewedOnly": 180,
+  "reviewedOnly": 177,
   "unknown": 0,
   "symbols": 359,
   "businessSymbols": 265
  },
  "ratios": {
-  "implementedOfBusiness": 0.1094,
+  "implementedOfBusiness": 0.1208,
   "iconShare": 0.2618
  },
  "families": {
@@ -138,11 +138,11 @@
   },
   "回复内密钥请求与处理结果": {
    "symbols": 7,
-   "implemented": 4,
+   "implemented": 5,
    "partial": 0,
    "missing": 0,
    "iconOnly": 2,
-   "reviewedOnly": 1
+   "reviewedOnly": 0
   },
   "托管、部署与浏览器操作确认": {
    "symbols": 7,
@@ -298,11 +298,11 @@
   },
   "附加的定时任务卡": {
    "symbols": 3,
-   "implemented": 1,
+   "implemented": 3,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 2
+   "reviewedOnly": 0
   },
   "Markdown 写入与计划": {
    "symbols": 2,

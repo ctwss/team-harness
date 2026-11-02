@@ -1,0 +1,258 @@
+{
+ "schema": 1,
+ "note": "Local state coverage per component family. Each state names the local implementation and the suite that asserts it; states without local evidence stay 'gap'. This is a project-internal matrix, not an official Manus comparison.",
+ "families": {
+  "Google 和 Outlook 日历查询、变更确认": {
+   "suite": "calendar-cards",
+   "states": [
+    {
+     "state": "reading",
+     "local": "CalendarSearch 读取占位",
+     "evidence": "calendar-cards",
+     "status": "covered"
+    },
+    {
+     "state": "searching",
+     "local": "CalendarSearch 搜索占位",
+     "evidence": "calendar-cards",
+     "status": "covered"
+    },
+    {
+     "state": "results-empty",
+     "local": "CalendarSearch 空结果",
+     "evidence": "calendar-cards",
+     "status": "covered"
+    },
+    {
+     "state": "results-populated",
+     "local": "CalendarSearch 结果列表（含未指定时间）",
+     "evidence": "calendar-cards",
+     "status": "covered"
+    },
+    {
+     "state": "search-failed",
+     "local": "CalendarSearch 失败",
+     "evidence": "calendar-cards",
+     "status": "covered"
+    },
+    {
+     "state": "event-editing",
+     "local": "CalendarCards 编辑/重复规则",
+     "evidence": "calendar-cards",
+     "status": "covered"
+    },
+    {
+     "state": "event-decided",
+     "local": "CalendarCards 确认/取消/失败",
+     "evidence": "calendar-cards",
+     "status": "covered"
+    }
+   ]
+  },
+  "回复内密钥请求与处理结果": {
+   "suite": "secret-request",
+   "states": [
+    {
+     "state": "request",
+     "local": "SecretRequestCard 占位勾选",
+     "evidence": "secret-request",
+     "status": "covered"
+    },
+    {
+     "state": "partial",
+     "local": "SecretRequestCard 未填满提示",
+     "evidence": "secret-request",
+     "status": "covered"
+    },
+    {
+     "state": "import-from-connector",
+     "local": "SecretRequestCard 连接器导入占位",
+     "evidence": "secret-request",
+     "status": "covered"
+    },
+    {
+     "state": "pending",
+     "local": "SecretRequestCard 提交中",
+     "evidence": "secret-request",
+     "status": "covered"
+    },
+    {
+     "state": "allowed",
+     "local": "SecretRequestCard 完成态",
+     "evidence": "secret-request",
+     "status": "covered"
+    },
+    {
+     "state": "denied",
+     "local": "SecretRequestCard 拒绝态",
+     "evidence": "secret-request",
+     "status": "covered"
+    },
+    {
+     "state": "failed",
+     "local": "SecretRequestCard 失败态",
+     "evidence": "secret-request",
+     "status": "covered"
+    }
+   ]
+  },
+  "附加的定时任务卡": {
+   "suite": "scheduled-task",
+   "states": [
+    {
+     "state": "ready",
+     "local": "ScheduledTask 详情与操作",
+     "evidence": "scheduled-task",
+     "status": "covered"
+    },
+    {
+     "state": "paused",
+     "local": "ScheduledTask 暂停",
+     "evidence": "scheduled-task",
+     "status": "covered"
+    },
+    {
+     "state": "deleted",
+     "local": "ScheduledTask 删除",
+     "evidence": "scheduled-task",
+     "status": "covered"
+    },
+    {
+     "state": "failed",
+     "local": "ScheduledTask 失败",
+     "evidence": "scheduled-task",
+     "status": "covered"
+    },
+    {
+     "state": "remote-schedule",
+     "local": "真实远端调度",
+     "evidence": null,
+     "status": "outOfScope"
+    }
+   ]
+  },
+  "终端运行": {
+   "suite": "terminal-confirmation",
+   "states": [
+    {
+     "state": "confirmation",
+     "local": "TerminalConfirmation 首次确认",
+     "evidence": "terminal-confirmation",
+     "status": "covered"
+    },
+    {
+     "state": "double-confirmation",
+     "local": "TerminalConfirmation 二次确认",
+     "evidence": "terminal-confirmation",
+     "status": "covered"
+    },
+    {
+     "state": "output",
+     "local": "ToolDetail 终端输出",
+     "evidence": "workspace-interactions",
+     "status": "covered"
+    },
+    {
+     "state": "syntax-highlight",
+     "local": "终端代码高亮",
+     "evidence": null,
+     "status": "gap"
+    }
+   ]
+  },
+  "资源访问、资源展示和自动化链接": {
+   "suite": "resource-access",
+   "states": [
+    {
+     "state": "automation-loading",
+     "local": "AutomationTrigger 加载",
+     "evidence": "automation-trigger",
+     "status": "covered"
+    },
+    {
+     "state": "automation-ready",
+     "local": "AutomationTrigger 文本/代码视图",
+     "evidence": "automation-trigger",
+     "status": "covered"
+    },
+    {
+     "state": "automation-error",
+     "local": "AutomationTrigger 重试",
+     "evidence": "automation-trigger",
+     "status": "covered"
+    },
+    {
+     "state": "automation-deleted",
+     "local": "AutomationTrigger 不可用",
+     "evidence": "automation-trigger",
+     "status": "covered"
+    },
+    {
+     "state": "addon-loading",
+     "local": "AddonCard 加载/失败",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "addon-desktop-only",
+     "local": "仅桌面提示",
+     "evidence": null,
+     "status": "gap"
+    },
+    {
+     "state": "addon-widget-opening",
+     "local": "组件打开中状态",
+     "evidence": null,
+     "status": "gap"
+    }
+   ]
+  },
+  "并行任务汇总": {
+   "suite": "job-groups",
+   "states": [
+    {
+     "state": "running",
+     "local": "JobCard/JobGroup 运行",
+     "evidence": "job-groups",
+     "status": "covered"
+    },
+    {
+     "state": "completed",
+     "local": "JobCard 完成",
+     "evidence": "job-groups",
+     "status": "covered"
+    },
+    {
+     "state": "failed",
+     "local": "JobCard 失败",
+     "evidence": "job-groups",
+     "status": "covered"
+    },
+    {
+     "state": "stopped",
+     "local": "JobCard 停止",
+     "evidence": "job-groups",
+     "status": "covered"
+    },
+    {
+     "state": "loading",
+     "local": "JobGroup 载入",
+     "evidence": "job-groups",
+     "status": "covered"
+    },
+    {
+     "state": "empty",
+     "local": "JobGroup 空组",
+     "evidence": "job-groups",
+     "status": "covered"
+    },
+    {
+     "state": "remote-pagination",
+     "local": "远端分页",
+     "evidence": null,
+     "status": "gap"
+    }
+   ]
+  }
+ }
+}

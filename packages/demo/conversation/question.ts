@@ -1,7 +1,7 @@
 import type {Snapshot,Task} from '../model'
 import {text} from '../i18n'
 import {validProjectCodeWorkspace,type ProjectCodeWorkspace} from './project-code'
-const secretFields=new Set(['mode','stage','keys','result'])
+const secretFields=new Set(['mode','stage','keys','result','importFrom'])
 
 export interface TaskQuestion {
  schema:1;id:string;prompt:string;multiple:boolean
@@ -21,7 +21,7 @@ export interface TaskQuestion {
  /** Queue choices are local snapshots, not real provider capacity or model switching. */
  queue?:{status:'waiting'|'error';waitSeconds?:number;modes:{id:'lite'|'standard'|'max';waitSeconds?:number}[]}
  /** Names and simulated acknowledgements only; no secret values are accepted or stored. */
- secret?:{mode:'add'|'edit';stage:'request'|'pending';keys:string[];result?:'failed'}
+ secret?:{mode:'add'|'edit';stage:'request'|'pending';keys:string[];result?:'failed';importFrom?:string}
  response?:{selected:string[];text:string;at:number}
 }
 export function approvalTitle(kind:NonNullable<TaskQuestion['approval']>['kind']){
@@ -115,7 +115,7 @@ export function validateQuestion(value:unknown):asserts value is TaskQuestion {
  }
  if(q.secret!==undefined){
   const s=q.secret
-  if(!s||typeof s!=='object'||Object.keys(s).some(key=>!secretFields.has(key))||!['add','edit'].includes(s.mode)||!['request','pending'].includes(s.stage)||!Array.isArray(s.keys)||s.keys.length<1||s.keys.length>6||s.keys.some(key=>typeof key!=='string'||!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(key))||new Set(s.keys).size!==s.keys.length||s.result!==undefined&&(s.result!=='failed'||!q.response||q.response.selected?.[0]!=='allow')||q.approval!==undefined||q.queue!==undefined||q.multiple||q.selectSends!==true||q.replyInNextTurn!==undefined||q.preview!==undefined||q.introduction!==undefined||q.options.length!==2||q.options[0]?.id!=='allow'||q.options[1]?.id!=='deny'||s.stage==='pending'&&q.response!==undefined)throw new Error(text('schemaError'))
+  if(!s||typeof s!=='object'||Object.keys(s).some(key=>!secretFields.has(key))||!['add','edit'].includes(s.mode)||!['request','pending'].includes(s.stage)||!Array.isArray(s.keys)||s.keys.length<1||s.keys.length>6||s.keys.some(key=>typeof key!=='string'||!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(key))||new Set(s.keys).size!==s.keys.length||s.result!==undefined&&(s.result!=='failed'||!q.response||q.response.selected?.[0]!=='allow')||s.importFrom!==undefined&&(typeof s.importFrom!=='string'||!s.importFrom.trim()||s.importFrom.length>100)||q.approval!==undefined||q.queue!==undefined||q.multiple||q.selectSends!==true||q.replyInNextTurn!==undefined||q.preview!==undefined||q.introduction!==undefined||q.options.length!==2||q.options[0]?.id!=='allow'||q.options[1]?.id!=='deny'||s.stage==='pending'&&q.response!==undefined)throw new Error(text('schemaError'))
  }
  const ids=new Set<string>()
  for(const option of q.options){if(!option||typeof option.id!=='string'||!option.id||ids.has(option.id)||typeof option.label!=='string'||!option.label.trim()||option.label.length>200||option.description!==undefined&&(typeof option.description!=='string'||option.description.length>400))throw new Error(text('schemaError'));ids.add(option.id)}
