@@ -57,7 +57,7 @@ function sameRecordedValue(left:unknown,right:unknown):boolean {
 }
 
 export function isWorkEvent(item:ContentEvent):item is WorkTraceItem {
- return item.type==='chat'||item.type==='status-update'||item.type==='tool'||item.type==='card'||item.type==='feature-plan'||item.type==='project-integration'||item.type==='shopify-delete'||item.type==='browser-choice'||item.type==='quality-advice'||item.type==='social-search'||item.type==='social-post'||item.type==='marketing'||item.type==='wide-research'||item.type==='job'||item.type==='job-group'||item.type==='job-summary'||item.type==='connector-inspection'||item.type==='resource-access'||item.type==='media-generation'||item.type==='image-generation'||item.type==='email-drafts'||item.type==='calendar-cards'
+ return item.type==='chat'||item.type==='status-update'||item.type==='tool'||item.type==='card'||item.type==='feature-plan'||item.type==='project-integration'||item.type==='shopify-delete'||item.type==='browser-choice'||item.type==='quality-advice'||item.type==='social-search'||item.type==='social-post'||item.type==='marketing'||item.type==='wide-research'||item.type==='job'||item.type==='job-group'||item.type==='job-summary'||item.type==='connector-inspection'||item.type==='resource-access'||item.type==='media-generation'||item.type==='image-generation'||item.type==='email-drafts'||item.type==='calendar-cards'||item.type==='calendar-search'
 }
 
 function preserveJobActivity(previous:JobTraceItem,next:JobTraceItem):void {

@@ -2,17 +2,17 @@
  "source": "reports/ui-iteration/manus-component-inventory-20261030/component-index.md",
  "method": "Status keyword classification of the reviewed symbol index; symbols are not business components.",
  "totals": {
-  "implemented": 27,
+  "implemented": 29,
   "partial": 54,
   "missing": 2,
   "iconOnly": 94,
-  "reviewedOnly": 182,
+  "reviewedOnly": 180,
   "unknown": 0,
   "symbols": 359,
   "businessSymbols": 265
  },
  "ratios": {
-  "implementedOfBusiness": 0.1019,
+  "implementedOfBusiness": 0.1094,
   "iconShare": 0.2618
  },
  "families": {
@@ -34,11 +34,11 @@
   },
   "Google 和 Outlook 日历查询、变更确认": {
    "symbols": 22,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 9,
    "missing": 0,
    "iconOnly": 3,
-   "reviewedOnly": 10
+   "reviewedOnly": 8
   },
   "项目成果卡": {
    "symbols": 22,

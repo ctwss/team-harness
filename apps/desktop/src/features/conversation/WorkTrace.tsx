@@ -24,6 +24,7 @@ import {ImageGeneration} from './ImageGeneration'
 import {IntegrationRead} from './IntegrationRead'
 import {EmailDrafts} from './EmailDrafts'
 import {CalendarCards} from './CalendarCards'
+import {CalendarSearch} from './CalendarSearch'
 import {SlidesCard} from './SlidesCard'
 import {MarkdownWriteCard} from './MarkdownWriteCard'
 import {PlanCard} from './PlanCard'
@@ -98,6 +99,7 @@ export function WorkTrace({groups,onInspect,cacheKey,onTool,onWorkCard,resources
    if(block.type==='automation-card')return block.item.output?.kind==='automation'?<AutomationTrigger key={block.id} output={block.item.output} onOpen={onTool&&toolCanOpen(block.item)?()=>{onInspect?.();onTool(block.item.id)}:undefined}/>:null
    if(block.type==='email-drafts')return <EmailDrafts key={block.id} event={block} onAction={onWorkCard?(eventId,draftId,command)=>{onInspect?.();return onWorkCard(eventId,{kind:'email',childId:draftId,command})}:undefined}/>
    if(block.type==='calendar-cards')return <CalendarCards key={block.id} event={block} onAction={onWorkCard?(eventId,action)=>{onInspect?.();return onWorkCard(eventId,action)}:undefined}/>
+   if(block.type==='calendar-search')return <CalendarSearch key={block.id} event={block}/>
    if(block.type==='feature-plan')return <FeaturePlan key={block.id} event={block} onAction={onWorkCard?(eventId,action)=>{onInspect?.();return onWorkCard(eventId,action)}:undefined}/>
    if(block.type==='shopify-delete')return <ShopifyDelete key={block.id} event={block} onAction={onWorkCard?(eventId,action)=>{onInspect?.();return onWorkCard(eventId,action)}:undefined}/>
    if(block.type==='browser-choice')return <BrowserChoice key={block.id} event={block} onAction={onWorkCard?(eventId,action)=>{onInspect?.();return onWorkCard(eventId,action)}:undefined}/>

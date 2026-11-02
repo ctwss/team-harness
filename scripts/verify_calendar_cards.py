@@ -16,7 +16,13 @@ def verify_calendar_cards(command,evaluate,wait,desktop,mobile,no_overflow,check
         def fields(title):return {'title':title,'startDate':'2026-10-30','startTime':'09:00','endDate':'2026-10-30','endTime':'10:00','timeZone':'Asia/Shanghai','allDay':False,'attendees':'模拟成员','location':'模拟会议室','description':'本地日程说明'}
         def event(ident,provider,operation,cards):return {'id':ident,'type':'calendar-cards','provider':provider,'operation':operation,'cards':cards}
         events=[event('calendar-create','google-calendar','create',[{'id':'create-a','status':'editing','fields':fields('新建例会')},{'id':'create-b','status':'editing','fields':fields('另一条新建')}]),event('calendar-update','outlook-calendar','update',[{'id':'update-a','status':'editing','fields':fields('修改后标题'),'original':fields('原标题')}]),event('calendar-delete','google-calendar','delete',[{'id':'delete-a','status':'editing','fields':fields('待删除日程')}]),event('calendar-error','outlook-calendar','create',[{'id':'error-a','status':'failed','fields':fields('失败示例'),'error':'本地模拟准备失败'}])]
-        stream=[{'id':'calendar-intro','type':'chat','text':'准备本地日程。'},*events,{'id':'calendar-answer','type':'answer'}]
+        def search(ident,provider,state,items,error=None,query=None):
+            value={'id':ident,'type':'calendar-search','provider':provider,'state':state,'items':items}
+            if error:value['error']=error
+            if query:value['query']=query
+            return value
+        searches=[search('calendar-search-reading','google-calendar','reading',[],query='团队例会'),search('calendar-search-searching','outlook-calendar','searching',[],query='评审'),search('calendar-search-done','google-calendar','done',[{'id':'result-a','title':'周会','start':'2026-10-30 09:00','end':'10:00','location':'会议室 A','calendar':'工作'},{'id':'result-b','title':'评审'}],query='例会'),search('calendar-search-empty','outlook-calendar','done',[],query='不存在'),search('calendar-search-failed','google-calendar','failed',[],error='本地模拟检索失败')]
+        stream=[{'id':'calendar-intro','type':'chat','text':'准备本地日程。'},*events,*searches,{'id':'calendar-answer','type':'answer'}]
         evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer.text='本地示例完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(stream,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';toggle=turn+' [data-testid=progress-toggle]'
         wait('!!document.querySelector('+json.dumps(toggle)+')')
@@ -24,6 +30,16 @@ def verify_calendar_cards(command,evaluate,wait,desktop,mobile,no_overflow,check
             command('scrollintoview',toggle);command('click',toggle)
         cards=turn+' [data-testid=calendar-card]';wait('document.querySelectorAll('+json.dumps(cards)+').length===5')
         assert evaluate('Array.from(document.querySelectorAll('+json.dumps(cards)+')).every(node=>node.textContent.includes("不连接或修改外部日历"))')
+        if client=='desktop':
+            searches_nodes=turn+' [data-testid=calendar-search]'
+            wait('document.querySelectorAll('+json.dumps(searches_nodes)+').length===5')
+            assert evaluate('document.querySelector('+json.dumps(searches_nodes+'[data-search-state=reading]')+').textContent.includes("正在读取日历")')
+            assert evaluate('document.querySelector('+json.dumps(searches_nodes+'[data-search-state=searching]')+').textContent.includes("正在搜索日历")')
+            assert evaluate('document.querySelector('+json.dumps(searches_nodes+'[data-search-state=done][data-search-count="2"]')+').textContent.includes("2 个结果")')
+            assert evaluate('document.querySelector('+json.dumps(searches_nodes+' [data-search-item=result-a]')+').textContent.includes("会议室 A")')
+            assert evaluate('document.querySelector('+json.dumps(searches_nodes+'[data-search-state=done][data-search-count="0"]')+').textContent.includes("没有找到日程")')
+            assert evaluate('document.querySelector('+json.dumps(searches_nodes+'[data-search-state=failed]')+').textContent.includes("本地模拟检索失败")')
+            assert evaluate('document.querySelector('+json.dumps(searches_nodes+' [data-search-item=result-b]')+').textContent.includes("未指定时间")')
         a=cards+'[data-card-id=create-a]';b=cards+'[data-card-id=create-b]';u=cards+'[data-card-id=update-a]';d=cards+'[data-card-id=delete-a]';err=cards+'[data-card-id=error-a]'
         assert evaluate('document.querySelector('+json.dumps(err)+').textContent.includes("本地模拟准备失败")')
         assert evaluate('Array.from(document.querySelectorAll('+json.dumps(d+' [data-calendar-field]')+')).every(node=>node.disabled)'),'delete confirmation cannot edit the original event'

@@ -6,7 +6,7 @@ import {applyImageGenerationCommand,validImageGeneration,type ImageGenerationEve
 import {createCanvasVideoSimulation} from './conversation/canvas-video-generation'
 import {integrationResultId,validIntegrationRead,type IntegrationReadOutput} from './conversation/integration-read'
 import {applyEmailDraftCommand,validEmailDraftEvent,type EmailDraftEvent} from './conversation/email-drafts'
-import {applyCalendarCommand,validCalendarCardEvent,type CalendarCardEvent} from './conversation/calendar-cards'
+import {applyCalendarCommand,validCalendarCardEvent,validCalendarSearchEvent,type CalendarCardEvent,type CalendarSearchEvent} from './conversation/calendar-cards'
 import {validMemoryUpdate} from './conversation/memory-update'
 import {validCreditNotice,type CreditNotice} from './conversation/credit-notice'
 import {validSlidesOutput,type SlidesOutput} from './conversation/slides'
@@ -154,7 +154,7 @@ export type ToolTraceItem={id:string;type:'tool';tool:'terminal'|'file'|'browser
 export type JobActivityEvent=ChatTraceItem|StatusTraceItem|ToolTraceItem
 export type JobTraceItem={id:string;type:'job';jobId:string;kind:'agent'|'exec'|'workflow';title:string;agent:string;status:JobStatus;detail:string;stopAllowed?:boolean;steps?:string[];activity?:JobActivityEvent[];durationSeconds?:number;error?:string;completionMarkdown?:string;resultSchema?:string;resultPreview?:string;resultPreviewTruncated?:boolean}
 export type JobGroupTraceItem={id:string;type:'job-group';title:string;jobs:JobTraceItem[];parentStatus?:JobStatus;pageSize?:number;loadState?:'loading'|'error';identity?:{parentJobId:string;groupKey:string};stopAllowed?:boolean}
-export type WorkTraceItem = JobActivityEvent|{id:string;type:'card';kind:'project'|'blueprint';title:string;summary:string;action?:string;items?:string[];project?:ProjectCardData}|FeaturePlanEvent|ProjectIntegrationEvent|ShopifyDeleteEvent|BrowserChoiceEvent|QualityAdviceEvent|SocialSearchEvent|SocialPostEvent|MarketingEvent|WideResearchEvent|JobTraceItem|JobGroupTraceItem|ConnectorInspectionEvent|ResourceAccessEvent|MediaGenerationEvent|ImageGenerationEvent|EmailDraftEvent|CalendarCardEvent|{id:string;type:'job-summary';jobId:string;agent:string;content:string}
+export type WorkTraceItem = JobActivityEvent|{id:string;type:'card';kind:'project'|'blueprint';title:string;summary:string;action?:string;items?:string[];project?:ProjectCardData}|FeaturePlanEvent|ProjectIntegrationEvent|ShopifyDeleteEvent|BrowserChoiceEvent|QualityAdviceEvent|SocialSearchEvent|SocialPostEvent|MarketingEvent|WideResearchEvent|JobTraceItem|JobGroupTraceItem|ConnectorInspectionEvent|ResourceAccessEvent|MediaGenerationEvent|ImageGenerationEvent|EmailDraftEvent|CalendarCardEvent|CalendarSearchEvent|{id:string;type:'job-summary';jobId:string;agent:string;content:string}
 export interface WorkTraceGroup {id:string;title:string;items:WorkTraceItem[]}
 export interface WorkTrace {schema:1;groups:WorkTraceGroup[]}
 function validateWorkTrace(value:unknown):void {
@@ -179,6 +179,7 @@ function validateWorkTrace(value:unknown):void {
    else if(item.type==='image-generation'){if(!validImageGeneration(item))throw new Error(text('schemaError'))}
    else if(item.type==='email-drafts'){if(!validEmailDraftEvent(item))throw new Error(text('schemaError'))}
    else if(item.type==='calendar-cards'){if(!validCalendarCardEvent(item))throw new Error(text('schemaError'))}
+   else if(item.type==='calendar-search'){if(!validCalendarSearchEvent(item))throw new Error(text('schemaError'))}
    else if(item.type==='feature-plan'){if(!validFeaturePlan(item))throw new Error(text('schemaError'))}
    else if(item.type==='project-integration'){if(!validProjectIntegration(item))throw new Error(text('schemaError'))}
    else if(item.type==='wide-research'){if(!validWideResearch(item))throw new Error(text('schemaError'))}

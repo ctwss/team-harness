@@ -3,6 +3,8 @@ export interface CalendarFields {title:string;startDate:string;startTime:string;
 export interface CalendarCard {id:string;status:'editing'|'cancelled'|'confirmed'|'failed';fields:CalendarFields;original?:CalendarFields;error?:string}
 export interface CalendarCardEvent {id:string;type:'calendar-cards';provider:'google-calendar'|'outlook-calendar';operation:'create'|'update'|'delete';accountName?:string;cards:CalendarCard[]}
 export type CalendarCommand={kind:'edit';patch:Partial<CalendarFields>}|{kind:'decide';decision:'cancel'|'confirm'}
+export interface CalendarSearchItem {id:string;title:string;start?:string;end?:string;location?:string;calendar?:string}
+export interface CalendarSearchEvent {id:string;type:'calendar-search';provider:'google-calendar'|'outlook-calendar';state:'reading'|'searching'|'done'|'failed';query?:string;items:CalendarSearchItem[];error?:string}
 const eventFields=new Set(['id','type','provider','operation','accountName','cards']),cardFields=new Set(['id','status','fields','original','error']),fieldNames=new Set(['title','startDate','startTime','endDate','endTime','timeZone','allDay','repeat','attendees','location','description']),repeatNames=new Set(['frequency','interval','weekdays','endType','endDate','endCount'])
 export function defaultCalendarRepeat(startDate:string):CalendarRepeat {
  const date=new Date(startDate+'T00:00:00Z')
@@ -48,4 +50,20 @@ export function applyCalendarCommand(event:CalendarCardEvent,cardId:string,comma
  const fields=next.fields
  if(!validCalendarCardEvent({...event,cards:event.cards.map(item=>item.id===cardId?next:item)})||!fields.allDay&&fields.startDate&&fields.endDate&&fields.startTime&&fields.endTime&&(fields.endDate+' '+fields.endTime<=fields.startDate+' '+fields.startTime))throw new Error('请检查日程时间和重复规则')
  Object.assign(card,next)
+}
+
+const searchFields=new Set(['id','type','provider','state','query','items','error']),searchItemFields=new Set(['id','title','start','end','location','calendar'])
+export function validCalendarSearchItem(value:unknown):boolean {
+ const bounded=(item:unknown,max:number)=>typeof item==='string'&&item.length>0&&item.length<=max
+ return !!value&&typeof value==='object'&&!Object.keys(value).some(key=>!searchItemFields.has(key))&&bounded((value as CalendarSearchItem).id,200)&&bounded((value as CalendarSearchItem).title,500)&&((value as CalendarSearchItem).start===undefined||bounded((value as CalendarSearchItem).start,64))&&((value as CalendarSearchItem).end===undefined||bounded((value as CalendarSearchItem).end,64))&&((value as CalendarSearchItem).location===undefined||bounded((value as CalendarSearchItem).location,1000))&&((value as CalendarSearchItem).calendar===undefined||bounded((value as CalendarSearchItem).calendar,200))
+}
+export function validCalendarSearchEvent(event:unknown):boolean {
+ const value=event as CalendarSearchEvent
+ const bounded=(item:unknown,max:number)=>typeof item==='string'&&item.length>0&&item.length<=max
+ if(!value||typeof value!=='object'||Object.keys(value).some(key=>!searchFields.has(key))||!['google-calendar','outlook-calendar'].includes(value.provider)||!['reading','searching','done','failed'].includes(value.state)||value.query!==undefined&&!bounded(value.query,500)||!Array.isArray(value.items)||value.items.length>20)return false
+ if(value.state!=='done'&&value.items.length)return false
+ if(value.state==='failed'&&!bounded(value.error,2000))return false
+ if(value.error!==undefined&&!bounded(value.error,2000))return false
+ const ids=new Set<string>()
+ return value.items.every(item=>{if(!validCalendarSearchItem(item)||ids.has(item.id))return false;ids.add(item.id);return true})
 }

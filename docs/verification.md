@@ -69,7 +69,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 组件完整度基线
 
-`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 27、partial 54、missing 2、iconOnly 94、reviewedOnly 182；业务符号 265，implemented 约占 10.2%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。族级实施前用 `scripts/manus_spec_pack.py <组件族>` 生成规格包（符号、行范围、标签、事件、hook、文案与状态），本次已生成资源访问与日历两族。
+`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 29、partial 54、missing 2、iconOnly 94、reviewedOnly 180；业务符号 265，implemented 约占 10.9%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。族级实施前用 `scripts/manus_spec_pack.py <组件族>` 生成规格包（符号、行范围、标签、事件、hook、文案与状态），本次已生成资源访问与日历两族。
 
 ### 证据索引
 
@@ -433,3 +433,6 @@ BrowserSkill 升级后在任务专属窗口只读查看同一已完成任务，�
 
 
 产品基线替换与共享预览重建：经用户确认，按[测试文档](testing.md#视觉证据双轨)的更新流程替换了 9 张桌面产品基线——旧文件、旧哈希和逐图理由保存在 `reports/visual-baseline-review-20261102/`，`manifest.json` 的 `policy` 追加本轮记录并更新 `sha256`；同一隔离交付复跑 `visual` 专项，48 个组合与 12 张产品基线全部通过，报告 `reports/ui-iteration/desktop-visual-baseline-refresh-20261102/browser.json`。同轮执行 `make build-demo` 重建 `dist/`（构建输入 `84313387…`、输出 `4df7746c…`），桌面与移动入口均返回 200，服务端 boot graph 与新构建一致；移动 Web 编译完成但未运行移动专项，移动端仍记为未验证。
+
+
+日历检索卡补齐：按规格包实现 `CalendarSearch` 的读取、搜索、结果、空结果与失败五种状态（结果计数、未指定时间、查询词），接入共享模型、桌面工作区与移动端只读分支；`packages/demo/conversation/content-stream.ts` 的工作事件白名单同步放行 `calendar-search`，避免只改模型时被渲染层丢弃。双端 `calendar-cards` 专项通过（报告 `reports/ui-iteration/calendar-search-20261102-final2/browser.json`），无外联、资源失败或控制台错误；组件索引的 `RhW`、`Rmv` 标为已实现并验证，符号基线 implemented 从 27 升到 29、reviewedOnly 从 182 降到 180。本轮重建了 `dist/`（输入 `316de8ac…`、输出 `46193f9c…`），共享 3004 随之为当前构建；移动端只做只读渲染与编译，未运行移动专项。

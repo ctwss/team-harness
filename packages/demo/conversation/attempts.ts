@@ -56,6 +56,7 @@ function attemptTrace(item:WorkTraceItem,groupTitle:string):{id:string;title:str
  if(item.type==='social-post')return {id:item.id,title:item.username,status:undefined,output:item.caption}
  if(item.type==='marketing')return {id:item.id,title:item.name??item.action,status:item.status,output:item.results.map(result=>result.name).join('\n')}
  if(item.type==='job-summary')return {id:item.id,title:item.agent,status:undefined,output:item.content}
+ if(item.type==='calendar-search')return {id:item.id,title:item.query??text('calendarSearchTitle'),status:undefined,output:item.items.map(result=>result.title+(result.start?' · '+result.start:'')).join('\n')}
  if(item.summaryOnly)return {id:item.id,title:item.title,status:item.status,output:item.observedActions?.map(action=>action.title+(action.file?' · '+action.file.name+' +'+action.file.added:'')).join('\n')??''}
  const output=item.output
  if(output?.kind==='slides')return {id:item.id,title:item.title,status:item.status,output:output.pages.map(page=>page.title).join('\n')}

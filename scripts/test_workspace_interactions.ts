@@ -15,7 +15,7 @@ import {conversationActionOptions} from '../packages/demo/workspace-navigation'
 import {fixedArtifactReference} from '../packages/demo/conversation/context'
 import {archiveAttempt,attemptViews,taskAtAttempt} from '../packages/demo/conversation/attempts'
 import {applyEmailDraftCommand,validEmailDraftEvent,type EmailDraftCommand,type EmailDraftEvent} from '../packages/demo/conversation/email-drafts'
-import {applyCalendarCommand,calendarRepeatFrequency,defaultCalendarRepeat,validCalendarCardEvent,validCalendarRepeat,type CalendarCardEvent,type CalendarFields} from '../packages/demo/conversation/calendar-cards'
+import {applyCalendarCommand,calendarRepeatFrequency,defaultCalendarRepeat,validCalendarCardEvent,validCalendarRepeat,validCalendarSearchEvent,type CalendarCardEvent,type CalendarFields} from '../packages/demo/conversation/calendar-cards'
 import {copyMemorySnapshot,validMemoryUpdate,type MemoryUpdateEvent} from '../packages/demo/conversation/memory-update'
 import {slideHasContent,validSlidesOutput,type SlidesOutput} from '../packages/demo/conversation/slides'
 import {applySlideEdit} from '../packages/demo/conversation/slide-edit'
@@ -364,6 +364,11 @@ await calendarModel.updateWorkCard(approvalId,emailAttempt,calendarEvent.id,{kin
 const currentCalendar=calendarModel.getSnapshot().tasks.find(item=>item.id===approvalId)!.contentStream!.items[0]
 assert.equal(currentCalendar.type==='calendar-cards'&&currentCalendar.cards[0].fields.title,'修改后')
 assert.equal(currentCalendar.type==='calendar-cards'&&currentCalendar.cards[1].fields.title,'另一条','calendar cards update independently')
+assert.equal(validCalendarSearchEvent({id:'search',type:'calendar-search',provider:'google-calendar',state:'done',query:'例会',items:[{id:'a',title:'周会'},{id:'b',title:'评审',start:'2026-10-30 09:00'}]}),true,'calendar search accepts bounded results')
+assert.equal(validCalendarSearchEvent({id:'search',type:'calendar-search',provider:'outlook-calendar',state:'failed',error:'本地模拟失败',items:[]}),true,'failed calendar search keeps its error')
+assert.equal(validCalendarSearchEvent({id:'search',type:'calendar-search',provider:'google-calendar',state:'reading',items:[{id:'a',title:'周会'}]}),false,'busy calendar search cannot carry results')
+assert.equal(validCalendarSearchEvent({id:'search',type:'calendar-search',provider:'google-calendar',state:'done',items:[{id:'a'}]}),false,'calendar search results need a title')
+assert.equal(validCalendarSearchEvent({id:'search',type:'calendar-search',provider:'google-calendar',state:'failed',items:[]}),false,'failed calendar search needs an error')
 await assert.rejects(calendarModel.updateWorkCard(approvalId,emailAttempt,calendarEvent.id,{kind:'email',childId:'calendar-a',command:{kind:'decide',decision:'send'}}),'work-card types cannot be crossed')
 await calendarModel.updateWorkCard(approvalId,emailAttempt,calendarEvent.id,{kind:'calendar',childId:'calendar-a',command:{kind:'decide',decision:'confirm'}})
 await assert.rejects(calendarModel.updateWorkCard(approvalId,emailAttempt,calendarEvent.id,{kind:'calendar',childId:'calendar-a',command:{kind:'edit',patch:{title:'过期编辑'}}}),'confirmed cards are immutable')
