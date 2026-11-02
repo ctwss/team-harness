@@ -69,7 +69,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 组件完整度基线
 
-`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 27、partial 54、missing 2、iconOnly 94、reviewedOnly 182；业务符号 265，implemented 约占 10.2%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。
+`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 27、partial 54、missing 2、iconOnly 94、reviewedOnly 182；业务符号 265，implemented 约占 10.2%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。族级实施前用 `scripts/manus_spec_pack.py <组件族>` 生成规格包（符号、行范围、标签、事件、hook、文案与状态），本次已生成资源访问与日历两族。
 
 ### 证据索引
 
