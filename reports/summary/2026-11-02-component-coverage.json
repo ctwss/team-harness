@@ -1,0 +1,481 @@
+{
+ "source": "reports/ui-iteration/manus-component-inventory-20261030/component-index.md",
+ "method": "Status keyword classification of the reviewed symbol index; symbols are not business components.",
+ "totals": {
+  "implemented": 27,
+  "partial": 54,
+  "missing": 2,
+  "iconOnly": 94,
+  "reviewedOnly": 182,
+  "unknown": 0,
+  "symbols": 359,
+  "businessSymbols": 265
+ },
+ "ratios": {
+  "implementedOfBusiness": 0.1019,
+  "iconShare": 0.2618
+ },
+ "families": {
+  "用户消息、引用、上传附件和消息外壳": {
+   "symbols": 34,
+   "implemented": 2,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 9,
+   "reviewedOnly": 23
+  },
+  "回复操作、时间、反馈及文件总览": {
+   "symbols": 29,
+   "implemented": 5,
+   "partial": 0,
+   "missing": 1,
+   "iconOnly": 6,
+   "reviewedOnly": 17
+  },
+  "Google 和 Outlook 日历查询、变更确认": {
+   "symbols": 22,
+   "implemented": 0,
+   "partial": 9,
+   "missing": 0,
+   "iconOnly": 3,
+   "reviewedOnly": 10
+  },
+  "项目成果卡": {
+   "symbols": 22,
+   "implemented": 2,
+   "partial": 15,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 4
+  },
+  "轮次、分段、过程组、摘要和消息动作": {
+   "symbols": 19,
+   "implemented": 2,
+   "partial": 3,
+   "missing": 0,
+   "iconOnly": 3,
+   "reviewedOnly": 11
+  },
+  "Gmail 和 Outlook 邮件读取、搜索、草稿": {
+   "symbols": 15,
+   "implemented": 0,
+   "partial": 7,
+   "missing": 0,
+   "iconOnly": 2,
+   "reviewedOnly": 6
+  },
+  "资源访问、资源展示和自动化链接": {
+   "symbols": 15,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 10,
+   "reviewedOnly": 5
+  },
+  "并行任务汇总": {
+   "symbols": 14,
+   "implemented": 1,
+   "partial": 7,
+   "missing": 0,
+   "iconOnly": 4,
+   "reviewedOnly": 2
+  },
+  "视频、语音、音效和音乐生成组": {
+   "symbols": 14,
+   "implemented": 0,
+   "partial": 1,
+   "missing": 0,
+   "iconOnly": 9,
+   "reviewedOnly": 4
+  },
+  "项目初始化、项目动作、功能与蓝图": {
+   "symbols": 10,
+   "implemented": 3,
+   "partial": 3,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 4
+  },
+  "API、媒体、目录和本机执行授权": {
+   "symbols": 9,
+   "implemented": 1,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 4,
+   "reviewedOnly": 4
+  },
+  "会议录音、识别与会议记录": {
+   "symbols": 9,
+   "implemented": 2,
+   "partial": 0,
+   "missing": 1,
+   "iconOnly": 3,
+   "reviewedOnly": 3
+  },
+  "会话和连接器配置建议": {
+   "symbols": 9,
+   "implemented": 0,
+   "partial": 1,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 7
+  },
+  "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览": {
+   "symbols": 9,
+   "implemented": 1,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 2,
+   "reviewedOnly": 6
+  },
+  "协作状态、MCP 授权、运行模式提示": {
+   "symbols": 7,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 3,
+   "reviewedOnly": 4
+  },
+  "回复内密钥请求与处理结果": {
+   "symbols": 7,
+   "implemented": 4,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 2,
+   "reviewedOnly": 1
+  },
+  "托管、部署与浏览器操作确认": {
+   "symbols": 7,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 2,
+   "reviewedOnly": 5
+  },
+  "Instagram 及创作者搜索和创建": {
+   "symbols": 6,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 5
+  },
+  "图像生成结果或生成组": {
+   "symbols": 6,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 3,
+   "reviewedOnly": 3
+  },
+  "其他工具专用展示": {
+   "symbols": 5,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 3,
+   "reviewedOnly": 2
+  },
+  "回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接": {
+   "symbols": 5,
+   "implemented": 0,
+   "partial": 2,
+   "missing": 0,
+   "iconOnly": 2,
+   "reviewedOnly": 1
+  },
+  "插件卡、浏览器选择及质量建议": {
+   "symbols": 5,
+   "implemented": 0,
+   "partial": 1,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 3
+  },
+  "轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览": {
+   "symbols": 5,
+   "implemented": 1,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 2,
+   "reviewedOnly": 2
+  },
+  "幻灯片创建和编辑": {
+   "symbols": 4,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 3
+  },
+  "普通说明、错误和单项工具分派": {
+   "symbols": 4,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 4
+  },
+  "经验演化、触点确认与会话分支": {
+   "symbols": 4,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 3
+  },
+  "视频生成报价与许可": {
+   "symbols": 4,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 3
+  },
+  "轮次、分段、过程组、摘要和消息动作、多任务确认与交付": {
+   "symbols": 4,
+   "implemented": 0,
+   "partial": 1,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 3
+  },
+  "连接器检查": {
+   "symbols": 4,
+   "implemented": 0,
+   "partial": 1,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 2
+  },
+  "连接过期、API 限额与积分提示": {
+   "symbols": 4,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 3
+  },
+  "助手正文与选项问题": {
+   "symbols": 3,
+   "implemented": 1,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 1
+  },
+  "多任务确认与交付": {
+   "symbols": 3,
+   "implemented": 0,
+   "partial": 1,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 2
+  },
+  "技能读取": {
+   "symbols": 3,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 2,
+   "reviewedOnly": 1
+  },
+  "终端运行": {
+   "symbols": 3,
+   "implemented": 1,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 2
+  },
+  "营销模式与营销操作": {
+   "symbols": 3,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 2
+  },
+  "附加的定时任务卡": {
+   "symbols": 3,
+   "implemented": 1,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 2
+  },
+  "Markdown 写入与计划": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 2
+  },
+  "从回答创建网站": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 1
+  },
+  "分派器或待核查": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 1,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 1
+  },
+  "思考及消息头": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 2
+  },
+  "插件或连接器启用引导": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 1
+  },
+  "插件通知与控件": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 2
+  },
+  "支付请求卡": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 1
+  },
+  "数据控制确认和级别变更": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 2
+  },
+  "新任务建议": {
+   "symbols": 2,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 1
+  },
+  "Markdown 写入与计划、其他工具专用展示": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 1,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 0
+  },
+  "Shopify 删除确认": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 1
+  },
+  "多任务确认与交付、其他工具专用展示": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 0
+  },
+  "客户端授权错误与恢复": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 1
+  },
+  "并行任务汇总、其他工具专用展示": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 0
+  },
+  "插件通知与控件、队列取消消息": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 1
+  },
+  "用户消息、引用、上传附件和消息外壳、Markdown 写入与计划": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 0
+  },
+  "用户消息、引用、上传附件和消息外壳、支付请求卡、营销模式与营销操作": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 1
+  },
+  "营销模式与营销操作、Instagram 及创作者搜索和创建": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 0
+  },
+  "资源访问、资源展示和自动化链接、项目初始化、项目动作、功能与蓝图": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 1,
+   "reviewedOnly": 0
+  },
+  "轮次、分段、过程组、摘要和消息动作、思考及消息头、回复操作、时间、反馈及文件总览、Markdown 写入与计划、技能读取、其他工具专用展示": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 1
+  },
+  "队列取消消息": {
+   "symbols": 1,
+   "implemented": 0,
+   "partial": 0,
+   "missing": 0,
+   "iconOnly": 0,
+   "reviewedOnly": 1
+  }
+ },
+ "caveats": [
+  "The index warns that a reviewed symbol is not a completed component; wrappers, providers and icons are included.",
+  "Classification is mechanical keyword matching and needs per-family verification before it is quoted as progress.",
+  "External exports, canvas symbols and video-editor symbols live in separate indexes and are not part of these totals."
+ ]
+}

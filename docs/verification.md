@@ -67,6 +67,10 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 重建使用当前工作树（`HEAD` `7aa4b48` 加本轮未提交改动；应用源码与 `HEAD` 相同），移动 Web 编译完成并保留既有编译器警告；预览进程本身没有重启或改配置。共享预览现在可以作为当前构建的本地查看入口，但仍不是官方同状态证据；预览的启停、端口与防火墙归属[开发指南](development.md#构建和访问)。
 
+### 组件完整度基线
+
+`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 27、partial 54、missing 2、iconOnly 94、reviewedOnly 182；业务符号 265，implemented 约占 10.2%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。
+
 ### 证据索引
 
 `reports/summary/` 是 `reports/` 下唯一入版本库的路径，每轮一份 `<YYYY-MM-DD>-<范围>.json` 机器可读摘要，字段与移交约定见[测试文档](testing.md#证据摘要与移交)；本轮对应文件是 `reports/summary/2026-11-02-visual-baseline-triage.json`（产品视觉基线超差的逐图分类），本文件只引用路径，不复制摘要内容。
