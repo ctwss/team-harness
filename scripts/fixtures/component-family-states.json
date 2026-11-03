@@ -253,6 +253,76 @@
      "status": "gap"
     }
    ]
+  },
+  "会议录音、识别与会议记录": {
+   "suite": "meeting-record",
+   "states": [
+    {
+     "state": "idle",
+     "local": "MeetingRecord 待开始",
+     "evidence": "meeting-record",
+     "status": "covered"
+    },
+    {
+     "state": "recording",
+     "local": "MeetingRecord 录音中与识别点",
+     "evidence": "meeting-record",
+     "status": "covered"
+    },
+    {
+     "state": "paused",
+     "local": "MeetingRecord 暂停与恢复",
+     "evidence": "meeting-record",
+     "status": "covered"
+    },
+    {
+     "state": "minutes",
+     "local": "MeetingRecord 会议记录",
+     "evidence": "meeting-record",
+     "status": "covered"
+    },
+    {
+     "state": "desktop-required",
+     "local": "桌面限制提示与下载横幅",
+     "evidence": "meeting-record",
+     "status": "covered"
+    },
+    {
+     "state": "mobile-qr",
+     "local": "移动端二维码",
+     "evidence": null,
+     "status": "outOfScope"
+    }
+   ]
+  },
+  "助手正文与选项问题": {
+   "suite": "content",
+   "states": [
+    {
+     "state": "answer-text",
+     "local": "AnswerContent 结构化正文与错误替换",
+     "evidence": "content",
+     "status": "covered"
+    },
+    {
+     "state": "question-single",
+     "local": "QuestionCard 即时单选",
+     "evidence": "expense-components",
+     "status": "covered"
+    },
+    {
+     "state": "question-multi",
+     "local": "QuestionCard 延迟多选",
+     "evidence": "expense-components",
+     "status": "covered"
+    },
+    {
+     "state": "question-answered",
+     "local": "QuestionCard 已回答与回看",
+     "evidence": "expense-components",
+     "status": "covered"
+    }
+   ]
   }
  }
 }

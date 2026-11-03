@@ -69,7 +69,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 组件完整度基线
 
-`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 32、partial 54、missing 2、iconOnly 94、reviewedOnly 177；业务符号 265，implemented 约占 12.1%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。族级实施前用 `scripts/manus_spec_pack.py <组件族>` 生成规格包（符号、行范围、标签、事件、hook、文案与状态），本次已生成资源访问与日历两族。`scripts/component_matrix.py` 把符号状态与本地状态证据合成“组件族 × 状态”矩阵：57 个族中 2 个达到本地 mock 范围完成（回复内密钥请求、附加的定时任务卡），6 个族有状态审计，32/36 个审计状态有专项证据；结果在 `reports/summary/2026-11-02-family-matrix.json`。
+`scripts/component_coverage.py` 把 359 个已核查符号按状态关键词分为五类，当前基线为 implemented 37、partial 54、missing 1、iconOnly 94、reviewedOnly 173；业务符号 265，implemented 约占 14.0%。该数字是符号级机械分类，不是业务组件数，也不能把 reviewedOnly 当作完成；逐图结果在 `reports/summary/2026-11-02-component-coverage.json`，每轮复核后更新。族级实施前用 `scripts/manus_spec_pack.py <组件族>` 生成规格包（符号、行范围、标签、事件、hook、文案与状态），本次已生成资源访问与日历两族。`scripts/component_matrix.py` 把符号状态与本地状态证据合成“组件族 × 状态”矩阵：57 个族中 4 个达到本地 mock 范围完成（回复内密钥请求、附加的定时任务卡、会议录音、助手正文与选项问题），8 个族有状态审计，41/45 个审计状态有专项证据；结果在 `reports/summary/2026-11-02-family-matrix.json`。
 
 ### 证据索引
 
@@ -442,3 +442,6 @@ BrowserSkill 升级后在任务专属窗口只读查看同一已完成任务，�
 
 
 组件级复用试点：`scripts/manus_reuse_pilot.py` 对 `ImageGalleryPreview`（module 358947）按 `__lazy` 闭包裁剪出 16 个模块，生成独立 ES 模块包与 iframe 宿主页。结果：bundle 1,066,591 字节（gzip 171,638）、共享 Tailwind 347,523 + tokens 20,281 字节，本地 ready 约 167 ms，页面渲染出大图与缩略图条，iframe 内 4 张图片无控制台错误；对照 4201 画廊同一组件的结构一致（代码与样式均为恢复原件，保真度由构造保证）。决定为“仅本地参考渲染、不进产品构建”：闭包裁剪可行，但 Tailwind/tokens 与产品设计系统冲突且带许可与维护成本；理由记入[决策](decisions.md)与 `reports/summary/2026-11-02-reuse-pilot.json`。
+
+
+会议记录族与正文/问题族收口：`MeetingRecord` 在桌面需要应用时新增下载横幅（标题、说明、模拟下载状态），替代原先的单行提示；`meeting-record` 双端专项通过，`TYK`、`TYZ`、`TzV`、`TYn` 记为已实现并验证，移动端二维码标为桌面阶段范围外。`T2V`、`T2W` 按正文分派与问题卡实现核对后记为已实现并验证；`content`（124.45s）与 `expense-components`（29.87s）专项通过，无控制台错误。两族状态证据写入族级矩阵：完成族 2→4、审计族 6→8、状态覆盖 32/36→41/45；符号基线 implemented 32→37、reviewedOnly 177→173。本轮重建 `dist/`，移动端只编译与只读渲染，未运行移动专项。

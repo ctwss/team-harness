@@ -3,10 +3,10 @@
  "method": "Symbol buckets from the reviewed index; state coverage from the maintained family-state fixture. Only suite-asserted states count as covered.",
  "totals": {
   "families": 57,
-  "completeFamilies": 2,
-  "auditedFamilies": 6,
-  "statesCovered": 32,
-  "statesAudited": 36
+  "completeFamilies": 4,
+  "auditedFamilies": 8,
+  "statesCovered": 41,
+  "statesAudited": 45
  },
  "families": [
   {
@@ -27,6 +27,40 @@
    "familyStatus": "complete"
   },
   {
+   "family": "会议录音、识别与会议记录",
+   "symbols": 9,
+   "businessSymbols": 6,
+   "iconOnly": 3,
+   "implemented": 6,
+   "partial": 0,
+   "missing": 0,
+   "reviewedOnly": 0,
+   "implementedRatio": 1.0,
+   "statesCovered": 5,
+   "statesTotal": 5,
+   "statesOutOfScope": 1,
+   "stateRatio": 1.0,
+   "suite": "meeting-record",
+   "familyStatus": "complete"
+  },
+  {
+   "family": "助手正文与选项问题",
+   "symbols": 3,
+   "businessSymbols": 2,
+   "iconOnly": 1,
+   "implemented": 2,
+   "partial": 0,
+   "missing": 0,
+   "reviewedOnly": 0,
+   "implementedRatio": 1.0,
+   "statesCovered": 4,
+   "statesTotal": 4,
+   "statesOutOfScope": 0,
+   "stateRatio": 1.0,
+   "suite": "content",
+   "familyStatus": "complete"
+  },
+  {
    "family": "附加的定时任务卡",
    "symbols": 3,
    "businessSymbols": 3,
@@ -44,23 +78,6 @@
    "familyStatus": "complete"
   },
   {
-   "family": "助手正文与选项问题",
-   "symbols": 3,
-   "businessSymbols": 2,
-   "iconOnly": 1,
-   "implemented": 1,
-   "partial": 0,
-   "missing": 0,
-   "reviewedOnly": 1,
-   "implementedRatio": 0.5,
-   "statesCovered": 0,
-   "statesTotal": 0,
-   "statesOutOfScope": 0,
-   "stateRatio": null,
-   "suite": null,
-   "familyStatus": "partial"
-  },
-  {
    "family": "终端运行",
    "symbols": 3,
    "businessSymbols": 3,
@@ -75,23 +92,6 @@
    "statesOutOfScope": 0,
    "stateRatio": 0.75,
    "suite": "terminal-confirmation",
-   "familyStatus": "partial"
-  },
-  {
-   "family": "会议录音、识别与会议记录",
-   "symbols": 9,
-   "businessSymbols": 6,
-   "iconOnly": 3,
-   "implemented": 2,
-   "partial": 0,
-   "missing": 1,
-   "reviewedOnly": 3,
-   "implementedRatio": 0.3333,
-   "statesCovered": 0,
-   "statesTotal": 0,
-   "statesOutOfScope": 0,
-   "stateRatio": null,
-   "suite": null,
    "familyStatus": "partial"
   },
   {

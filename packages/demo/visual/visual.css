@@ -343,3 +343,9 @@
 .th-secret-import:hover{border-color:var(--line-strong)}
 .th-secret-hint{margin:0 16px 8px;color:var(--secondary);font-size:13px}
 .th-secret-foot{display:block;padding:0 16px;color:var(--secondary);font-size:12px;line-height:18px}
+.th-meeting-app{display:flex;align-items:center;gap:12px;margin:10px 16px 4px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface2)}
+.th-meeting-app>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.th-meeting-app strong{font-weight:600;font-size:13px}
+.th-meeting-app small{color:var(--secondary);font-size:12px;line-height:18px}
+.th-meeting-app button{margin-left:auto;flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:13px/18px var(--th-font);cursor:pointer}
+.th-meeting-download-state{margin-left:auto;color:var(--secondary);font-size:12px;white-space:nowrap}

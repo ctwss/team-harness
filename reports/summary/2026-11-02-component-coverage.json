@@ -2,17 +2,17 @@
  "source": "reports/ui-iteration/manus-component-inventory-20261030/component-index.md",
  "method": "Status keyword classification of the reviewed symbol index; symbols are not business components.",
  "totals": {
-  "implemented": 32,
+  "implemented": 37,
   "partial": 54,
-  "missing": 2,
+  "missing": 1,
   "iconOnly": 94,
-  "reviewedOnly": 177,
+  "reviewedOnly": 173,
   "unknown": 0,
   "symbols": 359,
   "businessSymbols": 265
  },
  "ratios": {
-  "implementedOfBusiness": 0.1208,
+  "implementedOfBusiness": 0.1396,
   "iconShare": 0.2618
  },
  "families": {
@@ -106,11 +106,11 @@
   },
   "会议录音、识别与会议记录": {
    "symbols": 9,
-   "implemented": 2,
+   "implemented": 6,
    "partial": 0,
-   "missing": 1,
+   "missing": 0,
    "iconOnly": 3,
-   "reviewedOnly": 3
+   "reviewedOnly": 0
   },
   "会话和连接器配置建议": {
    "symbols": 9,
@@ -258,11 +258,11 @@
   },
   "助手正文与选项问题": {
    "symbols": 3,
-   "implemented": 1,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 1
+   "reviewedOnly": 0
   },
   "多任务确认与交付": {
    "symbols": 3,

@@ -38,6 +38,10 @@ def verify_meeting_record(command,evaluate,wait,desktop,mobile,no_overflow,check
         evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+"),record=task.contentStream.items.find(item=>item.id==='meeting');record.status='idle';record.desktopRequired=true;localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');wait('document.querySelector('+json.dumps(card)+')?.dataset.meetingStatus==="idle"')
         assert evaluate('document.querySelector('+json.dumps(card+' [data-meeting-action=start]')+').disabled && document.querySelector('+json.dumps(card)+').textContent.includes("需要桌面应用")')
+        if client=='desktop':
+            assert evaluate('document.querySelector('+json.dumps(card+' [data-meeting-app-banner]')+').textContent.includes("下载移动应用")'),'desktop meeting banner offers the mobile app'
+            command('click',card+' [data-meeting-download]')
+            wait('document.querySelector('+json.dumps(card+' [data-meeting-app-banner]')+').textContent.includes("已开始模拟下载")')
         command('scrollintoview',card+' [data-meeting-action=discard]');command('click',card+' [data-meeting-action=discard]');wait('!document.querySelector('+json.dumps(card)+')')
         assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[0].status==='deleted'")
         no_overflow();check(client+' local meeting user message, recording states, duration and discard')
