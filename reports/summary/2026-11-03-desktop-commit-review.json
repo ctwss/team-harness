@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "suite": "calendar-cards",
+      "client": "desktop",
+      "result": "PASS",
+      "reportPath": "reports/ui-iteration/desktop-commit-review-20261103/components.json"
+    },
+    {
+      "suite": "secret-request",
+      "client": "desktop",
+      "result": "PASS",
+      "reportPath": "reports/ui-iteration/desktop-commit-review-20261103/components.json"
+    },
+    {
+      "suite": "meeting-record",
+      "client": "desktop",
+      "result": "PASS",
+      "reportPath": "reports/ui-iteration/desktop-commit-review-20261103/components.json"
+    }
+  ],
+  "buildSourceDigest": "f7d97fc9e8c5ae0dc6b362d45db27f696d96eec9560e47668da870f037b15c2b",
+  "buildOutputDigest": "8c173d997bbec9dc319bd4601bd352f5be9c3fdd983473ee58fc99ab17dcd0d5",
+  "reportPaths": [
+    "reports/ui-iteration/desktop-commit-review-20261103/components.json",
+    "reports/ui-iteration/desktop-commit-review-20261103/branch-review.log",
+    "reports/ui-iteration/desktop-commit-review-20261103/fix-review.log",
+    "reports/ui-iteration/desktop-commit-review-20261103/check-fast.log",
+    "reports/ui-iteration/desktop-commit-review-20261103/react-doctor.log",
+    "reports/ui-iteration/desktop-commit-review-20261103/build.log"
+  ],
+  "screenshotHashes": {},
+  "environment": {
+    "client": "desktop",
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 900
+      }
+    ],
+    "simulation": true
+  },
+  "notCovered": [
+    "Mobile build and browser validation; existing calendar-search renderer omits end, location and calendar fields.",
+    "Official same-state pixel comparison, manual visual review and motion acceptance.",
+    "Full desktop core and visual matrices were not repeated.",
+    "Browser version, DPR, zoom, fonts, timezone and locale were not independently recorded for this functional run."
+  ]
+}

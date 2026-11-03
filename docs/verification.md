@@ -30,7 +30,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 桌面套件矩阵
 
-套件归属只由 `scripts/verification_manifest.py` 决定：`DESKTOP_CORE_SUITES` 是 8 项核心，`DESKTOP_TARGETED_SUITES` 另列 5 个独立项；下表只写本轮留下的结果。
+套件归属只由 `scripts/verification_manifest.py` 决定：`DESKTOP_CORE_SUITES` 是 8 项核心，`DESKTOP_TARGETED_SUITES` 另列 8 个独立项（2026-11-03 新增日历、密钥与会议的桌面选择参数）；下表只写本轮留下的结果。
 
 | 套件 | 角色 | 本轮记录 |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 2026-11-02 晚按逐图评审替换了其中 9 张：确认 300px 侧栏、品牌头部、成果检查行与新输入区是当前设计；设置、协作成员、运行环境三张的弹窗主体与基线一致，成果页卡片集合、文案和顺序一致，仅网格随侧栏与内边距移动；九张在 1440×900 下未发现裁切、重叠、对比度或对齐缺陷。旧文件、旧哈希和逐图理由在 `reports/visual-baseline-review-20261102/`（`baseline-before/` 与 `baseline-review.json`），`tests/visual/baseline/manifest.json` 的 `policy` 追加本轮记录并更新对应 `sha256`。同一交付用新报告路径 `reports/ui-iteration/desktop-visual-baseline-refresh-20261102/browser.json` 复跑：48 个页面、主题与视口组合及 12 张产品基线全部通过，阈值仍为 1%、无遮罩。三张原本在阈值内的深色图未重新冻结；替换产品基线不代表官方同状态一致。
 
-逐图分类结果：9 张超差全部归为基线漂移，具体为侧栏 240→300px、内容内边距 103→73px、首页与成果页改版、任务页新增成果检查行和输入区改版；夹具缺陷 1 项已修复；未发现可确认的真实回归。逐图数值、证据与未覆盖范围在 `reports/summary/2026-11-02-visual-baseline-triage.json`，分类口径见[测试文档](testing.md#视觉证据双轨)。像素比较不能证明不存在回归，替换基线仍须逐图设计确认；本轮未改基线、未放宽 1% 阈值、未加遮罩，也没有用自动检查通过代替人工视觉复核。
+逐图分类结果：9 张超差全部归为基线漂移，具体为侧栏 240→300px、内容内边距 103→73px、首页与成果页改版、任务页新增成果检查行和输入区改版；夹具缺陷 1 项已修复；未发现可确认的真实回归。逐图数值、证据与未覆盖范围在 `reports/summary/2026-11-02-visual-baseline-triage.json`，分类口径见[测试文档](testing.md#视觉证据双轨)。像素比较不能证明不存在回归，替换基线仍须逐图设计确认；本轮仅替换上述已复核的 9 张产品基线，未放宽 1% 阈值、未加遮罩，也没有用自动检查通过代替人工视觉复核。
 
 ### 官方同状态像素验收
 
@@ -75,7 +75,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 证据索引
 
-`reports/summary/` 是 `reports/` 下唯一入版本库的路径，每轮一份 `<YYYY-MM-DD>-<范围>.json` 机器可读摘要，字段与移交约定见[测试文档](testing.md#证据摘要与移交)；本轮对应文件是 `reports/summary/2026-11-02-visual-baseline-triage.json`（产品视觉基线超差的逐图分类），本文件只引用路径，不复制摘要内容。
+`reports/summary/` 是 `reports/` 下每轮机器可读摘要的唯一入库路径（既有组件清单例外由 `.gitignore` 维护），每轮一份 `<YYYY-MM-DD>-<范围>.json` 机器可读摘要，字段与移交约定见[测试文档](testing.md#证据摘要与移交)；本轮对应文件是 `reports/summary/2026-11-02-visual-baseline-triage.json`（产品视觉基线超差的逐图分类），本文件只引用路径，不复制摘要内容。
 
 桌面关键本机报告：八项核心分片 `reports/ui-iteration/desktop-integrated-versions-stop-20261102/browser.json`、提交前修复 `reports/ui-iteration/desktop-review-fixed-20261102/`、失败对照 `reports/ui-iteration/desktop-review-core-20261102/`、产品基线比较 `reports/ui-iteration/desktop-current-baseline-audit-20261102/browser.json`、基线刷新复跑 `reports/ui-iteration/desktop-visual-baseline-refresh-20261102/browser.json`、基线替换评审 `reports/visual-baseline-review-20261102/`、独立动效 `reports/ui-iteration/desktop-current-motion-audit-20261102/browser.json`。
 
@@ -83,13 +83,13 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 已确认未验证范围
 
-移动端：本轮重建 `dist/` 时完成移动 Web 编译（VDOM，保留既有编译器警告），但没有运行任何移动专项或移动视觉矩阵，`mobile-project` 桌面专项也没有结果；移动端仍记为未验证。
+移动端：本轮重建 `dist/` 时完成移动 Web 编译（VDOM，保留既有编译器警告），但没有运行任何移动专项或移动视觉矩阵，`mobile-project` 桌面专项也没有结果；移动端仍记为未验证。2026-11-03 审查确认新增日历检索移动展示漏掉结束时间、地点与所属日历，当前桌面阶段保留此项移动端债务。
 
 真实后端与外部服务：模型、Agent、插件运行时、连接器、数据库、构建和发布仍是本地 mock，报销旅程、设置、数据库和审批均为明确标记的模拟。
 
 视觉侧：官方采集已恢复并补采 6 张当前桌面状态（见上节），但 DPR、字体、缩放和滚动不可核，官方同状态 1% 比较仍记缺口；产品基线已按逐图评审替换 9 张并复跑 12/12 通过，产品基线通过不构成官方验收；共享 3004 已重建为当前构建。
 
-交付侧：本轮未提交、未推送、未发布或部署，也未更新共享预览；这些动作需要当轮明确授权。
+交付侧：以下记录描述各自采集时的状态；2026-11-02 晚共享预览已获授权重建，见上节。2026-11-03 用户授权审查修复、分批提交与推送，结果见后续记录；发布与部署仍未执行。
 
 ## 本轮记录（2026-11-02）
 
@@ -450,3 +450,11 @@ BrowserSkill 升级后在任务专属窗口只读查看同一已完成任务，�
 
 
 并行任务汇总族收口：按 `job-groups`（44.49s）与 `wide-research`（55.52s）专项核对 JobCard/JobGroup/JobPanel 与 WideResearch 的 Starting/Error/Retry/View/Waiting/auto-start/成本预估状态，`Eoc`、`Eod`、`Eoh`、`Eop`、`Eou`、`RAe`、`RAi`、`RgJ` 记为已实现并验证；订阅并发上限与升级提示（`RAs`）标为范围外，正式引入 outOfScope 分类，不计入业务符号分母。族矩阵更新为 5 个完成族、8 个审计族、43/46 状态覆盖；符号基线 implemented 37→45、reviewedOnly 173→171、outOfScope 1。双端 job-groups 与 wide-research 专项通过，无控制台错误；本轮未改产品源码，未重建 dist。
+
+## 审查与交付（2026-11-03）
+
+审查基准为 `origin/main` 至 `7acf134` 的 13 个本地提交，工作区起初干净。使用 `gpt-6.1-sol`、`medium` 审查累计改动；发现移动端新增日历检索遗漏结束时间、地点与所属日历，依桌面阶段边界登记为移动端债务。修复规格包与覆盖率重复分类导致“范围外”符号重新计入待实现项的问题，两者现在复用同一分类函数并覆盖范围外与未知状态回归。
+
+日历、密钥请求与会议专项原来只能执行双端，现支持显式客户端范围，由现有专项入口透传；默认双端契约及八项桌面核心矩阵保持原值。统一分类和客户端选择的契约检查、最终 `make check-fast` 通过；修复代码复审未发现新增可确认缺陷。复用宿主 React Doctor 0.9.22，执行 `--verbose --scope changed --base origin/main --no-supply-chain --no-telemetry --yes`，未报告新增问题；本次未运行依赖供应链扫描。
+
+使用任务专属桌面隔离构建执行 `calendar-cards`、`secret-request`、`meeting-record`，三项全部通过，无外部请求、资源失败与控制台错误。构建摘要、命令关联和未覆盖范围见 `reports/summary/2026-11-03-desktop-commit-review.json`；完整报告与审查日志在本机 `reports/ui-iteration/desktop-commit-review-20261103/`。保留 Vite 外部化、静态资源及大包提示，严格类型检查仍将上游诊断单独记录。没有重跑移动端、完整桌面核心或视觉矩阵，本次结果仅证明列出的桌面模拟行为；官方像素验收仍有缺口。

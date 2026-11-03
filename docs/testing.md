@@ -298,3 +298,5 @@ scripts/test_collaboration.ts 验证旧根 ID、缺失原任务的旧讨论、�
 `python3 scripts/verify_targeted.py --suite agent-email` 覆盖本地邮件的主题、收发件人、时间、正文、仅含附件元数据、惰性 HTML 源码和刷新；不连接邮箱或读取远端附件。
 
 `python3 scripts/verify_targeted.py --suite tool-presentation` 覆盖工具来源图标、不可用详情、授权拒绝、只读限制、失败详情和键盘导航；测试使用本地事件。
+
+桌面定点验证另支持 `calendar-cards`、`secret-request`、`meeting-record`，使用 `verify_targeted.py --client desktop --delivery <隔离交付目录> --suite <专项> --archive-screenshots --report <新路径.json>`。三项均显式传递客户端范围，不纳入八项桌面核心分片；省略 `--client` 仍执行原双端流程。组件覆盖率与规格包统一复用 `component_coverage.classify`，范围外符号不应重新计入待实现项。
