@@ -41,8 +41,8 @@ SUITE_NAMES = FULL_SUITES + ("thought", "chat-editor", "job-groups", "wide-resea
 SUITE_NAMES += ("expense-replay", "mobile-reset")
 # Desktop-only suites with verified client selection. Approval is included by
 # workspace-interactions, so the core run does not execute it twice.
-DESKTOP_TARGETED_SUITES = ('expense-workbench','expense-replay','expense-components','expense-checkpoint','expense-preview','workspace-interactions','approval','reading','history','motion','visual','work-trace','mobile-project')
-DESKTOP_CORE_SUITES = tuple(name for name in DESKTOP_TARGETED_SUITES if name not in ('approval','motion','visual','work-trace','mobile-project'))
+DESKTOP_TARGETED_SUITES = ('expense-workbench','expense-replay','expense-components','expense-checkpoint','expense-preview','workspace-interactions','approval','reading','history','motion','visual','work-trace','mobile-project','calendar-cards','secret-request','meeting-record')
+DESKTOP_CORE_SUITES = tuple(name for name in DESKTOP_TARGETED_SUITES if name not in ('approval','motion','visual','work-trace','mobile-project','calendar-cards','secret-request','meeting-record'))
 VISUAL_SCOPE_CONTRACTS = {"full": (96, 24), "conversation": (16, 4)}
 DESKTOP_VISUAL_SCOPE_CONTRACTS = {"full": (48, 12), "conversation": (8, 2)}
 

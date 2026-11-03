@@ -382,13 +382,13 @@ def load_suite(name, visual_scope="full", clients=('desktop','mobile')):
         return lambda: verify_integration_read(command, evaluate, wait, desktop, mobile, no_overflow, check)
     if name == "secret-request":
         from verify_secret_request import verify_secret_request
-        return lambda: verify_secret_request(command, evaluate, wait, desktop, mobile, no_overflow, check)
+        return lambda: verify_secret_request(command, evaluate, wait, desktop, mobile, no_overflow, check, clients)
     if name == "email-drafts":
         from verify_email_drafts import verify_email_drafts
         return lambda: verify_email_drafts(command, evaluate, wait, desktop, mobile, no_overflow, check)
     if name == "calendar-cards":
         from verify_calendar_cards import verify_calendar_cards
-        return lambda: verify_calendar_cards(command, evaluate, wait, desktop, mobile, no_overflow, check)
+        return lambda: verify_calendar_cards(command, evaluate, wait, desktop, mobile, no_overflow, check, clients)
     if name == "memory-update":
         from verify_memory_update import verify_memory_update
         return lambda: verify_memory_update(command, evaluate, wait, desktop, mobile, no_overflow, check)
@@ -442,7 +442,7 @@ def load_suite(name, visual_scope="full", clients=('desktop','mobile')):
         return lambda: verify_client_auth(command, evaluate, wait, desktop, mobile, no_overflow, check)
     if name == "meeting-record":
         from verify_meeting_record import verify_meeting_record
-        return lambda: verify_meeting_record(command, evaluate, wait, desktop, mobile, no_overflow, check)
+        return lambda: verify_meeting_record(command, evaluate, wait, desktop, mobile, no_overflow, check, clients)
     if name == "shopify-delete":
         from verify_shopify_delete import verify_shopify_delete
         return lambda: verify_shopify_delete(command, evaluate, wait, desktop, mobile, no_overflow, check)

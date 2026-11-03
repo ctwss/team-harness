@@ -11,24 +11,14 @@ import json
 import re
 from pathlib import Path
 
+from component_coverage import classify
+
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / 'reports/ui-iteration/manus-component-inventory-20261030'
 
 
 def slug(name: str) -> str:
     return re.sub(r'[^\w\u4e00-\u9fff]+', '-', name).strip('-')[:80]
-
-
-def classify(status: str) -> str:
-    if '图标' in status:
-        return 'iconOnly'
-    if '已双端实现' in status or '已实现' in status:
-        return 'implemented'
-    if '部分实现' in status:
-        return 'partial'
-    if '未实现' in status or '尚无等价' in status:
-        return 'missing'
-    return 'reviewedOnly'
 
 
 def load_index():

@@ -23,6 +23,19 @@ assert 'mobile-project' in DESKTOP_TARGETED_SUITES and 'mobile-project' not in D
 for scoped in (verify_work_trace,verify_media_generation,verify_new_task_suggestion,verify_queue_card,verify_mobile_project):
     assert inspect.signature(scoped).parameters['clients'].default==('desktop','mobile'), scoped.__name__
 
+from component_coverage import classify
+from manus_spec_pack import classify as spec_classify
+from verify_calendar_cards import verify_calendar_cards
+from verify_secret_request import verify_secret_request
+from verify_meeting_record import verify_meeting_record
+
+for status, expected in [('范围外：未实现编辑器', 'outOfScope'), ('已实现', 'implemented'), ('部分实现', 'partial'), ('未实现', 'missing'), ('图标', 'iconOnly'), ('已核查', 'reviewedOnly'), ('待确认', 'unknown')]:
+    assert classify(status) == spec_classify(status) == expected
+for name, scoped in [('calendar-cards', verify_calendar_cards), ('secret-request', verify_secret_request), ('meeting-record', verify_meeting_record)]:
+    assert name in DESKTOP_TARGETED_SUITES and name not in DESKTOP_CORE_SUITES
+    assert inspect.signature(scoped).parameters['clients'].default == ('desktop', 'mobile')
+assert len(DESKTOP_CORE_SUITES) == 8
+
 resource_base='http://127.0.0.1:3004'
 for url in [resource_base+'/asset.js','blob:'+resource_base+'/file','data:image/svg+xml,%3Csvg/%3E','data:font/woff2;base64,d09GMg==']:
     assert is_local_resource(url,resource_base),url

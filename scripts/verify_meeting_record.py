@@ -3,9 +3,9 @@ import json
 from verify_helpers import STORE, reset_desktop, role_clicker
 
 
-def verify_meeting_record(command,evaluate,wait,desktop,mobile,no_overflow,check):
+def verify_meeting_record(command,evaluate,wait,desktop,mobile,no_overflow,check,clients=('desktop','mobile')):
     click=role_clicker(command)
-    for client in ('desktop','mobile'):
+    for client in clients:
         command('set','viewport',*(['1440','900'] if client=='desktop' else ['320','740']))
         reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()
