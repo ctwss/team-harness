@@ -14,10 +14,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / 'reports/ui-iteration/manus-component-inventory-20261030/component-index.md'
 
-BUCKETS = ('implemented', 'partial', 'missing', 'iconOnly', 'reviewedOnly', 'unknown')
+BUCKETS = ('implemented', 'partial', 'missing', 'iconOnly', 'reviewedOnly', 'outOfScope', 'unknown')
 
 
 def classify(status: str) -> str:
+    if '范围外' in status:
+        return 'outOfScope'
     if '图标' in status:
         return 'iconOnly'
     if '已双端实现' in status or '已实现' in status:
@@ -74,6 +76,7 @@ def main():
                 'missing': counts['missing'],
                 'iconOnly': counts['iconOnly'],
                 'reviewedOnly': counts['reviewedOnly'],
+                'outOfScope': counts['outOfScope'],
             }
             for name, counts in sorted(families.items(), key=lambda item: (-item[1]['symbols'], item[0]))
         },

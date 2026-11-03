@@ -211,46 +211,58 @@
    "suite": "job-groups",
    "states": [
     {
+     "state": "start-estimate",
+     "local": "WideResearch 子任务数与积分预估",
+     "evidence": "wide-research",
+     "status": "covered"
+    },
+    {
+     "state": "starting",
+     "local": "WideResearch 模拟开始与确认",
+     "evidence": "wide-research",
+     "status": "covered"
+    },
+    {
+     "state": "auto-start",
+     "local": "WideResearch 始终开始选项",
+     "evidence": "wide-research",
+     "status": "covered"
+    },
+    {
      "state": "running",
-     "local": "JobCard/JobGroup 运行",
+     "local": "JobCard/JobGroup 运行与计数",
      "evidence": "job-groups",
      "status": "covered"
     },
     {
-     "state": "completed",
-     "local": "JobCard 完成",
+     "state": "error",
+     "local": "JobCard/JobGroup 失败与错误",
      "evidence": "job-groups",
      "status": "covered"
     },
     {
-     "state": "failed",
-     "local": "JobCard 失败",
+     "state": "retry",
+     "local": "任务组重试",
      "evidence": "job-groups",
      "status": "covered"
     },
     {
-     "state": "stopped",
-     "local": "JobCard 停止",
+     "state": "view",
+     "local": "子任务详情与查看",
      "evidence": "job-groups",
      "status": "covered"
     },
     {
-     "state": "loading",
-     "local": "JobGroup 载入",
+     "state": "waiting",
+     "local": "等待/排队/暂停子任务",
      "evidence": "job-groups",
      "status": "covered"
     },
     {
-     "state": "empty",
-     "local": "JobGroup 空组",
-     "evidence": "job-groups",
-     "status": "covered"
-    },
-    {
-     "state": "remote-pagination",
-     "local": "远端分页",
+     "state": "concurrency-limit",
+     "local": "订阅并发上限与升级提示",
      "evidence": null,
-     "status": "gap"
+     "status": "outOfScope"
     }
    ]
   },

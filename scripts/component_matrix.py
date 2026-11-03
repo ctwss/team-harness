@@ -23,7 +23,7 @@ def main():
     states = json.loads(STATES.read_text())['families']
     rows = []
     for family, counts in coverage['families'].items():
-        business = counts['symbols'] - counts['iconOnly']
+        business = counts['symbols'] - counts['iconOnly'] - counts.get('outOfScope', 0)
         state = states.get(family)
         covered = sum(1 for item in state['states'] if item['status'] == 'covered') if state else 0
         excluded = sum(1 for item in state['states'] if item['status'] == 'outOfScope') if state else 0
@@ -37,6 +37,7 @@ def main():
             'partial': counts['partial'],
             'missing': counts['missing'],
             'reviewedOnly': counts['reviewedOnly'],
+            'outOfScope': counts.get('outOfScope', 0),
             'implementedRatio': round(counts['implemented'] / business, 4) if business else 0,
             'statesCovered': covered,
             'statesTotal': total,
