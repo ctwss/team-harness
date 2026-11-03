@@ -55,9 +55,9 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 ### 官方同状态像素验收
 
-官方同状态采集当前不可用：最近一次只读核对时 BrowserSkill CLI 默认上下文没有可用 daemon，自动启动尝试超时；改由既有进程的原 `BSK_HOME` 并禁止自动启动，读到 daemon 0.4.1、协议 1.8、已连接浏览器 0、活动会话 0。本轮没有重启共享 daemon、没有重发已超时的人工作业，也没有打开官网任务。
+官方采集已恢复：2026-11-03 用户重新开启 Windows 主机的 BrowserSkill 后，通过 `bsk` 0.4.1（协议 1.8、Edge 156 扩展 0.4.1，浏览器标签 `manus`）只读打开既有“构建移动端报销审批与预算管理应用”任务，补采当前桌面状态 6 张：预览加载中、预览已加载、代码页（TODO.md）、版本历史、设置页、数据库页。截图均为 1416×727 CSS 视口，任务完成后“结果怎么样？”星级、发布按钮、三条建议、右侧手机预览与版本提交（790d4fa 17:04、9e2fee0 16:29）均可见；采集清单与哈希在 `reports/ui-iteration/manus-expense-app-20261030/bsk-capture-20261103.json`。
 
-因此官方像素验收记缺口：现有官方截图和录屏缺少完整的环境与状态证据，DPR、实际字体、缩放、滚动和预览加载状态均未核实，不能作正式像素验收；官方同状态视觉对照未完成，项目源码、布局模拟和视频抽帧不能替代合格的原始截图。2026-11-02 晚用户已关闭 Windows 主机的采集浏览器，本轮起无法补采任何官方同状态画面，恢复采集前该结论不变；官方对照改按[状态覆盖](manus-replication-execution.md#验收口径关键状态覆盖)逐状态记缺口，不再使用整站百分比口径。
+仍不能作正式像素验收：BrowserSkill 未暴露 DPR、浏览器缩放、实际字体栈和精确滚动位置，窗口外层 1440×900 与 CSS 视口 1416×727 的差异也需登记；因此这批截图是当前状态的诊断证据，不是同环境同状态的 1% 比较。官方对照继续按[状态覆盖](manus-replication-execution.md#验收口径关键状态覆盖)逐状态记缺口，恢复采集不等于通过；项目源码、布局模拟和视频抽帧不能替代合格的原始截图。
 
 比较口径（两侧 viewport、dpr、字体、滚动、状态和环境必须完全一致，任一区域超 1% 即失败，报告 `pass` 只指像素计算）由[测试文档](testing.md#manus-视觉回归)维护。
 
@@ -77,7 +77,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 桌面关键本机报告：八项核心分片 `reports/ui-iteration/desktop-integrated-versions-stop-20261102/browser.json`、提交前修复 `reports/ui-iteration/desktop-review-fixed-20261102/`、失败对照 `reports/ui-iteration/desktop-review-core-20261102/`、产品基线比较 `reports/ui-iteration/desktop-current-baseline-audit-20261102/browser.json`、基线刷新复跑 `reports/ui-iteration/desktop-visual-baseline-refresh-20261102/browser.json`、基线替换评审 `reports/visual-baseline-review-20261102/`、独立动效 `reports/ui-iteration/desktop-current-motion-audit-20261102/browser.json`。
 
-官方采集材料在 `reports/ui-iteration/manus-expense-app-20261030/`，含只读截图、录屏和同名 JSON；这些是本机私有证据，采集条件随文件保存，不提交、不上传，也不当作公开资源。
+官方采集材料在 `reports/ui-iteration/manus-expense-app-20261030/`，含只读截图、录屏和同名 JSON，2026-11-03 补采清单为 `bsk-capture-20261103.json`；这些是本机私有证据，采集条件随文件保存，不提交、不上传，也不当作公开资源。
 
 ### 已确认未验证范围
 
@@ -85,7 +85,7 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 真实后端与外部服务：模型、Agent、插件运行时、连接器、数据库、构建和发布仍是本地 mock，报销旅程、设置、数据库和审批均为明确标记的模拟。
 
-视觉侧：官方同状态像素与官方动效按状态逐项记缺口，采集浏览器已关闭，恢复前无法补采；产品基线已按逐图评审替换 9 张并复跑 12/12 通过，产品基线通过不构成官方验收；共享 3004 已重建为当前构建（见下节）。
+视觉侧：官方采集已恢复并补采 6 张当前桌面状态（见上节），但 DPR、字体、缩放和滚动不可核，官方同状态 1% 比较仍记缺口；产品基线已按逐图评审替换 9 张并复跑 12/12 通过，产品基线通过不构成官方验收；共享 3004 已重建为当前构建。
 
 交付侧：本轮未提交、未推送、未发布或部署，也未更新共享预览；这些动作需要当轮明确授权。
 
