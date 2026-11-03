@@ -57,7 +57,9 @@ DSH 参考检出固定在 `/data/code/references/upstream/deepseek-ai/deepseek-h
 
 官方采集已恢复：2026-11-03 用户重新开启 Windows 主机的 BrowserSkill 后，通过 `bsk` 0.4.1（协议 1.8、Edge 156 扩展 0.4.1，浏览器标签 `manus`）只读打开既有“构建移动端报销审批与预算管理应用”任务，补采当前桌面状态 6 张：预览加载中、预览已加载、代码页（TODO.md）、版本历史、设置页、数据库页。截图均为 1416×727 CSS 视口，任务完成后“结果怎么样？”星级、发布按钮、三条建议、右侧手机预览与版本提交（790d4fa 17:04、9e2fee0 16:29）均可见；采集清单与哈希在 `reports/ui-iteration/manus-expense-app-20261030/bsk-capture-20261103.json`。
 
-仍不能作正式像素验收：BrowserSkill 未暴露 DPR、浏览器缩放、实际字体栈和精确滚动位置，窗口外层 1440×900 与 CSS 视口 1416×727 的差异也需登记；因此这批截图是当前状态的诊断证据，不是同环境同状态的 1% 比较。官方对照继续按[状态覆盖](manus-replication-execution.md#验收口径关键状态覆盖)逐状态记缺口，恢复采集不等于通过；项目源码、布局模拟和视频抽帧不能替代合格的原始截图。
+仍不能作正式像素验收：BrowserSkill 未暴露 DPR、浏览器缩放、实际字体栈和精确滚动位置，窗口外层 1440×900 与 CSS 视口 1416×727 的差异也需登记；因此这批截图是当前状态的诊断证据，不是同环境同状态的 1% 比较。
+
+同日按同一 1416×727 CSS 视口用 `expense_workbench.py` 的 `recovery-preview`、`recovery-todo`、`recovery-version2 --project-panel history/settings/database` 预设抓取本地对应状态 5 张，与上述官方图配对做诊断性像素差分（同 1% 阈值仅用于计数，不判通过）：预览 14.95%、代码页 15.54%、版本历史 24.96%、设置 10.21%、数据库 8.65%。差异按三类归档：外壳与品牌（左侧导航、窗口装饰，非缺陷）、状态与数据（官方新预览预算 ¥0.00 vs 本地记录态 ¥1,892.80）、真实组件差距（D1 版本历史语义为提交历史而非成果版本；D2 设置缺高级/项目操作；D3 数据库缺 Manus Auth 表与设置入口；D4 手机框缺状态栏/铃铛）。逐项证据与配对哈希在 `reports/summary/2026-11-03-official-diagnostic.json`，截图在本机 `reports/ui-iteration/manus-compare-20261103/`。该对照只用于排优先级，不改变官方像素验收仍缺口的结论。官方对照继续按[状态覆盖](manus-replication-execution.md#验收口径关键状态覆盖)逐状态记缺口，恢复采集不等于通过；项目源码、布局模拟和视频抽帧不能替代合格的原始截图。
 
 比较口径（两侧 viewport、dpr、字体、滚动、状态和环境必须完全一致，任一区域超 1% 即失败，报告 `pass` 只指像素计算）由[测试文档](testing.md#manus-视觉回归)维护。
 

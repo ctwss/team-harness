@@ -1,0 +1,172 @@
+{
+ "schema": 1,
+ "date": "2026-11-03",
+ "kind": "diagnostic-only",
+ "method": "Official BrowserSkill captures and local expense-workbench captures at the same 1416x727 CSS viewport, DPR 1 locally. Per-pixel RGB-channel delta >16, same comparator as product baselines. Not a pass/fail acceptance: official DPR, zoom, font stack and scroll position are unexposed, and brand/data differences are intentional.",
+ "environment": {
+  "official": {
+   "viewport": "1416x727",
+   "dpr": "unknown",
+   "font": "unknown",
+   "zoom": "unknown"
+  },
+  "local": {
+   "viewport": "1416x727",
+   "dpr": 1,
+   "browser": "Chrome",
+   "source": "scripts/expense_workbench.py presets"
+  }
+ },
+ "pairs": [
+  {
+   "state": "preview",
+   "label": "成果预览（手机框）",
+   "official": {
+    "path": "reports/ui-iteration/manus-expense-app-20261030/bsk-preview-loaded-20261103.png",
+    "sha256": "fb393a5e5e07f5f8db857b7186d921e9121c2e23373969b6fd2904434d8d5b44"
+   },
+   "local": {
+    "path": "reports/ui-iteration/manus-compare-20261103/local-recovery-preview.png",
+    "sha256": "4a6d897f043e2b2aa3eebd1e5b63db0639633f163299c26dd4ce0ff56835a35c"
+   },
+   "diffRatio": 0.1495,
+   "diffPixels": 153951,
+   "bands": {
+    "left": 20506,
+    "middle": 50847,
+    "right": 82598
+   }
+  },
+  {
+   "state": "code-todo",
+   "label": "代码页 TODO.md",
+   "official": {
+    "path": "reports/ui-iteration/manus-expense-app-20261030/bsk-code-tab-20261103.png",
+    "sha256": "96eac4e82d74226d7d9e979dc29bd7ed520d57597afd86c9b1430f1c9e91822c"
+   },
+   "local": {
+    "path": "reports/ui-iteration/manus-compare-20261103/local-recovery-todo.png",
+    "sha256": "ca13fa2cf943ffd15ba532cc7d792a87711106aaea455c06ca5dde5ecc11a05d"
+   },
+   "diffRatio": 0.1554,
+   "diffPixels": 159924,
+   "bands": {
+    "left": 20506,
+    "middle": 50810,
+    "right": 88608
+   }
+  },
+  {
+   "state": "version-history",
+   "label": "版本历史",
+   "official": {
+    "path": "reports/ui-iteration/manus-expense-app-20261030/bsk-version-history-20261103.png",
+    "sha256": "b3919559faa5508ded53e8c5760d2c63e860eb741989ae208105cc7638e17999"
+   },
+   "local": {
+    "path": "reports/ui-iteration/manus-compare-20261103/local-version-history.png",
+    "sha256": "1b394ea9a61d5176f13fda44397acd0ee974c3a2fee1dca84da9cbfcca3c2475"
+   },
+   "diffRatio": 0.2496,
+   "diffPixels": 256940,
+   "bands": {
+    "left": 39217,
+    "middle": 88156,
+    "right": 129567
+   }
+  },
+  {
+   "state": "settings",
+   "label": "设置页",
+   "official": {
+    "path": "reports/ui-iteration/manus-expense-app-20261030/bsk-settings-tab-20261103.png",
+    "sha256": "545e74e9cc1bfb2d8bea8a026e4c64e961c37ae5bd3e9b63ae4c60cd5212545c"
+   },
+   "local": {
+    "path": "reports/ui-iteration/manus-compare-20261103/local-settings.png",
+    "sha256": "cea69fcedc2e23fb25452a92d839499cdbe322ab5f9386e6abeae9cd63bcfa73"
+   },
+   "diffRatio": 0.1021,
+   "diffPixels": 105095,
+   "bands": {
+    "left": 20506,
+    "middle": 50810,
+    "right": 33779
+   }
+  },
+  {
+   "state": "database",
+   "label": "数据库页",
+   "official": {
+    "path": "reports/ui-iteration/manus-expense-app-20261030/bsk-database-tab-20261103.png",
+    "sha256": "dfa1f9e921ad783a1605094fba68104ad580fa9d09b91fd4c9f27a9c25b88510"
+   },
+   "local": {
+    "path": "reports/ui-iteration/manus-compare-20261103/local-database.png",
+    "sha256": "9ae7ed5ca8a3536326a16fd28fe19dd79eb594facbf6a1bbca0a91a22907abcb"
+   },
+   "diffRatio": 0.0865,
+   "diffPixels": 89068,
+   "bands": {
+    "left": 20506,
+    "middle": 50810,
+    "right": 17752
+   }
+  }
+ ],
+ "classes": [
+  {
+   "class": "shell-brand",
+   "intentional": true,
+   "notes": "Left navigation labels and width (Team Harness workspace nav vs Manus product nav), top window chrome, product name chip. Not a defect in the Team Harness design system."
+  },
+  {
+   "class": "state-data",
+   "intentional": true,
+   "notes": "Official preview is a fresh app (budget ¥0.00, date 周五 17:04); local recorded checkpoint shows ¥1,892.80 and 今天 08:46. Same component family, different recorded data state."
+  },
+  {
+   "class": "component-gap",
+   "intentional": false,
+   "notes": "Version history semantics: official lists git commits with hashes/authors and 构建 action; local lists artifact versions v1-v3. Settings lacks the 高级/项目操作 sections and uses 构建应用 copy; database lacks the Manus Auth tab and 设置 action; phone preview lacks the status bar/bell."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D1",
+   "priority": "P1",
+   "component": "版本历史",
+   "gap": "官方为项目提交历史（790d4fa 17:04、9e2fee0 16:29，作者/复制/构建），本地为成果版本 v1–v3 列表。",
+   "evidence": "version-history pair"
+  },
+  {
+   "id": "D2",
+   "priority": "P2",
+   "component": "设置页",
+   "gap": "缺少“高级”（隐藏 Manus 徽章）与“项目操作”（复制项目/创建副本）；发布移动应用文案不同。",
+   "evidence": "settings pair"
+  },
+  {
+   "id": "D3",
+   "priority": "P2",
+   "component": "数据库页",
+   "gap": "缺少 Manus Auth 数据表标签与“设置”入口；空表、列、刷新和分页布局一致。",
+   "evidence": "database pair"
+  },
+  {
+   "id": "D4",
+   "priority": "P3",
+   "component": "成果预览手机框",
+   "gap": "官方含 9:41 状态栏与通知铃铛；本地为无状态栏与齿轮按钮，预算数据为不同 mock 状态。",
+   "evidence": "preview pair"
+  },
+  {
+   "id": "D5",
+   "priority": "P3",
+   "component": "对话/成果卡",
+   "gap": "结构、发布按钮、星级、建议列表一致；仅品牌名与时间/数据状态不同。",
+   "evidence": "preview/code pairs"
+  }
+ ],
+ "ratiosNote": "Ratios include intentional shell and data differences; lower is not automatically better. Settings 10.2% and database 8.7% are closest; version history 25.0% is dominated by the different dialog content model."
+}
