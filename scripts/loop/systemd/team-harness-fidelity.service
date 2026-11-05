@@ -1,0 +1,19 @@
+[Unit]
+Description=Team Harness fidelity loop (one component family per run)
+Documentation=file://__ROOT__/docs/loop/fidelity-loop.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=__ROOT__
+Environment=HOME=/root
+Environment=DSH_HOME=/root/.dsh
+Environment=PATH=/usr/local/lib/zk-toolchain/node/bin:/usr/local/bin:/usr/bin:/bin
+# Loopback proxy admits local callers; the value only satisfies client validation.
+Environment=DSHCTL_SENSENOVA_PROXY_KEY=local-loopback
+Environment=BUDGET_MINUTES=60
+ExecStart=__ROOT__/scripts/loop/run.sh
+TimeoutStartSec=3600
+Nice=10

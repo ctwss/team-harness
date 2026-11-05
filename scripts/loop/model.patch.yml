@@ -1,0 +1,29 @@
+# Headless model route for the fidelity loop.
+# The loop runs unattended through the loopback OpenAI-compatible proxy, so no
+# provider key leaves this machine. The key value only satisfies client-side
+# validation: the loopback proxy admits local callers and owns the real pool.
+- id: llm-pi-ai
+  config:
+    providers:
+      sensenova:
+        displayName: 商汤日日新（本机代理）
+        apiKeyEnv: DSHCTL_SENSENOVA_PROXY_KEY
+        api: openai-completions
+        baseURL: !!js process.env.FIDELITY_LOOP_BASE_URL || 'http://127.0.0.1:3082/v1'
+        timeoutMs: 180000
+        models:
+          - id: glm-5.2
+            name: glm-5.2
+            contextWindow: 1048576
+            maxTokens: 128000
+          - id: deepseek-v4-flash
+            name: deepseek-v4-flash
+            contextWindow: 1048576
+            maxTokens: 64000
+# Long-context turns on the loopback proxy time out on the upstream wait budget, so the
+# default route is the model that answers large contexts fastest; override with
+# FIDELITY_LOOP_MODEL / a --patch overlay when a different route is healthier.
+- id: agent-default-model
+  config:
+    provider: sensenova
+    model: glm-5.2

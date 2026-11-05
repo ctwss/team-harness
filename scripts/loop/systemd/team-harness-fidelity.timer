@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Team Harness fidelity loop tick
+
+[Timer]
+OnCalendar=*-*-* 04:10:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=team-harness-fidelity.service
+
+[Install]
+WantedBy=timers.target
