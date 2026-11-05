@@ -220,6 +220,8 @@ def reach_preset(command,evaluate,wait,base,client,preset,catalog,file_id=None,f
             command('scrollintoview',trigger)
             command('click',trigger)
             wait("document.querySelector('[data-testid=expense-preview]')?.dataset.expenseRelease==='3'")
+            if not evaluate("document.querySelector('[data-testid=expense-preview] .th-expense-status')?.textContent.includes('9:41')"):
+                raise ValueError('The recorded phone status bar is missing')
             if preset['id']=='recovery-version2':
                 version2=evaluate("(()=>{const d=JSON.parse(localStorage.getItem('team-harness.demo.v1')),current=d.artifacts.find(a=>a.id==="+json.dumps(artifact)+"),previous=d.artifacts.find(a=>a.id===current?.previousArtifactId);return previous?.version===2&&previous.development?.expenseRelease===2&&d.tasks.some(t=>t.id===previous.taskId&&t.artifactId===previous.id)?previous.id:null})()")
                 if not version2:raise ValueError('Recorded version 2 artifact is missing')

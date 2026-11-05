@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def main():
-    recovery = Path(os.environ.get('MANUS_RECOVERY_ROOT', '/data/code/personal/research/forma/working/manus-source-recovery'))
+    recovery = Path(os.environ.get('MANUS_RECOVERY_ROOT', '/data/code/references/legacy/manus-source-recovery'))
     source = 'var x = __lazy(42);\nfunction Good(){const f=(x)=><div/>;return <x.Widget/>}\nfunction Mixed(){return <><x.Widget/>{[1].map((x)=><x.Widget/>)}</>}\n'
     with tempfile.TemporaryDirectory(prefix='manus-lexical-test-') as tmp:
         directory = Path(tmp)

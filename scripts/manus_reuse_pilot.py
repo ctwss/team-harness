@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RECOVERY = Path('/data/code/personal/research/forma/working/manus-source-recovery')
+DEFAULT_RECOVERY = Path('/data/code/references/legacy/manus-source-recovery')
 TARGET = {'module': 358947, 'component': 'ImageGalleryPreview'}
 
 

@@ -185,7 +185,9 @@ def verify_workspace_navigation(command,evaluate,wait,desktop,mobile,screenshot,
     command('fill','input[aria-label=搜索成果]','不存在的成果')
     wait("document.body.textContent.includes('没有符合条件的成果')")
     click('清除筛选')
-    command('focus','main [data-artifact-family] [data-preview-open]');command('press','Enter')
+    # The recorded expense app is one artifact family among several seeded streams;
+    # open it by identity instead of depending on the current list order.
+    command('focus','main [data-artifact-family] [data-preview-open=artifact-example-manus-long-expense-5]');command('press','Enter')
     wait("!!document.querySelector('aside[data-open=true] [data-testid=expense-options]')")
     command('click','aside[data-open=true] [data-testid=expense-options]')
     wait("document.querySelector('aside[data-open=true] [data-testid=artifact-provenance]')?.getClientRects().length>0")

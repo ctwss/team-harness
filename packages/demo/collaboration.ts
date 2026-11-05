@@ -5,7 +5,7 @@ export const WORKSPACE_CONVERSATION='workspace-discussion'
 export interface Conversation {projectId?:string;id:string;title:string;coordinatorId:string;pinned?:boolean;favorite?:boolean;archived?:boolean;done?:boolean;unread?:boolean}
 export interface Author {id:string;kind:'human'|'bot';name:string}
 export interface Delegation {botId:string;assignment:string}
-export type ConversationData=Pick<Snapshot,'tasks'>&Partial<Pick<Snapshot,'conversations'|'messages'|'bots'>>
+export type ConversationData=Pick<Snapshot,'tasks'>&Partial<Pick<Snapshot,'conversations'|'messages'|'bots'|'members'>>
 /** Resolve ancestry once; keep old orphan and cyclic imports deterministic. */
 export function conversationScopes(tasks:Task[]):Map<string,string>{
  const byId=new Map(tasks.map(task=>[task.id,task])),roots=new Map<string,string>()
@@ -38,7 +38,9 @@ export function messageScope(data:ConversationData,message:Message,scopes=conver
 export function messageAuthor(data:ConversationData,message:Message):Author{
  if(message.authorRef)return message.authorRef
  const bot=data.bots?.find(bot=>bot.name===message.author)
- return bot?{id:bot.id,name:message.author,kind:'bot'}:{id:message.author===text('member')?'member':'legacy:'+message.author,name:message.author,kind:'human'}
+ if(bot)return {id:bot.id,name:message.author,kind:'bot'}
+ const member=data.members?.find(member=>member.name===message.author)
+ return member?{id:member.id,name:member.name,kind:'human'}:{id:message.author===text('member')?'member':'legacy:'+message.author,name:message.author,kind:'human'}
 }
 export function conversationMessages(data:ConversationData,id:string):Message[]{
  const scope=conversationScope(data,id),scopes=conversationScopes(data.tasks)
@@ -56,6 +58,7 @@ export function conversationInfo(data:ConversationData,id:string):Conversation|u
 }
 export function conversationMembers(data:ConversationData,id:string):Author[]{
  const members=new Map<string,Author>([['human:member',{id:'member',name:text('member'),kind:'human'}]])
+ for(const member of data.members??[])members.set('human:'+member.id,{id:member.id,name:member.name,kind:'human'})
  const info=conversationInfo(data,id),scope=conversationScope(data,id),scopes=conversationScopes(data.tasks)
  const botIds=new Set([info?.coordinatorId,...data.tasks.filter(task=>scopes.get(task.id)===scope).flatMap(task=>[task.botId,...(task.delegations??[]).map(d=>d.botId)])])
  for(const message of conversationMessages(data,id)){const author=messageAuthor(data,message);members.set(author.kind+':'+author.id,author);if(message.recipient)members.set(message.recipient.kind+':'+message.recipient.id,message.recipient)}
@@ -69,6 +72,8 @@ export function resolveRecipient(data:ConversationData,prompt:string,coordinator
  if(mention){
   const bot=data.bots?.find(item=>item.name.toLocaleLowerCase()===mention.toLocaleLowerCase())
   if(bot)return {kind:'bot',id:bot.id,name:bot.name}
+  const teammate=data.members?.find(member=>member.name===mention)
+  if(teammate)return {kind:'human',id:teammate.id,name:teammate.name}
   const human=(data.messages??[]).map(message=>messageAuthor(data,message)).find(author=>author.kind==='human'&&author.name===mention)
   if(human)return human
   if(mention===text('member'))return {kind:'human',id:'member',name:text('member')}

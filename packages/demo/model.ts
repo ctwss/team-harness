@@ -81,9 +81,9 @@ import {jobGroupCanStop,jobIsActive} from './conversation/job-status'
 import {conversationTasks} from './conversation/queries'
 import {isCurrentArtifact,developmentDecisionTask} from './artifacts/queries'
 import { text, type Word } from './i18n'
-import {expenseReference} from './showcase-catalog'
+import {expenseReference,showcaseReferences} from './showcase-catalog'
 import {appendExamples} from './showcases/assemble'
-import {recordedExpenseConversation} from './mock/recorded-expense-conversation'
+import {showcaseBodies} from './showcases'
 import {advanceExpenseReplay,expenseReplayFor,expenseReplayNeedsTick,expenseReplayTurn,validExpenseReplay,type ExpenseReplay} from './mock/expense-replay'
 import {initialDevelopment,isDevelopmentTurn,isDevelopmentAnchor,nextDevelopment,developmentPrompt,developmentArtifact,developmentTask,developmentPlan,developmentTodos,revisedDevelopment,anchorLabel,type DevelopmentTurn,type DevelopmentCommand,type DevelopmentAnchor} from './development'
 export const engines=['DSH','Codex','Claude Code'] as const
@@ -291,7 +291,9 @@ export const feedbackTargets:FeedbackTarget[]=['hero','action','layout','code']
 export interface Share { id:string; artifact:Artifact; revoked:boolean;created?:number;views?:number;lastOpenedAt?:number }
 export interface Message { creditNotice?:CreditNotice;references?:ContextReference[]; gameTemplate?:GameTemplateReference; inlineContents?:MessageInlineContents; taskReferences?:UserTaskReference[]; executionTargetRequest?:ExecutionTargetRequest; videoSettings?:VideoSettings; conversationId?:string; authorRef?:Author; recipient?:Author; attachments?:ChatAttachment[]; id:string; author:string; content:string; created:number; taskId?:string }
 export interface Resource { id:string; name:string; kind:string; region:string; status:'ready'|'preparing'; load:number; acceptedAt?:number }
-export interface Snapshot { fileShares?:FileShareRecord[]; fileFavorites?:FileFavoriteRecord[]; fileHistories?:FileHistoryRecord[]; fileBriefs?:FileBriefRecord[]; projectFileCopies?:ProjectFileCopy[]; projectInstructions?:ProjectInstructionHistory[]; projectDeliveries?:ProjectDelivery[]; queuedTurns?:QueuedTurn[]; conversations:Conversation[]; appConnections:AppConnection[]; schema:5; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
+/** Seeded teammates; they are members of every conversation but never become Tasks. */
+export interface TeamMember { id:string; name:string }
+export interface Snapshot { members?:TeamMember[]; fileShares?:FileShareRecord[]; fileFavorites?:FileFavoriteRecord[]; fileHistories?:FileHistoryRecord[]; fileBriefs?:FileBriefRecord[]; projectFileCopies?:ProjectFileCopy[]; projectInstructions?:ProjectInstructionHistory[]; projectDeliveries?:ProjectDelivery[]; queuedTurns?:QueuedTurn[]; conversations:Conversation[]; appConnections:AppConnection[]; schema:6; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
 export interface StoragePort { getItem(key:string):string|null; setItem(key:string,value:string):void }
 export const STORAGE_KEY='team-harness.demo.v1'
 function validMilestone(value:unknown):value is ProjectMilestone {
@@ -355,9 +357,15 @@ export function readPortableArtifact(payload:string|undefined):Artifact|undefine
  return {...(references?{references}:{}),...(projectThumbnail?{projectThumbnail}:{}),kind:kind as Artifact['kind'],reviewRequired:reviewRequired as boolean|undefined,development:development as DevelopmentTurn|undefined,presentation:presentation as Artifact['presentation'],id:value.id,taskId:value.taskId,title:value.title,content:value.content,version:value.version,approved:value.approved,created:value.created}
 }
 
+function validTeamMembers(value:unknown):value is TeamMember[] {
+ if(!Array.isArray(value)||value.length>50)return false
+ const named=(item:unknown)=>!!item&&typeof item==='object'&&typeof Reflect.get(item,'id')==='string'&&!!Reflect.get(item,'id').trim()&&(Reflect.get(item,'id') as string).length<=120&&Reflect.get(item,'id')!=='member'&&typeof Reflect.get(item,'name')==='string'&&!!Reflect.get(item,'name').trim()&&(Reflect.get(item,'name') as string).length<=120
+ if(!value.every(named))return false
+ return new Set(value.map(item=>(item as TeamMember).id)).size===value.length&&new Set(value.map(item=>(item as TeamMember).name)).size===value.length
+}
 function isSnapshot(value:unknown):value is Snapshot {
  if(!value || typeof value!=='object')return false
- return 'schema' in value && value.schema===5 && 'revision' in value && typeof value.revision==='number' &&
+ return 'schema' in value && value.schema===6 && 'revision' in value && typeof value.revision==='number' &&
  ['bots','machines','tasks','artifacts','resources','messages','shares'].every(key=>key in value && Array.isArray(Reflect.get(value,key))) &&
  'theme' in value && (value.theme==='light'||value.theme==='dark')
 }
@@ -399,7 +407,7 @@ export class DemoModel {
  subscribe=(listener:()=>void):(()=>void)=>{this.listeners.add(listener);return()=>this.listeners.delete(listener)}
  private initial():Snapshot {
   const data=seed()
-  if(this.includeReference)appendExamples(data,this.now(),[expenseReference],{[expenseReference.key]:recordedExpenseConversation})
+  if(this.includeReference)appendExamples(data,this.now(),showcaseReferences,showcaseBodies)
   return data
  }
  private load():Snapshot {
@@ -413,7 +421,7 @@ export class DemoModel {
   let parsed:unknown
   try{parsed=JSON.parse(value)}catch{throw new Error(text('storageError'))}
   // Previous demo snapshots are intentionally discarded; this is not a production data migration.
-  if(parsed&&typeof parsed==='object'&&[1,2,3,4].includes(Reflect.get(parsed,'schema'))){
+  if(parsed&&typeof parsed==='object'&&[1,2,3,4,5].includes(Reflect.get(parsed,'schema'))){
    const fresh=this.initial()
    this.storage.setItem(FOCUS_LISTS_STORAGE_KEY,'{}');this.storage.setItem(EXPENSE_DEMOS_STORAGE_KEY,'{}')
    this.storage.setItem(STORAGE_KEY,JSON.stringify(fresh));return fresh
@@ -425,6 +433,7 @@ export class DemoModel {
   if(!Array.isArray(restored.conversations)||restored.conversations.some(c=>!c||typeof c.id!=='string'||!c.id||typeof c.title!=='string'||typeof c.coordinatorId!=='string'||c.pinned!==undefined&&typeof c.pinned!=='boolean'||c.favorite!==undefined&&typeof c.favorite!=='boolean'||c.archived!==undefined&&typeof c.archived!=='boolean'||c.done!==undefined&&typeof c.done!=='boolean'||c.unread!==undefined&&typeof c.unread!=='boolean'||c.projectId!==undefined&&(typeof c.projectId!=='string'||!c.projectId.trim()||c.projectId.length>240))||new Set(restored.conversations.map(c=>c.id)).size!==restored.conversations.length)throw new Error(text('schemaError'))
   if(restored.projectInstructions!==undefined&&!validProjectInstructionHistories(restored.projectInstructions))throw new Error(text('schemaError'))
   if(restored.projectFileCopies!==undefined&&!validProjectFileCopies(restored.projectFileCopies))throw new Error(text('schemaError'))
+  if(restored.members!==undefined&&!validTeamMembers(restored.members))throw new Error(text('schemaError'))
   if(restored.fileShares!==undefined&&!validFileShares(restored.fileShares))throw new Error(text('schemaError'))
   if(restored.fileFavorites!==undefined&&!validFileFavorites(restored.fileFavorites))throw new Error(text('schemaError'))
   if(restored.fileHistories!==undefined&&!validFileHistories(restored.fileHistories))throw new Error(text('schemaError'))

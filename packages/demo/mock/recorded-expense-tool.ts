@@ -67,6 +67,11 @@ export const recordedExpenseProjectCode:ProjectCodeWorkspace={id:'expense-projec
  {id:'policy',path:'lib/expense-policy.ts',content:capturedSource.replace('// 以下仅为官方画面可见的文件片段，并非完整文件。\n',''),language:'typescript',notice:'本地回放：仅记录官方画面中的代码片段，省略号表示截断，并非完整文件。',embeddedNotice:'官方录屏中 v2 的片段，省略号表示截断，并非当前版本的完整文件。',minVersion:2},
  {id:'plan',path:'plan.md',content:'# 费阅移动应用：实施方案\n\n'+recordedExpensePlan,language:'markdown',notice:'根据官方可见内容转录的实施方案摘录，未取得原文件。'},
  {id:'todo',path:'TODO.md',content:recordedExpenseTodo,language:'markdown',notice:'根据官方可见内容重建的 v3 本地模拟，未取得原文件。',minVersion:3},
+],commits:[
+ {hash:'790d4fa',message:'Add offline business trip reimbursement demo',author:'manus-agent',created:Date.UTC(2026,9,30,9,4),artifactVersion:3},
+ {hash:'9e2fee0',message:'Improve budget occupancy and policy checks',author:'manus-agent',created:Date.UTC(2026,9,30,8,29),artifactVersion:2},
+ {hash:'b447674',message:'Build expense reimbursement mobile experience',author:'manus-agent',created:Date.UTC(2026,9,30,8,18),artifactVersion:1},
+ {hash:'3f7abe6',message:'Initial project scaffold',author:'manus-agent',created:Date.UTC(2026,9,30,8,9)},
 ]}
 export const recordedExpensePolicyActions:RecordedTraceAction[]=[
  {title:'读取示例策略与预算口径',icon:'file',detail:{kind:'file',path:'lib/expense-policy.ts',content:capturedSource,workspace:recordedExpenseProjectCode,workspaceVersion:2}},

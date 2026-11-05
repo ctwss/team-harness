@@ -56,7 +56,7 @@ for(const key of ['tasks','artifacts','shares','feedback','messages','conversati
 const emptyReload=new DemoModel(storage,()=>now,false,false)
 for(const key of ['tasks','artifacts','shares','feedback','messages','conversations','conversationWork'] as const)assert.equal(emptyReload.getSnapshot()[key].length,0,'reset must persist an empty '+key)
 emptyReload.dispose()
-const malformed=memory();malformed.setItem(STORAGE_KEY,'{"schema":5}')
+const malformed=memory();malformed.setItem(STORAGE_KEY,'{"schema":6}')
 assert.throws(()=>new DemoModel(malformed,()=>now,false,false))
 assert.doesNotThrow(()=>assertGraphDependencies([{id:'a',inject:[]},{id:'b',inject:['a']}]))
 assert.throws(()=>assertGraphDependencies([{id:'a',inject:['missing']}]),/Missing plugin dependency/)

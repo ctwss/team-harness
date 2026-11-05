@@ -113,12 +113,18 @@ def verify_expense_workbench(command,evaluate,wait,screenshot,check,delivery,cli
                 preset=next(item for item in PRESETS if item['id']==preset_id)
                 reached=reach_preset(command,evaluate,wait,base,'desktop',preset,server.checkpoint_catalog,project_panel=panel)
                 assert reached['projectPanel']==panel and evaluate("document.querySelector('[data-resource-tab][aria-selected=true] small')?.textContent==='v"+str(version)+"'")
+                if panel=='settings':
+                    assert evaluate("(()=>{const n=document.querySelector('[data-testid=project-admin]');return n.textContent.includes('高级')&&n.textContent.includes('项目操作')&&!!n.querySelector('[data-project-copy]')&&n.textContent.includes('发布移动应用')})()"), 'settings expose advanced and project operation blocks'
+                    command('click','[data-project-copy]');wait("document.querySelector('[data-project-copy-status]')?.textContent.includes('已创建本地模拟副本')")
+                if panel=='database':
+                    assert evaluate("(()=>{const n=document.querySelector('[data-testid=project-admin]');return n.querySelectorAll('[data-db-table]').length===2&&n.textContent.includes('Manus Auth')&&!!n.querySelector('[data-project-db-settings]')})()"), 'database exposes users and Manus Auth tables with a settings action'
                 screenshot('expense-workbench/desktop-v'+str(version)+'-'+panel+'.png')
             check('desktop workbench restores version-bound simulated project panels')
             for preset_id,version in (('recovery-preview',1),('recovery-preview',3),('recovery-version2',2),('recovery-version2',3)):
                 preset=next(item for item in PRESETS if item['id']==preset_id)
                 reached=reach_preset(command,evaluate,wait,base,'desktop',preset,server.checkpoint_catalog,project_panel='history',history_version=version)
                 assert reached['historyVersion']==version and evaluate("document.querySelector('[data-testid=version-expense-thumbnail]')?.dataset.artifactId==="+json.dumps(reached['historyArtifactId']))
+                if version==3:assert evaluate("document.querySelector('[role=dialog][aria-label=版本历史] [data-version-id]').textContent.includes('790d4fa') && !!document.querySelector('[role=dialog][aria-label=版本历史] [data-commit-meta]')"), 'the recorded history exposes the official commit hash and metadata'
                 screenshot('expense-workbench/desktop-'+preset_id+'-history-v'+str(version)+'.png')
             check('desktop workbench restores the selected history version without changing the open artifact')
             for preset_id,file_id,view,position in (('recovery-preview','todo','preview','bottom'),('recovery-preview','todo','preview','60'),('recovery-version2','policy','source','top')):
@@ -128,7 +134,7 @@ def verify_expense_workbench(command,evaluate,wait,screenshot,check,delivery,cli
                     nonlocal injected
                     result=evaluate(expression)
                     if preset_id=='recovery-version2' and not injected and "t?.status==='succeeded'" in expression:
-                        evaluate("(()=>{const d=JSON.parse(localStorage.getItem('team-harness.demo.v1')),a=d.artifacts.find(x=>x.version===2),f=a.projectCode.files.find(x=>x.id==='policy');a.projectCode.files.push({...f,id:'policy-test-only',path:'lib/isolated-test-policy.ts',content:f.content+'\\n// 仅隔离测试',notice:'仅隔离测试',embeddedNotice:'仅隔离测试'});d.artifacts.unshift({...a,id:'unrelated-version-2',taskId:'unrelated-task'});localStorage.setItem('team-harness.demo.v1',JSON.stringify(d))})()")
+                        evaluate("(()=>{const d=JSON.parse(localStorage.getItem('team-harness.demo.v1')),a=d.artifacts.find(x=>x.version===2),f=a.projectCode.files.find(x=>x.id==='policy');a.projectCode.files.push({...f,id:'policy-test-only',path:'lib/isolated-test-policy.ts',content:f.content+'\\n// 仅隔离测试',notice:'仅隔离测试',embeddedNotice:'仅隔离测试'});d.artifacts.unshift({...a,id:'unrelated-version-2',taskId:'unrelated-task',version:99});localStorage.setItem('team-harness.demo.v1',JSON.stringify(d))})()")
                         injected=True
                         command('reload')
                         wait('!!document.querySelector('+json.dumps('[data-preview-open='+json.dumps(result)+']')+')')

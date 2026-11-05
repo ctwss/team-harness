@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RECOVERY = Path(os.environ.get('MANUS_RECOVERY_ROOT', '/data/code/personal/research/forma/working/manus-source-recovery'))
+RECOVERY = Path(os.environ.get('MANUS_RECOVERY_ROOT', '/data/code/references/legacy/manus-source-recovery'))
 
 def run(*args, check=True):
     return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=check)

@@ -84,7 +84,7 @@ with TemporaryDirectory(prefix='team-harness-workbench-test-') as directory:
             entry = read(base + '/' + client + '/')
             assert entry.index(CLOCK_KEY) < entry.index('type="module"')
         result = post(base + '/_checkpoint/state', {'turn':'initial','phase':'present','event':'accounting-question'}, base)
-        assert result['request']['event'] == 'accounting-question' and result['snapshot']['schema'] == 5
+        assert result['request']['event'] == 'accounting-question' and result['snapshot']['schema'] == 6
         assert isinstance(result['clock'], int) and result['provenance'] == 'recorded-sequence-local-replay'
         for value, origin, status in [({'turn':'initial','phase':'done'},base,400),
                                       ({'turn':'travel','phase':'running','event':'unknown'},base,400),

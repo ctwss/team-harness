@@ -14,7 +14,7 @@ export function knowledgeProject():ShowcaseExample{return {complete:true,share:'
  document('compare','候选比较','请按要求比较三个候选。','A在材料费用范围内，B超预算，C仅有资源费估算。三者都存在必需项未核实，现阶段不能直接定最终供应商。',comparison,{sources:['scope']}),
  reply('为什么C每月400元，不能直接选它？','400元只是云资源估算，没有值守、升级、权限配置与备份演练的人力。团队没有专职运维，这是一项实际约束，不应把低资源费当最低总成本。',{sources:['compare']}),
  reply('A的中文检索没有说明，这是否是一票否决？','现在是证据缺失，不是已证实不支持。把检索作为试点前置检查；验证失败再淘汰，避免用猜测补齐事实。'),
- reply('请Aria和Atlas分别准备使用测试与风险检查。','Aria负责真实检索任务，Atlas负责权限和可迁移性。两项都以10篇样本为输入，结论汇合后再决定试点。',{key:'dispatch',teamwork:true,milestone:chapter('03 · 分工核验','不同角色围绕同一决策提供证据。')}),
+ reply('请Aria和Atlas分别准备使用测试与风险检查。','Aria负责真实检索任务，Atlas负责权限和可迁移性。两项都以10篇样本为输入，结论汇合后再决定试点。',{key:'dispatch',teamwork:true,contentStream:{schema:1,items:[{id:'knowledge-dispatch-split',type:'chat',text:'先把两份核验范围拆开，两人共用同一批10篇样本文档。'},{id:'knowledge-dispatch-aria',type:'tool',tool:'terminal',title:'给Aria准备检索任务',status:'succeeded'},{id:'knowledge-dispatch-atlas',type:'tool',tool:'terminal',title:'给Atlas准备权限清单',status:'succeeded'}]},milestone:chapter('03 · 分工核验','不同角色围绕同一决策提供证据。')}),
  document('usability','检索任务清单','Aria，给出两位同事可以照着做的检索任务。','准备了按主题、术语和旧标题寻找页面的任务。当前仅列测试方法，尚未在候选产品执行。','# 检索任务\n\n1. 产品同事按“报名失败”找到对应需求。\n2. 设计同事用旧页面标题找回新版。\n3. 两人分别记录找到的页面与耗时。\n\n样本应覆盖中文标题与正文，人工核对是否找到正确页面。',{bot:'designer',initiator:'developer',dependsOn:['dispatch'],sources:['scope']}),
  document('risk','权限与迁移清单','Atlas，列出权限、导出和恢复需要核实什么。','正文导出不等于完整迁移。应同时核对附件、页面层级与无权限用户的访问结果。','# 权限与迁移检查\n\n- 受限页面：管理员可见，未授权账号不可见。\n- 导出：10篇正文、附件清单、内部链接与层级。\n- 恢复：将导出内容放入独立目录，逐项核对。\n- 退出：保留原资料，只对副本操作。\n\n本清单尚未执行。',{bot:'reviewer',initiator:'developer',dependsOn:['dispatch'],sources:['scope']}),
  reply('迁移之前我还需要批准样本文档，暂不上传客户资料。','增加前置条件：李明确认10篇去敏样本后才可试点；当前不进行账号连接、上传或迁移。',{dependsOn:['usability','risk']}),

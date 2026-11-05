@@ -8,7 +8,7 @@ import {mediaGenerationStatus,mediaGenerationTitle,validMediaGeneration,type Med
 import {applyImageGenerationCommand,imageGenerationCard,imageGenerationCounts,validImageGeneration,type ImageGenerationEvent} from '../packages/demo/conversation/image-generation'
 import {createCanvasVideoSimulation,type CanvasVideoCommand} from '../packages/demo/conversation/canvas-video-generation'
 import {toolDetailIcon,toolLabel,toolSkillPath} from '../packages/demo/conversation/tool-label'
-import {connectorInspectionRows,validConnectorInspection,type ConnectorInspectionEvent} from '../packages/demo/conversation/connector-inspection'
+import {connectorInspectionRows,connectorReviewChanges,validConnectorInspection,type ConnectorInspectionEvent} from '../packages/demo/conversation/connector-inspection'
 import {validResourceAccess,type ResourceAccessEvent} from '../packages/demo/conversation/resource-access'
 import {integrationResultId,validIntegrationRead,type IntegrationReadOutput} from '../packages/demo/conversation/integration-read'
 import {jobTableCells,jobTableColumns,jobTableWindow} from '../packages/demo/conversation/job-group-table'
@@ -462,6 +462,12 @@ assert.equal(validConnectorInspection(inspected),true)
 const connectorStream={schema:1 as const,items:[inspected]}
 assert.throws(()=>updateContentEvent(connectorStream,{...inspected,connectors:[{...inspected.connectors[0],id:'another'}]}),'a connector inspection update cannot replace recorded identities')
 assert.equal(connectorInspectionRows(inspected.connectors[0]).find(row=>row.id==='status')?.value,'已启用')
+const reviewed:ConnectorInspectionEvent={id:'connector-review',type:'connector-inspection',connectors:[{id:'example-mcp',name:'示例连接器',kind:'mcp',enabled:true,endpoint:'https://example.invalid/mcp',review:{operation:'update',resultChip:'已应用',resultChipTone:'positive',changes:[{label:'服务地址',operation:'update',oldValue:'https://example.invalid/old',newValue:'https://example.invalid/mcp'},{label:'描述',operation:'create',newValue:'新增示例'},{label:'旧令牌',operation:'delete',oldValue:'legacy'}],notice:'仅本地记录，未查询连接器'}}]}
+assert.equal(validConnectorInspection(reviewed),true)
+assert.deepEqual(connectorReviewChanges(reviewed.connectors[0]).map(row=>({label:row.label,operation:row.operation,oldValue:row.oldValue,newValue:row.newValue})),[{label:'服务地址',operation:'update',oldValue:'https://example.invalid/old',newValue:'https://example.invalid/mcp'},{label:'描述',operation:'create',oldValue:undefined,newValue:'新增示例'},{label:'旧令牌',operation:'delete',oldValue:'legacy',newValue:undefined}],'review changes project old→new per operation and hide absent values')
+assert.equal(validConnectorInspection({...reviewed,connectors:[{...reviewed.connectors[0],review:{...reviewed.connectors[0].review!,operation:'replace'}}]}),false,'a review operation must be create, update or delete')
+assert.equal(validConnectorInspection({...reviewed,connectors:[{...reviewed.connectors[0],review:{changes:[{label:'空变更'}]}}]}),false,'a change without old or new value is not a recorded diff')
+assert.equal(validConnectorInspection({...reviewed,connectors:[{...reviewed.connectors[0],review:{changes:[{label:'空值变更',operation:'update',oldValue:'',newValue:''}]}}]}),true,'an empty string value records as None rather than rejecting')
 const inspectionFlow:Task={...base,contentStream:{schema:1,items:[{id:'before-inspection',type:'chat',text:'开始检查'},inspected,{id:'after-inspection',type:'chat',text:'检查完成'}]}}
 assert.deepEqual(workTraceBlocks(projectWorkTrace(inspectionFlow)[0]).map(block=>block.type),['chat','connector-inspection','chat'],'the connector snapshot keeps its recorded event position')
 groupTask.contentStream={schema:1,items:[inspected]}

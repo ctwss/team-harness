@@ -32,9 +32,13 @@ def verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_over
         assert evaluate("!document.querySelector('.conversation-categories') && !document.querySelector('main [class*=sectionNavigation]')")
         assert not evaluate("Array.from(document.querySelectorAll('[data-conversation-id]')).some(e=>e.textContent.includes('本轮回复已完成'))")
         assert evaluate("!document.querySelector('[data-conversation-id=workspace-discussion]')"),'untouched legacy discussion is no longer a default history'
+        # The seeded teammate is a workspace member without owning a history row.
+        assert evaluate(store+".members?.some(member=>member.name==='李明')"),'the seeded teammate stays a member of every conversation'
+        command('click','[data-conversation-id=example-manus-team-review]')
+        wait("document.querySelector('[data-testid=chat-transcript]')?.textContent.includes('李明')")
         desktop('activity') if client=='desktop' else mobile('activity')
         wait("!!document.querySelector('[data-testid=chat-transcript]') && document.querySelectorAll('[data-primary-editor=true]').length===1")
-        assert evaluate("document.querySelector('[data-testid=chat-transcript]').textContent.includes('李明')")
+        assert not evaluate("document.querySelector('[data-testid=chat-transcript]').textContent.includes('李明')"),'the untouched workspace discussion has no seeded messages'
         dialog_selector='[role=dialog]' if client=='desktop' else '.participants-panel'
         count=evaluate(store+'.tasks.length')
         command('fill','[data-primary-editor=true]','保留参与者草稿')
