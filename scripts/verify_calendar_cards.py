@@ -61,6 +61,45 @@ def verify_calendar_cards(command,evaluate,wait,desktop,mobile,no_overflow,check
         command('scrollintoview',a+' [data-calendar-repeat]');command('click',a+' [data-calendar-repeat]');wait('!!document.querySelector('+json.dumps(modal)+')')
         command('fill',modal+' [data-repeat-interval]','5');command('press','Escape');wait('!document.querySelector('+json.dumps(modal)+')')
         assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.repeat.interval===2"),'closing the dialog discards unsaved edits'
+        state=f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields"
+        # Local pickers: slot list scrolls to the recorded value, zones filter, places suggest.
+        slot_button=a+' [data-calendar-picker=startTime]';slot_list=a+' [data-picker-list=startTime]'
+        command('scrollintoview',slot_button);command('click',slot_button);wait('!!document.querySelector('+json.dumps(slot_list)+')')
+        assert evaluate('(()=>{const list=document.querySelector('+json.dumps(slot_list)+'),node=list.querySelector("[data-active=true]");if(!node)return false;const box=node.getBoundingClientRect(),frame=list.getBoundingClientRect();return node.dataset.pickerValue==="09:00"&&list.scrollTop>0&&box.top>=frame.top-1&&box.bottom<=frame.bottom+1})()'),'the slot list opens on the recorded time and scrolls it into view'
+        command('press','ArrowDown');command('press','Enter');wait('!document.querySelector('+json.dumps(slot_list)+')')
+        wait(state+".startTime==='09:30'")
+        zone_button=a+' [data-calendar-picker=timeZone]';zone_list=a+' [data-picker-list=timeZone]'
+        command('scrollintoview',zone_button);command('click',zone_button);wait('!!document.querySelector('+json.dumps(zone_list)+')')
+        command('fill',a+' [data-picker-filter=timeZone]','europe')
+        wait('document.querySelectorAll('+json.dumps(zone_list+' [data-picker-value]')+').length===3')
+        command('click',zone_list+' [data-picker-value="Europe/Berlin"]');wait('!document.querySelector('+json.dumps(zone_list)+')')
+        wait(state+".timeZone==='Europe/Berlin'")
+        if client=='desktop':
+            command('scrollintoview',a+' [data-calendar-field=location]');command('focus',a+' [data-calendar-field=location]')
+        else:
+            command('scrollintoview',a+' [data-calendar-picker=location]');command('click',a+' [data-calendar-picker=location]')
+        place_list=a+' [data-picker-list=location]';wait('!!document.querySelector('+json.dumps(place_list)+')')
+        assert evaluate('document.querySelectorAll('+json.dumps(place_list+' [data-picker-value]')+').length>=3'),'the place field offers local suggestions'
+        command('click',place_list+' [data-picker-value="A 座 3 层 · 开放讨论区"]');wait('!document.querySelector('+json.dumps(place_list)+')')
+        wait(state+".location==='A 座 3 层 · 开放讨论区'")
+        assert evaluate('Array.from(document.querySelectorAll('+json.dumps(u+' [data-changed-field]')+')).map(node=>node.dataset.changedField).join(",")==="title"'),'an update card labels the field it changes'
+        # Simulated meeting link: creating state, placeholder link, copy and persistence.
+        meet_create=a+' [data-calendar-meeting-create]'
+        command('scrollintoview',meet_create);wait('!!document.querySelector('+json.dumps(meet_create)+')')
+        command('click',meet_create);wait('!!document.querySelector('+json.dumps(a+' [data-calendar-meeting-creating]')+')')
+        wait('!!document.querySelector('+json.dumps(a+' [data-calendar-meeting-link]')+')')
+        assert evaluate('document.querySelector('+json.dumps(a+' [data-calendar-meeting-link]')+').getAttribute("href")==="https://meet.example.invalid/create-a"'),'the local placeholder link is derived from the card id'
+        command('click',a+' [data-calendar-meeting-copy]')
+        wait('document.querySelector('+json.dumps(a+' [data-calendar-meeting-copy]')+')?.getAttribute("data-meeting-copied")==="true"')
+        assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.meetingLink==='https://meet.example.invalid/create-a'"),'the simulated meeting link is stored on the card'
+        command('scrollintoview',a+' [data-calendar-repeat]');command('click',a+' [data-calendar-repeat]');wait('!!document.querySelector('+json.dumps(modal)+')')
+        command('select',modal+' [data-repeat-frequency]','monthly')
+        wait('!!document.querySelector('+json.dumps(modal+' [data-repeat-monthday]')+')')
+        command('fill',modal+' [data-repeat-monthday]','15')
+        wait('document.querySelector('+json.dumps(modal+' [data-repeat-rrule]')+')?.textContent.includes("BYMONTHDAY=15")')
+        assert evaluate('document.querySelector('+json.dumps(modal+' [data-repeat-rrule]')+').textContent==="FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=15;COUNT=3"'),'the dialog previews the full local repeat rule'
+        command('click',modal+' [data-repeat-save]');wait('!document.querySelector('+json.dumps(modal)+')')
+        wait('document.querySelector('+json.dumps(a+' [data-calendar-rrule]')+')?.textContent==="FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=15;COUNT=3"')
         open_execution_details(command,wait,turn+' [data-testid=turn-activity]')
         pane='[data-detail-task="'+task_id+'"] [data-testid=calendar-card][data-card-id=create-a]'
         wait('!!document.querySelector('+json.dumps(pane+' [data-calendar-field=location]')+')')
@@ -78,6 +117,7 @@ def verify_calendar_cards(command,evaluate,wait,desktop,mobile,no_overflow,check
             command('scrollintoview',toggle);command('click',toggle)
         wait('document.querySelector('+json.dumps(a)+')?.dataset.cardStatus==="confirmed"')
         assert evaluate(f"{STORE}.tasks.find(item=>item.id==={json.dumps(task_id)}).contentStream.items[1].cards[0].fields.repeat.endCount===3"),'repeat rules survive refresh'
+        assert evaluate('document.querySelector('+json.dumps(a+' [data-calendar-meeting-link]')+')?.getAttribute("href")==="https://meet.example.invalid/create-a"'),'the simulated meeting link survives refresh'
         assert evaluate('document.querySelector('+json.dumps(d)+').dataset.cardStatus==="confirmed" && document.querySelector('+json.dumps(b)+').dataset.cardStatus==="cancelled"')
         no_overflow()
         check(client+' simulated calendar create/update/delete, repeat dialog, shared workspace, focus and refresh')
