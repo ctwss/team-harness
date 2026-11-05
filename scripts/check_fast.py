@@ -27,6 +27,7 @@ COMMANDS = [
     ("expense-workbench", ["python3", "scripts/test_expense_workbench.py"], ROOT),
     ("manus-visual-contract", ["python3", "scripts/test_manus_visual.py"], ROOT),
     ("build-cache", ["python3", "scripts/test_build_cache.py"], ROOT),
+    ("catalog-usage", ["python3", "scripts/verify_catalog_usage.py"], ROOT),
     ("typecheck", ["node", "scripts/typecheck.mjs"], ROOT / "apps/desktop"),
 ]
 
@@ -52,4 +53,4 @@ for name, command, result, seconds in results:
         print("FAIL " + " ".join(command), file=sys.stderr)
 if failed:
     raise SystemExit(1)
-print("PASS fast gates: docs, model, UI contracts, verification syntax/plan, Manus visual contract, build cache and strict types (" + str(round(time.monotonic() - started, 2)) + "s)", flush=True)
+print("PASS fast gates: docs, model, UI contracts, verification syntax/plan, Manus visual contract, build cache, catalog usage and strict types (" + str(round(time.monotonic() - started, 2)) + "s)", flush=True)
