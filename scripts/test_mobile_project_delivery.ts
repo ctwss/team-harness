@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,readPortableArtifact,serializePortableArtifact,type StoragePort} from '../packages/demo/model'
 import {projectDeliveryView,projectPlatform,projectPublishedUrl,validProjectDeliveries} from '../packages/demo/conversation/project-delivery'
 import {presentConversation} from '../packages/demo/conversation/presentation'
-import {webPublishView} from '../packages/demo/conversation/web-publish'
+import {inviteProblem,webPublishView} from '../packages/demo/conversation/web-publish'
 import {projectQrDisplaySize} from '../packages/demo/browser/project-qr'
 
 const values=new Map<string,string>(),storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
@@ -39,6 +39,20 @@ if(autoCard?.kind==='artifact'&&autoCard.projectDelivery){
  assert.equal(webPublishView(project,'private').status,'changed')
  assert.equal(webPublishView({...project,publishedId:project.activeId},'private').canPublish,false,'unchanged published state does not offer a redundant publish')
  assert.equal(webPublishView({...project,publishedId:project.activeId},'public').canPublish,true,'a scope change remains actionable')
+ // A published link behind the current version is reported and stays syncable.
+ const stale=webPublishView(project,'private')
+ assert.equal(stale.outdated,true,'a stale published version is reported')
+ assert.equal(stale.seoRecorded,false,'an invited-only publication records no public SEO')
+ assert.equal(webPublishView({...project,visibility:'public'},'public').outdated,true,'the drift is scope independent')
+ const current=webPublishView({...project,publishedId:project.activeId},'private')
+ assert.equal(current.outdated,false,'a matching publication is not stale')
+ assert.equal(webPublishView({...project,publishedId:project.activeId,visibility:'public'},'private').confirmPrivate,true,'leaving a public publication asks for confirmation')
+ assert.equal(webPublishView({...project,publishedId:project.activeId,visibility:'private'},'private').confirmPrivate,false,'an already invited-only publication needs no confirmation')
+ assert.equal(webPublishView({...project,publishedId:undefined},'private').confirmPrivate,false,'an unpublished project cannot confirm a scope change')
+ assert.equal(webPublishView({...project,publishedId:project.activeId,visibility:'public'},'public').seoRecorded,true,'a public publication records the SEO state')
+ assert.equal(inviteProblem(project,''),'format');assert.equal(inviteProblem(project,'not-an-email'),'format')
+ assert.equal(inviteProblem(project,'Person@Example.invalid'),'duplicate','an existing member is rejected before it reaches the record')
+ assert.equal(inviteProblem(project,'other@example.invalid'),undefined)
 }
 await model.updateProjectDelivery(latest.id,{kind:'publish',expectedActiveArtifactId:latest.id,visibility:'private'})
 view=projectDeliveryView(model.getSnapshot(),latest)!

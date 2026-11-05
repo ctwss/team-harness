@@ -87,7 +87,7 @@ def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check
         action=card+' [data-project-delivery-action=publish]';command('scrollintoview',action);command('focus',action);command('press','Enter')
         dialog='[role=dialog][aria-label="发布网站"]';wait('!!document.querySelector('+json.dumps(dialog)+')')
         assert evaluate('document.querySelector('+json.dumps(dialog)+').textContent.includes("不会发布网站")'),'publish remains a local simulation'
-        assert evaluate('document.querySelector('+json.dumps(dialog+' [data-web-publish]')+').dataset.webPublish==="unpublished"'),'a first publication has its own status'
+        assert evaluate('document.querySelector('+json.dumps(dialog+' [data-web-publish]')+').dataset.webPublish==="unpublished" && !document.querySelector("[data-web-publish-outdated]")'),'a first publication has its own status and no stale-version notice'
         email=dialog+' input[type=email]';command('fill',email,'invalid');command('click',dialog+' [data-web-invite-add]')
         wait('document.querySelector('+json.dumps(dialog+' [role=alert]')+')?.textContent.includes("有效")')
         command('fill',email,'Person@Example.invalid');command('click',dialog+' [data-web-invite-add]')
@@ -99,6 +99,10 @@ def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check
         command('click',remove);wait('!!document.querySelector('+json.dumps(confirm)+')')
         command('click',confirm+' [data-web-invite-remove-confirm]');wait(f"{STORE}.projectDeliveries[0].invitedEmails.length===0")
         command('fill',email,'person@example.invalid');command('click',dialog+' [data-web-invite-add]');wait(f"{STORE}.projectDeliveries[0].invitedEmails.length===1")
+        assert evaluate('document.querySelector('+json.dumps(dialog+' [data-web-publish-owner]')+')?.textContent.includes("所有者")'),'the recorded owner is labelled next to invited members'
+        command('fill',email,'person@example.invalid');command('click',dialog+' [data-web-invite-add]')
+        wait('document.querySelector('+json.dumps(dialog+' [role=alert]')+')?.textContent.includes("已在模拟邀请列表")')
+        assert evaluate(f"{STORE}.projectDeliveries[0].invitedEmails.length===1"),'a duplicate invite is rejected before it reaches the local record'
         command('click',dialog+' [data-web-publish-auto]')
         wait(f"{STORE}.projectDeliveries?.[0]?.autoPublish===true")
         wait('document.querySelector('+json.dumps(dialog+' [data-web-publish-auto]')+').getAttribute("aria-checked")==="true"')
@@ -124,7 +128,11 @@ def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check
         command('click','aside[data-open=true] header [aria-label=关闭]' if client=='desktop' else '.mobile-preview .preview-head [aria-label=关闭]')
         wait("!document.querySelector('aside[data-open=true],.mobile-preview')")
         def open_settings():
-            command('scrollintoview',card+' .th-web-project-menu summary');command('click',card+' .th-web-project-menu summary')
+            menu=card+' .th-web-project-menu'
+            if evaluate('document.querySelector('+json.dumps(menu)+')?.open'):
+                command('press','Escape');wait('document.querySelector('+json.dumps(menu)+')?.open===false')
+            command('scrollintoview',menu+' summary');command('click',menu+' summary')
+            wait('!!document.querySelector('+json.dumps(card+' [data-project-publish-settings]')+')')
             command('click',card+' [data-project-publish-settings]')
         command('reload');wait('document.querySelector('+json.dumps(card)+')?.textContent.includes("已模拟发布")')
         summary=card+' .th-web-project-menu summary';command('scrollintoview',summary);command('focus',summary);command('press','Enter')
@@ -136,7 +144,14 @@ def verify_mobile_project(command,evaluate,wait,desktop,mobile,no_overflow,check
         assert evaluate('document.querySelector('+json.dumps(dialog+' [data-web-publish]')+').dataset.webPublish==="published" && document.querySelector('+json.dumps(dialog+' [data-mobile-project-confirm]')+').disabled'),'the unchanged published version has no redundant publish action'
         assert evaluate('document.querySelector('+json.dumps(dialog)+').textContent.includes("本地模拟不生成公开链接") && document.querySelector('+json.dumps(dialog)+').textContent.includes("未接入 SEO 设置")'),'no public address or SEO capability is invented'
         assert evaluate('document.querySelector('+json.dumps(dialog+' [data-web-publish-auto]')+').getAttribute("aria-checked")==="true"'),'the local setting survives reload'
+        assert evaluate(STORE+".projectDeliveries[0].visibility==='public' && document.querySelector("+json.dumps(dialog+' [data-web-publish-seo]')+").dataset.webPublishSeo==='recorded'"),'a public publication records the SEO state before the scope changes'
         command('click',dialog+' .th-web-publish-scope summary');command('click',dialog+' [data-web-publish-scope=private]')
+        private_confirm=dialog+' [data-web-publish-private-confirm-panel]';wait('!!document.querySelector('+json.dumps(private_confirm)+')')
+        assert evaluate('document.querySelector('+json.dumps(private_confirm)+').textContent.includes("高级 SEO 设置会关闭")'),'going private explains the SEO consequence'
+        assert evaluate(f"{STORE}.projectDeliveries[0].visibility==='public'"),'the confirmation waits for an explicit choice'
+        command('click',private_confirm+' [data-web-publish-private-confirm]')
+        wait('!document.querySelector('+json.dumps(private_confirm)+')')
+        assert evaluate('document.querySelector('+json.dumps(dialog+' [data-web-publish-scope=private]')+').getAttribute("aria-checked")==="true" && !document.querySelector('+json.dumps(dialog+' [data-mobile-project-confirm]')+').disabled'),'the confirmed scope is selected and still needs a local publication'
         assert evaluate('document.querySelector('+json.dumps(dialog)+').textContent.includes("person@example.invalid")'),'simulated members remain available after refresh'
         command('press','Escape');wait('!document.querySelector('+json.dumps(dialog)+')')
         evaluate("(()=>{const data="+STORE+";data.projectDeliveries[0].publishError='模拟构建失败';localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
