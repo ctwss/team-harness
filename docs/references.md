@@ -8,6 +8,8 @@ status: docs-only
 
 2026-10-28 本地参考归位：上游检出统一位于 `/data/code/references/upstream/<owner>/<repo>`，均为固定 HEAD 的 depth=1 浅克隆。本文下列本地路径已更新；[参考快照](reference-snapshot.json)的原始 `path`、`head` 和 `selectedFiles` 保留调查时点，`localCheckout.path` 提供当前入口。仍被文档引用的旧提交保存在各仓库 `refs/reference-snapshots/`，可用 `git show <历史 SHA>:<文件>` 读取；当前工作树不代表历史阅读版本。
 
+本项目使用的 Manus 恢复资料位于 `/data/code/references/legacy/manus-source-recovery`，是从本地材料恢复的只读参考，不是官方源码或实时产品事实。相关分析脚本默认使用该实体目录；历史快照保留原调查时的路径。
+
 本页记录 Team Harness 的只读参考调查；参考项目未安装依赖或启动服务。当前静态演示的实际框架与 Web 验证由 [验证记录](verification.md)拥有，不表示验证真实 Agent、远程机器、基础设施及原生移动端。参考检出版本、工作树状态和所读关键文件摘要以 [reference-snapshot.json](reference-snapshot.json)为准；该快照是调查证据，不是本项目依赖锁文件。
 
 ## DSH 的文档经验

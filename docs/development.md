@@ -94,7 +94,7 @@ TEAM_BUILD_OUTPUT="$task_build_dir/dist" TEAM_BUILD_SKIP_TYPECHECK=1 python3 scr
 python3 scripts/verify_targeted.py --delivery "$task_build_dir/dist" --suite mobile-project
 ```
 
-`TEAM_BUILD_OUTPUT` 必须是绝对目录，`--delivery` 只更改专项静态服务的读取目录；报告仍写入 `reports`。使用共享预览时才构建默认 `dist`，浏览器和共享服务均不由上述隔离验证关闭。
+`TEAM_BUILD_OUTPUT` 必须是绝对目录，`--delivery` 只更改专项静态服务的读取目录；报告仍写入 `reports`。它只隔离最终交付目录，并不隔离构建过程：视觉资源、许可文件及 `reports/licenses.json`、桌面 `public` 和 `dist`、移动 `unpackage` 等仍在当前检出中生成或覆盖。因此不得在另一个构建或任务正在使用这些共享文件时并发执行；先核实使用方并协调，或在独立检出及其独立依赖中构建。使用共享预览时才构建默认 `dist`，浏览器和共享服务均不由上述验证关闭。
 
 完整分片回归可复用同一隔离构建：`python3 scripts/verify_full_sharded.py --delivery "$task_build_dir/dist" --report-root "$PWD/reports/my-full-cycle" --jobs 3`。报告目录必须是 `reports/` 内尚不存在的新目录；基础流程和每个专项使用各自的子目录，视觉矩阵与下载文件也写入对应子目录。目录已存在、交付缺少构建印章及双端入口，或构建摘要与当前源码不符时直接失败，不清除已有报告；运行期间源码或输出变化也会令回归失败。不带这两个参数时保留原有默认行为。
 

@@ -42,6 +42,7 @@ make verify-demo
 - [后台客户端](apps/desktop/README.md)：DSH 启动、插件、主题与展示组件。
 - [移动客户端](apps/mobile/README.md)：uni-app x 页面、列表与生命周期。
 - [共享 mock](packages/demo/README.md)：业务数据、异步操作、确定性场景与字典。
+- [复刻度推进循环](docs/loop/fidelity-loop.md)：按组件族逐轮推进的定时任务设计、提示词结构与运行方式。
 - [产品需求](docs/product.md) → [架构](docs/architecture.md) → [实施路线](docs/roadmap.md)。
 - [文档索引](docs/README.md) → [参考依据](docs/references.md) → [兼容边界](docs/compatibility.md)。
 
