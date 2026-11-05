@@ -153,10 +153,10 @@
      "status": "covered"
     },
     {
-     "state": "syntax-highlight",
-     "local": "终端代码高亮",
-     "evidence": null,
-     "status": "gap"
+     "state": "plain-fallback",
+     "local": "终端输出纯文本降级",
+     "evidence": "workspace-interactions",
+     "status": "covered"
     }
    ]
   },
@@ -195,15 +195,15 @@
     },
     {
      "state": "addon-desktop-only",
-     "local": "仅桌面提示",
+     "local": "跨设备/真实插件运行状态",
      "evidence": null,
-     "status": "gap"
+     "status": "outOfScope"
     },
     {
      "state": "addon-widget-opening",
-     "local": "组件打开中状态",
+     "local": "跨设备/真实插件运行状态",
      "evidence": null,
-     "status": "gap"
+     "status": "outOfScope"
     }
    ]
   },
@@ -332,6 +332,346 @@
      "state": "question-answered",
      "local": "QuestionCard 已回答与回看",
      "evidence": "expense-components",
+     "status": "covered"
+    }
+   ]
+  },
+  "API、媒体、目录和本机执行授权": {
+   "suite": "approval",
+   "states": [
+    {
+     "state": "folder-access",
+     "local": "ApprovalCard 本地目录授权",
+     "evidence": "approval",
+     "status": "covered"
+    },
+    {
+     "state": "command-run",
+     "local": "ApprovalCard 本地命令授权",
+     "evidence": "approval",
+     "status": "covered"
+    },
+    {
+     "state": "api-decision",
+     "local": "ApprovalCard API 允许/拒绝/失败重试",
+     "evidence": "approval",
+     "status": "covered"
+    },
+    {
+     "state": "media-rights",
+     "local": "媒体使用双项确认",
+     "evidence": "media-generation",
+     "status": "covered"
+    },
+    {
+     "state": "media-retry",
+     "local": "媒体确认失败保留勾选重试",
+     "evidence": "media-generation",
+     "status": "covered"
+    },
+    {
+     "state": "remote-device",
+     "local": "真实远端设备/授权生命周期",
+     "evidence": null,
+     "status": "outOfScope"
+    }
+   ]
+  },
+  "项目初始化、项目动作、功能与蓝图": {
+   "suite": "project-card",
+   "states": [
+    {
+     "state": "project-loading",
+     "local": "ProjectCard 初始化/加载",
+     "evidence": "project-card",
+     "status": "covered"
+    },
+    {
+     "state": "project-loaded",
+     "local": "ProjectCard 已初始化",
+     "evidence": "project-card",
+     "status": "covered"
+    },
+    {
+     "state": "project-unavailable",
+     "local": "ProjectCard 不可用目标",
+     "evidence": "project-card",
+     "status": "covered"
+    },
+    {
+     "state": "project-readonly",
+     "local": "ProjectCard 只读工作区",
+     "evidence": "project-card",
+     "status": "covered"
+    },
+    {
+     "state": "feature-editing",
+     "local": "FeaturePlan 功能编辑",
+     "evidence": "feature-plan",
+     "status": "covered"
+    },
+    {
+     "state": "feature-styles",
+     "local": "FeaturePlan 风格选择",
+     "evidence": "feature-plan",
+     "status": "covered"
+    },
+    {
+     "state": "feature-powers",
+     "local": "FeaturePlan 能力选择",
+     "evidence": "feature-plan",
+     "status": "covered"
+    },
+    {
+     "state": "feature-confirmation",
+     "local": "FeaturePlan 确认/跳过/历史",
+     "evidence": "feature-plan",
+     "status": "covered"
+    }
+   ]
+  },
+  "回复操作、时间、反馈及文件总览": {
+   "suite": "response-feedback",
+   "states": [
+    {
+     "state": "reply-actions",
+     "local": "回复复制/引用/操作",
+     "evidence": "workspace-interactions",
+     "status": "covered"
+    },
+    {
+     "state": "time-display",
+     "local": "回复时间与相对时间",
+     "evidence": "workspace-interactions",
+     "status": "covered"
+    },
+    {
+     "state": "feedback-options",
+     "local": "反馈选项",
+     "evidence": "response-feedback",
+     "status": "covered"
+    },
+    {
+     "state": "feedback-persistence",
+     "local": "反馈本地持久化",
+     "evidence": "response-feedback",
+     "status": "covered"
+    },
+    {
+     "state": "feedback-reaction-change",
+     "local": "反馈改选",
+     "evidence": "response-feedback",
+     "status": "covered"
+    },
+    {
+     "state": "feedback-skip",
+     "local": "反馈跳过",
+     "evidence": "response-feedback",
+     "status": "covered"
+    },
+    {
+     "state": "feedback-draft",
+     "local": "反馈草稿保留",
+     "evidence": "response-feedback",
+     "status": "covered"
+    },
+    {
+     "state": "file-overview",
+     "local": "文件总览与筛选",
+     "evidence": "workspace-interactions",
+     "status": "covered"
+    }
+   ]
+  },
+  "用户消息、引用、上传附件和消息外壳": {
+   "suite": "message-attachments",
+   "states": [
+    {
+     "state": "message-text",
+     "local": "MessageText 文本/长内容",
+     "evidence": "message-inline",
+     "status": "covered"
+    },
+    {
+     "state": "message-attachments",
+     "local": "MessageAttachments 图片/文件/语音分类",
+     "evidence": "message-attachments",
+     "status": "covered"
+    },
+    {
+     "state": "message-inline",
+     "local": "MessageText 混排引用/技能/文件标签",
+     "evidence": "message-inline",
+     "status": "covered"
+    },
+    {
+     "state": "quote",
+     "local": "InlineMessageReference 引用摘录",
+     "evidence": "inline-quote",
+     "status": "covered"
+    },
+    {
+     "state": "user-plan-attachment",
+     "local": "UserPlanAttachments 计划附件",
+     "evidence": "user-plan-attachment",
+     "status": "covered"
+    },
+    {
+     "state": "image-annotation",
+     "local": "图片标注引用浮层",
+     "evidence": "image-annotation",
+     "status": "covered"
+    },
+    {
+     "state": "project-instructions",
+     "local": "项目指令历史浮层",
+     "evidence": "project-instructions",
+     "status": "covered"
+    },
+    {
+     "state": "message-references",
+     "local": "消息引用 chips 与 +N",
+     "evidence": "message-references",
+     "status": "covered"
+    }
+   ]
+  },
+  "轮次、分段、过程组、摘要和消息动作": {
+   "suite": "work-trace",
+   "states": [
+    {
+     "state": "user-dispatch",
+     "local": "TurnContent 用户消息分派",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "assistant-dispatch",
+     "local": "TurnContent 助手消息/授权分派",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "job-group",
+     "local": "JobGroup 加载/空/失败/分页",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "event-projection",
+     "local": "ContentStream 事件顺序投影",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "tool-group",
+     "local": "ToolHistory 工具组折叠",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "top-level-dispatch",
+     "local": "TurnContent 顶层节点分派",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "reply-actions",
+     "local": "MessageActions 回复操作",
+     "evidence": "workspace-interactions",
+     "status": "covered"
+    },
+    {
+     "state": "child-summary",
+     "local": "ChildSummary 子任务摘要",
+     "evidence": "workspace-interactions",
+     "status": "covered"
+    },
+    {
+     "state": "trace-expand",
+     "local": "过程组展开与资源阻止收起",
+     "evidence": "work-trace",
+     "status": "covered"
+    }
+   ]
+  },
+  "Gmail 和 Outlook 邮件读取、搜索、草稿": {
+   "suite": "email-drafts",
+   "states": [
+    {
+     "state": "gmail-search",
+     "local": "Gmail 搜索/读取",
+     "evidence": "email-drafts",
+     "status": "covered"
+    },
+    {
+     "state": "outlook-search",
+     "local": "Outlook 搜索/读取",
+     "evidence": "email-drafts",
+     "status": "covered"
+    },
+    {
+     "state": "gmail-draft",
+     "local": "Gmail 草稿编辑/模拟决定",
+     "evidence": "email-drafts",
+     "status": "covered"
+    },
+    {
+     "state": "outlook-draft",
+     "local": "Outlook 草稿编辑/模拟决定",
+     "evidence": "email-drafts",
+     "status": "covered"
+    }
+   ]
+  },
+  "连接器检查": {
+   "suite": "connector-inspection",
+   "states": [
+    {
+     "state": "snapshot",
+     "local": "连接器检查快照",
+     "evidence": "connector-inspection",
+     "status": "covered"
+    },
+    {
+     "state": "disabled-auth",
+     "local": "禁用/授权状态",
+     "evidence": "connector-inspection",
+     "status": "covered"
+    }
+   ]
+  },
+  "会话和连接器配置建议": {
+   "suite": "connector-inspection",
+   "states": [
+    {
+     "state": "single",
+     "local": "单项配置建议",
+     "evidence": "connector-inspection",
+     "status": "covered"
+    },
+    {
+     "state": "mixed",
+     "local": "混合配置分组",
+     "evidence": "connector-inspection",
+     "status": "covered"
+    },
+    {
+     "state": "diff",
+     "local": "指令差异/文件/链接",
+     "evidence": "connector-inspection",
+     "status": "covered"
+    },
+    {
+     "state": "scope",
+     "local": "范围选择与重试",
+     "evidence": "connector-inspection",
+     "status": "covered"
+    },
+    {
+     "state": "update",
+     "local": "更新快照/回执/过期保护",
+     "evidence": "connector-inspection",
      "status": "covered"
     }
    ]

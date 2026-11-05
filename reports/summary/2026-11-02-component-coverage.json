@@ -2,82 +2,82 @@
  "source": "reports/ui-iteration/manus-component-inventory-20261030/component-index.md",
  "method": "Status keyword classification of the reviewed symbol index; symbols are not business components.",
  "totals": {
-  "implemented": 45,
-  "partial": 47,
+  "implemented": 172,
+  "partial": 41,
   "missing": 1,
   "iconOnly": 94,
-  "reviewedOnly": 171,
-  "outOfScope": 1,
+  "reviewedOnly": 47,
+  "outOfScope": 4,
   "unknown": 0,
   "symbols": 359,
-  "businessSymbols": 264
+  "businessSymbols": 261
  },
  "ratios": {
-  "implementedOfBusiness": 0.1705,
+  "implementedOfBusiness": 0.659,
   "iconShare": 0.2618
  },
  "families": {
   "用户消息、引用、上传附件和消息外壳": {
    "symbols": 34,
-   "implemented": 2,
+   "implemented": 20,
    "partial": 0,
    "missing": 0,
    "iconOnly": 9,
-   "reviewedOnly": 23,
+   "reviewedOnly": 5,
    "outOfScope": 0
   },
   "回复操作、时间、反馈及文件总览": {
    "symbols": 29,
-   "implemented": 5,
+   "implemented": 17,
    "partial": 0,
    "missing": 1,
    "iconOnly": 6,
-   "reviewedOnly": 17,
+   "reviewedOnly": 5,
    "outOfScope": 0
   },
   "Google 和 Outlook 日历查询、变更确认": {
    "symbols": 22,
-   "implemented": 2,
+   "implemented": 4,
    "partial": 9,
    "missing": 0,
    "iconOnly": 3,
-   "reviewedOnly": 8,
+   "reviewedOnly": 6,
    "outOfScope": 0
   },
   "项目成果卡": {
    "symbols": 22,
-   "implemented": 2,
-   "partial": 15,
+   "implemented": 9,
+   "partial": 9,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 4,
+   "reviewedOnly": 3,
    "outOfScope": 0
   },
   "轮次、分段、过程组、摘要和消息动作": {
    "symbols": 19,
-   "implemented": 2,
+   "implemented": 12,
    "partial": 3,
    "missing": 0,
    "iconOnly": 3,
-   "reviewedOnly": 11,
+   "reviewedOnly": 1,
    "outOfScope": 0
   },
   "Gmail 和 Outlook 邮件读取、搜索、草稿": {
    "symbols": 15,
-   "implemented": 0,
+   "implemented": 4,
    "partial": 7,
    "missing": 0,
    "iconOnly": 2,
-   "reviewedOnly": 6,
+   "reviewedOnly": 2,
    "outOfScope": 0
   },
   "资源访问、资源展示和自动化链接": {
    "symbols": 15,
-   "implemented": 0,
+   "implemented": 5,
    "partial": 0,
    "missing": 0,
    "iconOnly": 10,
-   "reviewedOnly": 5,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "并行任务汇总": {
@@ -91,29 +91,29 @@
   },
   "视频、语音、音效和音乐生成组": {
    "symbols": 14,
-   "implemented": 0,
+   "implemented": 4,
    "partial": 1,
    "missing": 0,
    "iconOnly": 9,
-   "reviewedOnly": 4,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "项目初始化、项目动作、功能与蓝图": {
    "symbols": 10,
-   "implemented": 3,
+   "implemented": 7,
    "partial": 3,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 4,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "API、媒体、目录和本机执行授权": {
    "symbols": 9,
-   "implemented": 1,
+   "implemented": 5,
    "partial": 0,
    "missing": 0,
    "iconOnly": 4,
-   "reviewedOnly": 4,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "会议录音、识别与会议记录": {
@@ -127,11 +127,11 @@
   },
   "会话和连接器配置建议": {
    "symbols": 9,
-   "implemented": 0,
+   "implemented": 7,
    "partial": 1,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 7,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览": {
@@ -149,8 +149,8 @@
    "partial": 0,
    "missing": 0,
    "iconOnly": 3,
-   "reviewedOnly": 4,
-   "outOfScope": 0
+   "reviewedOnly": 1,
+   "outOfScope": 3
   },
   "回复内密钥请求与处理结果": {
    "symbols": 7,
@@ -163,38 +163,38 @@
   },
   "托管、部署与浏览器操作确认": {
    "symbols": 7,
-   "implemented": 0,
+   "implemented": 4,
    "partial": 0,
    "missing": 0,
    "iconOnly": 2,
-   "reviewedOnly": 5,
+   "reviewedOnly": 1,
    "outOfScope": 0
   },
   "Instagram 及创作者搜索和创建": {
    "symbols": 6,
-   "implemented": 0,
+   "implemented": 3,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 5,
+   "reviewedOnly": 2,
    "outOfScope": 0
   },
   "图像生成结果或生成组": {
    "symbols": 6,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 3,
-   "reviewedOnly": 3,
+   "reviewedOnly": 1,
    "outOfScope": 0
   },
   "其他工具专用展示": {
    "symbols": 5,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 3,
-   "reviewedOnly": 2,
+   "reviewedOnly": 1,
    "outOfScope": 0
   },
   "回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接": {
@@ -208,11 +208,11 @@
   },
   "插件卡、浏览器选择及质量建议": {
    "symbols": 5,
-   "implemented": 0,
+   "implemented": 3,
    "partial": 1,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 3,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览": {
@@ -226,38 +226,38 @@
   },
   "幻灯片创建和编辑": {
    "symbols": 4,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 3,
+   "reviewedOnly": 1,
    "outOfScope": 0
   },
   "普通说明、错误和单项工具分派": {
    "symbols": 4,
-   "implemented": 0,
+   "implemented": 3,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 4,
+   "reviewedOnly": 1,
    "outOfScope": 0
   },
   "经验演化、触点确认与会话分支": {
    "symbols": 4,
-   "implemented": 0,
+   "implemented": 3,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 3,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "视频生成报价与许可": {
    "symbols": 4,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 3,
+   "reviewedOnly": 1,
    "outOfScope": 0
   },
   "轮次、分段、过程组、摘要和消息动作、多任务确认与交付": {
@@ -271,20 +271,20 @@
   },
   "连接器检查": {
    "symbols": 4,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 1,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 2,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "连接过期、API 限额与积分提示": {
    "symbols": 4,
-   "implemented": 0,
+   "implemented": 3,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 3,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "助手正文与选项问题": {
@@ -298,38 +298,38 @@
   },
   "多任务确认与交付": {
    "symbols": 3,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 1,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 2,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "技能读取": {
    "symbols": 3,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 2,
-   "reviewedOnly": 1,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "终端运行": {
    "symbols": 3,
-   "implemented": 1,
+   "implemented": 3,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 2,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "营销模式与营销操作": {
    "symbols": 3,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 2,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "附加的定时任务卡": {
@@ -343,20 +343,20 @@
   },
   "Markdown 写入与计划": {
    "symbols": 2,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 2,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "从回答创建网站": {
    "symbols": 2,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 1,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "分派器或待核查": {
@@ -370,56 +370,56 @@
   },
   "思考及消息头": {
    "symbols": 2,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 2,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "插件或连接器启用引导": {
    "symbols": 2,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 1,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "插件通知与控件": {
    "symbols": 2,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 2,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "支付请求卡": {
    "symbols": 2,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 1,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "数据控制确认和级别变更": {
    "symbols": 2,
-   "implemented": 0,
+   "implemented": 2,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 2,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "新任务建议": {
    "symbols": 2,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 1,
-   "reviewedOnly": 1,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "Markdown 写入与计划、其他工具专用展示": {
@@ -433,11 +433,11 @@
   },
   "Shopify 删除确认": {
    "symbols": 1,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 1,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "多任务确认与交付、其他工具专用展示": {
@@ -451,11 +451,11 @@
   },
   "客户端授权错误与恢复": {
    "symbols": 1,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 1,
+   "reviewedOnly": 0,
    "outOfScope": 0
   },
   "并行任务汇总、其他工具专用展示": {
@@ -523,11 +523,11 @@
   },
   "队列取消消息": {
    "symbols": 1,
-   "implemented": 0,
+   "implemented": 1,
    "partial": 0,
    "missing": 0,
    "iconOnly": 0,
-   "reviewedOnly": 1,
+   "reviewedOnly": 0,
    "outOfScope": 0
   }
  },
