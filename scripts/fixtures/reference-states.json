@@ -1,0 +1,10 @@
+{
+ "schema": 1,
+ "note": "States the reference oracle captures. A state names the route, the theme, the viewport and the actions needed to reach it; the screenshot and spec are written per state.",
+ "states": [
+  {"name": "home", "hash": "#home", "root": "main", "theme": "light", "viewport": [1440, 900], "actions": []},
+  {"name": "task", "hash": "#task", "root": "main", "theme": "light", "viewport": [1440, 900], "actions": []},
+  {"name": "gallery", "hash": "#gallery", "root": "main", "theme": "light", "viewport": [1440, 900], "actions": []},
+  {"name": "task-mobile", "hash": "#task", "root": "main", "theme": "light", "viewport": [390, 844], "actions": []}
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "schema": 1,
+ "note": "States of the recovered component gallery (recovered/gallery/dist). The gallery renders every curated component with hand-written props, so these are real product components with controlled inputs.",
+ "states": [
+  {"name": "gallery-all", "hash": "", "root": "body", "theme": "light", "viewport": [1440, 900], "actions": [], "wait": "document.querySelectorAll('section, [data-testid]').length>=0"},
+  {"name": "team-avatar", "hash": "", "root": "body", "theme": "light", "viewport": [1440, 900], "actions": []}
+ ]
+}

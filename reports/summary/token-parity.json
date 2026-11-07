@@ -1,0 +1,655 @@
+{
+ "schema": 1,
+ "reference": "packages/demo/visual/reference-tokens.json",
+ "reference_sha256": "9342797e0ab1f6da4c9196edeaf18501500e09a62da657117bc92e87735929e2",
+ "reference_count": 500,
+ "mapped": 20,
+ "unmapped_reference": 482,
+ "unmapped_families": {
+  "tw": 106,
+  "ui": 62,
+  "ubq": 55,
+  "background": 44,
+  "accent": 21,
+  "activity": 20,
+  "illustration": 15,
+  "fill": 14,
+  "shadows": 13,
+  "text": 12,
+  "plyr": 10,
+  "icon": 9,
+  "border": 8,
+  "function": 8,
+  "gradient": 6,
+  "ppt": 6,
+  "terminal": 6,
+  "gradual": 5,
+  "input": 5,
+  "tab": 5,
+  "font": 4,
+  "chat": 3,
+  "window": 3,
+  "ansi": 2,
+  "dp": 2,
+  "highlight": 2,
+  "lightningcss": 2,
+  "overlay": 2,
+  "page": 2,
+  "react": 2,
+  "resize": 2,
+  "shadow": 2,
+  "slide": 2,
+  "annotation": 1,
+  "back": 1,
+  "brand": 1,
+  "duration": 1,
+  "file": 1,
+  "forward": 1,
+  "full": 1,
+  "game": 1,
+  "gap": 1,
+  "invitation": 1,
+  "link": 1,
+  "logo": 1,
+  "meetup": 1,
+  "overlaid": 1,
+  "resource": 1,
+  "ring": 1,
+  "scrollbar": 1,
+  "shelf": 1,
+  "slides": 1,
+  "template": 1,
+  "theme": 1,
+  "video": 1
+ },
+ "exceptions": [
+  {
+   "ours": "muted",
+   "reason": "参考 --text-tertiary 为 #737373，交付沿用 #707070 以满足 11–12px 文本的对比度；这是有意偏离，不是漂移",
+   "approved": "2026-11-06"
+  }
+ ],
+ "dark_unverified": 20,
+ "failures": [],
+ "missing_reference_tokens": [],
+ "aliases": [
+  {
+   "reference": "--activity-indicator-error",
+   "ours": "error",
+   "delivery": "#fb494f",
+   "reference_value": "#fb494f",
+   "match": true
+  },
+  {
+   "reference": "--activity-indicator-success",
+   "ours": "success",
+   "delivery": "#25ba3b",
+   "reference_value": "#25ba3b",
+   "match": true
+  },
+  {
+   "reference": "--background-card-gray",
+   "ours": "surface2",
+   "delivery": "#fafafa",
+   "reference_value": "#fafafa",
+   "match": true
+  },
+  {
+   "reference": "--background-dialog-mask",
+   "ours": "dialog-mask",
+   "delivery": "#0000004d",
+   "reference_value": "#0000004d",
+   "match": true
+  },
+  {
+   "reference": "--background-gray-main",
+   "ours": "main",
+   "delivery": "#f8f8f7",
+   "reference_value": "#f8f8f7",
+   "match": true
+  },
+  {
+   "reference": "--background-menu-gray",
+   "ours": "main",
+   "delivery": "#f8f8f7",
+   "reference_value": "#f8f8f7",
+   "match": true
+  },
+  {
+   "reference": "--background-menu-white",
+   "ours": "surface",
+   "delivery": "#ffffff",
+   "reference_value": "#fff",
+   "match": true
+  },
+  {
+   "reference": "--border-dark",
+   "ours": "line-strong",
+   "delivery": "#00000024",
+   "reference_value": "#00000024",
+   "match": true
+  },
+  {
+   "reference": "--border-light",
+   "ours": "bubble-outline",
+   "delivery": "#0000000a",
+   "reference_value": "#0000000a",
+   "match": true
+  },
+  {
+   "reference": "--border-main",
+   "ours": "line",
+   "delivery": "#0000000f",
+   "reference_value": "#0000000f",
+   "match": true
+  },
+  {
+   "reference": "--fill-tsp-gray-dark",
+   "ours": "pressed",
+   "delivery": "#37352f14",
+   "reference_value": "#37352f14",
+   "match": true
+  },
+  {
+   "reference": "--fill-tsp-gray-main",
+   "ours": "card",
+   "delivery": "#37352f0a",
+   "reference_value": "#37352f0a",
+   "match": true
+  },
+  {
+   "reference": "--fill-tsp-white-light",
+   "ours": "card",
+   "delivery": "#37352f0a",
+   "reference_value": "#37352f0a",
+   "match": true
+  },
+  {
+   "reference": "--fill-tsp-white-main",
+   "ours": "surface3",
+   "delivery": "#37352f0f",
+   "reference_value": "#37352f0f",
+   "match": true
+  },
+  {
+   "reference": "--fill-white",
+   "ours": "bg",
+   "delivery": "#ffffff",
+   "reference_value": "#fff",
+   "match": true
+  },
+  {
+   "reference": "--function-error",
+   "ours": "error",
+   "delivery": "#fb494f",
+   "reference_value": "#fb494f",
+   "match": true
+  },
+  {
+   "reference": "--function-success",
+   "ours": "success",
+   "delivery": "#25ba3b",
+   "reference_value": "#25ba3b",
+   "match": true
+  },
+  {
+   "reference": "--icon-blue",
+   "ours": "focus",
+   "delivery": "#0081f2",
+   "reference_value": "#0081f2",
+   "match": true
+  },
+  {
+   "reference": "--icon-tertiary",
+   "ours": "muted",
+   "delivery": "#707070",
+   "reference_value": "#737373",
+   "match": false
+  },
+  {
+   "reference": "--tab-active-black",
+   "ours": "accent",
+   "delivery": "#1a1a19",
+   "reference_value": "#1a1a19",
+   "match": true
+  },
+  {
+   "reference": "--text-blue",
+   "ours": "focus",
+   "delivery": "#0081f2",
+   "reference_value": "#0081f2",
+   "match": true
+  },
+  {
+   "reference": "--text-disable",
+   "ours": "disabled",
+   "delivery": "#a6a6a6",
+   "reference_value": "#a6a6a6",
+   "match": true
+  },
+  {
+   "reference": "--text-onblack",
+   "ours": "on-accent",
+   "delivery": "#ffffff",
+   "reference_value": "#fff",
+   "match": true
+  },
+  {
+   "reference": "--text-primary",
+   "ours": "text",
+   "delivery": "#1a1a1a",
+   "reference_value": "#1a1a1a",
+   "match": true
+  },
+  {
+   "reference": "--text-secondary",
+   "ours": "secondary",
+   "delivery": "#4d4d4d",
+   "reference_value": "#4d4d4d",
+   "match": true
+  },
+  {
+   "reference": "--text-tertiary",
+   "ours": "muted",
+   "delivery": "#707070",
+   "reference_value": "#737373",
+   "match": false
+  }
+ ],
+ "imports": [
+  "--background-gray-secondary",
+  "--border-blue",
+  "--fill-blue",
+  "--ui-density-bubble-padding-y",
+  "--ui-density-card-radius",
+  "--ui-density-chat-block-padding-bottom",
+  "--ui-density-chat-block-padding-top",
+  "--ui-density-content-padding",
+  "--ui-density-large-control-height",
+  "--ui-density-option-gap",
+  "--ui-density-reference-chip-gap",
+  "--ui-line-height-body-sm"
+ ],
+ "rows": [
+  {
+   "theme": "light",
+   "ours": "text",
+   "reference": "--text-primary",
+   "delivery": "#1a1a1a",
+   "reference_value": "#1a1a1a",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "text",
+   "reference": "--text-primary",
+   "delivery": "#e6e6e6",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "secondary",
+   "reference": "--text-secondary",
+   "delivery": "#4d4d4d",
+   "reference_value": "#4d4d4d",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "secondary",
+   "reference": "--text-secondary",
+   "delivery": "#b3b3b3",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "disabled",
+   "reference": "--text-disable",
+   "delivery": "#a6a6a6",
+   "reference_value": "#a6a6a6",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "disabled",
+   "reference": "--text-disable",
+   "delivery": "#595959",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "line",
+   "reference": "--border-main",
+   "delivery": "#0000000f",
+   "reference_value": "#0000000f",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "line",
+   "reference": "--border-main",
+   "delivery": "#ffffff0f",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "line-strong",
+   "reference": "--border-dark",
+   "delivery": "#00000024",
+   "reference_value": "#00000024",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "line-strong",
+   "reference": "--border-dark",
+   "delivery": "#ffffff1f",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "bubble-outline",
+   "reference": "--border-light",
+   "delivery": "#0000000a",
+   "reference_value": "#0000000a",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "bubble-outline",
+   "reference": "--border-light",
+   "delivery": "#ffffff08",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "main",
+   "reference": "--background-gray-main",
+   "delivery": "#f8f8f7",
+   "reference_value": "#f8f8f7",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "main",
+   "reference": "--background-gray-main",
+   "delivery": "#1a1a1a",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "side",
+   "reference": "--background-nav",
+   "delivery": "#f0f0f0",
+   "reference_value": "#f0f0f0",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "side",
+   "reference": "--background-nav",
+   "delivery": "#1f1f1f",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "surface2",
+   "reference": "--background-card",
+   "delivery": "#fafafa",
+   "reference_value": "#fafafa",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "surface2",
+   "reference": "--background-card",
+   "delivery": "#1c1c1c",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "bg",
+   "reference": "--fill-white",
+   "delivery": "#ffffff",
+   "reference_value": "#fff",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "bg",
+   "reference": "--fill-white",
+   "delivery": "#242424",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "surface3",
+   "reference": "--fill-tsp-white-main",
+   "delivery": "#37352f0f",
+   "reference_value": "#37352f0f",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "surface3",
+   "reference": "--fill-tsp-white-main",
+   "delivery": "#ffffff0f",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "card",
+   "reference": "--fill-tsp-gray-main",
+   "delivery": "#37352f0a",
+   "reference_value": "#37352f0a",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "card",
+   "reference": "--fill-tsp-gray-main",
+   "delivery": "#ffffff0a",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "hover",
+   "reference": "--fill-tsp-gray-main",
+   "delivery": "#37352f0a",
+   "reference_value": "#37352f0a",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "hover",
+   "reference": "--fill-tsp-gray-main",
+   "delivery": "#ffffff0a",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "card-hover",
+   "reference": "--fill-tsp-white-main",
+   "delivery": "#37352f0f",
+   "reference_value": "#37352f0f",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "card-hover",
+   "reference": "--fill-tsp-white-main",
+   "delivery": "#ffffff0f",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "pressed",
+   "reference": "--fill-tsp-gray-dark",
+   "delivery": "#37352f14",
+   "reference_value": "#37352f14",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "pressed",
+   "reference": "--fill-tsp-gray-dark",
+   "delivery": "#ffffff14",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "success",
+   "reference": "--activity-indicator-success",
+   "delivery": "#25ba3b",
+   "reference_value": "#25ba3b",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "success",
+   "reference": "--activity-indicator-success",
+   "delivery": "#5eb92d",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "error",
+   "reference": "--activity-indicator-error",
+   "delivery": "#fb494f",
+   "reference_value": "#fb494f",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "error",
+   "reference": "--activity-indicator-error",
+   "delivery": "#eb4d4d",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "focus",
+   "reference": "--icon-blue",
+   "delivery": "#0081f2",
+   "reference_value": "#0081f2",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "focus",
+   "reference": "--icon-blue",
+   "delivery": "#1a93fe",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "dialog-mask",
+   "reference": "--background-dialog-mask",
+   "delivery": "#0000004d",
+   "reference_value": "#0000004d",
+   "match": true,
+   "exception": false
+  },
+  {
+   "theme": "dark",
+   "ours": "dialog-mask",
+   "reference": "--background-dialog-mask",
+   "delivery": "#00000099",
+   "reference_value": null,
+   "match": null,
+   "exception": false,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  },
+  {
+   "theme": "light",
+   "ours": "muted",
+   "reference": "--text-tertiary",
+   "delivery": "#707070",
+   "reference_value": "#737373",
+   "match": false,
+   "exception": true
+  },
+  {
+   "theme": "dark",
+   "ours": "muted",
+   "reference": "--text-tertiary",
+   "delivery": "#8c8c8c",
+   "reference_value": null,
+   "match": null,
+   "exception": true,
+   "note": "reference ships light :root only; dark values are -dark variants"
+  }
+ ]
+}

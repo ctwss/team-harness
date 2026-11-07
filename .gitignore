@@ -72,3 +72,6 @@ __pycache__/
 
 /apps/desktop/build-analysis/
 /.forma/check-results/
+
+# Fetched reference declarations (pinned in reference-types.lock.json)
+.reference-types/

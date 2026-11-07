@@ -43,6 +43,7 @@ def verify_collaboration(command,evaluate,wait,desktop,mobile,screenshot,no_over
         count=evaluate(store+'.tasks.length')
         command('fill','[data-primary-editor=true]','保留参与者草稿')
         conversation_tool(command,evaluate,wait,'参与者');wait("document.querySelector('[role=dialog][aria-modal=true]')?.contains(document.activeElement) || document.querySelector('.participants-panel')?.contains(document.activeElement)")
+        assert evaluate("document.querySelector('"+dialog_selector+"').textContent.includes('李明') && document.querySelector('"+dialog_selector+"')?.querySelector('[aria-label=\"提及成员 李明\"]')!==null"),'participants show avatar-initial, name and mention selection entry (TFm/TFx/TFv)'
         command('press','Escape')
         wait("!document.querySelector('"+dialog_selector+"')")
         assert evaluate("document.activeElement.getAttribute('aria-label')==='"+('参与者' if client=='desktop' else '任务操作')+"' && document.querySelector('[data-primary-editor=true]').dataset.editorSource==='保留参与者草稿'")

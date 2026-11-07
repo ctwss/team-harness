@@ -51,7 +51,7 @@ import {validProjectCodeWorkspace,type ProjectCodeWorkspace} from './conversatio
 import {validProjectCard,type ProjectCardData} from './conversation/project-card'
 import {validLocalImageData} from './local-image'
 import {applyProjectIntegrationCommand,validProjectIntegration,type ProjectIntegrationEvent} from './conversation/project-integration'
-import {applyProjectDeliveryCommand,validProjectDeliveries,type ProjectDeliveryCommand,type ProjectDelivery} from './conversation/project-delivery'
+import {applyProjectDeliveryCommand,validLocalProjects,validProjectDeliveries,type LocalProject,type ProjectDeliveryCommand,type ProjectDelivery} from './conversation/project-delivery'
 import {applyWideResearchCommand,validWideResearch,type WideResearchEvent} from './conversation/wide-research'
 import {validToolPresentation,type ToolPresentation} from './conversation/tool-presentation'
 import {validResponseFeedback,type ResponseFeedback,type ResponseReaction} from './conversation/response-feedback'
@@ -293,7 +293,7 @@ export interface Message { creditNotice?:CreditNotice;references?:ContextReferen
 export interface Resource { id:string; name:string; kind:string; region:string; status:'ready'|'preparing'; load:number; acceptedAt?:number }
 /** Seeded teammates; they are members of every conversation but never become Tasks. */
 export interface TeamMember { id:string; name:string }
-export interface Snapshot { members?:TeamMember[]; fileShares?:FileShareRecord[]; fileFavorites?:FileFavoriteRecord[]; fileHistories?:FileHistoryRecord[]; fileBriefs?:FileBriefRecord[]; projectFileCopies?:ProjectFileCopy[]; projectInstructions?:ProjectInstructionHistory[]; projectDeliveries?:ProjectDelivery[]; queuedTurns?:QueuedTurn[]; conversations:Conversation[]; appConnections:AppConnection[]; schema:6; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
+export interface Snapshot { members?:TeamMember[]; projects?:LocalProject[]; fileShares?:FileShareRecord[]; fileFavorites?:FileFavoriteRecord[]; fileHistories?:FileHistoryRecord[]; fileBriefs?:FileBriefRecord[]; projectFileCopies?:ProjectFileCopy[]; projectInstructions?:ProjectInstructionHistory[]; projectDeliveries?:ProjectDelivery[]; queuedTurns?:QueuedTurn[]; conversations:Conversation[]; appConnections:AppConnection[]; schema:6; revision:number; bots:Bot[]; machines:Machine[]; runtimes:Runtime[]; tasks:Task[]; conversationWork:ConversationWork[]; artifacts:Artifact[]; resources:Resource[]; messages:Message[]; shares:Share[]; feedback:Feedback[]; theme:'light'|'dark'; notice:string }
 export interface StoragePort { getItem(key:string):string|null; setItem(key:string,value:string):void }
 export const STORAGE_KEY='team-harness.demo.v1'
 function validMilestone(value:unknown):value is ProjectMilestone {
@@ -499,6 +499,7 @@ export class DemoModel {
   const complete=new Set<string>(),visiting=new Set<string>(),taskMap=new Map(restored.tasks.map(task=>[task.id,task]))
   const visitDependency=(id:string):boolean=>{if(complete.has(id))return true;if(visiting.has(id))return false;visiting.add(id);if(!(taskMap.get(id)?.dependsOn??[]).every(visitDependency))return false;visiting.delete(id);complete.add(id);return true}
   if(!restored.tasks.every(task=>visitDependency(task.id)))throw new Error(text('schemaError'))
+  if(restored.projects!==undefined&&!validLocalProjects(restored.projects))throw new Error(text('schemaError'))
   if(!validProjectDeliveries(restored))throw new Error(text('schemaError'))
   for(const artifact of restored.artifacts)if(artifact.kind!==undefined&&!['document','website'].includes(artifact.kind)||artifact.reviewRequired!==undefined&&typeof artifact.reviewRequired!=='boolean')throw new Error(text('schemaError'))
   restored.feedback??=[]

@@ -1,0 +1,8 @@
+{
+ "schema": 1,
+ "note": "Delivery states captured with the oracle's spec extractor. `pair` names the reference state a row is compared against; only rows with the same content strings are a fair comparison.",
+ "states": [
+  {"name": "task", "pair": "task", "path": "/desktop/#/task/example-manus-collaboration-auth-6", "root": "[data-testid=chat-transcript]", "viewport": [1440, 900], "wait": "document.querySelectorAll('[data-turn-id]').length>0"},
+  {"name": "overview", "pair": "home", "path": "/desktop/#/overview", "root": "main", "viewport": [1440, 900], "wait": "document.querySelector('[data-testid=task-composer-editor]')"}
+ ]
+}

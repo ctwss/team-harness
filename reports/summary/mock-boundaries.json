@@ -1,0 +1,669 @@
+{
+ "schema": 1,
+ "source": "docs/conversation-ui-design.md",
+ "method": "Rows of the component table that declare an unwired capability; the local side must be stated in the same row. This is a boundary ledger, not an implementation claim.",
+ "count": 93,
+ "kinds": {
+  "auth": 10,
+  "commerce": 3,
+  "model": 9,
+  "other": 29,
+  "platform": 9,
+  "remote-service": 29,
+  "sdk": 4
+ },
+ "fingerprint": "d60201808070f1316fa663eb4dfe857f4692185351d1578f0a6098044f75f05b",
+ "rows": [
+  {
+   "label": "Ey3Component（module-64233:244）",
+   "kind": "auth",
+   "boundary": "设备本机技能上传、真实订阅及完整项目／团队权限仍缺",
+   "local": "根据技能类型、归属和版本提供添加、替换、试用及启用状态 双端文件阅读器对唯一匹配的回复技能复用原模拟记录，支持范围选择、更新确认、试用及启用开关；旧尝试、只读和明确要求启用的记录限制修改",
+   "has_local_side": true
+  },
+  {
+   "label": "从回答创建网站",
+   "kind": "auth",
+   "boundary": "完整分段权限及真正的网站成果尚缺",
+   "local": "`T67` 双端按显式回复事件显示入口；只读、后续消息和缺少最终答复时隐藏，模拟续聊保留草稿及所选模式，专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "公开部署与托管 T9R / T8C",
+   "kind": "auth",
+   "boundary": "真实全局偏好、托管与完整权限状态未接入",
+   "local": "部署允许范围菜单、托管切换前的独立确认弹窗及已发布／未发布提示 双端可按显式模拟记录显示默认范围、其他选项和已选结果，刷新后保留",
+   "has_local_side": true
+  },
+  {
+   "label": "回复内密钥 TqS / TqI、Tqj、Tqk / TqC",
+   "kind": "auth",
+   "boundary": "源码的真实密钥输入、BYOK 和设置管理未接入",
+   "local": "请求分派、字段输入、提交状态与结果展示 已接入仅含名称和占位确认的模拟卡",
+   "has_local_side": true
+  },
+  {
+   "label": "回复操作、时间、反馈及文件总览",
+   "kind": "auth",
+   "boundary": "真实模式切换、插件资源去重和完整权限状态仍缺",
+   "local": "`T9c`、`TZw` 双端已有直接启动 Agent、创建、复制、反馈、分支和文件工作区，按记录限制只读及错误回复",
+   "has_local_side": true
+  },
+  {
+   "label": "回复网络来源 T7C / T7k，来源工作区 SUr / SO9 / SUe（929165：107135、107163、155645、155628、155638）",
+   "kind": "auth",
+   "boundary": "真实搜索、官方图标及外部权限待接入",
+   "local": "回复有实际引用元数据且非只读时显示去重域名入口；点击打开搜索结果面板，分别显示加载、空结果及保存的来源 双端独立来源入口和工作区以会话、轮次、尝试及回复事件定位，不混同内部成果引用；本地研究数据明确标记为模拟，不请求 favicon 或搜索服务，双端专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "客户端授权错误与恢复",
+   "kind": "auth",
+   "boundary": "真实设备授权和重试未接入",
+   "local": "`T80` 双端显示已记录的目标／来源设备、授权状态及本地模拟恢复；失败轮次可操作，过期绑定、其他设备和非所有者不提供恢复操作",
+   "has_local_side": true
+  },
+  {
+   "label": "托管、部署与浏览器操作确认",
+   "kind": "auth",
+   "boundary": "真实部署、托管配置、浏览器控制及源码完整权限判断仍未接入",
+   "local": "`T8C`、`T8e`、`T92`、`T9R` 双端已有本地部署范围菜单、托管切换确认、浏览器接管及操作确认，专项验证过期事件与草稿",
+   "has_local_side": true
+  },
+  {
+   "label": "插件卡、浏览器选择及质量建议",
+   "kind": "auth",
+   "boundary": "真实插件、设备授权、模型切换与全部权限分段未接入",
+   "local": "`Rn2`、`RoW`、`Rab` 双端支持插件步骤及匹配资源的右侧阅读、设备候选与跨设备限制、模型建议与模拟升级提示；专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "项目指令历史",
+   "kind": "auth",
+   "boundary": "真实项目配置和权限服务未接入",
+   "local": "`TzL` → `tzF`（间接弹窗） 双端按消息时间定位本地模拟版本，支持查看、只读、恢复确认和过期版本保护",
+   "has_local_side": true
+  },
+  {
+   "label": "Shopify 规格详情 Ryq / ryW",
+   "kind": "commerce",
+   "boundary": "真实商店与删除操作未接入",
+   "local": "多规格删除的摘要、完整列表及二次确认 双端本地详情、模拟决策和焦点已验证",
+   "has_local_side": true
+  },
+  {
+   "label": "支付请求卡",
+   "kind": "commerce",
+   "boundary": "真实支付、商家链接、图片及跨会话结果引用未接入",
+   "local": "`T1i` 双端已按记录展示简化授权、订单金额与终态；本地模拟允许或拒绝，过期待处理请求不再可操作，双端专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "项目初始化、项目动作、功能与蓝图",
+   "kind": "commerce",
+   "boundary": "真实构建、真实商店连接和其他项目动作仍缺",
+   "local": "`RjK`、`RjD`、`Rji`、`RDv` 项目卡支持初始化／加载中、成功、失败、平台和已记录功能；仅明确成果身份、同会话且成功时可打开工作区，旧记录保持原行为；双端分步功能方案支持功能增删改、单选风格、能力开关、记录能力弹窗及模拟确认和回看；报销初始化卡没有已记录成果目标时不提供跳转；已补本地倒计时、风格封面和 Shopify 模拟选择",
+   "has_local_side": true
+  },
+  {
+   "label": "R56 / R78 / R9h / R47",
+   "kind": "model",
+   "boundary": "生成输入为本地模拟，其余工具仍缺",
+   "local": "撤销重做、工具选择、缩放及菜单 已有选取／抓手、批注与标记工具、本地图片上传、缩放菜单、设置和位置撤销重做",
+   "has_local_side": true
+  },
+  {
+   "label": "RjD（929165：121899）",
+   "kind": "model",
+   "boundary": "真实订阅和模型切换未接入",
+   "local": "开发任务质量模式建议，按只读与订阅状态控制选择 项目专用文案、Lite／Max 选择与模拟订阅限制已通过双端专项",
+   "has_local_side": true
+  },
+  {
+   "label": "会议录音、识别与会议记录",
+   "kind": "model",
+   "boundary": "真实麦克风、自动计时、实时识别和桌面应用安装未接入",
+   "local": "`TYZ`、`TYn`、`TzV` 双端在用户消息位置展示本地录音、暂停、无声音、记录时长及丢弃状态；明确记录的音量采样绘制波形，识别态支持三点动效和减少动效，专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "图像生成结果或生成组",
+   "kind": "model",
+   "boundary": "完整变换、真实生成与外部资源仍缺",
+   "local": "`RDD`、`RlW` 双端使用源码的紧凑生成卡，按实际模型、状态和数量显示近期缩略图，点击打开固定到任务、尝试和事件的本地图片工作区；全部子项状态、原图阅读和缺失原件回退通过专项；画布已有本地多选、缩放、框选、排列和原件上传",
+   "has_local_side": true
+  },
+  {
+   "label": "普通输入语音 E2a / E2s / E2r（module-929165:65930 / 65915 / 65629）",
+   "kind": "model",
+   "boundary": "真实录音、转写和实时波形未接入",
+   "local": "语音模式有取消、波形、计时、转文字和发送及十分钟上限；双端接入本地模拟状态与静态无音量基线，画布语音复用计时状态；不访问麦克风、不创建消息，草稿及会话作用域隔离；桌面、390px 和 320px 的本地专项及既有输入框、画布语音回归通过",
+   "has_local_side": true
+  },
+  {
+   "label": "视频、语音、音效和音乐生成组",
+   "kind": "model",
+   "boundary": "完成且有已记录文件时可打开对应媒体阅读器，真实生成与各来源的全部状态仍待接入",
+   "local": "`Ra1`、`Ro9`、`Rll`、`Ra2` 本地事件以媒体类型和生成 ID 合并更新，保留首条事件位置，展示运行、完成、失败、停止和未知状态",
+   "has_local_side": true
+  },
+  {
+   "label": "视频、音频：分派器动态加载；索引另列 VideoPreviewer、AudioPreviewer，与动态加载入口的关系待核实",
+   "kind": "model",
+   "boundary": "媒体生成事件和官方文件来源尚未接入",
+   "local": "支持本地上传音视频的浏览器播放、失败提示及关闭释放",
+   "has_local_side": true
+  },
+  {
+   "label": "视频消息参数 TWA（929165：99276；41249：220、247）",
+   "kind": "model",
+   "boundary": "视频模型、动态图形和模板引用已支持本地缩略图与提示，示例视频和实际生成未接入",
+   "local": "视频消息按显式参数显示时长、横竖画幅、质量及背景音乐；自动模式不显示质量 双端按记录分派经典／自动模式及显式参数，旧消息不推断参数；本地模拟数据专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "记忆更新 RsI、rsC、rsg、RrM / Rro / Rsf",
+   "kind": "model",
+   "boundary": "刷新重置本地模拟，真实记忆服务与摘要生成未接入，旧尝试未呈现完整组件，Markdown 摘要及完整管理布局仍待补",
+   "local": "更新提示、变更详情、记忆管理及摘要/编辑列表 更新明细及本地摘要、指令和列表管理的双端专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "662621:Eb4Component.icon、EE2Component.I/L、EG3Component.icon、EZ2Component.r",
+   "kind": "other",
+   "boundary": "本地工具已有部分对应操作，具体图形与所有状态仍缺",
+   "local": "幻灯片工具栏传入图标、表格水平／垂直对齐图标和字号方向图标",
+   "has_local_side": true
+  },
+  {
+   "label": "662621:Eb4Component.icon、EE2Component.I/L、EG3Component.icon、EZ2Component.r",
+   "kind": "other",
+   "boundary": "对应对象工具条及其图标分支仍缺",
+   "local": "幻灯片工具条传入或按对齐/方向选择的图标 基础编辑已接入",
+   "has_local_side": true
+  },
+  {
+   "label": "FilePreviewerBrief / E（module-259158:62 / 91）",
+   "kind": "other",
+   "boundary": "普通文件不推测状态，本机重命名与真实保存服务未接入",
+   "local": "文件名或邮件主题；本机文件按设备能力提供重命名；可编辑文件显示保存、失败、运行中或切换到最新，技能文件显示归属和更新时间 双端按明确的模拟记录在标题旁显示自动保存、保存状态、Agent 运行、技能归属及修改时间；最新版本入口只在目标文件身份可解析且匹配时可用，历史版本不继承当前状态",
+   "has_local_side": true
+  },
+  {
+   "label": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "kind": "other",
+   "boundary": "收件人标签、外部附件上传状态及完整历史交互仍缺",
+   "local": "`Rxj`、`RfK`、`RxY`、`Rf7` 已接入本地邮件读取与搜索的运行、空结果、错误、结果展开和右侧只读详情；双端专项已验证；多封草稿的编辑、本地附件与模拟决策已接入并通过双端专项；不连接或发送外部邮件",
+   "has_local_side": true
+  },
+  {
+   "label": "HTML 幻灯片预览 module-662621:E55 / E7Component",
+   "kind": "other",
+   "boundary": "脚本和外部资源不执行，字体就绪、自适应高度及 `E7Component` 消息协议仍缺",
+   "local": "以 iframe 呈现 HTML 页面，处理布局缩放、加载及字体就绪；`E55` 支持双缓冲切换 双端以隔离 iframe 显示明确记录的本地 HTML，支持固定 16:9 缩放、加载、同页双帧替换及跨页销毁",
+   "has_local_side": true
+  },
+  {
+   "label": "LaTeX：LatexPreviewer",
+   "kind": "other",
+   "boundary": "完整编译和选区尚缺",
+   "local": "双端支持本地上传、有限结构与公式摘录预览、源码切换及工作区关闭",
+   "has_local_side": true
+  },
+  {
+   "label": "Markdown 成果封面 TKg（929165：100749）",
+   "kind": "other",
+   "boundary": "真实项目与分享服务未接入",
+   "local": "首个 Markdown 成果带有限高度的正文封面，点击封面进入文件阅读，菜单可按权限引用、保存项目与分享 双端封面和文件阅读、按会话与尝试固定的整文件引用、已有分享记录的工作区入口及本地项目副本已通过专项；仅完整本地演示文本可保存，同项目其他会话可通过任务操作打开模拟项目文件",
+   "has_local_side": true
+  },
+  {
+   "label": "PreviewPPT / OfficePresenterButton（module-259158）",
+   "kind": "other",
+   "boundary": "结构化幻灯片已有局部编辑，完整编辑与演示仍缺",
+   "local": "幻灯片预览及演示入口 本地 PPTX 在原件可解析时提供从头、当前页和演讲者视图，支持翻页及键盘退出；仅演示已提取文字，不还原原排版",
+   "has_local_side": true
+  },
+  {
+   "label": "R1q / R2r / R4o",
+   "kind": "other",
+   "boundary": "外部图片粘贴和真实应用仍缺",
+   "local": "右键、评论输入与未保存修改提示 按目标区分画布粘贴、图片复制／剪切／删除、视频及标记／评论删除；含视频的混合选区菜单只显示删除，单图原件下载在工具条；单点和区域批注限制于图片且最多 10 条，草稿按画布隔离，切换时提示处理；模拟应用不会修改图片",
+   "has_local_side": true
+  },
+  {
+   "label": "SrM / SrG / R8V / SsD / SsX",
+   "kind": "other",
+   "boundary": "真实录音和真实文字处理仍缺",
+   "local": "图片处理、文字编辑、生成输入和视频动作 图片生成面板已接入提示词、模型、当前画布中可读取的本地图片及草稿；只记录明确标示的模拟失败结果，不生成文件或调用模型；选中单图时可打开工具条和放大尺寸面板；显式模拟识别数据可驱动多边形文字选区与编辑弹层，按会话及原图隔离草稿；放大、去背景及文字处理不调用服务或生成文件；语音输入已提供不访问设备的模拟录音、取消及转写状态；参考图支持本标签页上传、画布选择弹窗与预览，视频对象支持画布内播放、独立预览、本地下载、删除与单项拖动；视频输入支持模型、比例、分辨率、时长和参考图，仅记录本地模拟失败；视频输入的临时占位随横竖比例实时调整并随取消或切换移除",
+   "has_local_side": true
+  },
+  {
+   "label": "SsJ / Ss1 / R5E",
+   "kind": "other",
+   "boundary": "完整会话级画布状态仍缺",
+   "local": "随会话打开画布工作区、图层与可见图形 已有本地图片画布；显式关联的本地视频可在画布显示，桌面与平板已有工作区展开、恢复",
+   "has_local_side": true
+  },
+  {
+   "label": "TXx、间接弹窗 t0y / t_5 / t$E / t$X（929165：102327、103429、103063、103157、103200）",
+   "kind": "other",
+   "boundary": "真实项目服务、链接、域名及托管状态仍缺",
+   "local": "网站加入项目及替换确认、发布面板外壳、失败、私有或托管成功提示 双端已接入错误详情、复制、修复草稿及区分首次／更新和范围的本地完成提示；项目成果卡支持加入本地项目、新建项目及替换确认（旧网站仅从项目移除、不删除）",
+   "has_local_side": true
+  },
+  {
+   "label": "ToolAnnotate（module-259158）与 FileAnnotationPreview（module-64233）",
+   "kind": "other",
+   "boundary": "恢复源码的区域框选、截图及其他选择细节仍缺",
+   "local": "在可批注的文件视图选区添加、修改或移除附带来源的对话引用 双端代码文件及 HTML 源码视图支持按已记录行新增、编辑、删除及定位，批注保留会话、轮次、尝试、文件来源和内容快照；HTML 网页预览不显示源码批注",
+   "has_local_side": true
+  },
+  {
+   "label": "图片、SVG：ImagePreviewer / ImagePreviewContent / 图片手势（module-949725 / 452405 / 685844）",
+   "kind": "other",
+   "boundary": "完整专属画布与 SVG 类型细节仍缺",
+   "local": "双端本地图像支持加载、损坏与原件缺失提示、0.1–10 倍缩放、拖动、滚轮／触控板、双指缩放及复位；切换原件时释放地址；同一条用户消息的明确上传图片可按原顺序使用缩略图或方向键切换；不推测回复文件分组或跨会话来源",
+   "has_local_side": true
+  },
+  {
+   "label": "幻灯片、表格等工作区深层组件",
+   "kind": "other",
+   "boundary": "完整工具条、旋转裁剪、表格筛选及部分资源动作仍缺",
+   "local": "[已核实的跨模块索引](../reports/ui-iteration/manus-component-inventory-20261030/third-hop-verified-nested.md)及下方幻灯片表 结构化幻灯片已有元素选择、局部编辑、非旋转图片裁剪与部分表格工具",
+   "has_local_side": true
+  },
+  {
+   "label": "幻灯片创建和编辑",
+   "kind": "other",
+   "boundary": "图表交互、复杂形状、旋转缩放、完整样式及 XML 排版仍缺，系统全屏需真实设备验证",
+   "local": "`Rbb`、`Rbd` 双端本地大纲、单页卡、图片／隔离 HTML 工作区及全屏演示层已接入，支持键盘、点击、右键、滚轮翻页、同源窗口按任务同步及退出恢复；本地 PPTX 可提取有限文字；结构化页面支持部分元素预览和局部编辑，生成中逐项展示已记录元素，拖动及非旋转边缘缩放提供页面／元素吸附与辅助线",
+   "has_local_side": true
+  },
+  {
+   "label": "幻灯片工具条与图片裁剪 module-662621:EW3Component / EU2Component / EC3Component / EE2Component / EF3Component / Ec6Component / Ep9C",
+   "kind": "other",
+   "boundary": "文字选区格式、各对象完整工具条及旋转图片裁剪仍缺",
+   "local": "按选中对象分派形状、表格、文字、图表、图标、图像工具，支持层级和裁剪 已接入文字、形状、图标及图表的部分工具，以及本地图片替换、副本和非旋转裁剪；表格及单元格的部分工具和行列调整已通过专项",
+   "has_local_side": true
+  },
+  {
+   "label": "幻灯片编辑层 module-662621:Eq3Component / E14 / EX6Component",
+   "kind": "other",
+   "boundary": "实时对象拖动、旋转元素缩放和完整表格交互仍缺",
+   "local": "页面元素、表格单元格与右键菜单的选择、拖动和缩放 已对结构化页面接入选择、移动、八方向缩放、单元格及文字编辑；操作仅写入当前本地模拟事件，旧轮及未完成工具只读",
+   "has_local_side": true
+  },
+  {
+   "label": "幻灯片表格工具 module-662621:EE2Component / module-163965:CellStyleToolbar",
+   "kind": "other",
+   "boundary": "复杂富文本批量字形仍缺",
+   "local": "表格及活动单元格的边框、填充、字体和对齐工具 已接入表格及单元格的填充、边框范围／样式／宽度／颜色、默认文字格式、纯文本字形及行列分隔线拖动；合并单元格共用显示和命中布局；组件检查及双端完整应用专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "幻灯片颜色面板 module-163965:MR1Component / MD1Component",
+   "kind": "other",
+   "boundary": "完整色盘、透明度拖动和官方外观仍缺",
+   "local": "颜色触发器、可选颜色面板、常用色和提交编辑历史 本地文字工具已接入常用色、透明色及十六进制输入，视口边界和只读关闭已做组件检查",
+   "has_local_side": true
+  },
+  {
+   "label": "广度研究与并行任务",
+   "kind": "other",
+   "boundary": "真实偏好与真实子会话尚缺",
+   "local": "`RAs`、`RAe`、`RAi` 已按独立事件实现本地积分确认、开始按钮及自动开始选项、进度、模拟暂停与重试、子任务格、长列表滚动、状态弹层和右侧阅读；自动开始选项只记录本次选择，不运行子任务或修改账号设置；双端专项通过；新增并发上限与模拟升级提示，升级仅本地记录；Cascade 任务组属于 `RCn` / `RCA` / `RCB`，不与该组件合并",
+   "has_local_side": true
+  },
+  {
+   "label": "提交与首次响应",
+   "kind": "other",
+   "boundary": "工作状态随事件出现 `presentation.ts`、双端 `ConversationTurn`/`TurnContent` 仅从 mock 轮次投影，无法代表未接入的原生事件",
+   "local": "用户消息后显示助手身份、思考或首条说明",
+   "has_local_side": true
+  },
+  {
+   "label": "插件或连接器启用引导",
+   "kind": "other",
+   "boundary": "真实扩展安装、连接和完整分段触发条件未接入",
+   "local": "`TZQ` 双端区分未安装、未启用和可继续，支持查看记录的站点、模拟决定及只读限制，专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "日历确认 Rhj / Rmt、RpO、RpU、Rpa / ru5、Rhc、rhu / rhp、RhA",
+   "kind": "other",
+   "boundary": "真实会议与外部日历未接入",
+   "local": "创建/修改/删除容器、时间、全天与重复、重复规则弹窗、地点/参与者/说明及确认动作 已接入本地新建、修改、删除、多条独立确认、重复规则弹窗（含复杂 RRULE 预览）、地点联想、时区/时间弹层、变更高亮与模拟会议链接（创建/复制/打开），双端专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "消息时间 Tze / TzH（929165：98315、98542）",
+   "kind": "other",
+   "boundary": "真实项目指令服务未接入",
+   "local": "消息操作区中的时间、完整时间提示及悬浮／触屏可见规则 双端使用已记录的消息时间、自定义完整时间浮层和无障碍标签；鼠标、键盘、触屏及时间更新使用共享事件委托，项目指令历史按记录的本地权限显示；历史与双端专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "用户消息附件网格 TLt / TLe（929165：96715、96680）",
+   "kind": "other",
+   "boundary": "双端专项通过，真实上传及远程媒体状态待接入",
+   "local": "图片与其他媒体的网格、溢出展开、文件不可用／过大／上传失败、图片加载失败及预览 双端实现媒体网格、文件折叠、损坏与原件不可用提示，并按记录显示上传进度或失败；未完成项不可预览、播放或下载",
+   "has_local_side": true
+  },
+  {
+   "label": "网站控制台 module-729884 默认导出及 IComponent / EdComponent / EmComponent（729884：2293、1235、1952、2017）",
+   "kind": "other",
+   "boundary": "页面／来源明细、完整筛选、地图与真实统计未接入",
+   "local": "`T0G` 的控制台入口切换到分析页；源码包含汇总图、页面、来源、地区、设备及筛选／详情，未发布时显示对应提示 已实现双端独立的无数据概览、指标和区域／设备切换，专项通过且不伪造访问数据",
+   "has_local_side": true
+  },
+  {
+   "label": "资源访问、资源展示和自动化链接",
+   "kind": "other",
+   "boundary": "附件与成果阅读部分支持，真实知识库编辑、数据服务和自动化服务未接入",
+   "local": "`ri2`、`TPx`、`TPc`、`TM1` 已有本地知识资源列表、数据 API 卡及配额状态；自动化触发器按明确记录的模拟快照展示加载、失效、条件、文本／代码和状态，可由有权限的卡片打开对应详情",
+   "has_local_side": true
+  },
+  {
+   "label": "通用引用行与悬浮卡 E9T / E9U / TVA（929165：对应条目见符号索引）",
+   "kind": "other",
+   "boundary": "消息内文件内容、外部来源与图像标注引用仍缺",
+   "local": "名称、来源、摘要与可定位引用；鼠标悬浮显示详情 双端固定成果和文字引用支持悬浮摘要、点击标题、键盘／触屏展开和来源定位",
+   "has_local_side": true
+  },
+  {
+   "label": "HTML 消息预览 TUU（929165：96339）",
+   "kind": "platform",
+   "boundary": "真实发布、远程资源和桌面截图复制未接入",
+   "local": "仅单个 HTML 附件形成内嵌网页卡，可打开右侧预览，菜单按条件提供工作区、引用、分享等操作 双端单 HTML 卡、隔离预览、工作区、本地下载、整文件引用、项目模拟副本及已有分享记录已通过专项；“发布为网站”仅将完整文件引用及要求追加到草稿，不自动提交",
+   "has_local_side": true
+  },
+  {
+   "label": "Instagram 及创作者搜索和创建",
+   "kind": "platform",
+   "boundary": "真实平台查询、媒体获取与发布未接入",
+   "local": "`Rxl`、`Rm3`、`RAJ` 双端支持话题／创作者结果展开、加载／空／失败状态和记录的媒体；创作者联系只填入并保留本地草稿；帖子支持动态、短视频和普通帖子比例、多媒体切换、正文展开及模拟发布；专项通过，原文件仅保留在当前标签",
+   "has_local_side": true
+  },
+  {
+   "label": "T0Y / T0Q（929165：103550、103907）",
+   "kind": "platform",
+   "boundary": "历史范围、焦点及报销资源标签已通过双端回归，真实权限、构建及发布未接入",
+   "local": "按平台分派；移动项目显示标题、时间和图标，点击打开预览；最新版本显示发布，历史版本显示回滚，只读权限限制操作 报销三个本地成果版本已使用专用移动卡；卡片打开当前可见范围内的预览；较早轮次不显示会改变后续版本的操作，最新视图支持本地模拟回滚和发布",
+   "has_local_side": true
+  },
+  {
+   "label": "T0v / T0a / T0A / TXw（929165：103312、103257、103295、102396）",
+   "kind": "platform",
+   "boundary": "真实发布、链接、SEO 和远程版本同步未接入",
+   "local": "发布面板、版本同步提示、SEO 选项和发布中状态；区分首次发布、更新、失败和重试 双端本地面板区分未发布、已发布和有更新，支持模拟开关、已记录错误及模拟重试，并提供模拟发布中状态与取消发布控制（取消不写入发布记录）",
+   "has_local_side": true
+  },
+  {
+   "label": "社交搜索与帖子 Rxl / RAJ / Rm3 / eMQ",
+   "kind": "platform",
+   "boundary": "真实平台数据、发布与完整历史权限规则未接入",
+   "local": "搜索状态与结果、媒体、创作者联系、帖子类型、轮播、说明和发布状态 双端本地记录与可操作状态已验证；联系只追加草稿，发布仅改变模拟状态",
+   "has_local_side": true
+  },
+  {
+   "label": "营销模式与营销操作",
+   "kind": "platform",
+   "boundary": "账号结果分页、空账号后续流程和完整分段权限仍缺，不连接外部渠道",
+   "local": "`RvJ`、`RvC` 双端按账号、活动、广告组、广告、指标、对象与建议分支展示本地记录；账号选择有限额、所有权、只读及后续事件失效限制；模式选择支持本地倒计时、输入后停止并保持刷新状态、模拟权限与选择，专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "视频生成报价与许可",
+   "kind": "platform",
+   "boundary": "真实视频生成、账号偏好和完整分段规则未接入",
+   "local": "`Ren`、`ReM` 双端按记录展示报价选择和许可，后续同一视频生成或新用户轮次使请求失效；自动允许只记录在模拟事件中，专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "连接过期、API 限额与积分提示",
+   "kind": "platform",
+   "boundary": "真实额度、账号授权及完整分段规则未接入",
+   "local": "`Rte`、`TRz`、`TRP` 双端按积分估算、消耗超额、连接器过期分开展示；支持基于记录的分类汇总和模拟决策，专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "项目成果卡",
+   "kind": "platform",
+   "boundary": "网页／游戏的发布面板、范围选择、模拟成员和空数据控制台已接入，完整统计与远程权限仍缺",
+   "local": "`T0Y` 移动、网页及游戏分支共用版本状态并展示各自卡片，支持当前预览与本地模拟发布／回滚",
+   "has_local_side": true
+  },
+  {
+   "label": "HTML、Space：HtmlPreviewer、Space iframe",
+   "kind": "remote-service",
+   "boundary": "无法唯一识别的文件保留弹窗回退，Space 与真实远端文件仍缺",
+   "local": "双端对话、文件库和过程详情的明确来源附件可按会话、轮次、尝试、文件及上传／回复来源进入右侧工作区；本地 HTML 支持隔离预览与源码切换，刷新后只显示已保存摘录",
+   "has_local_side": true
+  },
+  {
+   "label": "O（module-64233:64）",
+   "kind": "remote-service",
+   "boundary": "未接入远端版本",
+   "local": "非最新且可编辑的文件版本恢复 明确记录的本地文本历史支持模拟恢复为新版本，保留旧记录；运行中、只读、版本变更时禁止恢复",
+   "has_local_side": true
+  },
+  {
+   "label": "RDy / RDb / RDw / RDC（929165：122531、122676、122688、122746）",
+   "kind": "remote-service",
+   "boundary": "真实商店与服务端倒计时未接入",
+   "local": "功能编辑、风格和能力；Shopify 连接或新建选择使用间接弹窗 `rSK` 本地风格封面、九类能力目录、显式倒计时及 Shopify 模拟选择已通过双端专项",
+   "has_local_side": true
+  },
+  {
+   "label": "Rji / RkZ / Rjs（929165：121863、121593、121688）",
+   "kind": "remote-service",
+   "boundary": "真实连接与项目设置导航未接入",
+   "local": "按 Shopify 或 Stripe 分派集成卡，区分配置中、失败、可认领、已连接／过期等状态 已按记录实现 Shopify 与 Stripe 的设置、失败、可认领、已认领、过期及本地模拟认领；右侧详情、资源标签、只读及刷新已通过双端专项",
+   "has_local_side": true
+  },
+  {
+   "label": "TJs / TJi / TJo / TJI / TJ3 / TE1 / TU1 / TG1 / TB1 / TM2 / TT1（929165：102449—103021）",
+   "kind": "remote-service",
+   "boundary": "真实成员名册、远端邀请状态与权限条件仍缺",
+   "local": "发布访问范围、邀请、成员、团队访问与权限提示等子组件 双端支持本地范围选择、模拟成员添加与二次移除确认，模拟成员行显示待接受／已拒绝／已停用状态及团队／个人／外部角色标签（新邀请默认待接受）；不发送邀请或修改真实权限",
+   "has_local_side": true
+  },
+  {
+   "label": "ToolMore（module-875983）及 LocateInTaskAction / CopyToolAction（module-918390 / 633144）",
+   "kind": "remote-service",
+   "boundary": "技能专属与远端连接器操作仍缺",
+   "local": "按文件能力展示定位、复制、收藏、历史及其他操作 双端附件菜单支持精确轮次定位、区分完整文本和摘要的复制，以及显式身份记录的模拟收藏与历史；三种屏宽专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "W（module-64233:49）",
+   "kind": "remote-service",
+   "boundary": "XLSX、PPTX 评论和远端文档未接入",
+   "local": "Office 评论数量和展开 双端从本地 DOCX 原件读取评论，支持数量、展开、损坏提示及文件隔离",
+   "has_local_side": true
+  },
+  {
+   "label": "任务文件管理 Cm / Cp / Cu / W01 / W13 / W10，链接行 WJ1 / Wq1 / WK1 / WZ1（929165：10366、10342、10299、10246、10228、10234、10133、10039、9",
+   "kind": "remote-service",
+   "boundary": "域名编辑、真实发布、会话权限隐藏、远端获取及不可用原件仍缺",
+   "local": "普通浏览与下载模式切换、文件分类、时间分组、批量下载；链接按类型和审核状态显示徽标、访问与操作菜单 双端文件弹窗支持预览、分类、日期分组、ZIP、链接状态和回到所属轮次；唯一可操作答复支持本地模拟唤醒、公开及设为私有，二次确认和只读已验证；链接行属于文件管理入口，不计入六个对话入口的 105 个直接符号",
+   "has_local_side": true
+  },
+  {
+   "label": "任务组 RCn / RCA / RCB（929165：120558、120585、120901）",
+   "kind": "remote-service",
+   "boundary": "不触发远端任务，远端分页与真实失败恢复未接入",
+   "local": "网格或表格结果、任务状态、超过 60 行时的虚拟滚动、单项结果截断／过大提示及加载失败重试 对话网格、事件与尝试定位、工作区表格、虚拟滚动和加载失败后的本地模拟重试通过双端专项",
+   "has_local_side": true
+  },
+  {
+   "label": "会话和连接器配置建议",
+   "kind": "remote-service",
+   "boundary": "真实远端配置、账号安装、子任务传输和异步回执未接入",
+   "local": "`T6K`、`T6Q` 双端按单类别或混合类别组织连接器、变更与项目内容；支持本地账号、范围、指令差异及项目文件／链接，单独一项变更无需选择；跨任务引用仅采用较新修订，模拟提交只记录本卡回执，拒绝和保存失败可重试",
+   "has_local_side": true
+  },
+  {
+   "label": "其他工具专用展示",
+   "kind": "remote-service",
+   "boundary": "自定义远端图标、全部工具专用内容及完整权限分段仍缺",
+   "local": "`Rko` 有明确源码类型的事件按浏览器、搜索、学术／图片搜索、编辑器、设备、Agent、工作流及 MCP 分派本地图标，区分不可打开、授权检查与拒绝；双端专项通过；旧事件保持原行为",
+   "has_local_side": true
+  },
+  {
+   "label": "助手正文与选项问题",
+   "kind": "remote-service",
+   "boundary": "远端授权、原始分段权限和异步状态仍缺",
+   "local": "`T2V`、`T2W` AnswerContent / QuestionCard 支持结构化正文、普通内部错误和额度提示、Markdown 问题、即时单选、延迟多选及自由回答；目录、文件、命令、API、媒体等授权使用单独的本地模拟卡；旧数据不推断问题类型",
+   "has_local_side": true
+  },
+  {
+   "label": "协作状态、MCP 授权、运行模式提示",
+   "kind": "remote-service",
+   "boundary": "状态更新及其他本地内容会截断末尾分组，跨分段分叉、远端权限和真实调度仍缺",
+   "local": "`ReK`、`RiC`、`Ril` 双端支持邀请提示、末尾连续邀请分组、已记录的授权状态及模拟登录、定时任务确认方式选择；新增协作授权历史种展示这些状态，专项通过",
+   "has_local_side": true
+  },
+  {
+   "label": "压缩包、技能：ArchivePreviewer（module-914475）",
+   "kind": "remote-service",
+   "boundary": "其他格式、成员类型与技能远端文件未接入",
+   "local": "本地 ZIP 有界目录树及文本／图片成员阅读、损坏和原件缺失提示已通过双端专项；不提取到磁盘，不执行 HTML/SVG",
+   "has_local_side": true
+  },
+  {
+   "label": "多任务确认与交付",
+   "kind": "remote-service",
+   "boundary": "真实执行、远端状态和完整任务面板仍缺",
+   "local": "`TF2`、`TFQ`、`TFG` / `TFB` 双端支持独立确认与唯一待处理工作流卡内确认，复用原事件与所有者限制；缺失目标回退为独立卡，重复身份只读，工作流状态已变化时隐藏；唯一匹配的已记录子任务可打开对应工作区",
+   "has_local_side": true
+  },
+  {
+   "label": "工具动作行 Rko / 图标分派 rkl（929165：121235、121358）",
+   "kind": "remote-service",
+   "boundary": "远端自定义图标、时间戳和全部特定工具详情仍缺",
+   "local": "按浏览器、网页提取、搜索、学术搜索、终端、编辑器、媒体、图片搜索、邮件、开发、营销、创作者、设备、Agent、工作流及 MCP 区分；运行、停止、拒绝、失败和详情可用性决定表现与跳转 明确记录的来源分派本地图标、详情可用性、只读限制和授权状态；拒绝不再显示运行，旧记录不猜测来源；双端专项及工具／任务回归通过",
+   "has_local_side": true
+  },
+  {
+   "label": "幻灯片条目 module-662621:SlidesItem / E23 / E91",
+   "kind": "remote-service",
+   "boundary": "远端图片、完整元素和 PPTX 渲染仍缺",
+   "local": "单页预览按结构化或静态数据分派，包含生成中、预览失败及图片加载状态 双端支持本地文本、生成中、部分内容、不可预览、有界本地图片及显式 HTML 的加载和分派；缩略图与工作区共用状态，专项通过；结构化页面已有有界只读子集",
+   "has_local_side": true
+  },
+  {
+   "label": "广告数据 RvC 和模式 RvJ",
+   "kind": "remote-service",
+   "boundary": "远端分页、空账号创建流程、真实订阅和完整分段权限仍缺",
+   "local": "账号选择及确认、结果按操作类型展开；模式按权限、后续事件和输入状态控制并计时 双端本地账号、七种结果及模式计时与决定已验证",
+   "has_local_side": true
+  },
+  {
+   "label": "应用方案 RDv / RDy / RDw / RDC / rDe",
+   "kind": "remote-service",
+   "boundary": "真实连接未接入",
+   "local": "分步功能编辑、风格单选、能力多选与全部能力弹窗，确认后折叠并支持回看 本地风格封面、显式倒计时、九类能力目录及 Shopify 模拟选择已通过双端专项",
+   "has_local_side": true
+  },
+  {
+   "label": "插件步骤 Rn2 / Rn1 / TBJ / TBX",
+   "kind": "remote-service",
+   "boundary": "外部组件执行与远端获取未接入",
+   "local": "插件加载、错误与可打开的组件资源，按回复或过程分派 双端本地步骤、回复、资源与右侧定位通过；只有插件、组件和资源身份匹配才可打开",
+   "has_local_side": true
+  },
+  {
+   "label": "插件通知与控件",
+   "kind": "remote-service",
+   "boundary": "外部插件运行时和远端资源未接入",
+   "local": "`TPy`、`TBJ` 双端支持插件通知和回复内资源卡；有匹配的本地组件与资源时可打开右侧阅读，加载、错误、停止、只读及不匹配状态通过专项",
+   "has_local_side": true
+  },
+  {
+   "label": "新任务建议",
+   "kind": "remote-service",
+   "boundary": "服务端决策和真实 Agent 待接入",
+   "local": "`TER` 按独立事件展示标题、原因与提示词；详情、关闭及填入新任务草稿由本地状态管理，保留已有草稿且不自动提交",
+   "has_local_side": true
+  },
+  {
+   "label": "消息音频卡 TUi 与共享播放器 module-106793（929165：95899；106793：15）",
+   "kind": "remote-service",
+   "boundary": "远端音频未接入",
+   "local": "消息内播放／暂停、文件预览与下载；相同音频在卡片和阅读器共享播放，同一时刻只播放一条 双端支持本地原件播放、互斥、阅读器联动、下载、失败提示和资源释放；刷新后原件不在本标签时不可播放或下载",
+   "has_local_side": true
+  },
+  {
+   "label": "游戏模板 TVs / tlS（929165：98637、78049）",
+   "kind": "remote-service",
+   "boundary": "交互游戏、远端模板及官方视觉对照未接入",
+   "local": "缩略图引用、封面浮层、详情、图片轮播与提示词 双端支持有界本地图片、详情、键盘轮播、复制和损坏回退",
+   "has_local_side": true
+  },
+  {
+   "label": "用户消息、引用、上传附件和消息外壳",
+   "kind": "remote-service",
+   "boundary": "部分来源和远端交互仍缺",
+   "local": "`TLS`、`TWA`、`TWK`、`TWL`、`TWj`、`Tzz` MessageText / AttachmentList / ComposerContext；任务引用以独立列表置于用户正文前，双端支持本地跳转、缺失与过期保护",
+   "has_local_side": true
+  },
+  {
+   "label": "用户消息计划文件 TWj（929165：99408）",
+   "kind": "remote-service",
+   "boundary": "未完成上传仍保留状态卡，现有附件回归通过，远端计划文件未接入",
+   "local": "在用户消息前显示计划文件、名称与创建时间，点击查看 Markdown 双端按明确标记分派计划文件卡，复用原文件阅读与焦点恢复",
+   "has_local_side": true
+  },
+  {
+   "label": "连接器检查",
+   "kind": "remote-service",
+   "boundary": "不查询当前连接器、不保存密钥值，真实连接和授权待接入",
+   "local": "`Rn3`、`T6s` 双端按已记录的本地快照展示配置、工具和密钥名称",
+   "has_local_side": true
+  },
+  {
+   "label": "配置建议 T6K / T6Q / T3T / T6Y / T6i / T6z / t6F",
+   "kind": "remote-service",
+   "boundary": "插件类型专属范围控制、远端传输、安装和真实项目配置仍缺",
+   "local": "连接器及账号选择、混合分组、变更项、项目范围、指令差异及文件和链接 双端按已记录修订和类别显示项目变更；本地回执不会修改来源任务，文件仅复用同轮次和尝试的唯一回复材料，链接只接受 HTTP(S)",
+   "has_local_side": true
+  },
+  {
+   "label": "队列等待与错误 RHR（module-929165.tsx:128140）",
+   "kind": "remote-service",
+   "boundary": "本地等待、限额、取消和模拟模式选项已接入，真实队列轮询和服务端切换仍未接入",
+   "local": "外围响应区 `RHU` 根据最近队列状态显示",
+   "has_local_side": true
+  },
+  {
+   "label": "Markdown 写入与计划",
+   "kind": "sdk",
+   "boundary": "长内容按实际渲染高度判断展开并在视口变化时重新测量，完整权限状态、计划差异、分享和真实执行仍缺",
+   "local": "`RAP`、`Ryj` 显式标记的 Markdown 写入专用卡及文件工作区双端专项通过；本地计划编辑、双端工作区同步、模拟确认、文本下载及失效状态已通过专项",
+   "has_local_side": true
+  },
+  {
+   "label": "有序消息与专属标签 TWA / TV3 / TV6 / TVE / TeT / TVo（929165：99257、98901、98942、98736、72556、98654）",
+   "kind": "sdk",
+   "boundary": "技能详情仅本地模拟，真实技能、专属来源图标及编辑器创建结构仍缺",
+   "local": "文本、技能、模板、成员、本机文件及会话按消息顺序混排；技能名称和已记录来源可查看详情 双端采用同一有序结构，支持文本、技能、模板、成员、本机文件、会话、视频引用、图片标注及文字引用与 Markdown 混排，会话跳转重新检查来源；无法安全交互的位置保留可读原文",
+   "has_local_side": true
+  },
+  {
+   "label": "视频编辑工作区",
+   "kind": "sdk",
+   "boundary": "参考里由第三方 CE.SDK 承担的渲染、真实素材、编码导出与时间线宿主未接入，不声明像素或 SDK 行为一致",
+   "local": "[动态入口及模块内符号](../reports/ui-iteration/manus-component-inventory-20261030/video-editor-nested.md) 按参考模块自有的外层 chrome 复刻本地工作区：48px 工具条（返回、素材库、生成、画面尺寸 16:9／9:16／1:1／4:5、全屏、导出）、素材库四类本地素材、时间线（添加、选择、入点／出点微调、分割、前后移动、静音、删除、最多 12 段）、文本预设 Title／Headline／Paragraph、亮度／饱和度／对比度、生成面板（图像／片段、Fast／Quality、示例提示词、模拟生成后加入时间线）与导出进度对话框（进行中／取消／完成／失败）；工作区状态按项目写入会话存储，刷新恢复，进行中的生成或导出在重载后回到稳定态；双端专项 `video-editor` 通过",
+   "has_local_side": true
+  },
+  {
+   "label": "邮件：AgentEmailPreviewer（module-564423）",
+   "kind": "sdk",
+   "boundary": "邮件 HTML 视觉渲染、真实邮箱和附件读取未接入",
+   "local": "已按明确的本地邮件记录展示主题、发件人、收件人、时间、正文与附件信息，双端专项通过；仅有 HTML 时显示惰性源码，附件无原文件时不可下载",
+   "has_local_side": true
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 import ts from 'typescript'
 import fs from 'node:fs'
+import crypto from 'node:crypto'
 import path from 'node:path'
 import {
   project,
@@ -32,6 +33,23 @@ paths['react/*'] = [
 paths['react-dom'] = [
   path.join(path.dirname(requireProject.resolve('@types/react-dom/package.json')), 'index.d.ts'),
 ]
+// The read-only checkout ships source without built declarations, so its `types` entries point at
+// files that do not exist and TypeScript falls back to non-strict `src/*.ts`. Published declarations
+// for the pinned versions are fetched into `.reference-types` and preferred here, which keeps the
+// reference diagnostics at zero without loosening this delivery's strictness.
+const typeCache = path.resolve(project, '../../.reference-types')
+const cachedTypes = [
+  ['@deepseek-ai/cordis', 'deepseek-ai__cordis/package/lib/types'],
+  ['@deepseek-ai/cordis-plugin-loader', 'deepseek-ai__cordis-plugin-loader/package/lib/types'],
+  ['mime', 'mime/package/dist/src'],
+]
+for (const [name, relative] of cachedTypes) {
+  const index = path.join(typeCache, relative, 'index.d.ts')
+  if (!fs.existsSync(index)) continue
+  paths[name] = [index]
+  paths[`${name}/*`] = [path.join(typeCache, relative, '*')]
+}
+
 paths['react-dom/*'] = [
   path.join(
     path.dirname(
@@ -111,7 +129,56 @@ if (owned.length) {
   console.error(ts.formatDiagnostics(owned, host))
   process.exit(1)
 }
+// The upstream checkout is read-only and ships without node_modules, so its own strict-mode
+// diagnostics cannot be fixed here. Record them as a contract instead of a drifting log: the
+// fingerprint must match the reviewed allowlist, so a new or removed diagnostic is visible.
+const relative = (file) => path.relative(reference, file).split(path.sep).join('/')
+const classify = (entry) =>
+  entry.code === 2307 ? 'reference-dependency-missing' : entry.path.startsWith('vendor/') ? 'reference-vendor-strictness' : 'reference-source'
+const entries = external
+  .map((diagnostic) => ({
+    path: diagnostic.file ? relative(diagnostic.file.fileName) : '(no file)',
+    line: diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0,
+    code: diagnostic.code,
+  }))
+  .sort((a, b) => (a.path === b.path ? a.line - b.line || a.code - b.code : a.path < b.path ? -1 : 1))
+const fingerprint = crypto.createHash('sha256').update(entries.map((entry) => `${entry.path}:${entry.line}:${entry.code}`).join('\n')).digest('hex')
+const summary = {
+  schema: 1,
+  reference: path.relative(project, reference).split(path.sep).join('/'),
+  method: 'Diagnostics from the read-only upstream checkout; the delivery only fails on its own sources. The fingerprint must equal the reviewed allowlist.',
+  count: entries.length,
+  fingerprint,
+  classes: entries.reduce((totals, entry) => {
+    const name = classify(entry)
+    totals[name] = (totals[name] ?? 0) + 1
+    return totals
+  }, {}),
+  codes: entries.reduce((totals, entry) => {
+    totals[String(entry.code)] = (totals[String(entry.code)] ?? 0) + 1
+    return totals
+  }, {}),
+  entries,
+}
+const summaryPath = path.join(project, 'reports/reference-diagnostics.json')
+fs.writeFileSync(summaryPath, JSON.stringify(summary, null, 1) + '\n')
+const allowlistPath = path.join(project, 'reference-diagnostics.json')
+const allowlist = fs.existsSync(allowlistPath) ? JSON.parse(fs.readFileSync(allowlistPath, 'utf8')) : null
+if (!allowlist) {
+  fs.writeFileSync(allowlistPath, JSON.stringify({ schema: 1, note: summary.method, count: summary.count, fingerprint, entries }, null, 1) + '\n')
+} else if (allowlist.fingerprint !== fingerprint) {
+  const known = new Set((allowlist.entries ?? []).map((entry) => `${entry.path}:${entry.line}:${entry.code}`))
+  const actual = new Set(entries.map((entry) => `${entry.path}:${entry.line}:${entry.code}`))
+  const added = [...actual].filter((entry) => !known.has(entry))
+  const removed = [...known].filter((entry) => !actual.has(entry))
+  console.error('Reference diagnostics changed against the reviewed allowlist')
+  if (added.length) console.error('  added: ' + added.slice(0, 12).join(', '))
+  if (removed.length) console.error('  removed: ' + removed.slice(0, 12).join(', '))
+  console.error('  update apps/desktop/reference-diagnostics.json only after reviewing why the upstream set moved')
+  process.exit(1)
+}
+const classes = Object.entries(summary.classes).map(([name, total]) => `${name} ${total}`).join(' · ')
 console.log(
-  `PASS: strict types for ${files.length} delivery sources. Reference-source diagnostics (${external.length}) recorded separately; upstream project is not typechecked by this delivery.`,
+  `PASS: strict types for ${files.length} delivery sources. Reference-source diagnostics (${external.length}${classes ? ': ' + classes : ''}) recorded separately; upstream project is not typechecked by this delivery.`,
 )
 

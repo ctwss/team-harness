@@ -4,7 +4,7 @@ status: design
 ---
 # Manus 对话与工作区复刻执行方案
 
-本文是本轮复刻的执行入口；组件源码映射和未完成项由[会话设计](conversation-ui-design.md)维护，运行、视觉与剩余证据由[验证记录](verification.md)维护。恢复源码及官方任务只作只读参考，许可边界见[参考资料](references.md)。
+本文是本轮复刻的执行入口；全量组件的修正批次与验收口径见[组件复刻修正方案](replication-correction-plan.md)；在现有条件下的最优路线见[最佳复刻方案](replication-best-plan.md)。组件源码映射和未完成项由[会话设计](conversation-ui-design.md)维护，运行、视觉与剩余证据由[验证记录](verification.md)维护。恢复源码及官方任务只作只读参考，许可边界见[参考资料](references.md)。
 
 ## 接手速览与开发经验（2026-11-02）
 

@@ -1,4 +1,4 @@
-.PHONY: docs-check test-demo typecheck check-fast build-demo build-demo-after-fast serve-demo verify-smoke verify-demo verify-demo-serial verify-targeted verify-ui verify-changed verify-changed-full
+.PHONY: docs-check test-demo typecheck check-fast build-demo build-demo-after-fast serve-demo verify-smoke verify-demo verify-demo-serial verify-targeted verify-ui verify-changed verify-changed-full visual-preview verify-spec freeze-spec
 
 SUITES ?= chat
 VISUAL_SCOPE ?=
@@ -32,6 +32,15 @@ serve-demo:
 
 verify-targeted: build-demo-after-fast
 	python3 scripts/verify_targeted.py $(addprefix --suite ,$(SUITES)) $(if $(VISUAL_SCOPE),--visual-scope $(VISUAL_SCOPE))
+
+verify-spec:
+	python3 scripts/spec_freeze.py --verify
+
+freeze-spec:
+	python3 scripts/spec_freeze.py --write
+
+visual-preview:
+	python3 scripts/visual_diff_preview.py $(if $(ACTUAL),--actual $(ACTUAL)) $(if $(OUT),--out $(OUT))
 
 verify-ui: build-demo-after-fast
 	python3 scripts/verify_targeted.py --suite assistant-ui --suite ui-states --suite motion --archive-screenshots --report $(UI_REPORT)

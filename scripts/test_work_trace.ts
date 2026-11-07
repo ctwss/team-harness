@@ -332,6 +332,9 @@ assert.equal(toolDetail(toolModel.getSnapshot(),id,{taskId:id,attempt:toolTask.a
 toolModel.dispose()
 const research:WideResearchEvent={id:'research',type:'wide-research',actionId:'research-action',title:'并行查阅资料',status:'need_accept',estimatedCost:{min:12,max:20},tasks:[{id:'a',index:0,title:'资料一',sessionId:'session-a',status:'running',steps:['开始']},{id:'b',index:1,title:'资料二',sessionId:'session-b',status:'error',error:'本地模拟失败'}]}
 assert.equal(validWideResearch(research),true)
+assert.equal(validWideResearch({...research,limit:{current:3,max:5,upgrade:true}}),true,'a recorded concurrent limit may offer a local upgrade hint')
+assert.equal(validWideResearch({...research,limit:{current:6,max:5}}),false,'the current concurrency cannot exceed its limit')
+assert.equal(validWideResearch({...research,limit:{current:3,max:5,upgrade:'yes'}}),false,'upgrade hint must be boolean')
 assert.equal(validWideResearch({...research,tasks:[research.tasks[0],{...research.tasks[1],index:0}]}),false,'duplicate subtask indices are rejected')
 assert.equal(validWideResearch({...research,tasks:[{...research.tasks[0],cover:'https://example.invalid/image.png'}]}),false,'a research cover must be bounded local image data')
 assert.deepEqual(wideResearchCounts(research),{finished:1,total:2})

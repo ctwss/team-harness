@@ -46,6 +46,16 @@
   display: grid;
   place-items: center;
 }
+/* Member initials follow the recovered TeamAvatar: a 24px filled circle with 12/18 bold text. */
+.memberAvatar {
+  border-radius: 50%;
+  /* The reference paints the initials on a filled circle; `--surface3` alone left white text on a
+     6% tint, so the fill is the strong text colour and the letter takes the surface colour. */
+  background: var(--text);
+  color: var(--surface);
+  font: 700 12px/18px var(--th-font);
+  flex: none;
+}
 .answer {
   composes: body from "../../ui/Markdown.module.css";
   --th-markdown-code-block: var(--th-chat-code-bg);
@@ -96,7 +106,7 @@
   align-items: center;
   gap: 4px;
   margin-top: 6px;
-  min-height: 28px;
+  min-height: 32px;
 }
 .assistant > .messageActions {
   margin-left: 32px;
@@ -107,17 +117,18 @@
   color: var(--muted);
   padding-left: 4px;
 }
+/* Reference action button (WZ1): 32x32, 8px radius, icon-tertiary colour, 4px gap row. */
 .iconButton {
   display: flex !important;
   align-items: center;
   justify-content: center;
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
   padding: 0 !important;
-  color: var(--muted) !important;
+  color: var(--icon-tertiary, var(--muted)) !important;
   background: transparent !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 .attachments {
   display: flex;
@@ -216,14 +227,14 @@
 .timeDivider{display:block;text-align:center;padding:24px 0 8px;color:var(--muted);font:12px/18px var(--th-font)}
 .user{display:flex;flex-direction:column;align-items:flex-end;margin:24px 0 0 auto;max-width:100%;padding:0;border-radius:0;background:transparent}
 .messageFeature{display:flex;align-items:center;gap:4px;margin:0 0 8px;color:var(--secondary);font:14px/20px var(--th-font)}
-.userBubble{max-width:90%;padding:12px;border-radius:12px 12px 4px 12px;background:var(--surface);outline:.5px solid var(--bubble-outline);color:var(--text);overflow-wrap:anywhere}
+.userBubble{max-width:90%;padding:var(--ui-density-bubble-padding-y) var(--ui-density-content-padding);border-radius:var(--ui-density-card-radius) var(--ui-density-card-radius) 4px var(--ui-density-card-radius);background:var(--surface);outline:.5px solid var(--bubble-outline);color:var(--text);overflow-wrap:anywhere}
 .userBubble .prompt p,.userBubble p{margin:0;font-size:16px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
 .userBubble :global([data-message-role=user]){font-size:16px;line-height:24px}
 .userBubble .prompt>button{margin-top:4px}
 
 
 .user>.messageActions,.user .messageActions{width:auto;min-height:24px;margin:2px 0 0;justify-content:flex-end}
-.messageTime{margin-left:4px;color:var(--muted);font-size:12px;line-height:16px;opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}
+.messageTime{margin-left:4px;color:var(--muted);font-size:12px;line-height:18px;opacity:0;transition:opacity var(--th-duration-fast) var(--th-ease)}
 .user:hover .messageTime,.user:focus-within .messageTime,.assistant:hover .messageTime,.assistant:focus-within .messageTime{opacity:1}
 .assistant{padding:18px 0 0}
 .assistant :global(.th-survey-offered){justify-content:flex-start}
@@ -247,10 +258,10 @@
 
 /* File chips carry format and size at a glance instead of a single paperclip label. */
 .attachments{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 0;min-width:0}
-.attachment{display:flex;align-items:center;gap:4px;min-width:0;max-width:230px;min-height:46px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.attachment{display:flex;align-items:center;gap:8px;min-width:0;max-width:280px;min-height:46px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
 .attachment:hover{background:var(--surface3)}
 .attachment>button:first-child{display:flex;flex:1;min-width:0;align-items:center;gap:8px;padding:0;text-align:left;background:none;color:var(--text)}
-.attachmentMark{display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--secondary);font:600 9px/1 var(--th-font);letter-spacing:.1px}
+.attachmentMark{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--secondary);font:600 9px/1 var(--th-font);letter-spacing:.1px}
 .attachmentMark[data-kind=image]{background:#e7f1ec;color:#285c45;border-color:#d6e6dc}
 .attachmentMark[data-kind=pdf]{background:#f8eaea;color:#8a3b3b;border-color:#efdada}
 .attachmentCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}

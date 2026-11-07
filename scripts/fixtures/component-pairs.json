@@ -1,0 +1,247 @@
+{
+ "schema": 1,
+ "note": "Recovered gallery component → delivery counterpart. `reference` selects the node inside the gallery preview; `delivery` selects our node in the captured task state. Components without a local counterpart stay listed so the gap is explicit.",
+ "pairs": [
+  {
+   "component": "TeamAvatar",
+   "reference": {
+    "classContains": "font-bold",
+    "maxSize": 40
+   },
+   "delivery": {
+    "classContains": "memberAvatar",
+    "text": "李"
+   },
+   "note": "参考预览实测为空（gallery 只传 name，未传颜色/头像），因此 24px/12px/18px/700 的字体与尺寸证据来自包装类，填充色与圆角无法从空渲染判定；交付成员头像按类证据对齐了字号/行高/字重，颜色记为推断待核"
+  },
+  {
+   "component": "Dialog",
+   "delivery": {},
+   "note": "交付没有独立 Dialog 组件，弹窗散落在设置与预览面板中；需要组件画廊才能对位"
+  },
+  {
+   "component": "DropdownMenu",
+   "delivery": {
+    "classContains": "WorkspaceMenu"
+   },
+   "note": "交付菜单在顶栏，节点仅在打开态出现，当前任务态未捕获"
+  },
+  {
+   "component": "AppBanner",
+   "delivery": {},
+   "note": "交付无等价横幅组件"
+  },
+  {
+   "component": "AgentWalletView",
+   "delivery": {},
+   "note": "交付无钱包视图"
+  },
+  {
+   "component": "AccountViewTeamGuestBanner",
+   "delivery": {},
+   "note": "交付无账户页"
+  }
+ ],
+ "galleryMeasured": {
+  "source": "reports/reference-oracle/gallery-all/spec.json",
+  "note": "每个参考组件预览区的实测内容；empty 表示 gallery 手写 props 不足以渲染出内容，不能作为视觉 oracle。",
+  "empty": [
+   "AddonConnectorIcon",
+   "AddonSandboxedIframeRendererClient",
+   "AddonWidgetRenderer",
+   "AmplitudeAnalytics",
+   "AmplitudeGlobalExposure",
+   "AppBanner",
+   "Dialog",
+   "TeamAvatar"
+  ],
+  "content": [
+   "AccountViewSignInMethodsView",
+   "AccountViewTeamGuestBanner",
+   "AddonVideoTutorial",
+   "AddonWebComponentRenderer",
+   "AddonWidgetModelPreviewSurface",
+   "AddonWidgetPaneLoadingOverlay",
+   "AgentBrowserPolicyView",
+   "AgentEmailPreviewer",
+   "AgentMailIcon",
+   "AgentPaymentIcon",
+   "AgentPhoneIcon",
+   "AgentWalletView",
+   "AnimatedHeight",
+   "DropdownMenu",
+   "ErrorBoundary",
+   "ImageGalleryPreview"
+  ],
+  "measured": {
+   "ImageGalleryPreview": {
+    "bodyNodes": 13,
+    "text": 0,
+    "painted": 0,
+    "media": 4,
+    "render": "content"
+   },
+   "AnimatedHeight": {
+    "bodyNodes": 3,
+    "text": 1,
+    "painted": 0,
+    "media": 0,
+    "render": "content"
+   },
+   "TeamAvatar": {
+    "bodyNodes": 2,
+    "text": 0,
+    "painted": 0,
+    "media": 0,
+    "render": "empty"
+   },
+   "DropdownMenu": {
+    "bodyNodes": 2,
+    "text": 1,
+    "painted": 0,
+    "media": 0,
+    "render": "content"
+   },
+   "AppBanner": {
+    "bodyNodes": 0,
+    "text": 0,
+    "painted": 0,
+    "media": 0,
+    "render": "empty"
+   },
+   "ErrorBoundary": {
+    "bodyNodes": 1,
+    "text": 1,
+    "painted": 0,
+    "media": 0,
+    "render": "content"
+   },
+   "Dialog": {
+    "bodyNodes": 0,
+    "text": 0,
+    "painted": 0,
+    "media": 0,
+    "render": "empty"
+   },
+   "AgentMailIcon": {
+    "bodyNodes": 8,
+    "text": 0,
+    "painted": 0,
+    "media": 1,
+    "render": "content"
+   },
+   "AgentPaymentIcon": {
+    "bodyNodes": 7,
+    "text": 0,
+    "painted": 0,
+    "media": 1,
+    "render": "content"
+   },
+   "AgentPhoneIcon": {
+    "bodyNodes": 24,
+    "text": 0,
+    "painted": 0,
+    "media": 1,
+    "render": "content"
+   },
+   "AddonConnectorIcon": {
+    "bodyNodes": 0,
+    "text": 0,
+    "painted": 0,
+    "media": 0,
+    "render": "empty"
+   },
+   "AgentBrowserPolicyView": {
+    "bodyNodes": 32,
+    "text": 11,
+    "painted": 0,
+    "media": 0,
+    "render": "content"
+   },
+   "AgentEmailPreviewer": {
+    "bodyNodes": 12,
+    "text": 3,
+    "painted": 0,
+    "media": 0,
+    "render": "content"
+   },
+   "AgentWalletView": {
+    "bodyNodes": 31,
+    "text": 6,
+    "painted": 0,
+    "media": 2,
+    "render": "content"
+   },
+   "AddonVideoTutorial": {
+    "bodyNodes": 3,
+    "text": 0,
+    "painted": 0,
+    "media": 1,
+    "render": "content"
+   },
+   "AddonWebComponentRenderer": {
+    "bodyNodes": 4,
+    "text": 2,
+    "painted": 0,
+    "media": 0,
+    "render": "content"
+   },
+   "AddonWidgetPaneLoadingOverlay": {
+    "bodyNodes": 3,
+    "text": 1,
+    "painted": 0,
+    "media": 0,
+    "render": "content"
+   },
+   "AddonWidgetModelPreviewSurface": {
+    "bodyNodes": 1,
+    "text": 1,
+    "painted": 1,
+    "media": 0,
+    "render": "content"
+   },
+   "AddonSandboxedIframeRendererClient": {
+    "bodyNodes": 3,
+    "text": 0,
+    "painted": 0,
+    "media": 0,
+    "render": "empty"
+   },
+   "AccountViewSignInMethodsView": {
+    "bodyNodes": 38,
+    "text": 3,
+    "painted": 0,
+    "media": 0,
+    "render": "content"
+   },
+   "AccountViewTeamGuestBanner": {
+    "bodyNodes": 9,
+    "text": 2,
+    "painted": 0,
+    "media": 1,
+    "render": "content"
+   },
+   "AmplitudeAnalytics": {
+    "bodyNodes": 0,
+    "text": 0,
+    "painted": 0,
+    "media": 0,
+    "render": "empty"
+   },
+   "AmplitudeGlobalExposure": {
+    "bodyNodes": 0,
+    "text": 0,
+    "painted": 0,
+    "media": 0,
+    "render": "empty"
+   },
+   "AddonWidgetRenderer": {
+    "bodyNodes": 0,
+    "text": 0,
+    "painted": 0,
+    "media": 0,
+    "render": "empty"
+   }
+  }
+ }
+}

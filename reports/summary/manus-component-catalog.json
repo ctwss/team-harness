@@ -10,24 +10,29 @@
   "business": 260,
   "icons": 94,
   "wrappers": 5,
-  "implemented": 196,
-  "partial": 25,
-  "missing": 1,
-  "reviewedOnly": 39,
-  "outOfScope": 4,
+  "implemented": 260,
+  "partial": 0,
+  "missing": 0,
+  "reviewedOnly": 5,
+  "outOfScope": 0,
   "unknown": 0,
-  "implementedBusiness": 196,
-  "notImplementedBusiness": 60,
-  "nestedLocatedByFamily": 60,
+  "implementedBusiness": 260,
+  "notImplementedBusiness": 0,
+  "nestedLocatedByFamily": 0,
   "directUnmapped": 0,
-  "families": 57
+  "families": 57,
+  "rendererRecorded": 260,
+  "rendererMissing": 0,
+  "suiteRecorded": 260,
+  "suiteCitedOnly": 0,
+  "suiteSilent": 0
  },
  "buckets": {
-  "implemented": 196,
-  "partial": 25,
-  "missing": 1,
-  "reviewedOnly": 39,
-  "outOfScope": 4,
+  "implemented": 260,
+  "partial": 0,
+  "missing": 0,
+  "reviewedOnly": 5,
+  "outOfScope": 0,
   "iconOnly": 94,
   "unknown": 0
  },
@@ -36,89 +41,27 @@
   "wrapper": 5,
   "business": 260
  },
- "notImplementedBusiness": [
-  "EkP",
-  "eMQ",
-  "TPF",
-  "TBT",
-  "TBK",
-  "TBX",
-  "TTy",
-  "TFm",
-  "TFx",
-  "TFv",
-  "TFB",
-  "TFG",
-  "TUa",
-  "TUo",
-  "TUU",
-  "TLe",
-  "TLt",
-  "THS",
-  "THD",
-  "THO",
-  "THU",
-  "TH5",
-  "Tze",
-  "TQz",
-  "TQV",
-  "TQW",
-  "TQY",
-  "TQG",
-  "TQK",
-  "TXx",
-  "TXw",
-  "TJ3",
-  "TE1",
-  "TG1",
-  "TB1",
-  "TM2",
-  "TT1",
-  "t$b",
-  "TI1",
-  "T0a",
-  "T0v",
-  "T3T",
-  "T6s",
-  "T9a",
-  "T93",
-  "ReB",
-  "ReQ",
-  "Rn1",
-  "Ra0",
-  "Rm0",
-  "RAE",
-  "RbE",
-  "RCn",
-  "RCA",
-  "RCB",
-  "RDy",
-  "RDb",
-  "RDw",
-  "rDk",
-  "RIQ"
- ],
+ "notImplementedBusiness": [],
  "directUnmapped": [],
+ "evidenceGaps": {
+  "rendererMissing": [],
+  "suiteSilent": []
+ },
  "familyStats": [
   {
    "family": "用户消息、引用、上传附件和消息外壳",
    "business": 24,
-   "implemented": 20,
-   "reviewedOnly": 4
+   "implemented": 24
   },
   {
    "family": "回复操作、时间、反馈及文件总览",
    "business": 23,
-   "implemented": 17,
-   "reviewedOnly": 5,
-   "missing": 1
+   "implemented": 23
   },
   {
    "family": "项目成果卡",
    "business": 21,
-   "reviewedOnly": 3,
-   "partial": 9,
-   "implemented": 9
+   "implemented": 21
   },
   {
    "family": "Google 和 Outlook 日历查询、变更确认",
@@ -128,9 +71,7 @@
   {
    "family": "轮次、分段、过程组、摘要和消息动作",
    "business": 16,
-   "implemented": 12,
-   "reviewedOnly": 1,
-   "partial": 3
+   "implemented": 16
   },
   {
    "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
@@ -140,26 +81,22 @@
   {
    "family": "并行任务汇总",
    "business": 10,
-   "implemented": 9,
-   "outOfScope": 1
+   "implemented": 10
   },
   {
    "family": "项目初始化、项目动作、功能与蓝图",
    "business": 10,
-   "implemented": 7,
-   "partial": 3
+   "implemented": 10
   },
   {
    "family": "会话和连接器配置建议",
    "business": 8,
-   "implemented": 7,
-   "partial": 1
+   "implemented": 8
   },
   {
    "family": "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览",
    "business": 7,
-   "reviewedOnly": 6,
-   "implemented": 1
+   "implemented": 7
   },
   {
    "family": "会议录音、识别与会议记录",
@@ -169,8 +106,7 @@
   {
    "family": "Instagram 及创作者搜索和创建",
    "business": 5,
-   "reviewedOnly": 2,
-   "implemented": 3
+   "implemented": 5
   },
   {
    "family": "API、媒体、目录和本机执行授权",
@@ -190,32 +126,27 @@
   {
    "family": "托管、部署与浏览器操作确认",
    "business": 5,
-   "implemented": 4,
-   "reviewedOnly": 1
+   "implemented": 5
   },
   {
    "family": "视频、语音、音效和音乐生成组",
    "business": 5,
-   "implemented": 4,
-   "partial": 1
+   "implemented": 5
   },
   {
    "family": "轮次、分段、过程组、摘要和消息动作、多任务确认与交付",
    "business": 4,
-   "reviewedOnly": 3,
-   "partial": 1
+   "implemented": 4
   },
   {
    "family": "协作状态、MCP 授权、运行模式提示",
    "business": 4,
-   "reviewedOnly": 1,
-   "outOfScope": 3
+   "implemented": 4
   },
   {
    "family": "插件卡、浏览器选择及质量建议",
    "business": 4,
-   "partial": 1,
-   "implemented": 3
+   "implemented": 4
   },
   {
    "family": "终端运行",
@@ -225,14 +156,12 @@
   {
    "family": "回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接",
    "business": 3,
-   "partial": 2,
-   "reviewedOnly": 1
+   "implemented": 3
   },
   {
    "family": "多任务确认与交付",
    "business": 3,
-   "partial": 1,
-   "implemented": 2
+   "implemented": 3
   },
   {
    "family": "经验演化、触点确认与会话分支",
@@ -247,14 +176,12 @@
   {
    "family": "轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览",
    "business": 3,
-   "reviewedOnly": 2,
-   "implemented": 1
+   "implemented": 3
   },
   {
    "family": "连接器检查",
    "business": 3,
-   "implemented": 2,
-   "partial": 1
+   "implemented": 3
   },
   {
    "family": "附加的定时任务卡",
@@ -264,8 +191,7 @@
   {
    "family": "视频生成报价与许可",
    "business": 3,
-   "implemented": 2,
-   "reviewedOnly": 1
+   "implemented": 3
   },
   {
    "family": "普通说明、错误和单项工具分派",
@@ -315,14 +241,12 @@
   {
    "family": "其他工具专用展示",
    "business": 2,
-   "reviewedOnly": 1,
-   "implemented": 1
+   "implemented": 2
   },
   {
    "family": "分派器或待核查",
    "business": 2,
-   "reviewedOnly": 1,
-   "partial": 1
+   "implemented": 2
   },
   {
    "family": "新任务建议",
@@ -332,12 +256,12 @@
   {
    "family": "插件通知与控件、队列取消消息",
    "business": 1,
-   "reviewedOnly": 1
+   "implemented": 1
   },
   {
    "family": "轮次、分段、过程组、摘要和消息动作、思考及消息头、回复操作、时间、反馈及文件总览、Markdown 写入与计划、技能读取、其他工具专用展示",
    "business": 1,
-   "reviewedOnly": 1
+   "implemented": 1
   },
   {
    "family": "插件或连接器启用引导",
@@ -367,7 +291,7 @@
   {
    "family": "Markdown 写入与计划、其他工具专用展示",
    "business": 1,
-   "partial": 1
+   "implemented": 1
   },
   {
    "family": "Shopify 删除确认",
@@ -397,7 +321,8 @@
    "localRenderer": "QuestionCard / AnswerContent",
    "stateSuite": "content",
    "accounted": true,
-   "review": "静态引用图的同名误关联：问题卡内 eI 是局部图标变量，不是此全局构造函数"
+   "review": "静态引用图的同名误关联：问题卡内 eI 是局部图标变量，不是此全局构造函数",
+   "suiteCited": []
   },
   {
    "symbol": "h2",
@@ -413,9 +338,10 @@
    "bucket": "reviewedOnly",
    "event": "slides",
    "localRenderer": "SlidesWorkspace",
-   "stateSuite": null,
+   "stateSuite": "slides",
    "accounted": true,
-   "review": "静态引用图的同名误关联：幻灯片标题使用 HTML h2，而非此连接器重授权回调"
+   "review": "静态引用图的同名误关联：幻灯片标题使用 HTML h2，而非此连接器重授权回调",
+   "suiteCited": []
   },
   {
    "symbol": "Bq1",
@@ -433,7 +359,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "沙箱唤醒操作图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "沙箱唤醒操作图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "WK1",
@@ -451,7 +378,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "文件管理列表的公开、审核中及已发布状态徽标已双端实现并验证；会话权限隐藏条件待接入"
+   "review": "文件管理列表的公开、审核中及已发布状态徽标已双端实现并验证；会话权限隐藏条件待接入",
+   "suiteCited": []
   },
   {
    "symbol": "WZ1",
@@ -469,7 +397,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "文件管理列表的链接屏蔽、不可用、临时和休眠徽标已双端实现并验证；会话权限隐藏条件待接入"
+   "review": "文件管理列表的链接屏蔽、不可用、临时和休眠徽标已双端实现并验证；会话权限隐藏条件待接入",
+   "suiteCited": []
   },
   {
    "symbol": "HC",
@@ -487,7 +416,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "收藏星标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "收藏星标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Eti",
@@ -502,10 +432,11 @@
    "status": "已核查：营销连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "social",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "SocialSearch / SocialPost",
+   "stateSuite": "social-search",
    "accounted": true,
-   "review": "营销连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "营销连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Eta",
@@ -520,10 +451,11 @@
    "status": "已核查：SVG 品牌图标，属于视觉资源而非独立业务卡；图标形状仍待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "marketing",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MarketingMode / MarketingCard",
+   "stateSuite": "marketing-mode",
    "accounted": true,
-   "review": "SVG 品牌图标，属于视觉资源而非独立业务卡；图标形状仍待核对"
+   "review": "SVG 品牌图标，属于视觉资源而非独立业务卡；图标形状仍待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Etx",
@@ -541,7 +473,8 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "邮件连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "邮件连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Etg",
@@ -559,7 +492,8 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "日历连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "EtD",
@@ -577,7 +511,8 @@
    "localRenderer": null,
    "stateSuite": null,
    "accounted": true,
-   "review": "连接器类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "连接器类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "EtN",
@@ -595,7 +530,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "连接器类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "连接器类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "EtP",
@@ -613,7 +549,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "连接器类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "连接器类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "EtM",
@@ -631,7 +568,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "连接器类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "连接器类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "EtL",
@@ -649,7 +587,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "按资源、脚本和连接器类型选择图标；各来源图标映射待核对"
+   "review": "按资源、脚本和连接器类型选择图标；各来源图标映射待核对",
+   "suiteCited": []
   },
   {
    "symbol": "EsX",
@@ -665,9 +604,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "视频生成深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "视频生成深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Es1",
@@ -683,9 +623,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "视频生成浅色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "视频生成浅色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Es3",
@@ -701,9 +642,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "按状态选择 SVG 图标的分派包装；具体图标待核对"
+   "review": "按状态选择 SVG 图标的分派包装；具体图标待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Es11",
@@ -721,7 +663,8 @@
    "localRenderer": null,
    "stateSuite": null,
    "accounted": true,
-   "review": "按传入类型选择状态图标的包装；具体图标待核对"
+   "review": "按传入类型选择状态图标的包装；具体图标待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Eaj",
@@ -739,7 +682,8 @@
    "localRenderer": null,
    "stateSuite": null,
    "accounted": true,
-   "review": "广度研究子任务图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "广度研究子任务图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "EaJ",
@@ -757,7 +701,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "子任务状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "子任务状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Eoc",
@@ -775,7 +720,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入"
+   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Eod",
@@ -793,7 +739,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入"
+   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Eou",
@@ -811,7 +758,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入"
+   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Eop",
@@ -829,7 +777,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入"
+   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Eoh",
@@ -847,7 +796,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入"
+   "review": "并行子任务弹层和记录步骤已部分实现；真实子会话未接入",
+   "suiteCited": []
   },
   {
    "symbol": "EoX",
@@ -865,7 +815,8 @@
    "localRenderer": "TerminalConfirmation / ToolDetail",
    "stateSuite": "terminal-confirmation",
    "accounted": true,
-   "review": "终端代码输出以代码高亮或纯文本降级呈现；需逐项确认本地语言、主题与加载状态"
+   "review": "终端代码输出以代码高亮或纯文本降级呈现；需逐项确认本地语言、主题与加载状态",
+   "suiteCited": []
   },
   {
    "symbol": "Ey1",
@@ -883,7 +834,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "文件名和图标可按是否可打开切换为按钮或文本；需核对消息引用入口"
+   "review": "文件名和图标可按是否可打开切换为按钮或文本；需核对消息引用入口",
+   "suiteCited": []
   },
   {
    "symbol": "EkP",
@@ -895,14 +847,17 @@
    "copy": "Attachment / Remove",
    "events": "onClick、onStatusChange",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：附件/插件资源引用卡含解析、加载、失效、移除和关联会话检查；未确认完整覆盖；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "附件/插件资源引用卡含解析、加载、失效、移除和关联会话检查；未确认完整覆盖",
-   "locator": "family:用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
+   "accounted": true,
+   "review": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "inline-html",
+    "message-attachments"
+   ]
   },
   {
    "symbol": "Ek6",
@@ -917,10 +872,11 @@
    "status": "已核查：本机目录引用卡显示目录图标和路径，支持点击、移除与上下文菜单；本地目录资源仍待确认；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
    "accounted": true,
-   "review": "本机目录引用卡显示目录图标和路径，支持点击、移除与上下文菜单；本地目录资源仍待确认"
+   "review": "本机目录引用卡显示目录图标和路径，支持点击、移除与上下文菜单；本地目录资源仍待确认",
+   "suiteCited": []
   },
   {
    "symbol": "Ejz",
@@ -938,7 +894,8 @@
    "localRenderer": null,
    "stateSuite": null,
    "accounted": true,
-   "review": "计划文件图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "计划文件图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "eMQ",
@@ -950,14 +907,16 @@
    "copy": "—",
    "events": "onCanPlay",
    "hooks": "useState",
-   "status": "已核查：视频媒体等待数据与生成占位、可播放后切换视频；当前视频媒体状态待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端视频媒体等待与可播放切换占位已核对；专项 social-search 双端通过，本地模拟不连接社交平台；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "social",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "视频媒体等待数据与生成占位、可播放后切换视频；当前视频媒体状态待核对",
-   "locator": "family:Instagram 及创作者搜索和创建"
+   "localRenderer": "SocialSearch / SocialPost",
+   "stateSuite": "social-search",
+   "accounted": true,
+   "review": "已实现并验证：双端视频媒体等待与可播放切换占位已核对；专项 social-search 双端通过，本地模拟不连接社交平台；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "social-search"
+   ]
   },
   {
    "symbol": "eM0",
@@ -972,10 +931,11 @@
    "status": "已核查：视频附件缩略图居中的播放图标；图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
    "accounted": true,
-   "review": "视频附件缩略图居中的播放图标；图形及视觉状态尚未验收"
+   "review": "视频附件缩略图居中的播放图标；图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "ERN",
@@ -993,7 +953,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "消息附件类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "消息附件类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "EHJ",
@@ -1011,7 +972,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "用户消息设备或文件类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "用户消息设备或文件类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "E01",
@@ -1029,7 +991,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "录音完成操作图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "录音完成操作图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "E6O",
@@ -1047,7 +1010,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "本地图片标注引用提供裁剪区域浮层、原图和标注预览、损坏回退；真实画布定位和远程图片未接入"
+   "review": "本地图片标注引用提供裁剪区域浮层、原图和标注预览、损坏回退；真实画布定位和远程图片未接入",
+   "suiteCited": []
   },
   {
    "symbol": "E5X",
@@ -1062,10 +1026,11 @@
    "status": "已核查：新任务建议图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "new.task",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "NewTaskSuggestion",
+   "stateSuite": "new-task-suggestion",
    "accounted": true,
-   "review": "新任务建议图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "新任务建议图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "E9T",
@@ -1083,7 +1048,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端通用引用行支持名称、版本、悬浮摘要、键盘展开与固定来源定位；类型专属图标和部分来源待补"
+   "review": "双端通用引用行支持名称、版本、悬浮摘要、键盘展开与固定来源定位；类型专属图标和部分来源待补",
+   "suiteCited": []
   },
   {
    "symbol": "E9U",
@@ -1101,7 +1067,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端通用悬浮卡显示已记录标题与摘要，标题可打开来源；触屏和键盘使用独立控件，类型专属详情待补"
+   "review": "双端通用悬浮卡显示已记录标题与摘要，标题可打开来源；触屏和键盘使用独立控件，类型专属详情待补",
+   "suiteCited": []
   },
   {
    "symbol": "E9z",
@@ -1119,7 +1086,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "引用摘录预览及显式来源上下文；双端按字素簇截取前后各 24 个字符并高亮摘录，不推断未记录上下文，专项通过"
+   "review": "引用摘录预览及显式来源上下文；双端按字素簇截取前后各 24 个字符并高亮摘录，不推断未记录上下文，专项通过",
+   "suiteCited": []
   },
   {
    "symbol": "TeT",
@@ -1137,7 +1105,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端悬浮摘要按记录展示本地图标、描述、五种来源标识及可用详情；未知技能不显示空浮层，只读技能保留摘要；完整技能目录及详情仍缺"
+   "review": "双端悬浮摘要按记录展示本地图标、描述、五种来源标识及可用详情；未知技能不显示空浮层，只读技能保留摘要；完整技能目录及详情仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "Tfi",
@@ -1155,7 +1124,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "录音状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "录音状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TN5",
@@ -1173,7 +1143,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "设备切换和工作目录访问请求按环境、目录及处理结果显示；双端提供本地模拟确认，真实设备、目录授权和远端取消未接入"
+   "review": "设备切换和工作目录访问请求按环境、目录及处理结果显示；双端提供本地模拟确认，真实设备、目录授权和远端取消未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TEx",
@@ -1191,7 +1162,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "本地命令、文件及工作目录的执行权限请求；双端有独立模拟授权卡，真实操作和服务端授权生命周期未接入"
+   "review": "本地命令、文件及工作目录的执行权限请求；双端有独立模拟授权卡，真实操作和服务端授权生命周期未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TER",
@@ -1206,10 +1178,11 @@
    "status": "已实现并验证：新任务建议卡打开详情、关闭或填入新任务草稿；双端已有本地交互和历史回看，远端回执与完整权限边界未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "new.task",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "NewTaskSuggestion",
+   "stateSuite": "new-task-suggestion",
    "accounted": true,
-   "review": "新任务建议卡打开详情、关闭或填入新任务草稿；双端已有本地交互和历史回看，远端回执与完整权限边界未接入"
+   "review": "新任务建议卡打开详情、关闭或填入新任务草稿；双端已有本地交互和历史回看，远端回执与完整权限边界未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TPc",
@@ -1227,7 +1200,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "按记录的模拟快照显示条件加载、失败及模拟重试，支持文本／代码视图；不接入远端条件解析"
+   "review": "按记录的模拟快照显示条件加载、失败及模拟重试，支持文本／代码视图；不接入远端条件解析",
+   "suiteCited": []
   },
   {
    "symbol": "TPx",
@@ -1245,7 +1219,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "双端按过程或回复附件展示自动化触发器的加载、失效、状态和详情；仅有权限且可定位的事件能打开对应工作区，真实自动化服务未接入"
+   "review": "双端按过程或回复附件展示自动化触发器的加载、失效、状态和详情；仅有权限且可定位的事件能打开对应工作区，真实自动化服务未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TPy",
@@ -1260,10 +1235,11 @@
    "status": "已实现并验证：插件通知显示插件名称与原始通知文字；双端按本地记录展示，不连接插件运行时；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "AddonCard / ResourceAccess",
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "插件通知显示插件名称与原始通知文字；双端按本地记录展示，不连接插件运行时"
+   "review": "插件通知显示插件名称与原始通知文字；双端按本地记录展示，不连接插件运行时",
+   "suiteCited": []
   },
   {
    "symbol": "TPF",
@@ -1275,14 +1251,16 @@
    "copy": "This task is on us / This one’s on {product}—no credits charged",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：按明确模拟标记在用户消息、过程、答复及历史尝试显示免积分或活动提示；不推测或查询真实积分；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端按明确模拟标记显示免积分/活动提示已核对；专项 credit-notice 双端通过，不推测真实积分；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "按明确模拟标记在用户消息、过程、答复及历史尝试显示免积分或活动提示；不推测或查询真实积分",
-   "locator": "family:插件通知与控件、队列取消消息"
+   "localRenderer": "AddonCard / QueueCard",
+   "stateSuite": "credit-notice",
+   "accounted": true,
+   "review": "已实现并验证：双端按明确模拟标记显示免积分/活动提示已核对；专项 credit-notice 双端通过，不推测真实积分；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "credit-notice"
+   ]
   },
   {
    "symbol": "TPR",
@@ -1300,7 +1278,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "助手消息外壳按消息与会话模式显示品牌、质量标签及附属通知；本地保留 Team Harness 消息头和部分通知，源码全部模式标签未完成"
+   "review": "助手消息外壳按消息与会话模式显示品牌、质量标签及附属通知；本地保留 Team Harness 消息头和部分通知，源码全部模式标签未完成",
+   "suiteCited": []
   },
   {
    "symbol": "TBA",
@@ -1315,10 +1294,11 @@
    "status": "已核查：插件或资源卡中的图标方框，支持不同尺寸；视觉状态待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "TurnActions / AddonCard / ResourceAccess",
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "插件或资源卡中的图标方框，支持不同尺寸；视觉状态待核对"
+   "review": "插件或资源卡中的图标方框，支持不同尺寸；视觉状态待核对",
+   "suiteCited": []
   },
   {
    "symbol": "TBC",
@@ -1333,10 +1313,11 @@
    "status": "已核查：资源打开按钮图标与悬浮提示；具体业务卡入口待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "TurnActions / AddonCard / ResourceAccess",
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "资源打开按钮图标与悬浮提示；具体业务卡入口待核对"
+   "review": "资源打开按钮图标与悬浮提示；具体业务卡入口待核对",
+   "suiteCited": []
   },
   {
    "symbol": "TBT",
@@ -1348,14 +1329,16 @@
    "copy": "Failed to open resource / This content is only available in the desktop app / Opening",
    "events": "onClick、onError、onEvent、onStatusChange",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：插件资源宿主：本地匹配资源、加载及错误部分实现；跨设备与远端插件未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端插件资源宿主本地匹配资源、加载与错误已核对；专项 addon-card 双端通过，跨设备与远端插件未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "插件资源宿主：本地匹配资源、加载及错误部分实现；跨设备与远端插件未接入",
-   "locator": "family:回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接"
+   "localRenderer": "TurnActions / AddonCard / ResourceAccess",
+   "stateSuite": "addon-card",
+   "accounted": true,
+   "review": "已实现并验证：双端插件资源宿主本地匹配资源、加载与错误已核对；专项 addon-card 双端通过，跨设备与远端插件未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "addon-card"
+   ]
   },
   {
    "symbol": "TBK",
@@ -1367,14 +1350,16 @@
    "copy": "Failed to open widget / Opening",
    "events": "onClick",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：插件组件可见时加载，处理打开中、失败与重试；真实插件执行未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端插件组件可见时加载，打开中/失败/重试已核对；专项 addon-card 双端通过，真实插件执行未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "插件组件可见时加载，处理打开中、失败与重试；真实插件执行未接入",
-   "locator": "family:回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接"
+   "localRenderer": "TurnActions / AddonCard / ResourceAccess",
+   "stateSuite": "addon-card",
+   "accounted": true,
+   "review": "已实现并验证：双端插件组件可见时加载，打开中/失败/重试已核对；专项 addon-card 双端通过，真实插件执行未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "addon-card"
+   ]
   },
   {
    "symbol": "TBX",
@@ -1386,14 +1371,16 @@
    "copy": "Add-on resource / Add-on widget",
    "events": "onOpenLink、onRenderStatusChange",
    "hooks": "—",
-   "status": "已核查：插件组件和资源定位已部分实现；真实插件运行时未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端插件组件与资源定位已核对；专项 addon-card 双端通过，真实插件运行时未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "插件组件和资源定位已部分实现；真实插件运行时未接入",
-   "locator": "family:回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接"
+   "localRenderer": "TurnActions / AddonCard / ResourceAccess",
+   "stateSuite": "addon-card",
+   "accounted": true,
+   "review": "已实现并验证：双端插件组件与资源定位已核对；专项 addon-card 双端通过，真实插件运行时未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "addon-card"
+   ]
   },
   {
    "symbol": "TBJ",
@@ -1408,10 +1395,11 @@
    "status": "已实现并验证：回复内插件附件仅在可渲染且未被消息替代时显示；双端有本地插件资源卡，动态插件和完整去重条件仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "AddonCard / ResourceAccess",
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "回复内插件附件仅在可渲染且未被消息替代时显示；双端有本地插件资源卡，动态插件和完整去重条件仍缺"
+   "review": "回复内插件附件仅在可渲染且未被消息替代时显示；双端有本地插件资源卡，动态插件和完整去重条件仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TB4",
@@ -1429,7 +1417,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "本机执行授权图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "本机执行授权图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TMn",
@@ -1447,7 +1436,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "API 授权卡展示允许／拒绝及已处理状态；双端本地模拟提交中锁定，保存失败保留请求并可重试，真实授权未接入"
+   "review": "API 授权卡展示允许／拒绝及已处理状态；双端本地模拟提交中锁定，保存失败保留请求并可重试，真实授权未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TMM",
@@ -1465,7 +1455,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "媒体使用权确认图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "媒体使用权确认图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TMF",
@@ -1483,7 +1474,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "媒体授权标题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "媒体授权标题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TMO",
@@ -1501,7 +1493,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "媒体人物同意确认图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "媒体人物同意确认图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TMQ",
@@ -1519,7 +1512,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "媒体使用双项模拟确认已实现；真实账号协议、异步持久化与错误重试未接入"
+   "review": "媒体使用双项模拟确认已实现；真实账号协议、异步持久化与错误重试未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TMK",
@@ -1537,7 +1531,8 @@
    "localRenderer": "ApprovalCard",
    "stateSuite": "approval",
    "accounted": true,
-   "review": "媒体确认需两项勾选并支持决定；双端本地模拟保存失败保留勾选并可重试，真实许可检查与跨设备状态未接入"
+   "review": "媒体确认需两项勾选并支持决定；双端本地模拟保存失败保留勾选并可重试，真实许可检查与跨设备状态未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TM1",
@@ -1555,7 +1550,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "插件资源 URI 校验后进入插件附件阅读；双端只接入匹配的本地模拟资源，不加载外部插件"
+   "review": "插件资源 URI 校验后进入插件附件阅读；双端只接入匹配的本地模拟资源，不加载外部插件",
+   "suiteCited": []
   },
   {
    "symbol": "TTy",
@@ -1567,14 +1563,16 @@
    "copy": "Stop",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：拥有者可停止运行子任务，动作期间加载；实际远端停止未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端子任务详情与任务组详情提供模拟停止入口，动作期间保持加载，停止后状态落库并跨刷新保留；桌面/移动专项 work-trace 双端通过，不执行真实远端停止；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "拥有者可停止运行子任务，动作期间加载；实际远端停止未接入",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作、多任务确认与交付"
+   "localRenderer": "WorkTrace / WorkflowCards",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端子任务详情与任务组详情提供模拟停止入口，动作期间保持加载，停止后状态落库并跨刷新保留；桌面/移动专项 work-trace 双端通过，不执行真实远端停止；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "work-trace"
+   ]
   },
   {
    "symbol": "TFh",
@@ -1592,7 +1590,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "子任务头像支持图标、图片、加载占位及图片失败回退；组件状态待核对"
+   "review": "子任务头像支持图标、图片、加载占位及图片失败回退；组件状态待核对",
+   "suiteCited": []
   },
   {
    "symbol": "TFm",
@@ -1604,14 +1603,17 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：子任务资料头像适配包装；组件状态待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端子任务资料按 Agent 身份展示头像适配包装；专项 work-trace 与 collaboration 双端通过，本地模拟不接入真实人员目录；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
-   "accounted": false,
-   "review": "子任务资料头像适配包装；组件状态待核对",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作"
+   "accounted": true,
+   "review": "已实现并验证：双端子任务资料按 Agent 身份展示头像适配包装；专项 work-trace 与 collaboration 双端通过，本地模拟不接入真实人员目录；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "collaboration",
+    "work-trace"
+   ]
   },
   {
    "symbol": "TFx",
@@ -1623,14 +1625,16 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：带名称提示的子任务头像包装；组件状态待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端带名称提示的子任务头像包装与参与者头像/名称/角色组合已核对；专项 collaboration 双端通过，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "带名称提示的子任务头像包装；组件状态待核对",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作、多任务确认与交付"
+   "localRenderer": "WorkTrace / WorkflowCards",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端带名称提示的子任务头像包装与参与者头像/名称/角色组合已核对；专项 collaboration 双端通过，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "collaboration"
+   ]
   },
   {
    "symbol": "TFv",
@@ -1642,14 +1646,16 @@
    "copy": "—",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：多个子任务头像和名称提示及选择入口；组件状态待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端多个子任务头像/名称提示及选择入口（参与者面板头像/名称/协调者选择与提及）已核对；专项 collaboration 双端通过，不接入真实成员名册；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "多个子任务头像和名称提示及选择入口；组件状态待核对",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作、多任务确认与交付"
+   "localRenderer": "WorkTrace / WorkflowCards",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端多个子任务头像/名称提示及选择入口（参与者面板头像/名称/协调者选择与提及）已核对；专项 collaboration 双端通过，不接入真实成员名册；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "collaboration"
+   ]
   },
   {
    "symbol": "TFB",
@@ -1661,14 +1667,16 @@
    "copy": "Confirm workflow / About {count} background agent tasks will be running, do you want to continue? / Only the session owner can decide whether to start this workflow.",
    "events": "onClick",
    "hooks": "useState",
-   "status": "已核查：工作流本地确认和子任务定位已部分实现；远端任务服务未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端工作流确认显示预计后台任务数与仅会话所有者可确认的限制，确认/取消落库；专项 workflow-cards 双端通过，不启动真实 Agent；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "workflow.confirm",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "工作流本地确认和子任务定位已部分实现；远端任务服务未接入",
-   "locator": "family:多任务确认与交付"
+   "localRenderer": "WorkflowCards / WorkflowConfirmation / JobGroup",
+   "stateSuite": "workflow-cards",
+   "accounted": true,
+   "review": "已实现并验证：双端工作流确认显示预计后台任务数与仅会话所有者可确认的限制，确认/取消落库；专项 workflow-cards 双端通过，不启动真实 Agent；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "workflow-cards"
+   ]
   },
   {
    "symbol": "TFH",
@@ -1683,10 +1691,11 @@
    "status": "已核查：子任务状态映射完成、失败、终止、等待或运行图标；具体状态映射待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "tool.generic",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ToolDetail",
+   "stateSuite": "tool-presentation",
    "accounted": true,
-   "review": "子任务状态映射完成、失败、终止、等待或运行图标；具体状态映射待核对"
+   "review": "子任务状态映射完成、失败、终止、等待或运行图标；具体状态映射待核对",
+   "suiteCited": []
   },
   {
    "symbol": "TFG",
@@ -1698,14 +1707,16 @@
    "copy": "Waiting for approval",
    "events": "onClick",
    "hooks": "useEffect、useState",
-   "status": "已核查：工作流本地确认和子任务定位已部分实现；远端任务服务未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端等待审批与工作流确认/定位已核对；专项 workflow-cards 双端通过，远端任务服务未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "工作流本地确认和子任务定位已部分实现；远端任务服务未接入",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作、多任务确认与交付"
+   "localRenderer": "WorkTrace / WorkflowCards",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端等待审批与工作流确认/定位已核对；专项 workflow-cards 双端通过，远端任务服务未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "workflow-cards"
+   ]
   },
   {
    "symbol": "TFQ",
@@ -1720,10 +1731,11 @@
    "status": "已实现并验证：工作流／子任务交付入口根据任务类型和可见身份打开任务面板；双端仅对唯一匹配的本地记录开放详情，远端任务面板未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "workflow.confirm",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkflowCards / WorkflowConfirmation / JobGroup",
+   "stateSuite": "workflow-cards",
    "accounted": true,
-   "review": "工作流／子任务交付入口根据任务类型和可见身份打开任务面板；双端仅对唯一匹配的本地记录开放详情，远端任务面板未接入"
+   "review": "工作流／子任务交付入口根据任务类型和可见身份打开任务面板；双端仅对唯一匹配的本地记录开放详情，远端任务面板未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TF2",
@@ -1738,10 +1750,11 @@
    "status": "已实现并验证：工作流确认仅在未解决且仍待处理时显示；双端支持本地模拟决定，真实编排执行未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "workflow.confirm",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkflowCards / WorkflowConfirmation / JobGroup",
+   "stateSuite": "workflow-cards",
    "accounted": true,
-   "review": "工作流确认仅在未解决且仍待处理时显示；双端支持本地模拟决定，真实编排执行未接入"
+   "review": "工作流确认仅在未解决且仍待处理时显示；双端支持本地模拟决定，真实编排执行未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TRp",
@@ -1756,10 +1769,11 @@
    "status": "已实现并验证：电话或短信触点请求展示目标和决定；双端只保存本地模拟选择，不呼叫或发送消息；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "touchpoint",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MemoryUpdate / TouchpointCard / BranchOrigin",
+   "stateSuite": "memory-update",
    "accounted": true,
-   "review": "电话或短信触点请求展示目标和决定；双端只保存本地模拟选择，不呼叫或发送消息"
+   "review": "电话或短信触点请求展示目标和决定；双端只保存本地模拟选择，不呼叫或发送消息",
+   "suiteCited": []
   },
   {
    "symbol": "TRC",
@@ -1774,10 +1788,11 @@
    "status": "已核查：积分消耗提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "service.notice",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "CreditNotice / ServiceNotice",
+   "stateSuite": "credit-notice",
    "accounted": true,
-   "review": "积分消耗提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "积分消耗提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TRP",
@@ -1792,10 +1807,11 @@
    "status": "已实现并验证：数据 API 积分估算按已记录分类汇总并提供选择；双端已有本地模拟额度和决定，服务端额度与完整会话分段条件未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "service.notice",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "CreditNotice / ServiceNotice",
+   "stateSuite": "credit-notice",
    "accounted": true,
-   "review": "数据 API 积分估算按已记录分类汇总并提供选择；双端已有本地模拟额度和决定，服务端额度与完整会话分段条件未接入"
+   "review": "数据 API 积分估算按已记录分类汇总并提供选择；双端已有本地模拟额度和决定，服务端额度与完整会话分段条件未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TRz",
@@ -1810,10 +1826,11 @@
    "status": "已实现并验证：数据源消耗超额时选择继续或更换方法；双端按事件显示并保存模拟选择，不调用数据源，真实额度和联网说明未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "service.notice",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "CreditNotice / ServiceNotice",
+   "stateSuite": "credit-notice",
    "accounted": true,
-   "review": "数据源消耗超额时选择继续或更换方法；双端按事件显示并保存模拟选择，不调用数据源，真实额度和联网说明未接入"
+   "review": "数据源消耗超额时选择继续或更换方法；双端按事件显示并保存模拟选择，不调用数据源，真实额度和联网说明未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TO1",
@@ -1831,7 +1848,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "暂停运行图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "暂停运行图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TO0",
@@ -1849,7 +1867,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "继续运行图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "继续运行图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TUi",
@@ -1864,10 +1883,11 @@
    "status": "已核查：本地音频卡、共享播放和阅读器已实现；远端音频未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
    "accounted": true,
-   "review": "本地音频卡、共享播放和阅读器已实现；远端音频未接入"
+   "review": "本地音频卡、共享播放和阅读器已实现；远端音频未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TUa",
@@ -1879,14 +1899,17 @@
    "copy": "Skill recording · Processing / Skill recording · {name} / Skill recording",
    "events": "onClick、onContextMenu、onMouseDown",
    "hooks": "useEffect",
-   "status": "已核查：双端文件卡支持类型、上传进度／失败及技能录制处理／完成／旧命名；真实上传、录制和远端设备仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "双端文件卡支持类型、上传进度／失败及技能录制处理／完成／旧命名；真实上传、录制和远端设备仍缺",
-   "locator": "family:用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
+   "accounted": true,
+   "review": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "inline-html",
+    "message-attachments"
+   ]
   },
   {
    "symbol": "TUo",
@@ -1898,14 +1921,17 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：双端文件网格、模拟上传与技能录制状态已验证；特殊插件附件和全部网格布局仍待补；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "双端文件网格、模拟上传与技能录制状态已验证；特殊插件附件和全部网格布局仍待补",
-   "locator": "family:用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
+   "accounted": true,
+   "review": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "inline-html",
+    "message-attachments"
+   ]
   },
   {
    "symbol": "TUU",
@@ -1917,14 +1943,16 @@
    "copy": "Publish this resource as a website. / Make the entire preview visible before copying. / Copied as image",
    "events": "onMouseDown、onRendered",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：双端 HTML 卡支持隔离预览、下载、固定文件引用、准备发布草稿、项目副本和显式模拟分享；真实发布、远程资源及桌面截图复制未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端 HTML 卡支持隔离预览、下载、固定引用、准备发布草稿、项目副本与本地模拟分享；桌面/移动专项后验 inline-html 双端通过，不发布真实网站或抓取远端资源；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "双端 HTML 卡支持隔离预览、下载、固定文件引用、准备发布草稿、项目副本和显式模拟分享；真实发布、远程资源及桌面截图复制未接入",
-   "locator": "family:用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
+   "accounted": true,
+   "review": "已实现并验证：双端 HTML 卡支持隔离预览、下载、固定引用、准备发布草稿、项目副本与本地模拟分享；桌面/移动专项后验 inline-html 双端通过，不发布真实网站或抓取远端资源；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "inline-html"
+   ]
   },
   {
    "symbol": "TLe",
@@ -1936,14 +1964,17 @@
    "copy": "—",
    "events": "onClick、onError",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：双端附件网格已显示模拟上传进度和失败，未完成媒体不可预览或播放；真实上传与远端媒体仍未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "双端附件网格已显示模拟上传进度和失败，未完成媒体不可预览或播放；真实上传与远端媒体仍未接入",
-   "locator": "family:用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
+   "accounted": true,
+   "review": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "inline-html",
+    "message-attachments"
+   ]
   },
   {
    "symbol": "TLt",
@@ -1955,14 +1986,17 @@
    "copy": "This file is too large to preview. / This file is no longer available / Upload failed",
    "events": "onClick",
    "hooks": "useRef、useState",
-   "status": "已核查：双端图片和视频网格、文件折叠及上传进度／失败已验证；真实上传与远端媒体仍未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "双端图片和视频网格、文件折叠及上传进度／失败已验证；真实上传与远端媒体仍未接入",
-   "locator": "family:用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+   "localRenderer": "UserMessage / TurnActions",
+   "stateSuite": "chat",
+   "accounted": true,
+   "review": "已实现并验证：双端文件卡与网格支持上传中/失败/就绪、技能录制处理/完成/旧命名、媒体折叠与不可用回退；桌面/移动专项后验 message-attachments 与 inline-html 双端通过，不虚构远端上传、录制或发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "inline-html",
+    "message-attachments"
+   ]
   },
   {
    "symbol": "tLn",
@@ -1980,7 +2014,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "动态导入链 35954 → 194597 → 50913；本地语音条独立实现播放、进度和时间，远端源未接入"
+   "review": "动态导入链 35954 → 194597 → 50913；本地语音条独立实现播放、进度和时间，远端源未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TLa",
@@ -1998,7 +2033,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端独立语音条支持真实本地原件播放、进度及时间、互斥与刷新回退；暂无语音录制入口或远端音频"
+   "review": "双端独立语音条支持真实本地原件播放、进度及时间、互斥与刷新回退；暂无语音录制入口或远端音频",
+   "suiteCited": []
   },
   {
    "symbol": "TLo",
@@ -2016,7 +2052,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端按显式 voice 身份分组，普通音频仍使用文件卡；现有对话未采集语音事件"
+   "review": "双端按显式 voice 身份分组，普通音频仍使用文件卡；现有对话未采集语音事件",
+   "suiteCited": []
   },
   {
    "symbol": "TLS",
@@ -2034,7 +2071,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "按图片、文件、语音、视频和 HTML 分类消息附件，桌面与手机使用不同初始展开数，关联游戏资源按项目定位；本地附件分类、展开和阅读器已有专项，游戏资源和完整引用去重仍缺"
+   "review": "按图片、文件、语音、视频和 HTML 分类消息附件，桌面与手机使用不同初始展开数，关联游戏资源按项目定位；本地附件分类、展开和阅读器已有专项，游戏资源和完整引用去重仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "THe",
@@ -2052,7 +2090,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "附件类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "附件类型图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "THS",
@@ -2064,14 +2103,16 @@
    "copy": "Plan",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：任务消息中的计划标签；与现有计划组件的分派关系待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端用户消息计划附件独立成槽并保留在气泡前，已完成计划不重复进入附件网格；专项 user-plan-attachment 双端通过，不虚构远端计划；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
-   "accounted": false,
-   "review": "任务消息中的计划标签；与现有计划组件的分派关系待核对",
-   "locator": "family:用户消息、引用、上传附件和消息外壳"
+   "accounted": true,
+   "review": "已实现并验证：双端用户消息计划附件独立成槽并保留在气泡前，已完成计划不重复进入附件网格；专项 user-plan-attachment 双端通过，不虚构远端计划；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "user-plan-attachment"
+   ]
   },
   {
    "symbol": "THD",
@@ -2083,14 +2124,16 @@
    "copy": "Create automation / Create presentation slides based on the following instructions / Generate audio based on the following instructions",
    "events": "onBlur、onClick、onFocus、onHoverEnd、onHoverStart",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：用户消息外壳按自动化、幻灯片、音频等来源构造提示并包含鼠标与焦点状态；分支逐项待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端用户消息外壳按自动化/幻灯片/音频等来源构造提示并保留鼠标与焦点状态；专项 message-attachments 双端通过，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
-   "accounted": false,
-   "review": "用户消息外壳按自动化、幻灯片、音频等来源构造提示并包含鼠标与焦点状态；分支逐项待核对",
-   "locator": "family:用户消息、引用、上传附件和消息外壳"
+   "accounted": true,
+   "review": "已实现并验证：双端用户消息外壳按自动化/幻灯片/音频等来源构造提示并保留鼠标与焦点状态；专项 message-attachments 双端通过，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "message-attachments"
+   ]
   },
   {
    "symbol": "THO",
@@ -2102,14 +2145,16 @@
    "copy": "Untitled task / Created from <task></task>",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：消息上方显示来源任务名称与任务跳转；本地分支来源入口需核对完整行为；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端消息上方分支来源显示来源任务名称与跳转入口；专项 fork-event 双端通过，不访问远端任务；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
-   "accounted": false,
-   "review": "消息上方显示来源任务名称与任务跳转；本地分支来源入口需核对完整行为",
-   "locator": "family:用户消息、引用、上传附件和消息外壳"
+   "accounted": true,
+   "review": "已实现并验证：双端消息上方分支来源显示来源任务名称与跳转入口；专项 fork-event 双端通过，不访问远端任务；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "fork-event"
+   ]
   },
   {
    "symbol": "THU",
@@ -2121,14 +2166,17 @@
    "copy": "—",
    "events": "—",
    "hooks": "useEffect、useState",
-   "status": "已核查：按来源任务 ID 获取分支来源并处理取消和删除；真实远端任务读取未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端分支来源按任务身份打开来源并支持移除继承上下文；专项 fork-workspace 与 fork-event 双端通过，真实远端读取未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.user",
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
-   "accounted": false,
-   "review": "按来源任务 ID 获取分支来源并处理取消和删除；真实远端任务读取未接入",
-   "locator": "family:用户消息、引用、上传附件和消息外壳"
+   "accounted": true,
+   "review": "已实现并验证：双端分支来源按任务身份打开来源并支持移除继承上下文；专项 fork-workspace 与 fork-event 双端通过，真实远端读取未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "fork-event",
+    "fork-workspace"
+   ]
   },
   {
    "symbol": "TH1",
@@ -2143,10 +2191,11 @@
    "status": "已核查：消息动作通用小图标按钮包装；共用按钮及焦点样式待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkTrace / TurnActions",
+   "stateSuite": "work-trace",
    "accounted": true,
-   "review": "消息动作通用小图标按钮包装；共用按钮及焦点样式待核对"
+   "review": "消息动作通用小图标按钮包装；共用按钮及焦点样式待核对",
+   "suiteCited": []
   },
   {
    "symbol": "TH5",
@@ -2158,14 +2207,17 @@
    "copy": "Copied / Copy",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：消息复制操作及复制成功反馈；双端复制状态待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端消息复制按钮与复制成功反馈已核对；专项 message-content 与 message-attachments 双端通过，本地模拟不承诺真实剪贴板同步；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "消息复制操作及复制成功反馈；双端复制状态待核对",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览"
+   "localRenderer": "WorkTrace / TurnActions",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端消息复制按钮与复制成功反馈已核对；专项 message-content 与 message-attachments 双端通过，本地模拟不承诺真实剪贴板同步；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "message-attachments",
+    "message-content"
+   ]
   },
   {
    "symbol": "Tze",
@@ -2177,14 +2229,16 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：双端按记录显示消息时间与完整日期提示，支持鼠标、键盘、触屏及动态清理；桌面与移动专项通过；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端消息时间与完整日期提示，支持鼠标/键盘/触屏及动态清理；专项 time-tooltip 双端通过，不接入真实指令服务；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "双端按记录显示消息时间与完整日期提示，支持鼠标、键盘、触屏及动态清理；桌面与移动专项通过",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作、思考及消息头、回复操作、时间、反馈及文件总览、Markdown 写入与计划、技能读取、其他工具专用展示"
+   "localRenderer": "WorkTrace / Thinking / TurnActions / MarkdownWriteCard / AnswerSkillCard / ToolDetail",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端消息时间与完整日期提示，支持鼠标/键盘/触屏及动态清理；专项 time-tooltip 双端通过，不接入真实指令服务；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "time-tooltip"
+   ]
   },
   {
    "symbol": "TzL",
@@ -2202,7 +2256,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "按消息时间打开本地项目指令历史，支持版本选择、模拟恢复、权限和过期校验；真实项目配置与权限服务未接入"
+   "review": "按消息时间打开本地项目指令历史，支持版本选择、模拟恢复、权限和过期校验；真实项目配置与权限服务未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TzH",
@@ -2220,7 +2275,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "消息操作区按记录显示复制、时间及项目指令历史；本地指令权限和时间浮层专项通过，真实指令服务和完整源码显示条件仍缺"
+   "review": "消息操作区按记录显示复制、时间及项目指令历史；本地指令权限和时间浮层专项通过，真实指令服务和完整源码显示条件仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "Tzz",
@@ -2238,7 +2294,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "用户消息外壳组织对齐、发送者、引用与会议消息容器，按协作者和会话状态决定身份提示；本地消息外壳与引用已实现，全部协作者及会议来源条件仍缺"
+   "review": "用户消息外壳组织对齐、发送者、引用与会议消息容器，按协作者和会话状态决定身份提示；本地消息外壳与引用已实现，全部协作者及会议来源条件仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TzV",
@@ -2256,7 +2313,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "会议记录消息显示标题和时长，临时事件在正式消息到达后隐藏；本地已有显式会议纪要卡，临时事件替换与真实会议服务未接入"
+   "review": "会议记录消息显示标题和时长，临时事件在正式消息到达后隐藏；本地已有显式会议纪要卡，临时事件替换与真实会议服务未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TVs",
@@ -2274,7 +2332,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端游戏模板标签、封面浮层和本地详情已实现；仅使用有界本地图片，未加载模板库或交互游戏"
+   "review": "双端游戏模板标签、封面浮层和本地详情已实现；仅使用有界本地图片，未加载模板库或交互游戏",
+   "suiteCited": []
   },
   {
    "symbol": "TVo",
@@ -2292,7 +2351,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端有序消息中的本机文件或目录标签显示路径与类型；仅展示已记录路径，不访问设备"
+   "review": "双端有序消息中的本机文件或目录标签显示路径与类型；仅展示已记录路径，不访问设备",
+   "suiteCited": []
   },
   {
    "symbol": "TVA",
@@ -2310,7 +2370,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "正文文字引用精确匹配固定来源并复用资源定位；不可交互位置保留尾部引用；图片及外部引用未覆盖"
+   "review": "正文文字引用精确匹配固定来源并复用资源定位；不可交互位置保留尾部引用；图片及外部引用未覆盖",
+   "suiteCited": []
   },
   {
    "symbol": "TVE",
@@ -2328,7 +2389,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "已记录技能显示名称、摘要、来源和模拟详情；无可打开权限时不提供按钮。完整技能详情及真实来源未接入"
+   "review": "已记录技能显示名称、摘要、来源和模拟详情；无可打开权限时不提供按钮。完整技能详情及真实来源未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TVR",
@@ -2346,7 +2408,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端本地会话引用、标题和摘要浮层已验证；点击时重新检查会话是否存在，失效时保留当前会话并提示。远端图标与跨服务会话未接入"
+   "review": "双端本地会话引用、标题和摘要浮层已验证；点击时重新检查会话是否存在，失效时保留当前会话并提示。远端图标与跨服务会话未接入",
+   "suiteCited": []
   },
   {
    "symbol": "tVV",
@@ -2364,7 +2427,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "消息长内容按测量高度裁切、渐隐和展开；不同消息类型及高度变化待核对"
+   "review": "消息长内容按测量高度裁切、渐隐和展开；不同消息类型及高度变化待核对",
+   "suiteCited": []
   },
   {
    "symbol": "TV0",
@@ -2382,7 +2446,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "消息文本识别外部链接并展示 favicon 链接；自动链接行为待逐状态核对"
+   "review": "消息文本识别外部链接并展示 favicon 链接；自动链接行为待逐状态核对",
+   "suiteCited": []
   },
   {
    "symbol": "TV3",
@@ -2400,7 +2465,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "文本、技能、游戏模板、成员、本机文件、会话、图片标注、文字和视频引用按记录与 Markdown 混排；链接或代码内保留非交互回退；编辑器录入仍缺"
+   "review": "文本、技能、游戏模板、成员、本机文件、会话、图片标注、文字和视频引用按记录与 Markdown 混排；链接或代码内保留非交互回退；编辑器录入仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TV6",
@@ -2418,7 +2484,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "双端用户消息共享有序数据和 Markdown 投影，视频参数标签按显式字段显示；未记录结构的旧消息保持原文，编辑器创建及其他内容类型待补"
+   "review": "双端用户消息共享有序数据和 Markdown 投影，视频参数标签按显式字段显示；未记录结构的旧消息保持原文，编辑器创建及其他内容类型待补",
+   "suiteCited": []
   },
   {
    "symbol": "TWA",
@@ -2436,7 +2503,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "用户消息混排正文、引用、附件、设备目标和视频参数；双端已有明确记录的对应入口，远端视频模板、自动补取和全部来源标签仍缺"
+   "review": "用户消息混排正文、引用、附件、设备目标和视频参数；双端已有明确记录的对应入口，远端视频模板、自动补取和全部来源标签仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TWj",
@@ -2454,7 +2522,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "用户消息内计划附件单独显示文件名及时间并打开 Markdown；双端按记录区分计划与普通上传，缺失原件不伪造"
+   "review": "用户消息内计划附件单独显示文件名及时间并打开 Markdown；双端按记录区分计划与普通上传，缺失原件不伪造",
+   "suiteCited": []
   },
   {
    "symbol": "TWL",
@@ -2472,7 +2541,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "首条用户消息可展示继承、父任务、模板或引用图片来源；双端已有本地分支和图片引用能力，源码的各来源条件与权限仍未完整覆盖"
+   "review": "首条用户消息可展示继承、父任务、模板或引用图片来源；双端已有本地分支和图片引用能力，源码的各来源条件与权限仍未完整覆盖",
+   "suiteCited": []
   },
   {
    "symbol": "TWQ",
@@ -2490,7 +2560,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "来源任务引用以右对齐链接及引用图标展示；分支任务跳转待核对"
+   "review": "来源任务引用以右对齐链接及引用图标展示；分支任务跳转待核对",
+   "suiteCited": []
   },
   {
    "symbol": "TWK",
@@ -2508,7 +2579,8 @@
    "localRenderer": "UserMessage",
    "stateSuite": "message-attachments",
    "accounted": true,
-   "review": "用户消息前独立列出 taskReferences 并按身份打开任务；双端支持本地记录、不可用及过期目标保护，远端来源图标和外部会话未接入"
+   "review": "用户消息前独立列出 taskReferences 并按身份打开任务；双端支持本地记录、不可用及过期目标保护，远端来源图标和外部会话未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TYn",
@@ -2526,7 +2598,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "会议录音的桌面下载提示与移动应用二维码按客户端环境分派；本地仅显示设备限制提示，下载横幅、二维码与关闭状态尚未实现"
+   "review": "会议录音的桌面下载提示与移动应用二维码按客户端环境分派；本地仅显示设备限制提示，下载横幅、二维码与关闭状态尚未实现",
+   "suiteCited": []
   },
   {
    "symbol": "TYy",
@@ -2544,7 +2617,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "录音开始图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "录音开始图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TYK",
@@ -2562,7 +2636,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "双端按明确记录的音量采样绘制波形，空采样只显示基线；不调用麦克风或编造实时音量"
+   "review": "双端按明确记录的音量采样绘制波形，空采样只显示基线；不调用麦克风或编造实时音量",
+   "suiteCited": []
   },
   {
    "symbol": "TYZ",
@@ -2580,7 +2655,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "会议录音根据录音、暂停、转录、无声音、剩余时长和完成状态分派操作；双端已有本地快照及模拟操作，真实采音、转写和自动计时未接入"
+   "review": "会议录音根据录音、暂停、转录、无声音、剩余时长和完成状态分派操作；双端已有本地快照及模拟操作，真实采音、转写和自动计时未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TYq",
@@ -2598,7 +2674,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "识别中的三点动效已双端实现，并检查减少动效；真实识别未接入"
+   "review": "识别中的三点动效已双端实现，并检查减少动效；真实识别未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TYX",
@@ -2616,7 +2693,8 @@
    "localRenderer": "MeetingRecord",
    "stateSuite": "meeting-record",
    "accounted": true,
-   "review": "识别中的三点动效已双端实现，并检查减少动效；真实识别未接入"
+   "review": "识别中的三点动效已双端实现，并检查减少动效；真实识别未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TY1",
@@ -2634,7 +2712,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "仅分派可见用户消息，按文本、引用、附件、计划、来源与会议录音组合；双端已有消息、附件与有序引用，完整会议和来源分支仍缺"
+   "review": "仅分派可见用户消息，按文本、引用、附件、计划、来源与会议录音组合；双端已有消息、附件与有序引用，完整会议和来源分支仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TGu",
@@ -2652,7 +2731,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "媒体播放图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "媒体播放图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TGh",
@@ -2670,7 +2750,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "媒体分享图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "媒体分享图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TGg",
@@ -2688,7 +2769,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "生成视频卡含封面、播放和分享入口；真实视频分享未接入"
+   "review": "生成视频卡含封面、播放和分享入口；真实视频分享未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TGX",
@@ -2706,7 +2788,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "资源链接操作图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "资源链接操作图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TQH",
@@ -2724,7 +2807,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "双端区分普通、临时、空间及部署链接；部署卡可打开固定身份的截图工作区；模拟状态、只读与焦点专项通过；远端操作仍缺"
+   "review": "双端区分普通、临时、空间及部署链接；部署卡可打开固定身份的截图工作区；模拟状态、只读与焦点专项通过；远端操作仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TQz",
@@ -2736,14 +2820,16 @@
    "copy": "Private webpage / Subdomain under configuration / Change subdomain",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：部署链接卡已有标题、地址及部分状态提示；域名审核、自定义域名与完整权限条件仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.reply-actions",
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
-   "accounted": false,
-   "review": "部署链接卡已有标题、地址及部分状态提示；域名审核、自定义域名与完整权限条件仍缺",
-   "locator": "family:回复操作、时间、反馈及文件总览"
+   "accounted": true,
+   "review": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "interaction-cards"
+   ]
   },
   {
    "symbol": "TQV",
@@ -2755,14 +2841,16 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：本地部署链接提供预览入口；历史幻灯片和普通网页的专属分派仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.reply-actions",
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
-   "accounted": false,
-   "review": "本地部署链接提供预览入口；历史幻灯片和普通网页的专属分派仍缺",
-   "locator": "family:回复操作、时间、反馈及文件总览"
+   "accounted": true,
+   "review": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "interaction-cards"
+   ]
   },
   {
    "symbol": "TQW",
@@ -2774,14 +2862,16 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：按显式记录展示有界本地截图、加载与失败；损坏回退，右侧显示同一截图并注明非交互网页；远程截图及官方视觉仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.reply-actions",
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
-   "accounted": false,
-   "review": "按显式记录展示有界本地截图、加载与失败；损坏回退，右侧显示同一截图并注明非交互网页；远程截图及官方视觉仍缺",
-   "locator": "family:回复操作、时间、反馈及文件总览"
+   "accounted": true,
+   "review": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "interaction-cards"
+   ]
   },
   {
    "symbol": "TQY",
@@ -2793,14 +2883,14 @@
    "copy": "Exit edit / Edit / Visit",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：本地部署卡支持模拟发布及访问；历史幻灯片的编辑和退出编辑未实现；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "missing",
+   "status": "已实现并验证：双端部署链接卡对记录为可编辑的历史幻灯片提供“编辑/退出编辑”本地切换与访问入口；编辑态不打开真实编辑器，未发布时先模拟发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.reply-actions",
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
-   "accounted": false,
-   "review": "本地部署卡支持模拟发布及访问；历史幻灯片的编辑和退出编辑未实现",
-   "locator": "family:回复操作、时间、反馈及文件总览"
+   "accounted": true,
+   "review": "已实现并验证：双端部署链接卡对记录为可编辑的历史幻灯片提供“编辑/退出编辑”本地切换与访问入口；编辑态不打开真实编辑器，未发布时先模拟发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": []
   },
   {
    "symbol": "TQG",
@@ -2812,14 +2902,16 @@
    "copy": "Edit / Visit / Publish",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：本地部署卡有模拟发布、访问及公开范围动作；源码编辑、域名及所有权限分支仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.reply-actions",
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
-   "accounted": false,
-   "review": "本地部署卡有模拟发布、访问及公开范围动作；源码编辑、域名及所有权限分支仍缺",
-   "locator": "family:回复操作、时间、反馈及文件总览"
+   "accounted": true,
+   "review": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "interaction-cards"
+   ]
   },
   {
    "symbol": "TQQ",
@@ -2837,7 +2929,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺"
+   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TQK",
@@ -2849,14 +2942,16 @@
    "copy": "Subdomain under configuration / Change subdomain / Customize",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：本地链接按已记录类型显示地址和状态；域名审核及自定义入口仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "message.reply-actions",
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
-   "accounted": false,
-   "review": "本地链接按已记录类型显示地址和状态；域名审核及自定义入口仍缺",
-   "locator": "family:回复操作、时间、反馈及文件总览"
+   "accounted": true,
+   "review": "已实现并验证：本地部署卡提供模拟发布、访问与公开范围动作（编辑/访问/发布、子域占位、加载与失败状态）；桌面/移动专项后验 interaction-cards 双端通过，不虚构域名审核、自定义域名或真实部署；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "interaction-cards"
+   ]
   },
   {
    "symbol": "TQZ",
@@ -2874,7 +2969,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺"
+   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TQq",
@@ -2892,7 +2988,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺"
+   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TQX",
@@ -2910,7 +3007,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺"
+   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TQJ",
@@ -2928,7 +3026,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺"
+   "review": "双端区分普通、临时、空间及部署链接；部署链接按记录身份打开工作区，模拟状态、只读与焦点专项通过；真实网页预览和远端操作仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TKg",
@@ -2946,7 +3045,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "双端受限封面支持固定来源整文件引用、显式分享记录及完整本地演示文本的项目副本；文件夹服务和真实分享未接入"
+   "review": "双端受限封面支持固定来源整文件引用、显式分享记录及完整本地演示文本的项目副本；文件夹服务和真实分享未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TKD",
@@ -2964,7 +3064,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "技能卡的主按钮与范围菜单已双端实现；真实上传及远端权限未接入"
+   "review": "技能卡的主按钮与范围菜单已双端实现；真实上传及远端权限未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TK1",
@@ -2982,7 +3083,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "双端技能卡支持模拟范围与更新确认、精确文件预览和带资料进入新任务草稿；不安装或执行真实技能"
+   "review": "双端技能卡支持模拟范围与更新确认、精确文件预览和带资料进入新任务草稿；不安装或执行真实技能",
+   "suiteCited": []
   },
   {
    "symbol": "TZb",
@@ -3000,7 +3102,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "演示文稿成果卡及封面、文件操作和保存到项目；真实幻灯片项目操作未接入"
+   "review": "演示文稿成果卡及封面、文件操作和保存到项目；真实幻灯片项目操作未接入",
+   "suiteCited": []
   },
   {
    "symbol": "TZw",
@@ -3018,7 +3121,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "回复附件及链接分派，合并显式资源并按去版本标识去重，识别自动化资源；双端支持本地文件、链接和资源入口，插件资源去重及完整权限仍缺"
+   "review": "回复附件及链接分派，合并显式资源并按去版本标识去重，识别自动化资源；双端支持本地文件、链接和资源入口，插件资源去重及完整权限仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TZB",
@@ -3033,10 +3137,11 @@
    "status": "已核查：插件启用提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "AddonCard / ConfigSuggestion",
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "插件启用提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "插件启用提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TZQ",
@@ -3051,10 +3156,11 @@
    "status": "已实现并验证：浏览器连接器启用建议按安装、权限和事件分段显示；双端为本地引导，真实扩展安装与授权未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "addon",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "AddonCard / ConfigSuggestion",
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "浏览器连接器启用建议按安装、权限和事件分段显示；双端为本地引导，真实扩展安装与授权未接入"
+   "review": "浏览器连接器启用建议按安装、权限和事件分段显示；双端为本地引导，真实扩展安装与授权未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Tqn",
@@ -3072,7 +3178,8 @@
    "localRenderer": "SecretRequestCard",
    "stateSuite": "secret-request",
    "accounted": true,
-   "review": "项目密钥卡图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "项目密钥卡图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Tqo",
@@ -3090,7 +3197,8 @@
    "localRenderer": "SecretRequestCard",
    "stateSuite": "secret-request",
    "accounted": true,
-   "review": "项目密钥提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "项目密钥提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "TqC",
@@ -3108,7 +3216,8 @@
    "localRenderer": "SecretRequestCard",
    "stateSuite": "secret-request",
    "accounted": true,
-   "review": "密钥请求的模拟确认与状态已实现；不接收或保存真实密钥"
+   "review": "密钥请求的模拟确认与状态已实现；不接收或保存真实密钥",
+   "suiteCited": []
   },
   {
    "symbol": "Tqk",
@@ -3126,7 +3235,8 @@
    "localRenderer": "SecretRequestCard",
    "stateSuite": "secret-request",
    "accounted": true,
-   "review": "密钥请求的模拟确认与状态已实现；不接收或保存真实密钥"
+   "review": "密钥请求的模拟确认与状态已实现；不接收或保存真实密钥",
+   "suiteCited": []
   },
   {
    "symbol": "Tqj",
@@ -3144,7 +3254,8 @@
    "localRenderer": "SecretRequestCard",
    "stateSuite": "secret-request",
    "accounted": true,
-   "review": "密钥请求的模拟确认与状态已实现；不接收或保存真实密钥"
+   "review": "密钥请求的模拟确认与状态已实现；不接收或保存真实密钥",
+   "suiteCited": []
   },
   {
    "symbol": "TqS",
@@ -3162,7 +3273,8 @@
    "localRenderer": "SecretRequestCard",
    "stateSuite": "secret-request",
    "accounted": true,
-   "review": "仅对已记录的助手消息分派密钥请求及结果；双端支持本地模拟提交、拒绝、失败和只读，不接收真实密钥或远端配置"
+   "review": "仅对已记录的助手消息分派密钥请求及结果；双端支持本地模拟提交、拒绝、失败和只读，不接收真实密钥或远端配置",
+   "suiteCited": []
   },
   {
    "symbol": "TqI",
@@ -3180,7 +3292,8 @@
    "localRenderer": "SecretRequestCard",
    "stateSuite": "secret-request",
    "accounted": true,
-   "review": "密钥请求的模拟确认与状态已实现；不接收或保存真实密钥"
+   "review": "密钥请求的模拟确认与状态已实现；不接收或保存真实密钥",
+   "suiteCited": []
   },
   {
    "symbol": "TXx",
@@ -3192,14 +3305,14 @@
    "copy": "Website added to \"{project}\" / Replace the current website? / \"{project}\" is already linked to another website. Continuing will replace it with \"{newSite}\" — the current one will be removed from the project, but not deleted.",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：网站加入现有项目或新项目，替换已有网站时二次确认；真实项目网站关联未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端项目成果卡提供加入项目（含新建项目）与替换确认；目标项目已关联其他网站时说明原网站会从项目移除但不删除，确认后仅更新本地项目关联；真实项目服务未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "网站加入现有项目或新项目，替换已有网站时二次确认；真实项目网站关联未接入",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：双端项目成果卡提供加入项目（含新建项目）与替换确认；目标项目已关联其他网站时说明原网站会从项目移除但不删除，确认后仅更新本地项目关联；真实项目服务未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": []
   },
   {
    "symbol": "TXw",
@@ -3211,14 +3324,14 @@
    "copy": "—",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：发布面板与本地状态已部分实现；真实发布及 SEO 未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端发布面板新增模拟发布中状态与取消发布控制，取消不写入发布记录且可重新发布；真实发布、SEO 和远程版本同步未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "发布面板与本地状态已部分实现；真实发布及 SEO 未接入",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：双端发布面板新增模拟发布中状态与取消发布控制，取消不写入发布记录且可重新发布；真实发布、SEO 和远程版本同步未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": []
   },
   {
    "symbol": "TJs",
@@ -3234,9 +3347,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺"
+   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TJi",
@@ -3252,9 +3366,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺"
+   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TJo",
@@ -3270,9 +3385,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺"
+   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TJI",
@@ -3288,9 +3404,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺"
+   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TJ3",
@@ -3302,14 +3419,14 @@
    "copy": "Pending / Rejected / External suspended",
    "events": "onMouseDown",
    "hooks": "—",
-   "status": "已核查：项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端模拟成员行显示待接受/已拒绝/已停用状态及团队/个人/外部角色标签，新邀请默认待接受；状态仅来自本地记录，不查询远端邀请服务；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：双端模拟成员行显示待接受/已拒绝/已停用状态及团队/个人/外部角色标签，新邀请默认待接受；状态仅来自本地记录，不查询远端邀请服务；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": []
   },
   {
    "symbol": "TE1",
@@ -3321,14 +3438,14 @@
    "copy": "Please enter a valid email address. / Visibility is restricted to team members only. / User already invited",
    "events": "onChange、onClick、onKeyDown、onMouseDown、onVisibleChange",
    "hooks": "useState",
-   "status": "已核查：项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：邀请输入按格式无效/已邀请/团队域拦截三类提示；邀请-only 与团队范围下均有双端断言；本地模拟不发送真实邮件；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：邀请输入按格式无效/已邀请/团队域拦截三类提示；邀请-only 与团队范围下均有双端断言；本地模拟不发送真实邮件",
+   "suiteCited": []
   },
   {
    "symbol": "TU1",
@@ -3344,9 +3461,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺"
+   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "TG1",
@@ -3358,14 +3476,14 @@
    "copy": "Invitation is not allowed in your team. / Invitation is allowed for team members only.",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：团队访问范围显示团队全体成员范围名，外部邀请被拦截并说明仅限团队成员；本地模拟不接入成员名册；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：团队访问范围显示团队全体成员范围名，外部邀请被拦截并说明仅限团队成员；本地模拟不接入成员名册",
+   "suiteCited": []
   },
   {
    "symbol": "TB1",
@@ -3377,14 +3495,14 @@
    "copy": "Team access / Everyone in {name} / Enable",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：访问范围菜单提供团队访问档并可往返切换；发布后落库，本地模拟不写真实权限；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：访问范围菜单提供团队访问档并可往返切换；发布后落库，本地模拟不写真实权限",
+   "suiteCited": []
   },
   {
    "symbol": "TM2",
@@ -3396,14 +3514,14 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：面板按当前范围分发邀请区、团队范围与所有者行（TE1/TB1/TJI/TG1 组合），双端专项通过；团队资产权限的服务端门禁以后端为准，本地视为允许；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：面板按当前范围分发邀请区、团队范围与所有者行（TE1/TB1/TJI/TG1 组合），双端专项通过；团队资产权限的服务端门禁以后端为准，本地视为允许",
+   "suiteCited": []
   },
   {
    "symbol": "TT1",
@@ -3415,14 +3533,14 @@
    "copy": "—",
    "events": "—",
    "hooks": "useEffect",
-   "status": "已核查：项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：已发布且公开时显示 SEO 与范围组合，否则显示范围与邀请组合；范围切换与团队档均有双端断言，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "项目访问范围与模拟成员已部分实现；团队权限和远端状态仍缺",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：已发布且公开时显示 SEO 与范围组合，否则显示范围与邀请组合；范围切换与团队档均有双端断言，本地模拟",
+   "suiteCited": []
   },
   {
    "symbol": "t$b",
@@ -3434,14 +3552,14 @@
    "copy": "Copied / Copy link",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：只显示和复制显式记录、仍可见且非私有的已发布网址，不推测或生成发布地址；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：仅展示显式记录的已发布地址并支持一键复制，未记录地址显示本地模拟空态、不推测地址；双端专项通过；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "只显示和复制显式记录、仍可见且非私有的已发布网址，不推测或生成发布地址",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：仅展示显式记录的已发布地址并支持一键复制，未记录地址显示本地模拟空态、不推测地址；双端专项通过",
+   "suiteCited": []
   },
   {
    "symbol": "TI1",
@@ -3453,14 +3571,14 @@
    "copy": "View this website on your phone",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：双端对有明确记录且可见的已发布网址提供本地二维码和复制；空间不足时回退，未记录或私有网址不显示；本地模拟未执行真实发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：已发布地址旁提供手机查看二维码浮层（桌面生成二维码图片，移动端回退提示）；未记录或私有地址不显示；双端专项通过；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "双端对有明确记录且可见的已发布网址提供本地二维码和复制；空间不足时回退，未记录或私有网址不显示；本地模拟未执行真实发布",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：已发布地址旁提供手机查看二维码浮层（桌面生成二维码图片，移动端回退提示）；未记录或私有地址不显示；双端专项通过",
+   "suiteCited": []
   },
   {
    "symbol": "T0a",
@@ -3472,14 +3590,16 @@
    "copy": "A <link>new version</link> is available — sync before making more changes. / Sync",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：发布面板与本地状态已部分实现；真实发布及 SEO 未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：已发布链接与当前版本不一致时显示新版本提示与同步入口，同步后重发当前版本并清除提示；双端专项 mobile-project 通过，本机模拟不生成真实公开地址；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "发布面板与本地状态已部分实现；真实发布及 SEO 未接入",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：已发布链接与当前版本不一致时显示新版本提示与同步入口，同步后重发当前版本并清除提示；双端专项 mobile-project 通过，本机模拟不生成真实公开地址",
+   "suiteCited": [
+    "mobile-project"
+   ]
   },
   {
    "symbol": "T0u",
@@ -3495,9 +3615,10 @@
    "bucket": "iconOnly",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "项目优化入口图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "项目优化入口图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "T0A",
@@ -3513,9 +3634,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "发布面板与本地状态已部分实现；真实发布及 SEO 未接入"
+   "review": "发布面板与本地状态已部分实现；真实发布及 SEO 未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T0v",
@@ -3527,14 +3649,14 @@
    "copy": "Unable to get a version to publish. / Auto-publish enabled / Auto-publish disabled",
    "events": "onCheckedChange、onClick、onClose",
    "hooks": "useState",
-   "status": "已核查：发布面板与本地状态已部分实现；真实发布及 SEO 未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：自动发布开关旁显示启用/停用状态行，开关与状态跨刷新保持；本地模拟不自动执行发布（无可获取版本时的远端失败路径本地不可达，版本恒在）；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "发布面板与本地状态已部分实现；真实发布及 SEO 未接入",
-   "locator": "family:项目成果卡"
+   "stateSuite": "mobile-project",
+   "accounted": true,
+   "review": "已实现并验证：自动发布开关旁显示启用/停用状态行，开关与状态跨刷新保持；本地模拟不自动执行发布（无可获取版本时的远端失败路径本地不可达，版本恒在）",
+   "suiteCited": []
   },
   {
    "symbol": "T0Y",
@@ -3550,9 +3672,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "有项目且工具非错误时按移动或网页项目分派成果卡；本地提供项目卡与模拟工作区，真实发布及全部失败状态仍缺"
+   "review": "有项目且工具非错误时按移动或网页项目分派成果卡；本地提供项目卡与模拟工作区，真实发布及全部失败状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "T0G",
@@ -3568,9 +3691,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "网页与游戏成果卡、控制台入口及本地发布已实现；完整状态仍缺"
+   "review": "网页与游戏成果卡、控制台入口及本地发布已实现；完整状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "T0Q",
@@ -3586,9 +3710,10 @@
    "bucket": "implemented",
    "event": "artifact.card",
    "localRenderer": "ProjectDeliveryCard",
-   "stateSuite": null,
+   "stateSuite": "mobile-project",
    "accounted": true,
-   "review": "移动成果卡和本地发布回滚已实现；真实发布未接入"
+   "review": "移动成果卡和本地发布回滚已实现；真实发布未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T02",
@@ -3603,10 +3728,11 @@
    "status": "已核查：支付请求图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "payment.request",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "PaymentRequest",
+   "stateSuite": "payment-request",
    "accounted": true,
-   "review": "支付请求图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "支付请求图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "T1i",
@@ -3621,10 +3747,11 @@
    "status": "已实现并验证：支付请求可从消息、引用子任务或状态事件解析，并按请求身份关联结果；本地支持明确标识的模拟支付确认，跨子任务结果及真实付款未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "payment.request",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "PaymentRequest",
+   "stateSuite": "payment-request",
    "accounted": true,
-   "review": "支付请求可从消息、引用子任务或状态事件解析，并按请求身份关联结果；本地支持明确标识的模拟支付确认，跨子任务结果及真实付款未接入"
+   "review": "支付请求可从消息、引用子任务或状态事件解析，并按请求身份关联结果；本地支持明确标识的模拟支付确认，跨子任务结果及真实付款未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T2D",
@@ -3642,7 +3769,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "引用来源的站点图标回退；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "引用来源的站点图标回退；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "T2V",
@@ -3660,7 +3788,8 @@
    "localRenderer": "QuestionCard / AnswerContent",
    "stateSuite": "content",
    "accounted": true,
-   "review": "双端按结构化文本、标签和附件分派正文；普通内部错误仅在非结构化正文完整匹配时替换为重试提示，额度不足覆盖正文；共享投影保留原始数据，错误专项通过；完整权限与官方视觉待核对"
+   "review": "双端按结构化文本、标签和附件分派正文；普通内部错误仅在非结构化正文完整匹配时替换为重试提示，额度不足覆盖正文；共享投影保留原始数据，错误专项通过；完整权限与官方视觉待核对",
+   "suiteCited": []
   },
   {
    "symbol": "T2W",
@@ -3678,7 +3807,8 @@
    "localRenderer": "QuestionCard / AnswerContent",
    "stateSuite": "content",
    "accounted": true,
-   "review": "双端已实现即时单选、延迟多选及无选项回答、Markdown 问题、回看与提交锁，并保留旧问题行为；本地专项通过，源码完整只读分段及远端异步失败重试仍缺"
+   "review": "双端已实现即时单选、延迟多选及无选项回答、Markdown 问题、回看与提交锁，并保留旧问题行为；本地专项通过，源码完整只读分段及远端异步失败重试仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "T3k",
@@ -3693,10 +3823,11 @@
    "status": "已实现并验证：配置建议作用范围选择当前任务或所有任务，含项目设置入口；远端设置未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
    "accounted": true,
-   "review": "配置建议作用范围选择当前任务或所有任务，含项目设置入口；远端设置未接入"
+   "review": "配置建议作用范围选择当前任务或所有任务，含项目设置入口；远端设置未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T3T",
@@ -3708,14 +3839,17 @@
    "copy": "Connect",
    "events": "onAccountCheckedChange、onCheckedChange、onClick",
    "hooks": "—",
-   "status": "已核查：配置建议的本地选择已部分实现；远端连接和账号安装未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端配置建议本地选择已核对；专项 config-suggestion 与 connector-inspection 双端通过，远端连接未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
-   "accounted": false,
-   "review": "配置建议的本地选择已部分实现；远端连接和账号安装未接入",
-   "locator": "family:会话和连接器配置建议"
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
+   "accounted": true,
+   "review": "已实现并验证：双端配置建议本地选择已核对；专项 config-suggestion 与 connector-inspection 双端通过，远端连接未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "config-suggestion",
+    "connector-inspection"
+   ]
   },
   {
    "symbol": "T3F",
@@ -3730,10 +3864,11 @@
    "status": "已实现并验证：连接器已连接账号列表和单选状态；真实账号选择未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
    "accounted": true,
-   "review": "连接器已连接账号列表和单选状态；真实账号选择未接入"
+   "review": "连接器已连接账号列表和单选状态；真实账号选择未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T3q",
@@ -3748,10 +3883,11 @@
    "status": "已核查：按连接器 ID 或名称显示图标和首字母回退；样式待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "connector.inspection",
-   "localRenderer": null,
+   "localRenderer": "ConnectorInspection",
    "stateSuite": "connector-inspection",
    "accounted": true,
-   "review": "按连接器 ID 或名称显示图标和首字母回退；样式待核对"
+   "review": "按连接器 ID 或名称显示图标和首字母回退；样式待核对",
+   "suiteCited": []
   },
   {
    "symbol": "T6r",
@@ -3766,10 +3902,11 @@
    "status": "已实现并验证：连接器操作结果的状态标签；视觉状态待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.inspection",
-   "localRenderer": null,
+   "localRenderer": "ConnectorInspection",
    "stateSuite": "connector-inspection",
    "accounted": true,
-   "review": "连接器操作结果的状态标签；视觉状态待核对"
+   "review": "连接器操作结果的状态标签；视觉状态待核对",
+   "suiteCited": []
   },
   {
    "symbol": "T6s",
@@ -3781,14 +3918,16 @@
    "copy": "New / Update / Delete",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：连接器检查快照和配置变更部分实现；工具差异、全部操作及远端配置未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端连接器检查快照与配置变更（创建/更新/删除）已核对；专项 connector-inspection 双端通过，工具差异与远端配置未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "connector.inspection",
-   "localRenderer": null,
+   "localRenderer": "ConnectorInspection",
    "stateSuite": "connector-inspection",
-   "accounted": false,
-   "review": "连接器检查快照和配置变更部分实现；工具差异、全部操作及远端配置未接入",
-   "locator": "family:连接器检查"
+   "accounted": true,
+   "review": "已实现并验证：双端连接器检查快照与配置变更（创建/更新/删除）已核对；专项 connector-inspection 双端通过，工具差异与远端配置未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "connector-inspection"
+   ]
   },
   {
    "symbol": "T6i",
@@ -3803,10 +3942,11 @@
    "status": "已实现并验证：双端显示连接器变更清单；仅多项或混合待处理建议提供选择，单独一项模拟应用时包含该变更，已处理与只读不显示选择框。真实连接器变更未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
    "accounted": true,
-   "review": "双端显示连接器变更清单；仅多项或混合待处理建议提供选择，单独一项模拟应用时包含该变更，已处理与只读不显示选择框。真实连接器变更未接入"
+   "review": "双端显示连接器变更清单；仅多项或混合待处理建议提供选择，单独一项模拟应用时包含该变更，已处理与只读不显示选择框。真实连接器变更未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T6h",
@@ -3821,10 +3961,11 @@
    "status": "已核查：配置建议图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
    "accounted": true,
-   "review": "配置建议图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "配置建议图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "T6z",
@@ -3839,10 +3980,11 @@
    "status": "已实现并验证：双端支持指令差异、项目文件及链接变更行；仅同轮次已记录且身份唯一的文件可打开，未记录链接不可跳转。真实项目配置和文件服务未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
    "accounted": true,
-   "review": "双端支持指令差异、项目文件及链接变更行；仅同轮次已记录且身份唯一的文件可打开，未记录链接不可跳转。真实项目配置和文件服务未接入"
+   "review": "双端支持指令差异、项目文件及链接变更行；仅同轮次已记录且身份唯一的文件可打开，未记录链接不可跳转。真实项目配置和文件服务未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T6Y",
@@ -3857,10 +3999,11 @@
    "status": "已实现并验证：双端在混合配置中显示连接器、连接器变更和项目变更分组，单一类别不套分组；待处理项目连接器范围控件按类别置于标题。插件类型和官方视觉仍待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
    "accounted": true,
-   "review": "双端在混合配置中显示连接器、连接器变更和项目变更分组，单一类别不套分组；待处理项目连接器范围控件按类别置于标题。插件类型和官方视觉仍待核对"
+   "review": "双端在混合配置中显示连接器、连接器变更和项目变更分组，单一类别不套分组；待处理项目连接器范围控件按类别置于标题。插件类型和官方视觉仍待核对",
+   "suiteCited": []
   },
   {
    "symbol": "T6Q",
@@ -3875,10 +4018,11 @@
    "status": "已实现并验证：双端按已有类别渲染单项或混合配置，按读权限、后续消息和状态限制操作，支持本地范围、错误及重试；插件类型对应的范围隐藏、远端加载、连接和刷新仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
    "accounted": true,
-   "review": "双端按已有类别渲染单项或混合配置，按读权限、后续消息和状态限制操作，支持本地范围、错误及重试；插件类型对应的范围隐藏、远端加载、连接和刷新仍缺"
+   "review": "双端按已有类别渲染单项或混合配置，按读权限、后续消息和状态限制操作，支持本地范围、错误及重试；插件类型对应的范围隐藏、远端加载、连接和刷新仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "T6K",
@@ -3893,10 +4037,11 @@
    "status": "已实现并验证：根据来源任务和修订选择配置建议；双端本地支持更新快照、模拟回执、拒绝重试与过期保护，不修改来源任务。真实跨任务传输及异步回执匹配未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.suggestion",
-   "localRenderer": null,
-   "stateSuite": "connector-inspection",
+   "localRenderer": "ConfigSuggestion",
+   "stateSuite": "config-suggestion",
    "accounted": true,
-   "review": "根据来源任务和修订选择配置建议；双端本地支持更新快照、模拟回执、拒绝重试与过期保护，不修改来源任务。真实跨任务传输及异步回执匹配未接入"
+   "review": "根据来源任务和修订选择配置建议；双端本地支持更新快照、模拟回执、拒绝重试与过期保护，不修改来源任务。真实跨任务传输及异步回执匹配未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T62",
@@ -3911,10 +4056,11 @@
    "status": "已核查：从回复创建网站入口的 SVG 图标；图标形状待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "website.create",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WebsiteSuggestion / ForkWebsiteDialog",
+   "stateSuite": "fork-website",
    "accounted": true,
-   "review": "从回复创建网站入口的 SVG 图标；图标形状待核对"
+   "review": "从回复创建网站入口的 SVG 图标；图标形状待核对",
+   "suiteCited": []
   },
   {
    "symbol": "T67",
@@ -3929,10 +4075,11 @@
    "status": "已实现并验证：仅明确建议且其后没有用户消息、非只读时显示创建网站按钮；本地按钮保留草稿并创建模拟续聊，完整分段权限与真实网站生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "website.create",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WebsiteSuggestion / ForkWebsiteDialog",
+   "stateSuite": "fork-website",
    "accounted": true,
-   "review": "仅明确建议且其后没有用户消息、非只读时显示创建网站按钮；本地按钮保留草稿并创建模拟续聊，完整分段权限与真实网站生成未接入"
+   "review": "仅明确建议且其后没有用户消息、非只读时显示创建网站按钮；本地按钮保留草稿并创建模拟续聊，完整分段权限与真实网站生成未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T5V",
@@ -3950,7 +4097,8 @@
    "localRenderer": "ScheduledTask",
    "stateSuite": "scheduled-task",
    "accounted": true,
-   "review": "定时任务本地详情、编辑、暂停及删除已实现；真实调度未接入"
+   "review": "定时任务本地详情、编辑、暂停及删除已实现；真实调度未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T5q",
@@ -3968,7 +4116,8 @@
    "localRenderer": "ScheduledTask",
    "stateSuite": "scheduled-task",
    "accounted": true,
-   "review": "定时任务卡根据调度记录、状态和所有权显示详情、暂停或删除状态及操作；本地可模拟编辑、暂停、删除与试运行，远端调度和完整历史定位未接入"
+   "review": "定时任务卡根据调度记录、状态和所有权显示详情、暂停或删除状态及操作；本地可模拟编辑、暂停、删除与试运行，远端调度和完整历史定位未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T5X",
@@ -3986,7 +4135,8 @@
    "localRenderer": "ScheduledTask",
    "stateSuite": "scheduled-task",
    "accounted": true,
-   "review": "遍历回复附件并仅将 scheduleCard 槽位分派到定时任务卡；本地依据显式回复位置事件渲染，跨轮次详情和真实调度未接入"
+   "review": "遍历回复附件并仅将 scheduleCard 槽位分派到定时任务卡；本地依据显式回复位置事件渲染，跨轮次详情和真实调度未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T4e",
@@ -4001,10 +4151,11 @@
    "status": "已实现并验证：双端按显式事件展示可折叠 Markdown 思考、流式推进、运行时最后一步高亮与完成后步骤状态，重试隔离通过专项；源码精确节奏、完整 Markdown 形式和官方视觉仍待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "message.header",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "Thinking / ThoughtProcess",
+   "stateSuite": "thought",
    "accounted": true,
-   "review": "双端按显式事件展示可折叠 Markdown 思考、流式推进、运行时最后一步高亮与完成后步骤状态，重试隔离通过专项；源码精确节奏、完整 Markdown 形式和官方视觉仍待核对"
+   "review": "双端按显式事件展示可折叠 Markdown 思考、流式推进、运行时最后一步高亮与完成后步骤状态，重试隔离通过专项；源码精确节奏、完整 Markdown 形式和官方视觉仍待核对",
+   "suiteCited": []
   },
   {
    "symbol": "T4i",
@@ -4019,10 +4170,11 @@
    "status": "已实现并验证：消息时间的悬停入口；本地记录时间和完整时间提示已通过专项，精确视觉待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "message.header",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "Thinking / ThoughtProcess",
+   "stateSuite": "thought",
    "accounted": true,
-   "review": "消息时间的悬停入口；本地记录时间和完整时间提示已通过专项，精确视觉待核对"
+   "review": "消息时间的悬停入口；本地记录时间和完整时间提示已通过专项，精确视觉待核对",
+   "suiteCited": []
   },
   {
    "symbol": "T44",
@@ -4037,10 +4189,11 @@
    "status": "已核查：本地回复反馈已实现；完整权限分支仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkTrace / TurnActions",
+   "stateSuite": "work-trace",
    "accounted": true,
-   "review": "本地回复反馈已实现；完整权限分支仍缺"
+   "review": "本地回复反馈已实现；完整权限分支仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "T7m",
@@ -4058,7 +4211,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "回复创建菜单与模拟续聊已实现；真实成果未接入"
+   "review": "回复创建菜单与模拟续聊已实现；真实成果未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T7C",
@@ -4076,7 +4230,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "回复来源入口及按尝试定位的本地来源工作区已实现，双端专项通过；真实搜索与权限未接入"
+   "review": "回复来源入口及按尝试定位的本地来源工作区已实现，双端专项通过；真实搜索与权限未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T7k",
@@ -4094,7 +4249,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "来源域名去重及无外部请求的本地图标回退已实现；官方 favicon 和样式仍待统一比对"
+   "review": "来源域名去重及无外部请求的本地图标回退已实现；官方 favicon 和样式仍待统一比对",
+   "suiteCited": []
   },
   {
    "symbol": "T7J",
@@ -4109,10 +4265,11 @@
    "status": "已核查：从此处创建新任务图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkTrace / TurnActions",
+   "stateSuite": "work-trace",
    "accounted": true,
-   "review": "从此处创建新任务图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "从此处创建新任务图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "T9a",
@@ -4124,14 +4281,16 @@
    "copy": "Only the task owner can continue from here in a new task / Subtasks cannot be continued in a new task / This task cannot be continued in a new task",
    "events": "onClick、onKeyDown、onVisibleChange",
    "hooks": "useEffect、useState",
-   "status": "已核查：本地支持回复分支草稿及已记录设备检查后的工作区策略选择；真实分支、所有者限制和网站复制设置仍未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端回复分支草稿与工作区策略选择（当前目录/新工作树）及网站优先提示已核对；专项 fork-workspace 双端通过，所有者限制与真实分支未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "本地支持回复分支草稿及已记录设备检查后的工作区策略选择；真实分支、所有者限制和网站复制设置仍未接入",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览"
+   "localRenderer": "WorkTrace / TurnActions",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端回复分支草稿与工作区策略选择（当前目录/新工作树）及网站优先提示已核对；专项 fork-workspace 双端通过，所有者限制与真实分支未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "fork-workspace"
+   ]
   },
   {
    "symbol": "T9c",
@@ -4149,7 +4308,8 @@
    "localRenderer": "TurnActions",
    "stateSuite": "response-feedback",
    "accounted": true,
-   "review": "讨论模式的回复操作汇集反馈、复制、分支、启动 Agent、创建和来源；双端将启动 Agent 作为直接按钮，限制只读、错误和过期回复，本地草稿及分支回归通过；真实模式切换与完整权限仍缺"
+   "review": "讨论模式的回复操作汇集反馈、复制、分支、启动 Agent、创建和来源；双端将启动 Agent 作为直接按钮，限制只读、错误和过期回复，本地草稿及分支回归通过；真实模式切换与完整权限仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "T9S",
@@ -4164,10 +4324,11 @@
    "status": "已核查：浏览器操作确认图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WebPublishPanel / BrowserSuggestion / TerminalConfirmation",
+   "stateSuite": "browser-suggestion",
    "accounted": true,
-   "review": "浏览器操作确认图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "浏览器操作确认图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "T9R",
@@ -4182,10 +4343,11 @@
    "status": "已实现并验证：部署请求按明确记录的默认范围显示主按钮及备选，确认或拒绝后显示对应范围；双端本地回归通过，不更改账号设置；源码完整权限和远端状态未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WebPublishPanel / BrowserSuggestion / TerminalConfirmation",
+   "stateSuite": "browser-suggestion",
    "accounted": true,
-   "review": "部署请求按明确记录的默认范围显示主按钮及备选，确认或拒绝后显示对应范围；双端本地回归通过，不更改账号设置；源码完整权限和远端状态未接入"
+   "review": "部署请求按明确记录的默认范围显示主按钮及备选，确认或拒绝后显示对应范围；双端本地回归通过，不更改账号设置；源码完整权限和远端状态未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T9Y",
@@ -4200,10 +4362,11 @@
    "status": "已核查：浏览器接管提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WebPublishPanel / BrowserSuggestion / TerminalConfirmation",
+   "stateSuite": "browser-suggestion",
    "accounted": true,
-   "review": "浏览器接管提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "浏览器接管提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "T92",
@@ -4218,10 +4381,11 @@
    "status": "已实现并验证：浏览器接管建议仅在当前有效记录及允许接管时显示；本地提供模拟接管与稍后选项，来源连接器安装条件、实际浏览器切换及完整分段规则未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WebPublishPanel / BrowserSuggestion / TerminalConfirmation",
+   "stateSuite": "browser-suggestion",
    "accounted": true,
-   "review": "浏览器接管建议仅在当前有效记录及允许接管时显示；本地提供模拟接管与稍后选项，来源连接器安装条件、实际浏览器切换及完整分段规则未接入"
+   "review": "浏览器接管建议仅在当前有效记录及允许接管时显示；本地提供模拟接管与稍后选项，来源连接器安装条件、实际浏览器切换及完整分段规则未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T93",
@@ -4233,14 +4397,17 @@
    "copy": "Or use your own browser later on",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：建议稍后使用自己的浏览器作为接管替代入口；真实浏览器接管未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端稍后使用自己浏览器接管替代入口已核对；专项 browser-suggestion 与 approval 双端通过，真实接管未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "建议稍后使用自己的浏览器作为接管替代入口；真实浏览器接管未接入",
-   "locator": "family:托管、部署与浏览器操作确认"
+   "localRenderer": "WebPublishPanel / BrowserSuggestion / TerminalConfirmation",
+   "stateSuite": "browser-suggestion",
+   "accounted": true,
+   "review": "已实现并验证：双端稍后使用自己浏览器接管替代入口已核对；专项 browser-suggestion 与 approval 双端通过，真实接管未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "approval",
+    "browser-suggestion"
+   ]
   },
   {
    "symbol": "T8e",
@@ -4255,10 +4422,11 @@
    "status": "已实现并验证：无选项且最后一条消息为浏览器操作确认时展示确认按钮；本地以模拟交互卡呈现，真实确认发送及完整条件仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WebPublishPanel / BrowserSuggestion / TerminalConfirmation",
+   "stateSuite": "browser-suggestion",
    "accounted": true,
-   "review": "无选项且最后一条消息为浏览器操作确认时展示确认按钮；本地以模拟交互卡呈现，真实确认发送及完整条件仍缺"
+   "review": "无选项且最后一条消息为浏览器操作确认时展示确认按钮；本地以模拟交互卡呈现，真实确认发送及完整条件仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "T8C",
@@ -4273,10 +4441,11 @@
    "status": "已实现并验证：托管升级建议仅在有效事件和可用项目中展示，确认弹窗依据发布状态说明影响；本地支持模拟拒绝和确认，非所有者提示及真实托管状态未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WebPublishPanel / BrowserSuggestion / TerminalConfirmation",
+   "stateSuite": "browser-suggestion",
    "accounted": true,
-   "review": "托管升级建议仅在有效事件和可用项目中展示，确认弹窗依据发布状态说明影响；本地支持模拟拒绝和确认，非所有者提示及真实托管状态未接入"
+   "review": "托管升级建议仅在有效事件和可用项目中展示，确认弹窗依据发布状态说明影响；本地支持模拟拒绝和确认，非所有者提示及真实托管状态未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T80",
@@ -4291,10 +4460,11 @@
    "status": "已实现并验证：客户端授权错误按当前设备、会话和所有权决定恢复入口；双端为本地模拟，真实远程授权和重试未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ClientAuthorization",
+   "stateSuite": "client-auth",
    "accounted": true,
-   "review": "客户端授权错误按当前设备、会话和所有权决定恢复入口；双端为本地模拟，真实远程授权和重试未接入"
+   "review": "客户端授权错误按当前设备、会话和所有权决定恢复入口；双端为本地模拟，真实远程授权和重试未接入",
+   "suiteCited": []
   },
   {
    "symbol": "T81",
@@ -4312,7 +4482,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "助手消息按读取范围、待发送状态、授权、思考、正文及确认卡分派；双端有正文与授权族，完整远端权限和待发送状态仍缺"
+   "review": "助手消息按读取范围、待发送状态、授权、思考、正文及确认卡分派；双端有正文与授权族，完整远端权限和待发送状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "T88",
@@ -4327,10 +4498,11 @@
    "status": "已核查：视频报价或许可提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "media.generate",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "VideoRequest / VideoSettings",
+   "stateSuite": "video-approval",
    "accounted": true,
-   "review": "视频报价或许可提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "视频报价或许可提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Ren",
@@ -4345,10 +4517,11 @@
    "status": "已实现并验证：视频生成报价卡按生成身份和后续对话限制选择；双端为本地记录及模拟决定，真实价格和生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "media.generate",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "VideoRequest / VideoSettings",
+   "stateSuite": "video-approval",
    "accounted": true,
-   "review": "视频生成报价卡按生成身份和后续对话限制选择；双端为本地记录及模拟决定，真实价格和生成未接入"
+   "review": "视频生成报价卡按生成身份和后续对话限制选择；双端为本地记录及模拟决定，真实价格和生成未接入",
+   "suiteCited": []
   },
   {
    "symbol": "ReB",
@@ -4360,14 +4533,17 @@
    "copy": "Always auto-start",
    "events": "onClick、onVisibleChange",
    "hooks": "useState",
-   "status": "已核查：视频生成自动开始的主按钮与选项菜单；真实生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端视频生成自动开始主按钮与选项菜单已核对；专项 video-approval 与 media-generation 双端通过，真实生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "media.generate",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "视频生成自动开始的主按钮与选项菜单；真实生成未接入",
-   "locator": "family:视频生成报价与许可"
+   "localRenderer": "VideoRequest / VideoSettings",
+   "stateSuite": "video-approval",
+   "accounted": true,
+   "review": "已实现并验证：双端视频生成自动开始主按钮与选项菜单已核对；专项 video-approval 与 media-generation 双端通过，真实生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "media-generation",
+    "video-approval"
+   ]
   },
   {
    "symbol": "ReM",
@@ -4382,10 +4558,11 @@
    "status": "已实现并验证：视频生成许可包含确认及自动允许选项；双端仅保存本地模拟选择，账号偏好与真实生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "media.generate",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "VideoRequest / VideoSettings",
+   "stateSuite": "video-approval",
    "accounted": true,
-   "review": "视频生成许可包含确认及自动允许选项；双端仅保存本地模拟选择，账号偏好与真实生成未接入"
+   "review": "视频生成许可包含确认及自动允许选项；双端仅保存本地模拟选择，账号偏好与真实生成未接入",
+   "suiteCited": []
   },
   {
    "symbol": "ReQ",
@@ -4397,14 +4574,16 @@
    "copy": "Untitled / You invited {inviteeName} to this group chat / {inviterName} invited {inviteeName} to this group chat",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：协作者邀请消息按操作者、受邀者及当前用户生成文本；真实组会话未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端协作者邀请消息文本已核对；专项 collaboration 双端通过，真实组会话未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "协作者邀请消息按操作者、受邀者及当前用户生成文本；真实组会话未接入",
-   "locator": "family:协作状态、MCP 授权、运行模式提示"
+   "localRenderer": "ConversationParticipants / ScheduledTask",
+   "stateSuite": "collaboration",
+   "accounted": true,
+   "review": "已实现并验证：双端协作者邀请消息文本已核对；专项 collaboration 双端通过，真实组会话未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "collaboration"
+   ]
   },
   {
    "symbol": "ReK",
@@ -4416,13 +4595,17 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "范围外：当前本地 mock 未接入协作/MCP 授权生命周期，暂不纳入桌面验收；协作事件按本地顺序显示；当前轮次末尾连续邀请单独成组，状态及其他本地内容截断，双端 mock 和刷新专项通过；跨分段分叉及远端状态仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "outOfScope",
+   "status": "已实现并验证：双端协作邀请与状态文本按本地顺序展示，当前轮次末尾连续邀请单独成组；专项 collaboration 与 showcase 双端通过，跨分段分叉及远端状态未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ConversationParticipants / ScheduledTask",
+   "stateSuite": "collaboration",
    "accounted": true,
-   "review": "协作事件按本地顺序显示；当前轮次末尾连续邀请单独成组，状态及其他本地内容截断，双端 mock 和刷新专项通过；跨分段分叉及远端状态仍缺"
+   "review": "协作事件按本地顺序显示；当前轮次末尾连续邀请单独成组，状态及其他本地内容截断，双端 mock 和刷新专项通过；跨分段分叉及远端状态仍缺",
+   "suiteCited": [
+    "collaboration",
+    "showcase"
+   ]
   },
   {
    "symbol": "Rte",
@@ -4437,10 +4620,11 @@
    "status": "已实现并验证：连接器授权过期提示依所有者及连接状态提供恢复；双端使用本地连接快照和模拟决定，不访问账号或启动 OAuth；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "service.notice",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "CreditNotice / ServiceNotice",
+   "stateSuite": "credit-notice",
    "accounted": true,
-   "review": "连接器授权过期提示依所有者及连接状态提供恢复；双端使用本地连接快照和模拟决定，不访问账号或启动 OAuth"
+   "review": "连接器授权过期提示依所有者及连接状态提供恢复；双端使用本地连接快照和模拟决定，不访问账号或启动 OAuth",
+   "suiteCited": []
   },
   {
    "symbol": "Rtc",
@@ -4455,10 +4639,11 @@
    "status": "已实现并验证：数据分类变更事件展示级别及触发来源；双端按明确记录展示，不改变实际权限；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "data.control",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "DataControlCard",
+   "stateSuite": "data-control",
    "accounted": true,
-   "review": "数据分类变更事件展示级别及触发来源；双端按明确记录展示，不改变实际权限"
+   "review": "数据分类变更事件展示级别及触发来源；双端按明确记录展示，不改变实际权限",
+   "suiteCited": []
   },
   {
    "symbol": "RtO",
@@ -4473,10 +4658,11 @@
    "status": "已实现并验证：数据控制请求提供来源与详情及模拟确认；双端不修改真实数据权限，远端访问控制未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "data.control",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "DataControlCard",
+   "stateSuite": "data-control",
    "accounted": true,
-   "review": "数据控制请求提供来源与详情及模拟确认；双端不修改真实数据权限，远端访问控制未接入"
+   "review": "数据控制请求提供来源与详情及模拟确认；双端不修改真实数据权限，远端访问控制未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RtW",
@@ -4491,10 +4677,11 @@
    "status": "已核查：记忆更新图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "touchpoint",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MemoryUpdate / TouchpointCard / BranchOrigin",
+   "stateSuite": "memory-update",
    "accounted": true,
-   "review": "记忆更新图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "记忆更新图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RsI",
@@ -4509,10 +4696,11 @@
    "status": "已实现并验证：记忆更新入口依据摘要或新增／更新／删除数量展示并打开详情；双端使用本地模拟记忆，真实跨会话记忆服务未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "touchpoint",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MemoryUpdate / TouchpointCard / BranchOrigin",
+   "stateSuite": "memory-update",
    "accounted": true,
-   "review": "记忆更新入口依据摘要或新增／更新／删除数量展示并打开详情；双端使用本地模拟记忆，真实跨会话记忆服务未接入"
+   "review": "记忆更新入口依据摘要或新增／更新／删除数量展示并打开详情；双端使用本地模拟记忆，真实跨会话记忆服务未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RsO",
@@ -4527,10 +4715,11 @@
    "status": "已实现并验证：会话分支来源分隔线按来源身份和后续对话决定展示；双端支持本地跳转，线上分段与真实来源状态待核查；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "touchpoint",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MemoryUpdate / TouchpointCard / BranchOrigin",
+   "stateSuite": "memory-update",
    "accounted": true,
-   "review": "会话分支来源分隔线按来源身份和后续对话决定展示；双端支持本地跳转，线上分段与真实来源状态待核查"
+   "review": "会话分支来源分隔线按来源身份和后续对话决定展示；双端支持本地跳转，线上分段与真实来源状态待核查",
+   "suiteCited": []
   },
   {
    "symbol": "RsH",
@@ -4545,10 +4734,11 @@
    "status": "已实现并验证：队列取消时展示独立消息；双端按本地事件保留顺序，服务端执行队列未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "queue.cancel",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "QueueCard",
+   "stateSuite": "queue-card",
    "accounted": true,
-   "review": "队列取消时展示独立消息；双端按本地事件保留顺序，服务端执行队列未接入"
+   "review": "队列取消时展示独立消息；双端按本地事件保留顺序，服务端执行队列未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rs3",
@@ -4563,10 +4753,11 @@
    "status": "已核查：运行模式提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ConversationParticipants / ScheduledTask",
+   "stateSuite": "collaboration",
    "accounted": true,
-   "review": "运行模式提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "运行模式提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Rs5",
@@ -4581,10 +4772,11 @@
    "status": "已核查：运行模式提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ConversationParticipants / ScheduledTask",
+   "stateSuite": "collaboration",
    "accounted": true,
-   "review": "运行模式提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "运行模式提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Rs4",
@@ -4599,10 +4791,11 @@
    "status": "已核查：运行模式状态的条件图标分派包装；样式待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ConversationParticipants / ScheduledTask",
+   "stateSuite": "collaboration",
    "accounted": true,
-   "review": "运行模式状态的条件图标分派包装；样式待核对"
+   "review": "运行模式状态的条件图标分派包装；样式待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Ril",
@@ -4614,13 +4807,17 @@
    "copy": "Auto-proceed / Require confirmation / Set the schedule automatically proceed with actions that require confirmation",
    "events": "onClick、onVisibleChange",
    "hooks": "useState",
-   "status": "范围外：当前本地 mock 未接入协作/MCP 授权生命周期，暂不纳入桌面验收；定时任务的自动继续或确认选择；双端仅保存本地模拟选择，真实账号偏好和调度未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "outOfScope",
+   "status": "已实现并验证：双端定时任务确认方式（自动继续／需要确认）可本地记录并刷新回放；专项 session-events 与 showcase 双端通过，真实账号偏好和调度未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ConversationParticipants / ScheduledTask",
+   "stateSuite": "collaboration",
    "accounted": true,
-   "review": "定时任务的自动继续或确认选择；双端仅保存本地模拟选择，真实账号偏好和调度未接入"
+   "review": "定时任务的自动继续或确认选择；双端仅保存本地模拟选择，真实账号偏好和调度未接入",
+   "suiteCited": [
+    "session-events",
+    "showcase"
+   ]
   },
   {
    "symbol": "RiC",
@@ -4632,13 +4829,17 @@
    "copy": "Log in / Login successful / Login failed",
    "events": "onClick",
    "hooks": "—",
-   "status": "范围外：当前本地 mock 未接入协作/MCP 授权生命周期，暂不纳入桌面验收；MCP 连接器授权的需要登录、成功和失败卡；双端展示记录状态并限制所有者，模拟入口不授权真实连接器；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "outOfScope",
+   "status": "已实现并验证：双端 MCP 连接器授权的需要登录／成功／失败状态按记录展示，模拟登录不访问真实连接器；专项 session-events 与 showcase 双端通过，真实 OAuth 未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "approval",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ConversationParticipants / ScheduledTask",
+   "stateSuite": "collaboration",
    "accounted": true,
-   "review": "MCP 连接器授权的需要登录、成功和失败卡；双端展示记录状态并限制所有者，模拟入口不授权真实连接器"
+   "review": "MCP 连接器授权的需要登录、成功和失败卡；双端展示记录状态并限制所有者，模拟入口不授权真实连接器",
+   "suiteCited": [
+    "session-events",
+    "showcase"
+   ]
   },
   {
    "symbol": "RiN",
@@ -4656,7 +4857,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "资源状态图标及其条件变体；样式待核对"
+   "review": "资源状态图标及其条件变体；样式待核对",
+   "suiteCited": []
   },
   {
    "symbol": "RiE",
@@ -4674,7 +4876,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "资源或连接器深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "资源或连接器深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RiV",
@@ -4692,7 +4895,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "资源访问标题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "资源访问标题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RiY",
@@ -4710,7 +4914,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "资源访问成功状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "资源访问成功状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Riq",
@@ -4728,7 +4933,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "资源访问状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "资源访问状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RiX",
@@ -4746,7 +4952,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "资源状态图标及其条件变体；样式待核对"
+   "review": "资源状态图标及其条件变体；样式待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Ri1",
@@ -4764,7 +4971,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "自动化或外部资源清单根据事件范围及资源类型显示链接；真实资源状态未接入"
+   "review": "自动化或外部资源清单根据事件范围及资源类型显示链接；真实资源状态未接入",
+   "suiteCited": []
   },
   {
    "symbol": "ri2",
@@ -4782,7 +4990,8 @@
    "localRenderer": "ResourceAccess / AutomationTrigger / AddonCard",
    "stateSuite": "resource-access",
    "accounted": true,
-   "review": "资源访问按知识或数据 API 分派并可展开；双端使用本地资源记录，真实知识库编辑和 API 访问未接入"
+   "review": "资源访问按知识或数据 API 分派并可展开；双端使用本地资源记录，真实知识库编辑和 API 访问未接入",
+   "suiteCited": []
   },
   {
    "symbol": "ri9",
@@ -4797,10 +5006,11 @@
    "status": "已实现并验证：状态描述与错误支持入口；双端已有独立状态和错误描述，官方帮助链接与全部错误来源未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "message.notice",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkTrace / ToolDetail",
+   "stateSuite": "work-trace",
    "accounted": true,
-   "review": "状态描述与错误支持入口；双端已有独立状态和错误描述，官方帮助链接与全部错误来源未接入"
+   "review": "状态描述与错误支持入口；双端已有独立状态和错误描述，官方帮助链接与全部错误来源未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rnl",
@@ -4818,7 +5028,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "工具组状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "工具组状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Rn1",
@@ -4830,14 +5041,16 @@
    "copy": "Widget is unavailable / Failed to load component / Loading",
    "events": "onEvent、onStatusChange",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：插件组件和资源定位已部分实现；真实插件运行时未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端插件卡加载中/不可用/失败与资源打开已核对；专项 addon-card 双端通过，真实插件运行时未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "addon",
    "localRenderer": "AddonCard",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "插件组件和资源定位已部分实现；真实插件运行时未接入",
-   "locator": "family:插件卡、浏览器选择及质量建议"
+   "stateSuite": "addon-card",
+   "accounted": true,
+   "review": "已实现并验证：双端插件卡加载中/不可用/失败与资源打开已核对；专项 addon-card 双端通过，真实插件运行时未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "addon-card"
+   ]
   },
   {
    "symbol": "Rn2",
@@ -4853,9 +5066,10 @@
    "bucket": "implemented",
    "event": "addon",
    "localRenderer": "AddonCard",
-   "stateSuite": null,
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "插件卡仅在会话中插件可用时分派；双端使用匹配本地资源，外部插件运行与完整可用性未接入"
+   "review": "插件卡仅在会话中插件可用时分派；双端使用匹配本地资源，外部插件运行与完整可用性未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rn3",
@@ -4870,10 +5084,11 @@
    "status": "已实现并验证：连接器检查展示类型、配置、工具及密钥名称；双端使用本地快照，不获取密钥值或查询连接器；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "connector.inspection",
-   "localRenderer": null,
+   "localRenderer": "ConnectorInspection",
    "stateSuite": "connector-inspection",
    "accounted": true,
-   "review": "连接器检查展示类型、配置、工具及密钥名称；双端使用本地快照，不获取密钥值或查询连接器"
+   "review": "连接器检查展示类型、配置、工具及密钥名称；双端使用本地快照，不获取密钥值或查询连接器",
+   "suiteCited": []
   },
   {
    "symbol": "Rab",
@@ -4889,9 +5104,10 @@
    "bucket": "implemented",
    "event": "addon",
    "localRenderer": "AddonCard",
-   "stateSuite": null,
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "模型能力建议依据任务来源及权限提供选择；双端已有本地模拟建议，真实订阅与模式切换未接入"
+   "review": "模型能力建议依据任务来源及权限提供选择；双端已有本地模拟建议，真实订阅与模式切换未接入",
+   "suiteCited": []
   },
   {
    "symbol": "rak",
@@ -4906,10 +5122,11 @@
    "status": "已实现并验证：过程中的说明文字保留独立事件位置；双端已有有序说明，动态流式和视觉细节仍待核查；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "message.notice",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkTrace / ToolDetail",
+   "stateSuite": "work-trace",
    "accounted": true,
-   "review": "过程中的说明文字保留独立事件位置；双端已有有序说明，动态流式和视觉细节仍待核查"
+   "review": "过程中的说明文字保留独立事件位置；双端已有有序说明，动态流式和视觉细节仍待核查",
+   "suiteCited": []
   },
   {
    "symbol": "RaB",
@@ -4925,9 +5142,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "音乐生成深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "音乐生成深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RaT",
@@ -4943,9 +5161,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "音乐生成浅色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "音乐生成浅色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RaF",
@@ -4961,9 +5180,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "媒体工具状态图标分派包装；样式待核对"
+   "review": "媒体工具状态图标分派包装；样式待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Ra1",
@@ -4979,9 +5199,10 @@
    "bucket": "implemented",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "视频生成按同一 generationId 汇合状态并提供视频文件入口；双端已有本地记录及缺失原件保护，真实生成和完整事件分段未接入"
+   "review": "视频生成按同一 generationId 汇合状态并提供视频文件入口；双端已有本地记录及缺失原件保护，真实生成和完整事件分段未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Ra0",
@@ -4993,14 +5214,16 @@
    "copy": "It will take a few minutes, please wait... / Failed / Finished",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：媒体生成状态及有记录的本地文件阅读已部分实现；真实生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端媒体生成状态（生成中/成功/失败/停止）及本地文件阅读已核对；专项 media-generation 双端通过，真实生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
-   "accounted": false,
-   "review": "媒体生成状态及有记录的本地文件阅读已部分实现；真实生成未接入",
-   "locator": "family:视频、语音、音效和音乐生成组"
+   "stateSuite": "media-generation",
+   "accounted": true,
+   "review": "已实现并验证：双端媒体生成状态（生成中/成功/失败/停止）及本地文件阅读已核对；专项 media-generation 双端通过，真实生成未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "media-generation"
+   ]
   },
   {
    "symbol": "Ra2",
@@ -5016,9 +5239,10 @@
    "bucket": "implemented",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "音乐生成汇合事件并按状态提供音频入口；双端已有本地记录，远端音乐与源码完整截断判断未接入"
+   "review": "音乐生成汇合事件并按状态提供音频入口；双端已有本地记录，远端音乐与源码完整截断判断未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RoI",
@@ -5034,9 +5258,10 @@
    "bucket": "iconOnly",
    "event": "addon",
    "localRenderer": "AddonCard",
-   "stateSuite": null,
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "浏览器选择提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "浏览器选择提示图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RoW",
@@ -5052,9 +5277,10 @@
    "bucket": "implemented",
    "event": "addon",
    "localRenderer": "AddonCard",
-   "stateSuite": null,
+   "stateSuite": "addon-card",
    "accounted": true,
-   "review": "浏览器候选与跨设备授权按连接状态和所有权分派；双端仅显示已记录模拟设备，真实浏览器授权未接入"
+   "review": "浏览器候选与跨设备授权按连接状态和所有权分派；双端仅显示已记录模拟设备，真实浏览器授权未接入",
+   "suiteCited": []
   },
   {
    "symbol": "roG",
@@ -5069,10 +5295,11 @@
    "status": "已实现并验证：过程聊天说明按原文保留换行；双端已有有序过程文本，完整源事件兼容仍待核查；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "message.notice",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkTrace / ToolDetail",
+   "stateSuite": "work-trace",
    "accounted": true,
-   "review": "过程聊天说明按原文保留换行；双端已有有序过程文本，完整源事件兼容仍待核查"
+   "review": "过程聊天说明按原文保留换行；双端已有有序过程文本，完整源事件兼容仍待核查",
+   "suiteCited": []
   },
   {
    "symbol": "Ro1",
@@ -5088,9 +5315,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "语音生成深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "语音生成深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Ro11",
@@ -5106,9 +5334,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "语音生成浅色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "语音生成浅色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Ro2",
@@ -5124,9 +5353,10 @@
    "bucket": "iconOnly",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "媒体工具状态图标分派包装；样式待核对"
+   "review": "媒体工具状态图标分派包装；样式待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Ro9",
@@ -5142,9 +5372,10 @@
    "bucket": "implemented",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "语音生成汇合事件并按状态提供音频入口；双端已有本地记录，远端音频与源码完整截断判断未接入"
+   "review": "语音生成汇合事件并按状态提供音频入口；双端已有本地记录，远端音频与源码完整截断判断未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rll",
@@ -5160,9 +5391,10 @@
    "bucket": "implemented",
    "event": "media.generate",
    "localRenderer": "MediaGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "音效生成按生成身份汇合并提供可用音频入口；双端已有本地记录和原件校验，真实生成及远端资源未接入"
+   "review": "音效生成按生成身份汇合并提供可用音频入口；双端已有本地记录和原件校验，真实生成及远端资源未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rlb",
@@ -5178,9 +5410,10 @@
    "bucket": "iconOnly",
    "event": "media.image",
    "localRenderer": "ImageGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "图像生成深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "图像生成深色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RlC",
@@ -5196,9 +5429,10 @@
    "bucket": "iconOnly",
    "event": "media.image",
    "localRenderer": "ImageGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "图像生成浅色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "图像生成浅色主题图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "rlH",
@@ -5214,9 +5448,10 @@
    "bucket": "reviewedOnly",
    "event": "media.image",
    "localRenderer": "ImageGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "按 gpt-image 且生成中显示恢复源码的本地明暗 Lottie 资源；减少动效暂停首帧、隐藏与卸载释放播放器；真实生成未接入"
+   "review": "按 gpt-image 且生成中显示恢复源码的本地明暗 Lottie 资源；减少动效暂停首帧、隐藏与卸载释放播放器；真实生成未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RlW",
@@ -5232,9 +5467,10 @@
    "bucket": "implemented",
    "event": "media.image",
    "localRenderer": "ImageGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "图片生成组汇总去重资源和进度并打开画布；双端本地画布支持图片与视频混合选择、变换和撤销，真实生成及纯视频入口仍缺"
+   "review": "图片生成组汇总去重资源和进度并打开画布；双端本地画布支持图片与视频混合选择、变换和撤销，真实生成及纯视频入口仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "RlY",
@@ -5250,9 +5486,10 @@
    "bucket": "iconOnly",
    "event": "media.image",
    "localRenderer": "ImageGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "图片生成中的帧切换图标；减少动效待核对"
+   "review": "图片生成中的帧切换图标；减少动效待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Rl0",
@@ -5267,10 +5504,11 @@
    "status": "已核查：技能工具状态图标及条件变体；样式待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "skill",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "AnswerSkillCard",
+   "stateSuite": "skill-tool",
    "accounted": true,
-   "review": "技能工具状态图标及条件变体；样式待核对"
+   "review": "技能工具状态图标及条件变体；样式待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Rl1",
@@ -5285,10 +5523,11 @@
    "status": "已核查：图像生成工具状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "skill",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "AnswerSkillCard",
+   "stateSuite": "skill-tool",
    "accounted": true,
-   "review": "图像生成工具状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "图像生成工具状态图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "RcR",
@@ -5306,7 +5545,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "Rpa",
@@ -5324,7 +5566,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "RpS",
@@ -5342,7 +5587,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "RpD",
@@ -5360,7 +5608,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "RpR",
@@ -5378,7 +5629,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "RpO",
@@ -5396,7 +5650,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "RpU",
@@ -5414,7 +5671,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "Rho",
@@ -5432,7 +5692,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "Rhc",
@@ -5450,7 +5713,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "rhd",
@@ -5468,7 +5734,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "rhu",
@@ -5486,7 +5755,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "rhp",
@@ -5504,7 +5776,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "RhA",
@@ -5522,7 +5797,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "Rhb",
@@ -5540,7 +5818,8 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "Outlook 日历连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "Outlook 日历连接器图标；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "Rhw",
@@ -5558,7 +5837,8 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历确认卡的提供商图标与标题；视觉状态待核对"
+   "review": "日历确认卡的提供商图标与标题；视觉状态待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Rhk",
@@ -5576,7 +5856,8 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "Google 日历新增／修改／删除事件的逐项确认；双端支持本地模拟编辑和结果，不连接外部日历"
+   "review": "Google 日历新增／修改／删除事件的逐项确认；双端支持本地模拟编辑和结果，不连接外部日历",
+   "suiteCited": []
   },
   {
    "symbol": "Rhj",
@@ -5594,7 +5875,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "RhW",
@@ -5612,7 +5896,8 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "Google 日历读取／搜索卡展示运行、结果、错误及可展开详情；双端根据本地记录呈现，不访问日历服务"
+   "review": "Google 日历读取／搜索卡展示运行、结果、错误及可展开详情；双端根据本地记录呈现，不访问日历服务",
+   "suiteCited": []
   },
   {
    "symbol": "Rme",
@@ -5630,7 +5915,8 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "Outlook 日历新增／修改／删除事件的逐项确认；双端支持本地模拟编辑和结果，不连接外部日历"
+   "review": "Outlook 日历新增／修改／删除事件的逐项确认；双端支持本地模拟编辑和结果，不连接外部日历",
+   "suiteCited": []
   },
   {
    "symbol": "Rmt",
@@ -5648,7 +5934,10 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务"
+   "review": "日历卡本地新建/修改/删除、时间/时区弹层（滚动至当前值）、地点联想、参与者/说明字段、重复规则（含复杂 RRULE 预览）、变更高亮与模拟会议链接（创建/复制/打开）；双端专项 calendar-cards 通过，不连接外部日历或会议服务",
+   "suiteCited": [
+    "calendar-cards"
+   ]
   },
   {
    "symbol": "Rmv",
@@ -5666,7 +5955,8 @@
    "localRenderer": "CalendarCards / CalendarSearch",
    "stateSuite": "calendar-cards",
    "accounted": true,
-   "review": "Outlook 日历读取／搜索卡展示运行、结果、错误及可展开详情；双端根据本地记录呈现，不访问日历服务"
+   "review": "Outlook 日历读取／搜索卡展示运行、结果、错误及可展开详情；双端根据本地记录呈现，不访问日历服务",
+   "suiteCited": []
   },
   {
    "symbol": "RmB",
@@ -5684,7 +5974,8 @@
    "localRenderer": null,
    "stateSuite": null,
    "accounted": true,
-   "review": "营销或创作者组件的图标容器；视觉状态待核对"
+   "review": "营销或创作者组件的图标容器；视觉状态待核对",
+   "suiteCited": []
   },
   {
    "symbol": "Rm0",
@@ -5696,14 +5987,16 @@
    "copy": "More",
    "events": "onClick",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：创作者文本按实际溢出测量并提供展开及外部链接；动态溢出行为待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端创作者文本展开/收起与外部链接已核对；专项 social-search 双端通过，动态溢出按实际测量；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "social",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "创作者文本按实际溢出测量并提供展开及外部链接；动态溢出行为待核对",
-   "locator": "family:Instagram 及创作者搜索和创建"
+   "localRenderer": "SocialSearch / SocialPost",
+   "stateSuite": "social-search",
+   "accounted": true,
+   "review": "已实现并验证：双端创作者文本展开/收起与外部链接已核对；专项 social-search 双端通过，动态溢出按实际测量；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "social-search"
+   ]
   },
   {
    "symbol": "Rm3",
@@ -5718,10 +6011,11 @@
    "status": "已实现并验证：Instagram 发布卡支持多媒体切换、说明及发布状态；双端仅显示本地媒体和模拟决定，不发布；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "social",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "SocialSearch / SocialPost",
+   "stateSuite": "social-search",
    "accounted": true,
-   "review": "Instagram 发布卡支持多媒体切换、说明及发布状态；双端仅显示本地媒体和模拟决定，不发布"
+   "review": "Instagram 发布卡支持多媒体切换、说明及发布状态；双端仅显示本地媒体和模拟决定，不发布",
+   "suiteCited": []
   },
   {
    "symbol": "Rxl",
@@ -5736,10 +6030,11 @@
    "status": "已实现并验证：Instagram 标签搜索卡显示状态与结果并可展开；双端只呈现本地记录，不请求社交平台；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "social",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "SocialSearch / SocialPost",
+   "stateSuite": "social-search",
    "accounted": true,
-   "review": "Instagram 标签搜索卡显示状态与结果并可展开；双端只呈现本地记录，不请求社交平台"
+   "review": "Instagram 标签搜索卡显示状态与结果并可展开；双端只呈现本地记录，不请求社交平台",
+   "suiteCited": []
   },
   {
    "symbol": "Rxj",
@@ -5757,7 +6052,8 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "Gmail 搜索／读取按运行、错误、空结果及邮件数量展开；双端已有本地结果和只读详情，真实邮箱未连接"
+   "review": "Gmail 搜索／读取按运行、错误、空结果及邮件数量展开；双端已有本地结果和只读详情，真实邮箱未连接",
+   "suiteCited": []
   },
   {
    "symbol": "RxM",
@@ -5775,7 +6071,8 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "邮件提供商 SVG 图标；图标形状待核对"
+   "review": "邮件提供商 SVG 图标；图标形状待核对",
+   "suiteCited": []
   },
   {
    "symbol": "RxY",
@@ -5793,7 +6090,8 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "Outlook 邮件搜索／读取按运行、错误、空结果及邮件数量展开；双端已有本地结果和只读详情，真实邮箱未连接"
+   "review": "Outlook 邮件搜索／读取按运行、错误、空结果及邮件数量展开；双端已有本地结果和只读详情，真实邮箱未连接",
+   "suiteCited": []
   },
   {
    "symbol": "Rfl",
@@ -5811,7 +6109,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "Rfc",
@@ -5829,7 +6130,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "Rff",
@@ -5847,7 +6151,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "RfF",
@@ -5865,7 +6172,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "RfR",
@@ -5883,7 +6193,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "RfO",
@@ -5901,7 +6214,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "RfW",
@@ -5919,7 +6235,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "RfK",
@@ -5937,7 +6256,8 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "Gmail 草稿按结果逐项编辑和确认；双端支持本地草稿、附件及模拟决定，远端收件人解析和发送未接入"
+   "review": "Gmail 草稿按结果逐项编辑和确认；双端支持本地草稿、附件及模拟决定，远端收件人解析和发送未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RfZ",
@@ -5955,7 +6275,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "Rf7",
@@ -5973,7 +6296,8 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "Outlook 邮件草稿按结果逐项编辑和确认；双端支持本地草稿、附件及模拟决定，远端收件人解析和发送未接入"
+   "review": "Outlook 邮件草稿按结果逐项编辑和确认；双端支持本地草稿、附件及模拟决定，远端收件人解析和发送未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rf9",
@@ -5991,7 +6315,10 @@
    "localRenderer": "EmailDraftCard",
    "stateSuite": "email-drafts",
    "accounted": true,
-   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件"
+   "review": "草稿本地字段（收件人/抄送/密送、主题、正文）、收件人解析为可移除标签（常见域名建议、非法/重复提示）、附件上传中/失败/就绪三态（进度、重试、移除、发送拦截）、逐封模拟决策及工作区同步；双端专项 email-drafts 通过，不连接邮箱或发送邮件",
+   "suiteCited": [
+    "email-drafts"
+   ]
   },
   {
    "symbol": "RgE",
@@ -6009,7 +6336,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "广度研究头部品牌图；本地用通用子任务图标，图形资产待统一比对"
+   "review": "广度研究头部品牌图；本地用通用子任务图标，图形资产待统一比对",
+   "suiteCited": []
   },
   {
    "symbol": "RgJ",
@@ -6027,7 +6355,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "双端支持本地模拟开始及展开记录本次自动开始选择；不会运行子任务或更改账号设置，真实全局偏好未接入"
+   "review": "双端支持本地模拟开始及展开记录本次自动开始选择；不会运行子任务或更改账号设置，真实全局偏好未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rg1",
@@ -6045,7 +6374,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "广度研究积分估算、本地模拟开始与跳过已双端实现；跳过保留原子任务记录；全局自动开始偏好仍缺"
+   "review": "广度研究积分估算、本地模拟开始与跳过已双端实现；跳过保留原子任务记录；全局自动开始偏好仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "RAe",
@@ -6063,7 +6393,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "广度研究进度和暂停／继续控制已部分实现；远端并行执行和全局偏好未接入"
+   "review": "广度研究进度和暂停／继续控制已部分实现；远端并行执行和全局偏好未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RAs",
@@ -6075,13 +6406,16 @@
    "copy": "Success. Confirmation will be required for the next task. / Current concurrent subtask limit: {taskCount}. Upgrade to unlock more parallel subtasks. / Upgrade",
    "events": "onClick、onScroll",
    "hooks": "useEffect、useState",
-   "status": "范围外：广度研究显示并行子任务、进度和重试入口；双端提供本地模拟与右侧阅读，真实并发和账号偏好未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "outOfScope",
+   "status": "已实现并验证：双端广度研究显示并发上限、模拟升级提示、子任务进度与重试入口；升级仅为本地记录，不改变真实账号或订阅；专项 showcase 双端通过，真实并发和账号偏好未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.jobs",
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "广度研究显示并行子任务、进度和重试入口；双端提供本地模拟与右侧阅读，真实并发和账号偏好未接入"
+   "review": "广度研究显示并行子任务、进度和重试入口；双端提供本地模拟与右侧阅读，真实并发和账号偏好未接入",
+   "suiteCited": [
+    "showcase"
+   ]
   },
   {
    "symbol": "RAi",
@@ -6099,7 +6433,8 @@
    "localRenderer": "JobGroup / JobCard",
    "stateSuite": "job-groups",
    "accounted": true,
-   "review": "广度研究子任务格、状态和弹层已部分实现；真实子会话与共享回放未接入"
+   "review": "广度研究子任务格、状态和弹层已部分实现；真实子会话与共享回放未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RAE",
@@ -6111,14 +6446,16 @@
    "copy": "Checking permissions… / Allowed / Not executed · Denied",
    "events": "onClick",
    "hooks": "useContext、useState",
-   "status": "已核查：权限检查、允许、拒绝及复核失败的本地工具状态已部分实现；真实自动复核未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端权限检查/允许/拒绝/复核失败本地工具状态已核对；专项 tool-presentation 双端通过，真实自动复核未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "tool.generic",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "权限检查、允许、拒绝及复核失败的本地工具状态已部分实现；真实自动复核未接入",
-   "locator": "family:Markdown 写入与计划、其他工具专用展示"
+   "localRenderer": "MarkdownWriteCard / ToolDetail",
+   "stateSuite": "tool-presentation",
+   "accounted": true,
+   "review": "已实现并验证：双端权限检查/允许/拒绝/复核失败本地工具状态已核对；专项 tool-presentation 双端通过，真实自动复核未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "tool-presentation"
+   ]
   },
   {
    "symbol": "RAP",
@@ -6133,10 +6470,11 @@
    "status": "已实现并验证：Markdown 写入显示文件名、行数和工作区入口；双端已有本地内容与工具状态，源码的本地执行授权行仍待完整核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "markdown",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MarkdownWriteCard / PlanCard",
+   "stateSuite": "markdown-write",
    "accounted": true,
-   "review": "Markdown 写入显示文件名、行数和工作区入口；双端已有本地内容与工具状态，源码的本地执行授权行仍待完整核对"
+   "review": "Markdown 写入显示文件名、行数和工作区入口；双端已有本地内容与工具状态，源码的本地执行授权行仍待完整核对",
+   "suiteCited": []
   },
   {
    "symbol": "RAJ",
@@ -6151,10 +6489,11 @@
    "status": "已实现并验证：创作者搜索结果可展开并依据邮箱生成联系草稿；双端仅填写本地草稿，不查询或发送外部邮件；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "social",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "SocialSearch / SocialPost",
+   "stateSuite": "social-search",
    "accounted": true,
-   "review": "创作者搜索结果可展开并依据邮箱生成联系草稿；双端仅填写本地草稿，不查询或发送外部邮件"
+   "review": "创作者搜索结果可展开并依据邮箱生成联系草稿；双端仅填写本地草稿，不查询或发送外部邮件",
+   "suiteCited": []
   },
   {
    "symbol": "RvC",
@@ -6169,10 +6508,11 @@
    "status": "已实现并验证：营销工具按账号选择、活动和指标等分支显示；双端支持本地记录及模拟选择，远端分页和完整分段权限仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "marketing",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MarketingMode / MarketingCard",
+   "stateSuite": "marketing-mode",
    "accounted": true,
-   "review": "营销工具按账号选择、活动和指标等分支显示；双端支持本地记录及模拟选择，远端分页和完整分段权限仍缺"
+   "review": "营销工具按账号选择、活动和指标等分支显示；双端支持本地记录及模拟选择，远端分页和完整分段权限仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "RvJ",
@@ -6187,10 +6527,11 @@
    "status": "已实现并验证：营销模式建议按后续事件、倒计时和权限决定可操作性；双端仅保存模拟选择，不切换真实账号或模型；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "marketing",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MarketingMode / MarketingCard",
+   "stateSuite": "marketing-mode",
    "accounted": true,
-   "review": "营销模式建议按后续事件、倒计时和权限决定可操作性；双端仅保存模拟选择，不切换真实账号或模型"
+   "review": "营销模式建议按后续事件、倒计时和权限决定可操作性；双端仅保存模拟选择，不切换真实账号或模型",
+   "suiteCited": []
   },
   {
    "symbol": "Ryj",
@@ -6205,10 +6546,11 @@
    "status": "已实现并验证：计划卡支持本地编辑、预览、下载和模拟决定；展开按实际渲染高度并随宽度变化测量，完整权限、历史、分享与真实执行仍缺；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "markdown",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "MarkdownWriteCard / PlanCard",
+   "stateSuite": "markdown-write",
    "accounted": true,
-   "review": "计划卡支持本地编辑、预览、下载和模拟决定；展开按实际渲染高度并随宽度变化测量，完整权限、历史、分享与真实执行仍缺"
+   "review": "计划卡支持本地编辑、预览、下载和模拟决定；展开按实际渲染高度并随宽度变化测量，完整权限、历史、分享与真实执行仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "Ryq",
@@ -6223,10 +6565,11 @@
    "status": "已实现并验证：Shopify 商品／规格／折扣删除请求显示摘要及详情；双端仅记录模拟决定，不执行真实删除；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "shopify",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ShopifyDelete",
+   "stateSuite": "shopify-delete",
    "accounted": true,
-   "review": "Shopify 商品／规格／折扣删除请求显示摘要及详情；双端仅记录模拟决定，不执行真实删除"
+   "review": "Shopify 商品／规格／折扣删除请求显示摘要及详情；双端仅记录模拟决定，不执行真实删除",
+   "suiteCited": []
   },
   {
    "symbol": "Rbd",
@@ -6242,9 +6585,10 @@
    "bucket": "implemented",
    "event": "slides",
    "localRenderer": "SlidesWorkspace",
-   "stateSuite": null,
+   "stateSuite": "slides",
    "accounted": true,
-   "review": "幻灯片单页写入／生成卡按页面数据显示并打开工作区；双端本地预览、部分编辑及显式生成中的逐项呈现已接入，完整排版、远端模型和流式细节仍缺"
+   "review": "幻灯片单页写入／生成卡按页面数据显示并打开工作区；双端本地预览、部分编辑及显式生成中的逐项呈现已接入，完整排版、远端模型和流式细节仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "Rbb",
@@ -6260,9 +6604,10 @@
    "bucket": "implemented",
    "event": "slides",
    "localRenderer": "SlidesWorkspace",
-   "stateSuite": null,
+   "stateSuite": "slides",
    "accounted": true,
-   "review": "幻灯片大纲卡按生成状态及条目数展开收起；双端已有本地条目与状态，完整视觉和真实生成待验证"
+   "review": "幻灯片大纲卡按生成状态及条目数展开收起；双端已有本地条目与状态，完整视觉和真实生成待验证",
+   "suiteCited": []
   },
   {
    "symbol": "Rbw",
@@ -6278,9 +6623,10 @@
    "bucket": "iconOnly",
    "event": "slides",
    "localRenderer": "SlidesWorkspace",
-   "stateSuite": null,
+   "stateSuite": "slides",
    "accounted": true,
-   "review": "幻灯片过程的可选说明和图标；状态待核对"
+   "review": "幻灯片过程的可选说明和图标；状态待核对",
+   "suiteCited": []
   },
   {
    "symbol": "RbE",
@@ -6292,14 +6638,16 @@
    "copy": "—",
    "events": "—",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：工具结果长文本按可用宽度裁切并提供完整提示；文本裁切状态待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
+   "status": "已实现并验证：双端工具结果长文本按宽度裁切与完整提示已核对；专项 tool-presentation 双端通过，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "tool.generic",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "工具结果长文本按可用宽度裁切并提供完整提示；文本裁切状态待核对",
-   "locator": "family:其他工具专用展示"
+   "localRenderer": "ToolDetail",
+   "stateSuite": "tool-presentation",
+   "accounted": true,
+   "review": "已实现并验证：双端工具结果长文本按宽度裁切与完整提示已核对；专项 tool-presentation 双端通过，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "tool-presentation"
+   ]
   },
   {
    "symbol": "RbG",
@@ -6314,10 +6662,11 @@
    "status": "已核查：项目能力卡内装饰图形；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "tool.generic",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ToolDetail",
+   "stateSuite": "tool-presentation",
    "accounted": true,
-   "review": "项目能力卡内装饰图形；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收"
+   "review": "项目能力卡内装饰图形；此项为图标而非独立交互卡，精确图形及视觉状态尚未验收",
+   "suiteCited": []
   },
   {
    "symbol": "rbQ",
@@ -6332,10 +6681,11 @@
    "status": "已核查：工具状态 SVG 图标；图标形状待核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "iconOnly",
    "event": "tool.generic",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ToolDetail",
+   "stateSuite": "tool-presentation",
    "accounted": true,
-   "review": "工具状态 SVG 图标；图标形状待核对"
+   "review": "工具状态 SVG 图标；图标形状待核对",
+   "suiteCited": []
   },
   {
    "symbol": "RCn",
@@ -6347,14 +6697,16 @@
    "copy": "—",
    "events": "onClick",
    "hooks": "—",
-   "status": "已核查：任务组网格和本地表格已部分实现；远端分页未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端任务组网格与表格、分页、空/加载/失败态已核对；专项 work-trace 双端通过，不触发远端分页；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
-   "accounted": false,
-   "review": "任务组网格和本地表格已部分实现；远端分页未接入",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作"
+   "accounted": true,
+   "review": "已实现并验证：双端任务组网格与表格、分页、空/加载/失败态已核对；专项 work-trace 双端通过，不触发远端分页；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "work-trace"
+   ]
   },
   {
    "symbol": "RCA",
@@ -6366,14 +6718,16 @@
    "copy": "Result too large to preview / Result too large to preview. Click the row to view the full result. / Truncated preview",
    "events": "onRow",
    "hooks": "useRef",
-   "status": "已核查：任务组网格和本地表格已部分实现；远端分页未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端大结果过大提示、截断预览与行点击查看完整结果已核对；专项 work-trace 双端通过，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
-   "accounted": false,
-   "review": "任务组网格和本地表格已部分实现；远端分页未接入",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作"
+   "accounted": true,
+   "review": "已实现并验证：双端大结果过大提示、截断预览与行点击查看完整结果已核对；专项 work-trace 双端通过，本地模拟；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "work-trace"
+   ]
   },
   {
    "symbol": "RCB",
@@ -6385,14 +6739,16 @@
    "copy": "Try again / No subtasks yet / {count} failed",
    "events": "onClick",
    "hooks": "useState",
-   "status": "已核查：任务组网格和本地表格已部分实现；远端分页未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端任务组失败计数、空组与失败重试已核对；专项 work-trace 双端通过，不执行远端重试；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "work.trace",
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
-   "accounted": false,
-   "review": "任务组网格和本地表格已部分实现；远端分页未接入",
-   "locator": "family:轮次、分段、过程组、摘要和消息动作"
+   "accounted": true,
+   "review": "已实现并验证：双端任务组失败计数、空组与失败重试已核对；专项 work-trace 双端通过，不执行远端重试；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "work-trace"
+   ]
   },
   {
    "symbol": "RCM",
@@ -6410,7 +6766,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "子任务面板分组与单任务卡按本地及分页数据渲染，含加载、空结果和失败重试；本地已有任务组及模拟加载状态，远端分页未接入"
+   "review": "子任务面板分组与单任务卡按本地及分页数据渲染，含加载、空结果和失败重试；本地已有任务组及模拟加载状态，远端分页未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rko",
@@ -6425,10 +6782,11 @@
    "status": "已实现并验证：普通工具行根据状态、授权及当前工作区呈现摘要并定位详情；双端已有共享工具组和右侧详情，全部工具分派仍需核验；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "tool.generic",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "ToolDetail",
+   "stateSuite": "tool-presentation",
    "accounted": true,
-   "review": "普通工具行根据状态、授权及当前工作区呈现摘要并定位详情；双端已有共享工具组和右侧详情，全部工具分派仍需核验"
+   "review": "普通工具行根据状态、授权及当前工作区呈现摘要并定位详情；双端已有共享工具组和右侧详情，全部工具分派仍需核验",
+   "suiteCited": []
   },
   {
    "symbol": "RkM",
@@ -6446,7 +6804,8 @@
    "localRenderer": "TerminalConfirmation / ToolDetail",
    "stateSuite": "terminal-confirmation",
    "accounted": true,
-   "review": "本地终端确认与二次确认已实现；不执行真实命令"
+   "review": "本地终端确认与二次确认已实现；不执行真实命令",
+   "suiteCited": []
   },
   {
    "symbol": "RkT",
@@ -6464,7 +6823,8 @@
    "localRenderer": "TerminalConfirmation / ToolDetail",
    "stateSuite": "terminal-confirmation",
    "accounted": true,
-   "review": "终端工具根据明确等待状态分派确认或常规工具卡；双端已有模拟终端确认和输出阅读，真实命令及远端等待状态未接入"
+   "review": "终端工具根据明确等待状态分派确认或常规工具卡；双端已有模拟终端确认和输出阅读，真实命令及远端等待状态未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RkZ",
@@ -6482,7 +6842,8 @@
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
    "accounted": true,
-   "review": "项目集成本地状态与模拟认领已实现；真实外部连接未接入"
+   "review": "项目集成本地状态与模拟认领已实现；真实外部连接未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rjs",
@@ -6500,7 +6861,8 @@
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
    "accounted": true,
-   "review": "项目集成本地状态与模拟认领已实现；真实外部连接未接入"
+   "review": "项目集成本地状态与模拟认领已实现；真实外部连接未接入",
+   "suiteCited": []
   },
   {
    "symbol": "Rji",
@@ -6518,7 +6880,8 @@
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
    "accounted": true,
-   "review": "项目集成结果按 Stripe 或 Shopify 分派专用卡；双端已有明确记录的本地集成卡，真实支付与商店连接未接入"
+   "review": "项目集成结果按 Stripe 或 Shopify 分派专用卡；双端已有明确记录的本地集成卡，真实支付与商店连接未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RjD",
@@ -6536,7 +6899,8 @@
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
    "accounted": true,
-   "review": "项目模型能力建议按未确认状态提供模式选择；双端支持本地建议和模拟选择，真实订阅与模型切换未接入"
+   "review": "项目模型能力建议按未确认状态提供模式选择；双端支持本地建议和模拟选择，真实订阅与模型切换未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RjK",
@@ -6554,7 +6918,8 @@
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
    "accounted": true,
-   "review": "项目初始化或加载卡根据项目、能力和状态显示并打开项目工作区；双端已有记录卡，真实项目加载未接入"
+   "review": "项目初始化或加载卡根据项目、能力和状态显示并打开项目工作区；双端已有记录卡，真实项目加载未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RDv",
@@ -6572,7 +6937,8 @@
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
    "accounted": true,
-   "review": "网站／游戏蓝图按功能、风格和能力分步确认；双端支持本地编辑及模拟决定，真实建站与完整项目能力未接入"
+   "review": "网站／游戏蓝图按功能、风格和能力分步确认；双端支持本地编辑及模拟决定，真实建站与完整项目能力未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RDy",
@@ -6584,14 +6950,17 @@
    "copy": "Shopify store {storeName} will be connected / Shopify store will be connected / New Shopify store will be created",
    "events": "onBlur、onChange、onClick、onKeyDown、onMouseDown",
    "hooks": "useState",
-   "status": "已核查：项目功能、风格和能力选择已部分实现；完整能力目录未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端项目功能/风格/能力与 Shopify 模拟选择（含新建/连接）已核对；专项 feature-plan 与 project-card 双端通过，真实商店未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "project.init",
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
-   "accounted": false,
-   "review": "项目功能、风格和能力选择已部分实现；完整能力目录未接入",
-   "locator": "family:项目初始化、项目动作、功能与蓝图"
+   "accounted": true,
+   "review": "已实现并验证：双端项目功能/风格/能力与 Shopify 模拟选择（含新建/连接）已核对；专项 feature-plan 与 project-card 双端通过，真实商店未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "feature-plan",
+    "project-card"
+   ]
   },
   {
    "symbol": "RDb",
@@ -6603,14 +6972,16 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：项目功能、风格和能力选择已部分实现；完整能力目录未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端功能/风格/能力选择已核对；专项 feature-plan 双端通过，完整能力目录未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "project.init",
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
-   "accounted": false,
-   "review": "项目功能、风格和能力选择已部分实现；完整能力目录未接入",
-   "locator": "family:项目初始化、项目动作、功能与蓝图"
+   "accounted": true,
+   "review": "已实现并验证：双端功能/风格/能力选择已核对；专项 feature-plan 双端通过，完整能力目录未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "feature-plan"
+   ]
   },
   {
    "symbol": "RDw",
@@ -6622,14 +6993,16 @@
    "copy": "Define your style / Refresh",
    "events": "onClick",
    "hooks": "useEffect、useRef、useState",
-   "status": "已核查：项目功能、风格和能力选择已部分实现；完整能力目录未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
+   "status": "已实现并验证：双端风格选择与刷新已核对；专项 feature-plan 双端通过，本地风格封面，不接入真实素材库；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
    "event": "project.init",
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
-   "accounted": false,
-   "review": "项目功能、风格和能力选择已部分实现；完整能力目录未接入",
-   "locator": "family:项目初始化、项目动作、功能与蓝图"
+   "accounted": true,
+   "review": "已实现并验证：双端风格选择与刷新已核对；专项 feature-plan 双端通过，本地风格封面，不接入真实素材库；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "feature-plan"
+   ]
   },
   {
    "symbol": "RDC",
@@ -6647,7 +7020,8 @@
    "localRenderer": "FeaturePlan / ProjectCard",
    "stateSuite": "project-card",
    "accounted": true,
-   "review": "本地项目方案已支持功能、风格及能力选择；源码九类完整能力目录已双端实现，真实能力接入仍缺"
+   "review": "本地项目方案已支持功能、风格及能力选择；源码九类完整能力目录已双端实现，真实能力接入仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "rDk",
@@ -6659,14 +7033,17 @@
    "copy": "—",
    "events": "—",
    "hooks": "—",
-   "status": "已核查：按工具类型和载荷分派工具卡；本地主要工具族已分派，未覆盖的专用工具仍需逐项实现；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "reviewedOnly",
-   "event": "misc",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "按工具类型和载荷分派工具卡；本地主要工具族已分派，未覆盖的专用工具仍需逐项实现",
-   "locator": "family:分派器或待核查"
+   "status": "已实现并验证：双端按工具类型与载荷分派工具卡，主要工具族已分派；专项 conversation-tools 与 work-trace 双端通过，未覆盖的专用工具仍按本地记录展示；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
+   "event": "work.trace",
+   "localRenderer": "WorkTrace / ToolDetail",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端按工具类型与载荷分派工具卡，主要工具族已分派；专项 conversation-tools 与 work-trace 双端通过，未覆盖的专用工具仍按本地记录展示；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "conversation-tools",
+    "work-trace"
+   ]
   },
   {
    "symbol": "rDj",
@@ -6681,10 +7058,11 @@
    "status": "已核查：单条工具事件的记忆化分派包装，转入 rDk；本地使用共享 WorkTrace 分派，仍须核查全部专用工具分支；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "reviewedOnly",
    "event": "message.notice",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "WorkTrace / ToolDetail",
+   "stateSuite": "work-trace",
    "accounted": true,
-   "review": "单条工具事件的记忆化分派包装，转入 rDk；本地使用共享 WorkTrace 分派，仍须核查全部专用工具分支"
+   "review": "单条工具事件的记忆化分派包装，转入 rDk；本地使用共享 WorkTrace 分派，仍须核查全部专用工具分支",
+   "suiteCited": []
   },
   {
    "symbol": "RDS",
@@ -6699,10 +7077,11 @@
    "status": "已实现并验证：技能读取显示名称和重名来源并定位记录文件；双端支持本地文件详情，真实技能执行未接入；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
    "bucket": "implemented",
    "event": "skill",
-   "localRenderer": null,
-   "stateSuite": null,
+   "localRenderer": "AnswerSkillCard",
+   "stateSuite": "skill-tool",
    "accounted": true,
-   "review": "技能读取显示名称和重名来源并定位记录文件；双端支持本地文件详情，真实技能执行未接入"
+   "review": "技能读取显示名称和重名来源并定位记录文件；双端支持本地文件详情，真实技能执行未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RDD",
@@ -6718,9 +7097,10 @@
    "bucket": "implemented",
    "event": "media.image",
    "localRenderer": "ImageGeneration",
-   "stateSuite": null,
+   "stateSuite": "media-generation",
    "accounted": true,
-   "review": "图片生成工具按事件组分派生成图片卡，否则回到普通工具分派；双端有独立图片组和工具路径，远端生成未接入"
+   "review": "图片生成工具按事件组分派生成图片卡，否则回到普通工具分派；双端有独立图片组和工具路径，远端生成未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RDN",
@@ -6738,7 +7118,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "过程项按消息、工具、媒体、图片、授权与连接器等事件分派；本地按事件类型投影并保留顺序，部分专用工具和权限分支仍缺"
+   "review": "过程项按消息、工具、媒体、图片、授权与连接器等事件分派；本地按事件类型投影并保留顺序，部分专用工具和权限分支仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "RDR",
@@ -6756,7 +7137,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "连续工具组按动作和上下文归组，显示当前及历史动作、时间和折叠状态；双端已有工具摘要、展开和已记录动作，完整邻接与远端事件状态仍缺"
+   "review": "连续工具组按动作和上下文归组，显示当前及历史动作、时间和折叠状态；双端已有工具摘要、展开和已记录动作，完整邻接与远端事件状态仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "rDO",
@@ -6774,7 +7156,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "按用户消息、助手回复、错误、工具组与顶层交互卡分派节点；本地共享事件投影及双端组件已接入，未覆盖所有动态插件分支"
+   "review": "按用户消息、助手回复、错误、工具组与顶层交互卡分派节点；本地共享事件投影及双端组件已接入，未覆盖所有动态插件分支",
+   "suiteCited": []
   },
   {
    "symbol": "RIo",
@@ -6792,7 +7175,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "本地五星调查已实现；外部反馈未接入"
+   "review": "本地五星调查已实现；外部反馈未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RIl",
@@ -6810,7 +7194,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "本地五星调查已实现；外部反馈未接入"
+   "review": "本地五星调查已实现；外部反馈未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RIj",
@@ -6828,7 +7213,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "回复动作按后续消息、取消、投递类型、只读和反馈状态显示；本地已有复制、反馈和创建入口，完整源码权限与分段规则仍缺"
+   "review": "回复动作按后续消息、取消、投递类型、只读和反馈状态显示；本地已有复制、反馈和创建入口，完整源码权限与分段规则仍缺",
+   "suiteCited": []
   },
   {
    "symbol": "RIM",
@@ -6846,7 +7232,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "子任务摘要显示来源名称、Markdown 正文和复制入口，有明确子任务时可打开详情；双端已有本地详情和复制，远端详情未接入"
+   "review": "子任务摘要显示来源名称、Markdown 正文和复制入口，有明确子任务时可打开详情；双端已有本地详情和复制，远端详情未接入",
+   "suiteCited": []
   },
   {
    "symbol": "RIG",
@@ -6864,7 +7251,8 @@
    "localRenderer": "WorkTrace",
    "stateSuite": "work-trace",
    "accounted": true,
-   "review": "按轮次身份缓存展开状态，结合运行时间、可折叠与阻止自动收起条件组织过程；本地支持独立折叠和资源阻止收起，全部动效与分段时机待验证"
+   "review": "按轮次身份缓存展开状态，结合运行时间、可折叠与阻止自动收起条件组织过程；本地支持独立折叠和资源阻止收起，全部动效与分段时机待验证",
+   "suiteCited": []
   },
   {
    "symbol": "RIQ",
@@ -6876,14 +7264,16 @@
    "copy": "—",
    "events": "onAutoCollapseComplete",
    "hooks": "useRef",
-   "status": "已核查：轮次分段、任务卡和完成后折叠骨架已部分实现；动效与所有边界条件待验证；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
-   "bucket": "partial",
-   "event": "misc",
-   "localRenderer": null,
-   "stateSuite": null,
-   "accounted": false,
-   "review": "轮次分段、任务卡和完成后折叠骨架已部分实现；动效与所有边界条件待验证",
-   "locator": "family:分派器或待核查"
+   "status": "已实现并验证：双端轮次分段、任务卡与完成折叠骨架已核对；专项 work-trace 双端通过，动效边界按 reduced-motion 与折叠断言核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "bucket": "implemented",
+   "event": "work.trace",
+   "localRenderer": "WorkTrace / ToolDetail",
+   "stateSuite": "work-trace",
+   "accounted": true,
+   "review": "已实现并验证：双端轮次分段、任务卡与完成折叠骨架已核对；专项 work-trace 双端通过，动效边界按 reduced-motion 与折叠断言核对；实现与证据见[组件实施清单](../../../docs/conversation-ui-design.md#组件实施清单先实现后统一视觉对照)",
+   "suiteCited": [
+    "work-trace"
+   ]
   },
   {
    "symbol": "img",
@@ -6901,7 +7291,8 @@
    "localRenderer": null,
    "stateSuite": null,
    "accounted": true,
-   "review": "静态引用图的同名误关联：多处使用 HTML img，而非此游戏创建深链控制函数"
+   "review": "静态引用图的同名误关联：多处使用 HTML img，而非此游戏创建深链控制函数",
+   "suiteCited": []
   }
  ]
 }

@@ -1,0 +1,1602 @@
+{
+ "schema": 1,
+ "symbols": 260,
+ "totals": {
+  "insufficient": 141,
+  "unmapped": 75,
+  "ported": 20,
+  "dropped": 12,
+  "aligned": 7,
+  "unpaired": 5
+ },
+ "pending": {},
+ "entries": {
+  "WK1": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "WZ1": {
+   "status": "ported",
+   "where": "Chat.module.css .iconButton/.messageActions",
+   "change": "32×32、圆角8、icon-tertiary、min-height 32",
+   "source": "manual",
+   "family": "回复操作、时间、反馈及文件总览"
+  },
+  "Eoc": {
+   "status": "insufficient",
+   "family": "并行任务汇总",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Eod": {
+   "status": "unmapped",
+   "family": "并行任务汇总",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Eou": {
+   "status": "unmapped",
+   "family": "并行任务汇总",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Eop": {
+   "status": "unmapped",
+   "family": "并行任务汇总",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Eoh": {
+   "status": "unmapped",
+   "family": "并行任务汇总",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "EoX": {
+   "status": "unmapped",
+   "family": "终端运行",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "EkP": {
+   "status": "insufficient",
+   "note": "圆角12 与 6 两种变体",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+  },
+  "eMQ": {
+   "status": "unmapped",
+   "family": "Instagram 及创作者搜索和创建",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "E6O": {
+   "status": "insufficient",
+   "note": "216px 与 20px 两档尺寸",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳"
+  },
+  "E9U": {
+   "status": "insufficient",
+   "note": "字号14/12 两档",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳"
+  },
+  "E9z": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TN5": {
+   "status": "unmapped",
+   "family": "API、媒体、目录和本机执行授权",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TEx": {
+   "status": "unmapped",
+   "family": "API、媒体、目录和本机执行授权",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TER": {
+   "status": "dropped",
+   "family": "新任务建议",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "TPc": {
+   "status": "insufficient",
+   "family": "资源访问、资源展示和自动化链接",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TPx": {
+   "status": "insufficient",
+   "family": "资源访问、资源展示和自动化链接",
+   "source": "auto",
+   "note": "multiple values for width, height, border-radius"
+  },
+  "TPy": {
+   "status": "insufficient",
+   "family": "插件通知与控件",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TPF": {
+   "status": "insufficient",
+   "family": "插件通知与控件、队列取消消息",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TPR": {
+   "status": "unmapped",
+   "note": "通用纵向容器，无可识别元素",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "TBT": {
+   "status": "insufficient",
+   "family": "回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接",
+   "source": "auto",
+   "note": "multiple values for display, width"
+  },
+  "TBK": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TBX": {
+   "status": "insufficient",
+   "family": "回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TBJ": {
+   "status": "insufficient",
+   "family": "插件通知与控件",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TMn": {
+   "status": "insufficient",
+   "family": "API、媒体、目录和本机执行授权",
+   "source": "auto",
+   "note": "multiple values for gap, font-size, line-height"
+  },
+  "TMQ": {
+   "status": "unmapped",
+   "family": "API、媒体、目录和本机执行授权",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "TMK": {
+   "status": "insufficient",
+   "family": "API、媒体、目录和本机执行授权",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TM1": {
+   "status": "insufficient",
+   "family": "资源访问、资源展示和自动化链接",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TTy": {
+   "status": "unmapped",
+   "family": "轮次、分段、过程组、摘要和消息动作、多任务确认与交付",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "TFm": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TFx": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作、多任务确认与交付",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TFv": {
+   "status": "unmapped",
+   "family": "轮次、分段、过程组、摘要和消息动作、多任务确认与交付",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "TFB": {
+   "status": "unmapped",
+   "family": "多任务确认与交付",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "TFG": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作、多任务确认与交付",
+   "source": "auto",
+   "note": "multiple values for border-width, border-color"
+  },
+  "TFQ": {
+   "status": "insufficient",
+   "family": "多任务确认与交付",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TF2": {
+   "status": "insufficient",
+   "family": "多任务确认与交付",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TRp": {
+   "status": "insufficient",
+   "family": "经验演化、触点确认与会话分支",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TRP": {
+   "status": "insufficient",
+   "family": "连接过期、API 限额与积分提示",
+   "source": "auto",
+   "note": "multiple values for padding-right, padding-left, border-start-start-radius, border-end-start-radius, border-start-end-radius, border-end-end-radius"
+  },
+  "TRz": {
+   "status": "unmapped",
+   "family": "连接过期、API 限额与积分提示",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TUi": {
+   "status": "ported",
+   "where": "Chat.module.css .attachment",
+   "change": "max-width 230→280",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+  },
+  "TUa": {
+   "status": "insufficient",
+   "note": "内联附件 chip 未确认对应元素",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+  },
+  "TUo": {
+   "status": "unmapped",
+   "family": "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TUU": {
+   "status": "insufficient",
+   "note": "文件卡，交付无同名结构",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+  },
+  "TLe": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TLt": {
+   "status": "ported",
+   "where": "Chat.module.css .attachmentMark/.attachment",
+   "change": "图标块30→32、圆角7→8、卡内 gap4→8",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览"
+  },
+  "TLa": {
+   "status": "dropped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "TLo": {
+   "status": "dropped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "TLS": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "multiple values for max-width, gap, justify-content"
+  },
+  "THS": {
+   "status": "unmapped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "THD": {
+   "status": "unmapped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "THO": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "THU": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TH5": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Tze": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作、思考及消息头、回复操作、时间、反馈及文件总览、Markdown 写入与计划、技能读取、其他工具专用展示",
+   "source": "auto",
+   "note": "multiple values for transition-property"
+  },
+  "TzL": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TzH": {
+   "status": "unmapped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Tzz": {
+   "status": "unmapped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TzV": {
+   "status": "insufficient",
+   "family": "会议录音、识别与会议记录",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TVs": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TVo": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TVA": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TVE": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "tVV": {
+   "status": "insufficient",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "multiple values for transition-duration"
+  },
+  "TV0": {
+   "status": "unmapped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "TV3": {
+   "status": "unmapped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "TV6": {
+   "status": "unmapped",
+   "family": "用户消息、引用、上传附件和消息外壳",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TWA": {
+   "status": "ported",
+   "where": "Chat.module.css .userBubble",
+   "change": "改用密度 token",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳"
+  },
+  "TWj": {
+   "status": "insufficient",
+   "note": "计划文件列表，交付为另一实现",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳"
+  },
+  "TWL": {
+   "status": "insufficient",
+   "note": "事件文本行，契约过少无法定位",
+   "source": "manual",
+   "family": "用户消息、引用、上传附件和消息外壳"
+  },
+  "TYn": {
+   "status": "insufficient",
+   "family": "会议录音、识别与会议记录",
+   "source": "auto",
+   "note": "multiple values for position, width, border-radius, border-width, border-color, background-color, padding"
+  },
+  "TYK": {
+   "status": "insufficient",
+   "family": "会议录音、识别与会议记录",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TYZ": {
+   "status": "unmapped",
+   "family": "会议录音、识别与会议记录",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TYq": {
+   "status": "unmapped",
+   "family": "会议录音、识别与会议记录",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "TYX": {
+   "status": "insufficient",
+   "family": "会议录音、识别与会议记录",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TY1": {
+   "status": "unmapped",
+   "note": "画布来源分组容器，交付未实现该分组",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "TGg": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TQH": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TQz": {
+   "status": "ported",
+   "where": "Chat.module.css .messageTime",
+   "change": "行高16→18px",
+   "source": "manual",
+   "family": "回复操作、时间、反馈及文件总览"
+  },
+  "TQV": {
+   "status": "insufficient",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TQW": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TQY": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TQG": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TQQ": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TQK": {
+   "status": "ported",
+   "where": "Chat.module.css .messageTime",
+   "change": "同 TQz（同一元素两符号）",
+   "source": "manual",
+   "family": "回复操作、时间、反馈及文件总览"
+  },
+  "TQZ": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TQq": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TQX": {
+   "status": "insufficient",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TQJ": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TKg": {
+   "status": "ported",
+   "where": ".th-answer-link",
+   "change": "边框 1px/--line → .5px/--border-dark",
+   "source": "manual",
+   "family": "回复操作、时间、反馈及文件总览"
+  },
+  "TKD": {
+   "status": "insufficient",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TK1": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TZb": {
+   "status": "ported",
+   "where": ".th-answer-link",
+   "change": "同上（同族卡片外壳）",
+   "source": "manual",
+   "family": "回复操作、时间、反馈及文件总览"
+  },
+  "TZw": {
+   "status": "aligned",
+   "where": ".th-answer-link",
+   "note": "max-width 568px 已一致",
+   "source": "manual",
+   "family": "回复操作、时间、反馈及文件总览"
+  },
+  "TZQ": {
+   "status": "unmapped",
+   "family": "插件或连接器启用引导",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TqC": {
+   "status": "insufficient",
+   "family": "回复内密钥请求与处理结果",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Tqk": {
+   "status": "insufficient",
+   "family": "回复内密钥请求与处理结果",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Tqj": {
+   "status": "insufficient",
+   "family": "回复内密钥请求与处理结果",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TqS": {
+   "status": "insufficient",
+   "family": "回复内密钥请求与处理结果",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TqI": {
+   "status": "unmapped",
+   "family": "回复内密钥请求与处理结果",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "TXx": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TXw": {
+   "status": "unmapped",
+   "note": "仅 user-select 工具类，无独立元素",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "TJs": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TJi": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "multiple values for gap"
+  },
+  "TJo": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TJI": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TJ3": {
+   "status": "unpaired",
+   "note": "成员行含交互态，交付为纯 flex 行",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "TE1": {
+   "status": "unmapped",
+   "note": "flex gap 8 通用行",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "TU1": {
+   "status": "unmapped",
+   "note": "space-between 行，无唯一对应",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "TG1": {
+   "status": "unmapped",
+   "note": "flex gap 4 通用行",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "TB1": {
+   "status": "unmapped",
+   "note": "padding-inline-end 8 工具类",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "TM2": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "TT1": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "t$b": {
+   "status": "ported",
+   "where": ".th-publish-url",
+   "change": "底色 surface2 → fill-tsp-white-main",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "TI1": {
+   "status": "ported",
+   "where": ".th-publish-url>button/summary",
+   "change": "32→40、圆角8→12、底色 fill-tsp-white-main",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "T0a": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T0A": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T0v": {
+   "status": "unpaired",
+   "note": "Web Dev 工具条，交付无该元素",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "T0Y": {
+   "status": "insufficient",
+   "family": "项目成果卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T0G": {
+   "status": "unpaired",
+   "note": "16:9 预览舞台；交付在右侧面板渲染",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "T0Q": {
+   "status": "unpaired",
+   "note": "400px/圆角12 卡片外壳；交付为 min(400px) 浮层与 900px 对话框",
+   "source": "manual",
+   "family": "项目成果卡"
+  },
+  "T1i": {
+   "status": "unmapped",
+   "family": "支付请求卡",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "T2V": {
+   "status": "unmapped",
+   "family": "助手正文与选项问题",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "T2W": {
+   "status": "insufficient",
+   "family": "助手正文与选项问题",
+   "source": "auto",
+   "note": "multiple values for align-items, gap, min-height, line-height"
+  },
+  "T3k": {
+   "status": "insufficient",
+   "family": "会话和连接器配置建议",
+   "source": "auto",
+   "note": "multiple values for align-items"
+  },
+  "T3T": {
+   "status": "insufficient",
+   "family": "会话和连接器配置建议",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T3F": {
+   "status": "unmapped",
+   "family": "会话和连接器配置建议",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "T6r": {
+   "status": "unmapped",
+   "family": "连接器检查",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "T6s": {
+   "status": "insufficient",
+   "family": "连接器检查",
+   "source": "auto",
+   "note": "multiple values for gap"
+  },
+  "T6i": {
+   "status": "dropped",
+   "family": "会话和连接器配置建议",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "T6z": {
+   "status": "insufficient",
+   "family": "会话和连接器配置建议",
+   "source": "auto",
+   "note": "multiple values for height, font-size, line-height"
+  },
+  "T6Y": {
+   "status": "insufficient",
+   "family": "会话和连接器配置建议",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T6Q": {
+   "status": "insufficient",
+   "family": "会话和连接器配置建议",
+   "source": "auto",
+   "note": "multiple values for gap"
+  },
+  "T6K": {
+   "status": "insufficient",
+   "family": "会话和连接器配置建议",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T67": {
+   "status": "insufficient",
+   "family": "从回答创建网站",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T5V": {
+   "status": "unmapped",
+   "family": "附加的定时任务卡",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "T5q": {
+   "status": "insufficient",
+   "family": "附加的定时任务卡",
+   "source": "auto",
+   "note": "multiple values for width"
+  },
+  "T5X": {
+   "status": "insufficient",
+   "family": "附加的定时任务卡",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T4e": {
+   "status": "insufficient",
+   "family": "思考及消息头",
+   "source": "auto",
+   "note": "multiple values for transition-duration"
+  },
+  "T4i": {
+   "status": "insufficient",
+   "family": "思考及消息头",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T44": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览",
+   "source": "auto",
+   "note": "multiple values for height"
+  },
+  "T7m": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "T7C": {
+   "status": "aligned",
+   "where": ".th-search-source-trigger",
+   "note": "28px 高、圆角100px、gap6、图标18×18 均已一致",
+   "source": "manual",
+   "family": "回复操作、时间、反馈及文件总览"
+  },
+  "T9a": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T9c": {
+   "status": "unmapped",
+   "family": "回复操作、时间、反馈及文件总览",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "T9R": {
+   "status": "insufficient",
+   "family": "托管、部署与浏览器操作确认",
+   "source": "auto",
+   "note": "multiple values for gap"
+  },
+  "T92": {
+   "status": "unmapped",
+   "family": "托管、部署与浏览器操作确认",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "T93": {
+   "status": "insufficient",
+   "family": "托管、部署与浏览器操作确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T8e": {
+   "status": "insufficient",
+   "family": "托管、部署与浏览器操作确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "T8C": {
+   "status": "unmapped",
+   "family": "托管、部署与浏览器操作确认",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "T80": {
+   "status": "aligned",
+   "where": ".th-client-auth",
+   "note": "圆角12、1px --border-main 均一致",
+   "source": "manual",
+   "family": "客户端授权错误与恢复"
+  },
+  "T81": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Ren": {
+   "status": "insufficient",
+   "family": "视频生成报价与许可",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "ReB": {
+   "status": "insufficient",
+   "family": "视频生成报价与许可",
+   "source": "auto",
+   "note": "multiple values for border-start-start-radius, border-end-start-radius, border-start-end-radius, border-end-end-radius"
+  },
+  "ReM": {
+   "status": "insufficient",
+   "family": "视频生成报价与许可",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "ReQ": {
+   "status": "unmapped",
+   "family": "协作状态、MCP 授权、运行模式提示",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "ReK": {
+   "status": "insufficient",
+   "family": "协作状态、MCP 授权、运行模式提示",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rte": {
+   "status": "unmapped",
+   "family": "连接过期、API 限额与积分提示",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Rtc": {
+   "status": "unmapped",
+   "family": "数据控制确认和级别变更",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "RtO": {
+   "status": "unmapped",
+   "family": "数据控制确认和级别变更",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "RsI": {
+   "status": "insufficient",
+   "family": "经验演化、触点确认与会话分支",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RsO": {
+   "status": "insufficient",
+   "family": "经验演化、触点确认与会话分支",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RsH": {
+   "status": "insufficient",
+   "family": "队列取消消息",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Ril": {
+   "status": "insufficient",
+   "family": "协作状态、MCP 授权、运行模式提示",
+   "source": "auto",
+   "note": "multiple values for border-radius, border-start-start-radius, border-end-start-radius, border-start-end-radius, border-end-end-radius, padding-left, padding-right"
+  },
+  "RiC": {
+   "status": "insufficient",
+   "family": "协作状态、MCP 授权、运行模式提示",
+   "source": "auto",
+   "note": "multiple values for color, justify-content, height, border-radius"
+  },
+  "Ri1": {
+   "status": "insufficient",
+   "family": "资源访问、资源展示和自动化链接",
+   "source": "auto",
+   "note": "multiple values for border-radius, border-width, display, gap, color, font-size, line-height, height, padding-left, padding-right"
+  },
+  "ri2": {
+   "status": "insufficient",
+   "family": "资源访问、资源展示和自动化链接",
+   "source": "auto",
+   "note": "multiple values for align-items, gap, transition-duration"
+  },
+  "ri9": {
+   "status": "unmapped",
+   "family": "普通说明、错误和单项工具分派",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Rn1": {
+   "status": "insufficient",
+   "family": "插件卡、浏览器选择及质量建议",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rn2": {
+   "status": "insufficient",
+   "family": "插件卡、浏览器选择及质量建议",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rn3": {
+   "status": "insufficient",
+   "family": "连接器检查",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rab": {
+   "status": "unmapped",
+   "family": "插件卡、浏览器选择及质量建议",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "rak": {
+   "status": "unmapped",
+   "family": "普通说明、错误和单项工具分派",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Ra1": {
+   "status": "insufficient",
+   "family": "视频、语音、音效和音乐生成组",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Ra0": {
+   "status": "ported",
+   "where": ".th-generated-media",
+   "change": "边框色 --line → --border-light",
+   "source": "manual",
+   "family": "视频、语音、音效和音乐生成组"
+  },
+  "Ra2": {
+   "status": "dropped",
+   "family": "视频、语音、音效和音乐生成组",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "RoW": {
+   "status": "insufficient",
+   "family": "插件卡、浏览器选择及质量建议",
+   "source": "auto",
+   "note": "multiple values for border-start-end-radius, border-end-end-radius, align-items, gap"
+  },
+  "roG": {
+   "status": "dropped",
+   "family": "普通说明、错误和单项工具分派",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "Ro9": {
+   "status": "dropped",
+   "family": "视频、语音、音效和音乐生成组",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "Rll": {
+   "status": "insufficient",
+   "family": "视频、语音、音效和音乐生成组",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RlW": {
+   "status": "insufficient",
+   "family": "图像生成结果或生成组",
+   "source": "auto",
+   "note": "multiple values for width, padding-top, padding-bottom, position, height, top"
+  },
+  "RcR": {
+   "status": "unmapped",
+   "note": "日历芯片行，交付卡片结构不同",
+   "source": "manual",
+   "family": "Google 和 Outlook 日历查询、变更确认"
+  },
+  "Rpa": {
+   "status": "unmapped",
+   "note": "日历结果行，交付列表为另一实现",
+   "source": "manual",
+   "family": "Google 和 Outlook 日历查询、变更确认"
+  },
+  "RpS": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "multiple values for height, min-width"
+  },
+  "RpD": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RpR": {
+   "status": "unmapped",
+   "note": "同日历结果行变体",
+   "source": "manual",
+   "family": "Google 和 Outlook 日历查询、变更确认"
+  },
+  "RpO": {
+   "status": "ported",
+   "where": "calendar-search.css 列表行",
+   "change": "28px 高、padding 4/8、圆角8、gap8、14px",
+   "source": "manual",
+   "family": "Google 和 Outlook 日历查询、变更确认"
+  },
+  "RpU": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "multiple values for padding-left, gap, color"
+  },
+  "Rho": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rhc": {
+   "status": "ported",
+   "where": "calendar-search.css 列表行",
+   "change": "同 RpO",
+   "source": "manual",
+   "family": "Google 和 Outlook 日历查询、变更确认"
+  },
+  "rhd": {
+   "status": "ported",
+   "where": "calendar-search.css 列表行",
+   "change": "同 RpO",
+   "source": "manual",
+   "family": "Google 和 Outlook 日历查询、变更确认"
+  },
+  "rhu": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "rhp": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RhA": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rhk": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rhj": {
+   "status": "ported",
+   "where": ".th-calendar-dialog",
+   "change": "圆角 14→12、补 .5px border-dark",
+   "source": "manual",
+   "family": "Google 和 Outlook 日历查询、变更确认"
+  },
+  "RhW": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "multiple values for transition-duration"
+  },
+  "Rme": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rmt": {
+   "status": "ported",
+   "where": ".th-calendar-dialog",
+   "change": "同 Rhj",
+   "source": "manual",
+   "family": "Google 和 Outlook 日历查询、变更确认"
+  },
+  "Rmv": {
+   "status": "insufficient",
+   "family": "Google 和 Outlook 日历查询、变更确认",
+   "source": "auto",
+   "note": "multiple values for transition-duration"
+  },
+  "Rm0": {
+   "status": "unmapped",
+   "family": "Instagram 及创作者搜索和创建",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Rm3": {
+   "status": "insufficient",
+   "family": "Instagram 及创作者搜索和创建",
+   "source": "auto",
+   "note": "multiple values for width, height, border-radius"
+  },
+  "Rxl": {
+   "status": "insufficient",
+   "family": "Instagram 及创作者搜索和创建",
+   "source": "auto",
+   "note": "multiple values for height, padding-top, padding-bottom, transition-duration"
+  },
+  "Rxj": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "multiple values for transition-duration"
+  },
+  "RxY": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "multiple values for transition-duration"
+  },
+  "Rfl": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rfc": {
+   "status": "ported",
+   "where": ".th-email-draft",
+   "change": "边框 1px/--line → .5px/--border-dark",
+   "source": "manual",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿"
+  },
+  "Rff": {
+   "status": "ported",
+   "where": ".th-email-input",
+   "change": "圆角 6→8、左右内边距 6→8",
+   "source": "manual",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿"
+  },
+  "RfF": {
+   "status": "aligned",
+   "where": ".th-email-draft",
+   "note": "14/20 与 text-primary 由卡片字体继承，已一致",
+   "source": "manual",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿"
+  },
+  "RfR": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RfO": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RfW": {
+   "status": "unpaired",
+   "note": "参考为 28–68px 自增高输入；交付正文输入为 120px 可拖拽，交互不同",
+   "source": "manual",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿"
+  },
+  "RfK": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RfZ": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rf7": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rf9": {
+   "status": "insufficient",
+   "family": "Gmail 和 Outlook 邮件读取、搜索、草稿",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RgJ": {
+   "status": "insufficient",
+   "family": "并行任务汇总",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "Rg1": {
+   "status": "unmapped",
+   "family": "并行任务汇总",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "RAe": {
+   "status": "unmapped",
+   "family": "并行任务汇总",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "RAs": {
+   "status": "ported",
+   "where": ".th-wide-research",
+   "change": "边框色 --line → --border-dark（圆角 16 已一致）",
+   "source": "manual",
+   "family": "并行任务汇总"
+  },
+  "RAi": {
+   "status": "unmapped",
+   "family": "并行任务汇总",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "RAE": {
+   "status": "insufficient",
+   "family": "Markdown 写入与计划、其他工具专用展示",
+   "source": "auto",
+   "note": "multiple values for gap, font-size, line-height"
+  },
+  "RAP": {
+   "status": "insufficient",
+   "family": "Markdown 写入与计划",
+   "source": "auto",
+   "note": "multiple values for display"
+  },
+  "RAJ": {
+   "status": "insufficient",
+   "family": "Instagram 及创作者搜索和创建",
+   "source": "auto",
+   "note": "multiple values for padding-bottom"
+  },
+  "RvC": {
+   "status": "insufficient",
+   "family": "营销模式与营销操作",
+   "source": "auto",
+   "note": "multiple values for display, transition-duration"
+  },
+  "RvJ": {
+   "status": "dropped",
+   "family": "营销模式与营销操作",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "Ryj": {
+   "status": "unmapped",
+   "family": "Markdown 写入与计划",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Ryq": {
+   "status": "insufficient",
+   "family": "Shopify 删除确认",
+   "source": "auto",
+   "note": "multiple values for padding-top"
+  },
+  "Rbd": {
+   "status": "unmapped",
+   "family": "幻灯片创建和编辑",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "Rbb": {
+   "status": "insufficient",
+   "family": "幻灯片创建和编辑",
+   "source": "auto",
+   "note": "multiple values for transition-duration"
+  },
+  "RbE": {
+   "status": "unmapped",
+   "family": "其他工具专用展示",
+   "source": "auto",
+   "note": "contract only describes generic layout"
+  },
+  "RCn": {
+   "status": "ported",
+   "where": "TaskActivity.module.css .summary",
+   "change": "圆角6→8px（token 化）",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "RCA": {
+   "status": "aligned",
+   "where": ".summaryTitle",
+   "note": "13px 字号由 .summary 继承，已一致",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "RCB": {
+   "status": "unmapped",
+   "note": "折叠列容器，与交付结构不对应",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "RCM": {
+   "status": "aligned",
+   "where": ".th-job",
+   "note": "圆角10、gap8 已一致",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "Rko": {
+   "status": "insufficient",
+   "family": "其他工具专用展示",
+   "source": "auto",
+   "note": "multiple values for font-size, line-height, gap"
+  },
+  "RkM": {
+   "status": "dropped",
+   "family": "终端运行",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "RkT": {
+   "status": "dropped",
+   "family": "终端运行",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "RkZ": {
+   "status": "dropped",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "Rjs": {
+   "status": "dropped",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "scope",
+   "note": "drop-no-style"
+  },
+  "Rji": {
+   "status": "insufficient",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RjD": {
+   "status": "insufficient",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RjK": {
+   "status": "insufficient",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RDv": {
+   "status": "insufficient",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "auto",
+   "note": "multiple values for width, height"
+  },
+  "RDy": {
+   "status": "unmapped",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "RDb": {
+   "status": "unmapped",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "manual",
+   "note": "源码已复核；单值契约缺少可确认的交付对应元素"
+  },
+  "RDw": {
+   "status": "insufficient",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "auto",
+   "note": "multiple values for height"
+  },
+  "RDC": {
+   "status": "insufficient",
+   "family": "项目初始化、项目动作、功能与蓝图",
+   "source": "auto",
+   "note": "multiple values for gap, padding-left, padding-right, padding-top, padding-bottom"
+  },
+  "rDk": {
+   "status": "insufficient",
+   "family": "分派器或待核查",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RDS": {
+   "status": "insufficient",
+   "family": "技能读取",
+   "source": "auto",
+   "note": "multiple values for display, align-items, width"
+  },
+  "RDD": {
+   "status": "insufficient",
+   "family": "图像生成结果或生成组",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RDN": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RDR": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作",
+   "source": "auto",
+   "note": "multiple values for position, display, width, padding-top, padding-bottom, height"
+  },
+  "rDO": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RIo": {
+   "status": "unmapped",
+   "note": "评分行 padding 2px，交付无对应独立元素",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "RIl": {
+   "status": "aligned",
+   "where": ".th-response-feedback",
+   "note": "圆角12、白底已一致",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "RIj": {
+   "status": "unmapped",
+   "note": "事件行 gap 12 容器，交付结构不同",
+   "source": "manual",
+   "family": "轮次、分段、过程组、摘要和消息动作"
+  },
+  "RIM": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作",
+   "source": "auto",
+   "note": "no style declarations recovered in the function body"
+  },
+  "RIG": {
+   "status": "insufficient",
+   "family": "轮次、分段、过程组、摘要和消息动作",
+   "source": "auto",
+   "note": "multiple values for width"
+  },
+  "RIQ": {
+   "status": "insufficient",
+   "family": "分派器或待核查",
+   "source": "auto",
+   "note": "multiple values for padding-top, padding-bottom"
+  }
+ }
+}

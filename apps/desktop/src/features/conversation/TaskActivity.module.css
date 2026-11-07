@@ -1,5 +1,5 @@
 .process{margin:12px 0 18px;min-width:0;color:var(--secondary)}
-.summary{display:flex;align-items:center;gap:8px;min-height:36px;max-width:100%;padding:4px 8px 4px 0;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:20px;color:var(--secondary)}
+.summary{display:flex;align-items:center;gap:8px;min-height:36px;max-width:100%;padding:4px 8px 4px 0;border:0;border-radius:var(--ui-density-card-radius,8px);background:transparent;text-align:left;font-size:13px;line-height:20px;color:var(--secondary)}
 .summary>svg{flex:none;color:var(--muted)}.summary small{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;white-space:nowrap}.stateIcon{display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none}
 .summary:hover{color:var(--text);background:var(--surface3)}.process[data-state=completed] .stateIcon{color:var(--success)}.process[data-state=failed] .stateIcon{color:var(--error)}
 .progressBody{padding:0 8px;margin:0 -8px;min-height:0;overflow:hidden}

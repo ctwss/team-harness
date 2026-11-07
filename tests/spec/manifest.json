@@ -1,0 +1,22 @@
+{
+ "schema": 1,
+ "note": "Frozen delivery specs; regenerate only after reviewing the diff.",
+ "states": {
+  "task": {
+   "sha256": "226de84aa5de1857e5523c2af9d818dfaf08cd0f74e990b47ff1c1edaa53b456",
+   "nodes": 331,
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  "overview": {
+   "sha256": "45425836d747707ed913539008aef032a8d1661adbc0ec277c6fb5a45319a1b5",
+   "nodes": 131,
+   "viewport": [
+    1440,
+    900
+   ]
+  }
+ }
+}

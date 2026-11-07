@@ -22,7 +22,9 @@ def verify_video_approval(command,evaluate,wait,desktop,mobile,no_overflow,check
         evaluate("(()=>{const data="+STORE+",task=data.tasks.find(item=>item.id==="+json.dumps(task_id)+");task.status='succeeded';task.answer.text='本地演示完成。';task.answer.deliveryKind='result';delete task.answer.contents;task.contentStream={schema:1,items:"+json.dumps(events,ensure_ascii=False)+"};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data))})()")
         command('reload');turn='[data-turn-id="'+task_id+'"]';offer=turn+' [data-video-id=video-offer]';approval=turn+' [data-video-id=video-approval]';reject=turn+' [data-video-id=video-reject]';readonly=turn+' [data-video-id=video-readonly]'
         wait('!!document.querySelector('+json.dumps(offer)+') && !!document.querySelector('+json.dumps(approval)+')')
-        assert evaluate('!document.querySelector("[data-video-id=video-expired]") && !document.querySelector('+json.dumps(readonly+' button')+')'),'obsolete offers disappear and read-only offers cannot be changed'
+        # Read-only history may still open the local video workspace; what it must not offer
+        # is a decision control, so the assertion targets the decision buttons themselves.
+        assert evaluate('!document.querySelector("[data-video-id=video-expired]") && !document.querySelector('+json.dumps(readonly+' [data-video-choice], '+readonly+' [data-video-reject], '+readonly+' [data-video-accept]')+')'),'obsolete offers disappear and read-only offers cannot be decided'
         command('scrollintoview',offer+' [data-video-choice=fast]');command('click',offer+' [data-video-choice=fast]');wait('!document.querySelector('+json.dumps(offer)+')')
         command('scrollintoview',reject+' [data-video-reject]');command('click',reject+' [data-video-reject]');wait('!document.querySelector('+json.dumps(reject)+')')
         command('scrollintoview',approval+' [data-video-more]');command('click',approval+' [data-video-more]');command('click',approval+' [data-video-auto]');wait('!document.querySelector('+json.dumps(approval)+')')

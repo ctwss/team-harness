@@ -100,6 +100,8 @@ UI 等待具体状态或元素，不用固定延时判断成功。浏览器回�
 
 产品基线超差必须先分类再下结论；分类未完成前不得写“回归”，也不得写“无害”。判定依据来自截图内容、当前源码与所属断言，不能只凭日期或文件名推断。
 
+冻结前的差异预演由 `python3 scripts/visual_diff_preview.py`（或 `make visual-preview`）完成：它用与门禁相同的通道规则逐图输出差异比、变化像素数、变化区域边界和 `diff-*.png`（红点为变化像素、蓝框为变化区域），只写 `reports/visual-diff-preview/`，从不写 `tests/visual/baseline`。候选截图、旧基线与差异图按 `reports/visual-baseline-review-<日期>/`（`previous/`、`candidates/`、`diff/` 加 `review.json`）归档，`review.json` 记录每张的差异比、两侧哈希、分类与理由；人工确认后才进入冻结流程。
+
 | 分类 | 判定依据 | 处理 |
 | --- | --- | --- |
 | 夹具/测试输入问题 | 截图内容与目标状态不一致；本轮记录中的实例：视觉套件安装的长历史夹具中 `task-demo` 答复正文为空，而旧图含回复摘要（该实例已由视觉套件的 `install_recorded_task_answer` 修复并重跑） | 修夹具或换可比状态后重跑，不据此更新基线 |

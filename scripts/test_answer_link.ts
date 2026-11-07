@@ -21,6 +21,8 @@ const screenshot='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1
 assert.equal(validAnswerLink({...deploy,preview:{status:'ready',image:screenshot}}),true)
 assert.equal(validAnswerLink({...deploy,preview:{status:'loading'}}),true)
 assert.equal(validAnswerLink({...deploy,preview:{status:'error'}}),true)
+assert.equal(validAnswerLink({...deploy,editable:true}),true,'a recorded deploy card can expose local edit mode')
+assert.equal(validAnswerLink({...sandbox,editable:true}),false,'edit mode belongs only to deploy cards')
 assert.equal(validAnswerLink({...deploy,preview:{status:'ready',image:'https://example.com/image.png'}}),false,'remote screenshots are never loaded')
 assert.equal(validAnswerLink({...deploy,preview:{status:'loading',image:screenshot}}),false,'loading cannot claim a completed screenshot')
 assert.equal(validAnswerLink({...space,preview:{status:'ready',image:screenshot}}),false,'deployment screenshots cannot attach to another link type')
@@ -43,6 +45,9 @@ assert.equal(answerLinkLabel(deploy),'私有网页')
 assert.equal(answerLinkView(sandbox,true).primary,'wake')
 assert.equal(answerLinkView(sandbox,false).primary,undefined)
 assert.equal(answerLinkView({...space,simulated:undefined},true).canMakePrivate,false,'real links never receive simulated mutations')
+assert.equal(answerLinkView({...deploy,status:'published',visibility:'visible',editable:true},true).canEdit,true,'published editable deploy cards expose edit mode')
+assert.equal(answerLinkView({...deploy,status:'unpublished',editable:true},true).canEdit,false,'unpublished cards publish before editing')
+assert.equal(answerLinkView({...deploy,status:'published',visibility:'visible',editable:true},false).canEdit,false,'read-only answers cannot enter edit mode')
 const values=new Map<string,string>(),storage:StoragePort={getItem:key=>values.get(key)??null,setItem:(key,value)=>{values.set(key,value)}}
 let now=1000
 const initial=new DemoModel(storage,()=>now,false,false),id=await initial.create('链接组件本地测试','developer','workstation')

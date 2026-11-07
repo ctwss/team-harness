@@ -278,6 +278,9 @@ def load_suite(name, visual_scope="full", clients=('desktop','mobile')):
     if name == "inline-session":
         from verify_inline_session import verify_inline_session
         return lambda: verify_inline_session(command, evaluate, wait, desktop, mobile, no_overflow, check)
+    if name == "video-editor":
+        from verify_video_editor import verify_video_editor
+        return lambda: verify_video_editor(command, evaluate, wait, desktop, mobile, no_overflow, check)
     if name == "video-settings":
         from verify_video_settings import verify_video_settings
         return lambda: verify_video_settings(command, evaluate, wait, desktop, mobile, no_overflow, check)

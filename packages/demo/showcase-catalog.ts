@@ -21,8 +21,10 @@ export const customerEmailReference={key:'manus-customer-email',title:'跟进客
 export const quarterReviewReference={key:'manus-quarter-review',title:'季度数据复盘并交付演示文稿',category:'data',capabilities:['data','document','versions']} as const satisfies ShowcaseReference
 export const teamReviewReference={key:'manus-team-review',title:'组织团队协作评审并输出结论',category:'development',capabilities:['team','review','document']} as const satisfies ShowcaseReference
 export const launchSettlementReference={key:'manus-launch-settlement',title:'上线结算审核与社媒发布准备',category:'operations',capabilities:['review','document','team']} as const satisfies ShowcaseReference
+export const collaborationAuthReference={key:'manus-collaboration-auth',title:'协作授权与运行模式走查',category:'operations',capabilities:['team','review','conversation']} as const satisfies ShowcaseReference
+export const parallelResearchReference={key:'manus-parallel-research',title:'并行核对四个市场的发布窗口',category:'research',capabilities:['data','review','sources']} as const satisfies ShowcaseReference
 /** Seeded in this order; the flagship expense replay stays the most recent conversation. */
-export const showcaseReferences=[travelWeekReference,customerEmailReference,quarterReviewReference,teamReviewReference,launchSettlementReference,expenseReference] as const satisfies readonly ShowcaseReference[]
+export const showcaseReferences=[travelWeekReference,customerEmailReference,quarterReviewReference,teamReviewReference,launchSettlementReference,collaborationAuthReference,parallelResearchReference,expenseReference] as const satisfies readonly ShowcaseReference[]
 export const showcaseRoot=(key:string)=>'example-'+key
 const catalogById=new Map<string,ShowcaseReference>(showcaseReferences.map(item=>[showcaseRoot(item.key),item]))
 export function showcaseMetadata(id:string):{category:TaskCategory;capabilities:readonly ShowcaseCapability[]}|undefined {

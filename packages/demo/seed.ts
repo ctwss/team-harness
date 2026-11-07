@@ -1,7 +1,7 @@
 /** Foundational configuration; conversation examples are added separately. */
 import type {Snapshot} from './model'
 export function seed():Snapshot {
- return {conversations:[],schema:6,revision:0,theme:'light',notice:'',appConnections:[],
+ return {conversations:[],projects:[{id:'project-starlight',name:'Starlight 官网',websiteFamilyId:'website-project-starlight'},{id:'project-expense',name:'报销助手'}],schema:6,revision:0,theme:'light',notice:'',appConnections:[],
   bots:[
    {id:'designer',name:'Aria',role:'产品与设计',provider:'DSH',color:'#7969d5',enabled:true,defaultMachineId:'workstation',collaborators:['developer','reviewer'],responsibility:'梳理需求、设计信息层级，将确认后的方案交给 Nova。',memory:'记得团队偏好：清晰留白、暖灰配色，先设计再实施。',capabilities:['设计方案','任务交接','成果说明']},
    {id:'developer',name:'Nova',role:'前端开发',provider:'Codex',color:'#487baa',enabled:true,defaultMachineId:'remote',collaborators:['designer','reviewer'],responsibility:'根据设计实现页面，提交可预览版本并处理审核反馈。',memory:'沿用项目组件和样式规范，每轮修改保留成果版本。',capabilities:['代码实施','成果预览','失败重试']},

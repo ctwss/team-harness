@@ -8,14 +8,14 @@ export type AnswerLink=LinkBase&(
  | {kind:'web'}
  | {kind:'sandbox';status:'active'|'sleep'|'unavailable'}
  | {kind:'space';status:'visible'|'invisible'|'banned';published?:boolean;auditStatus?:'pending'|'approved'|'rejected'}
- | {kind:'deploy';status:'unpublished'|'published'|'banned';visibility:'visible'|'invisible';preview?:DeployScreenshot}
+ | {kind:'deploy';status:'unpublished'|'published'|'banned';visibility:'visible'|'invisible';preview?:DeployScreenshot;editable?:true}
 )
 export type AnswerLinkCommand='wake'|'publish'|'make-public'|'make-private'
 
 export function validAnswerLink(value:unknown):value is AnswerLink {
  if(!value||typeof value!=='object'||Array.isArray(value))return false
  const link=value as Record<string,unknown>
- if(Object.keys(link).some(key=>!['title','url','description','simulated','kind','status','visibility','published','auditStatus','preview'].includes(key))||typeof link.title!=='string'||!link.title.trim()||link.title.length>300||typeof link.url!=='string'||link.url.length>2048||link.description!==undefined&&(typeof link.description!=='string'||link.description.length>1000)||link.simulated!==undefined&&link.simulated!==true)return false
+ if(Object.keys(link).some(key=>!['title','url','description','simulated','kind','status','visibility','published','auditStatus','preview','editable'].includes(key))||typeof link.title!=='string'||!link.title.trim()||link.title.length>300||typeof link.url!=='string'||link.url.length>2048||link.description!==undefined&&(typeof link.description!=='string'||link.description.length>1000)||link.simulated!==undefined&&link.simulated!==true)return false
  try{const url=new URL(link.url);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)return false}catch{return false}
  if(link.preview!==undefined){
   if(link.kind!=='deploy'||!link.preview||typeof link.preview!=='object'||Array.isArray(link.preview))return false
@@ -25,9 +25,9 @@ export function validAnswerLink(value:unknown):value is AnswerLink {
 
  if(link.kind==='space')return ['visible','invisible','banned'].includes(String(link.status))&&link.visibility===undefined&&(link.published===undefined||typeof link.published==='boolean')&&(link.auditStatus===undefined||link.auditStatus==='pending'||link.auditStatus==='approved'||link.auditStatus==='rejected')
  if(link.published!==undefined||link.auditStatus!==undefined)return false
- if(link.kind==='web')return link.status===undefined&&link.visibility===undefined
- if(link.kind==='sandbox')return ['active','sleep','unavailable'].includes(String(link.status))&&link.visibility===undefined
- return link.kind==='deploy'&&['unpublished','published','banned'].includes(String(link.status))&&['visible','invisible'].includes(String(link.visibility))
+ if(link.kind==='web')return link.status===undefined&&link.visibility===undefined&&link.editable===undefined
+ if(link.kind==='sandbox')return ['active','sleep','unavailable'].includes(String(link.status))&&link.visibility===undefined&&link.editable===undefined
+ return link.kind==='deploy'&&['unpublished','published','banned'].includes(String(link.status))&&['visible','invisible'].includes(String(link.visibility))&&(link.editable===undefined||link.editable===true)
 }
 
 /** Commands update mock records only; they do not wake, publish or change a remote site. */
@@ -68,5 +68,5 @@ export function answerLinkView(link:AnswerLink,actionable:boolean){
  const canVisit=link.kind==='web'||link.kind==='sandbox'&&link.status==='active'||link.kind==='space'&&link.status==='visible'||link.kind==='deploy'&&link.status==='published'&&link.visibility==='visible'
  const primary:AnswerLinkCommand|undefined=mutable&&link.kind==='sandbox'&&link.status==='sleep'?'wake':mutable&&link.kind==='space'&&link.status==='invisible'?'make-public':mutable&&link.kind==='deploy'&&link.status==='unpublished'?'publish':mutable&&link.kind==='deploy'&&link.status==='published'&&link.visibility==='invisible'?'make-public':undefined
  const canMakePrivate=mutable&&(link.kind==='space'&&link.status==='visible'&&(!link.published||link.auditStatus==='rejected')||link.kind==='deploy'&&link.status==='published'&&link.visibility==='visible')
- return {canVisit,primary,canMakePrivate,canCreatePermanent:mutable&&link.kind==='sandbox'&&link.status==='active'}
+ return {canVisit,primary,canMakePrivate,canEdit:mutable&&link.kind==='deploy'&&link.editable===true&&link.status==='published',canCreatePermanent:mutable&&link.kind==='sandbox'&&link.status==='active'}
 }

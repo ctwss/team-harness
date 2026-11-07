@@ -1,0 +1,5253 @@
+{
+ "root": "main",
+ "viewport": [
+  1440,
+  900
+ ],
+ "theme": "light",
+ "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI Variable Display\", \"Segoe UI\", Helvetica, \"Apple Color Emoji\", Arial, sans-serif, \"Segoe UI Emoji\", \"Segoe UI Symbol\"",
+ "fontSize": "14px",
+ "nodeCount": 137,
+ "nodes": [
+  {
+   "tag": "main",
+   "cls": "Workspace_main",
+   "text": "",
+   "rect": [
+    300,
+    48,
+    1140,
+    852
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(248, 248, 247)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Workspace_pageEnter",
+   "text": "",
+   "rect": [
+    300,
+    48,
+    1140,
+    852
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Workspace_homePage",
+   "text": "",
+   "rect": [
+    470,
+    48,
+    800,
+    852
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "16px",
+    "0px",
+    "16px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Workspace_homeCenter",
+   "text": "",
+   "rect": [
+    486,
+    48,
+    768,
+    666
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Workspace_homeStack",
+   "text": "",
+   "rect": [
+    486,
+    178,
+    768,
+    406
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "28px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "Workspace_studioHeading",
+   "text": "",
+   "rect": [
+    486,
+    178,
+    768,
+    56
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "16px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "h1",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    178,
+    328.7,
+    56
+   ],
+   "font": [
+    "28px",
+    "42px",
+    "600",
+    "Georgia"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    184,
+    44,
+    44
+   ],
+   "font": [
+    "28px",
+    "42px",
+    "600",
+    "Georgia"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    493.3,
+    191.3,
+    29.3,
+    29.3
+   ],
+   "font": [
+    "28px",
+    "42px",
+    "600",
+    "Georgia"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Workspace_homeWordmark",
+   "text": "team harness",
+   "rect": [
+    542,
+    178,
+    272.7,
+    56
+   ],
+   "font": [
+    "36px",
+    "56px",
+    "700",
+    "Georgia"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "em",
+   "cls": "",
+   "text": "studio",
+   "rect": [
+    734.5,
+    186,
+    80.2,
+    40
+   ],
+   "font": [
+    "36px",
+    "56px",
+    "400",
+    "Georgia"
+   ],
+   "color": "rgb(140, 140, 132)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(140, 140, 132)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "Workspace_homeTeamLink",
+   "text": "",
+   "rect": [
+    1002,
+    178,
+    252,
+    56
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(26, 26, 25)",
+   "bgImage": "none",
+   "box": [
+    "8px",
+    "12px",
+    "8px",
+    "12px",
+    "0px",
+    "0px",
+    "12px",
+    "10px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1014,
+    196,
+    20,
+    20
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1015.7,
+    198.5,
+    16.7,
+    15
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1044,
+    187.3,
+    172,
+    37.5
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "团队工作台",
+   "rect": [
+    1044,
+    187.3,
+    172,
+    19.5
+   ],
+   "font": [
+    "13px",
+    "19.5px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "多 Bot 协作",
+   "rect": [
+    1044,
+    206.8,
+    172,
+    18
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgba(255, 255, 255, 0.733)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgba(255, 255, 255, 0.733)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1226,
+    198,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1229.3,
+    201.3,
+    9.3,
+    9.3
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Workspace_heroGrid",
+   "text": "",
+   "rect": [
+    486,
+    262,
+    768,
+    272
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "Workspace_buildCard",
+   "text": "",
+   "rect": [
+    486,
+    262,
+    486,
+    130
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(55, 53, 47, 0.04)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "20px",
+    "0px",
+    "0px",
+    "12px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Workspace_heroCopy",
+   "text": "",
+   "rect": [
+    506,
+    287,
+    304,
+    80
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    506,
+    287,
+    24,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    509,
+    289.5,
+    18.5,
+    18.5
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    506,
+    323,
+    140,
+    44
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "构建",
+   "rect": [
+    506,
+    323,
+    140,
+    22
+   ],
+   "font": [
+    "16px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    542,
+    325,
+    18,
+    18
+   ],
+   "font": [
+    "16px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    548.8,
+    329.5,
+    4.5,
+    9
+   ],
+   "font": [
+    "16px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "网站、应用与产品界面",
+   "rect": [
+    506,
+    347,
+    140,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Workspace_heroArt",
+   "text": "",
+   "rect": [
+    810,
+    262,
+    162,
+    130
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    810,
+    262,
+    162,
+    130
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    836,
+    281,
+    150,
+    150
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    836,
+    281,
+    150,
+    150
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "4px",
+    "4px",
+    "4px",
+    "4px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    836,
+    281,
+    150,
+    150
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "normal",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "4px",
+    "4px",
+    "4px",
+    "4px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.14)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    862,
+    307,
+    99,
+    97
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    862,
+    307,
+    99,
+    97
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    837,
+    282,
+    149,
+    149
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    837,
+    282,
+    149,
+    149
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    840.4,
+    285.4,
+    142.3,
+    142.3
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    862,
+    282,
+    101.2,
+    149
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    837.1,
+    329.9,
+    149,
+    101.2
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    837,
+    282,
+    149,
+    149
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    840.4,
+    285.4,
+    142.3,
+    142.3
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    837,
+    282,
+    149,
+    149
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    862,
+    307,
+    99,
+    97
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    862,
+    307,
+    99,
+    97
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    885,
+    305,
+    3,
+    3
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    860,
+    355,
+    3,
+    3
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    960,
+    330,
+    3,
+    3
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "Workspace_createCard",
+   "text": "",
+   "rect": [
+    486,
+    404,
+    486,
+    130
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(55, 53, 47, 0.04)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "20px",
+    "0px",
+    "0px",
+    "12px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Workspace_heroCopy",
+   "text": "",
+   "rect": [
+    506,
+    429,
+    304,
+    80
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    506,
+    429,
+    24,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    508,
+    431,
+    20,
+    20
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    506,
+    465,
+    154,
+    44
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "设计",
+   "rect": [
+    506,
+    465,
+    154,
+    22
+   ],
+   "font": [
+    "16px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    542,
+    467,
+    18,
+    18
+   ],
+   "font": [
+    "16px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    548.8,
+    471.5,
+    4.5,
+    9
+   ],
+   "font": [
+    "16px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "从想法到清晰的实施方案",
+   "rect": [
+    506,
+    489,
+    154,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Workspace_heroArt",
+   "text": "",
+   "rect": [
+    810,
+    404,
+    162,
+    130
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    810,
+    404,
+    162,
+    130
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    837,
+    431,
+    135,
+    107
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    868,
+    422,
+    157,
+    110
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    868.1,
+    421.9,
+    156.9,
+    110.3
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "normal",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "4px",
+    "4px",
+    "4px",
+    "4px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.14)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    882,
+    410,
+    163,
+    128
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    881.9,
+    409.7,
+    163.2,
+    128.5
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "linear-gradient(rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.1) 100%), linear-gradient(rgba(0, 0, 0, 0.1) 0%, rgb",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "normal",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "4px",
+    "4px",
+    "4px",
+    "4px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.14)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    856,
+    439,
+    170,
+    90
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    855.7,
+    438.6,
+    170.7,
+    90.7
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "normal",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "4px",
+    "4px",
+    "4px",
+    "4px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.14)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    839,
+    443,
+    178,
+    135
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    839.2,
+    443.1,
+    177.6,
+    134.9
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "normal",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "4px",
+    "4px",
+    "4px",
+    "4px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.14)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "Workspace_fileCard",
+   "text": "",
+   "rect": [
+    984,
+    262,
+    270,
+    272
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(55, 53, 47, 0.04)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "12px",
+    "12px",
+    "12px",
+    "0px",
+    "0px",
+    "12px",
+    "20px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Workspace_fileArt",
+   "text": "",
+   "rect": [
+    1079,
+    326,
+    80,
+    80
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1079,
+    326,
+    80,
+    80
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1079,
+    333.5,
+    80,
+    65
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1085,
+    335.5,
+    68,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1089,
+    377.5,
+    60,
+    6
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1080,
+    351.5,
+    78,
+    46
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "img",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1080,
+    351.5,
+    78,
+    46
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Workspace_fileCopy",
+   "text": "",
+   "rect": [
+    1077,
+    426,
+    84,
+    44
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "本地文件",
+   "rect": [
+    1087,
+    426,
+    64,
+    22
+   ],
+   "font": [
+    "16px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "添加本地文件",
+   "rect": [
+    1077,
+    450,
+    84,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "details",
+   "cls": "Workspace_homeExamples",
+   "text": "",
+   "rect": [
+    486,
+    562,
+    768,
+    22
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "summary",
+   "cls": "",
+   "text": "从这些想法开始",
+   "rect": [
+    486,
+    562,
+    96.7,
+    22
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "2px",
+    "0px",
+    "2px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    592,
+    768,
+    80.5
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    592,
+    250.7,
+    80.5
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "10px",
+    "10px",
+    "10px",
+    "10px",
+    "0px",
+    "0px",
+    "8px",
+    "8px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    497,
+    603,
+    18,
+    18
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    499.2,
+    604.9,
+    13.9,
+    13.9
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    523,
+    603,
+    202.7,
+    58.5
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "3px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "一起完成产品发布页",
+   "rect": [
+    523,
+    603,
+    202.7,
+    19.5
+   ],
+   "font": [
+    "13px",
+    "19.5px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "设计、实现、检查，在同一段对话中完成",
+   "rect": [
+    523,
+    625.5,
+    202.7,
+    36
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "",
+   "text": "",
+   "rect": [
+    744.7,
+    592,
+    250.7,
+    80.5
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "10px",
+    "10px",
+    "10px",
+    "10px",
+    "0px",
+    "0px",
+    "8px",
+    "8px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    755.7,
+    603,
+    18,
+    18
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    758.7,
+    604.5,
+    12,
+    15
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    781.7,
+    603,
+    156,
+    40.5
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "3px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "把想法整理成方案",
+   "rect": [
+    781.7,
+    603,
+    156,
+    19.5
+   ],
+   "font": [
+    "13px",
+    "19.5px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "明确目标，整理范围与下一步",
+   "rect": [
+    781.7,
+    625.5,
+    156,
+    18
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1003.3,
+    592,
+    250.7,
+    80.5
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "10px",
+    "10px",
+    "10px",
+    "10px",
+    "0px",
+    "0px",
+    "8px",
+    "8px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1014.3,
+    603,
+    18,
+    18
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1015.1,
+    604.5,
+    15.8,
+    14.3
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1040.3,
+    603,
+    144,
+    40.5
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "3px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "理解一个新概念",
+   "rect": [
+    1040.3,
+    603,
+    144,
+    19.5
+   ],
+   "font": [
+    "13px",
+    "19.5px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "从问题出发，逐步解释清楚",
+   "rect": [
+    1040.3,
+    625.5,
+    144,
+    18
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Workspace_homeInput",
+   "text": "",
+   "rect": [
+    486,
+    714,
+    768,
+    186
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "linear-gradient(rgba(0, 0, 0, 0) 0px, rgb(248, 248, 247) 28%, rgb(248, 248, 247) 100%)",
+   "box": [
+    "48px",
+    "0px",
+    "16px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Composer_composerShell Composer_homeShell",
+   "text": "",
+   "rect": [
+    486,
+    762,
+    768,
+    122
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "10px",
+    "0px",
+    "0px",
+    "0px",
+    "22px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "22px",
+    "22px",
+    "22px",
+    "22px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Composer_composer",
+   "text": "",
+   "rect": [
+    486,
+    762,
+    768,
+    112
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "10px",
+    "0px",
+    "8px",
+    "0px",
+    "0px",
+    "0px",
+    "22px",
+    "8px",
+    "1px",
+    "shadow"
+   ],
+   "radius": [
+    "22px",
+    "22px",
+    "22px",
+    "22px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.08)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-voice-editor",
+   "text": "",
+   "rect": [
+    487,
+    781,
+    766,
+    44
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-chat-editor",
+   "text": "",
+   "rect": [
+    487,
+    781,
+    766,
+    44
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "tiptap ProseMirror",
+   "text": "",
+   "rect": [
+    487,
+    781,
+    766,
+    44
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "1px",
+    "16px",
+    "6px",
+    "16px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "",
+   "rect": [
+    503,
+    782,
+    734,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-voice-toolbar",
+   "text": "",
+   "rect": [
+    487,
+    833,
+    766,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Composer_composerFooter",
+   "text": "",
+   "rect": [
+    487,
+    833,
+    766,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "10px",
+    "0px",
+    "10px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Composer_composerTools",
+   "text": "",
+   "rect": [
+    497,
+    835,
+    672,
+    28
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "_anchor_1dsqi_5 Composer_menuAnchor",
+   "text": "",
+   "rect": [
+    497,
+    835,
+    28,
+    28
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 Composer_footerRoundButton",
+   "text": "",
+   "rect": [
+    497,
+    835,
+    28,
+    28
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "50%",
+    "4px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "50%",
+    "50%",
+    "50%",
+    "50%"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    502,
+    840,
+    18,
+    18
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    505.8,
+    843.8,
+    10.5,
+    10.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "_anchor_1dsqi_5 Composer_menuAnchor",
+   "text": "",
+   "rect": [
+    531,
+    835,
+    28,
+    28
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 Composer_footerRoundButton",
+   "text": "",
+   "rect": [
+    531,
+    835,
+    28,
+    28
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "50%",
+    "4px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "50%",
+    "50%",
+    "50%",
+    "50%"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    537,
+    841,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    538.3,
+    843,
+    13.3,
+    12
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "_anchor_1dsqi_5 Composer_menuAnchor",
+   "text": "",
+   "rect": [
+    565,
+    835,
+    101,
+    28
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 Composer_environmentChip",
+   "text": "",
+   "rect": [
+    565,
+    835,
+    101,
+    28
+   ],
+   "font": [
+    "12px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "9px",
+    "0px",
+    "9px",
+    "0px",
+    "0px",
+    "100px",
+    "5px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "100px",
+    "100px",
+    "100px",
+    "100px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    575,
+    841,
+    16,
+    16
+   ],
+   "font": [
+    "12px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    576.3,
+    843,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "12px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "",
+   "text": "开发工作站",
+   "rect": [
+    596,
+    838,
+    60,
+    22
+   ],
+   "font": [
+    "12px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Composer_composerTools",
+   "text": "",
+   "rect": [
+    1177,
+    833,
+    66,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "th-voice-start",
+   "text": "",
+   "rect": [
+    1177,
+    833,
+    32,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1185,
+    841,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1188.3,
+    842.3,
+    9.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _primary_1ulci_36 _md_1ulci_23 Composer_sendButton",
+   "text": "",
+   "rect": [
+    1215,
+    835,
+    28,
+    28
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(55, 53, 47, 0.06)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "50%",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "50%",
+    "50%",
+    "50%",
+    "50%"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1220,
+    840,
+    18,
+    18
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1223.8,
+    843.8,
+    10.5,
+    10.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  }
+ ]
+}

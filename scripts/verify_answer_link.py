@@ -15,7 +15,7 @@ def verify_answer_link(command,evaluate,wait,desktop,mobile,no_overflow,check):
          {kind:'web',title:'普通链接',url:'https://example.com/web',simulated:true},
          {kind:'sandbox',title:'临时网站',url:'https://example.com/temp',status:'sleep',simulated:true},
          {kind:'space',title:'空间网站',url:'https://example.com/space',status:'visible',simulated:true},
-         {kind:'deploy',title:'部署网站',url:'https://example.com/deploy',status:'unpublished',visibility:'invisible',simulated:true},
+         {kind:'deploy',title:'部署网站',url:'https://example.com/deploy',status:'unpublished',visibility:'invisible',editable:true,simulated:true},
          {kind:'space',title:'审核中网站',url:'https://example.com/pending',status:'visible',published:true,auditStatus:'pending',simulated:true}
         ].map((link,index)=>({id:'link-'+index,type:'link',link})),{id:'after',type:'text',value:'结束'}]};localStorage.setItem('team-harness.demo.v1',JSON.stringify(data));return true})()""".replace('STORE',STORE))
         command('reload');turn='[data-turn-id='+json.dumps(task)+']';cards=turn+' [data-answer-link]'
@@ -67,6 +67,11 @@ def verify_answer_link(command,evaluate,wait,desktop,mobile,no_overflow,check):
         command('scrollintoview',deploy+' .th-answer-link-footer button');command('click',deploy+' .th-answer-link-footer button')
         wait('document.querySelector('+json.dumps(deploy)+').dataset.linkStatus==="published"')
         command('click',deploy+' .th-answer-link-footer button');wait('document.querySelector('+json.dumps(deploy+' a')+')?.href==="https://example.com/deploy"')
+        edit=deploy+' [data-answer-link-edit]';wait('!!document.querySelector('+json.dumps(edit)+')')
+        assert evaluate('document.querySelector('+json.dumps(edit)+').textContent.includes("编辑") && document.querySelector('+json.dumps(deploy)+').dataset.linkEditing==="false"'),'a published slides deployment offers local edit mode'
+        command('click',edit);wait('document.querySelector('+json.dumps(deploy)+').dataset.linkEditing==="true" && document.querySelector('+json.dumps(edit)+').textContent.includes("退出编辑")')
+        assert evaluate('document.querySelector('+json.dumps(deploy+' [data-answer-link-editing]')+')?.textContent.includes("正在编辑")'),'edit mode is explicit and local'
+        command('click',edit);wait('document.querySelector('+json.dumps(deploy)+').dataset.linkEditing==="false" && document.querySelector('+json.dumps(edit)+').textContent.includes("编辑")')
         assert evaluate('document.querySelector('+json.dumps(deploy)+').textContent.includes("未记录预览图")'),'an unrecorded preview is not invented'
         no_overflow();command('reload');wait('document.querySelector('+json.dumps(space)+')?.dataset.linkStatus==="invisible"')
         assert evaluate('document.querySelector('+json.dumps(deploy)+').dataset.linkStatus==="published"'),'mock state persists on refresh'

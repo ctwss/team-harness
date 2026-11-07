@@ -39,6 +39,7 @@ FULL_SUITES = (
 )
 SUITE_NAMES = FULL_SUITES + ("thought", "chat-editor", "job-groups", "wide-research", "skill-tool", "connector-inspection", "approval", "resource-access", "trace-status", "media-generation", "media-canvas-tablet", "media-canvas-states", "media-canvas-generator", "new-task-suggestion", "queue-card", "integration-read", "secret-request", "email-drafts", "calendar-cards", "memory-update", "data-control", "touchpoint", "slides", "fork-event", "markdown-write", "plan-card", "scheduled-task", "payment-request", "feature-plan", "workflow-cards", "interaction-cards", "service-notices", "client-auth", "meeting-record", "shopify-delete", "video-approval", "session-events", "config-suggestion", "browser-choice", "addon-card", "quality-advice", "browser-suggestion", "social-search", "social-post", "marketing", "marketing-mode", "project-card", "workspace-attachment", "reply-create", "latex-preview", "website-suggestion", "response-feedback", "terminal-confirmation", "message-attachments", "response-survey", "mobile-project", "project-integration", "pdf-preview", "archive-preview", "office-preview", "agent-email", "tool-presentation", "file-batch", "inline-audio", "voice-message", "answer-link", "answer-skill", "message-references", "search-sources", "inline-html", "document-cover", "task-files-dialog", "game-template", "execution-target", "message-inline", "video-settings", "inline-session", "image-annotation", "user-plan-attachment", "inline-quote", "project-instructions", "answer-link-preview", "fork-workspace", "video-reference", "gpt-image-loading", "time-tooltip", "image-preview")
 SUITE_NAMES += ("expense-replay", "mobile-reset")
+SUITE_NAMES += ("video-editor",)
 # Desktop-only suites with verified client selection. Approval is included by
 # workspace-interactions, so the core run does not execute it twice.
 DESKTOP_TARGETED_SUITES = ('expense-workbench','expense-replay','expense-components','expense-checkpoint','expense-preview','workspace-interactions','approval','reading','history','motion','visual','work-trace','mobile-project','calendar-cards','secret-request','meeting-record')
@@ -65,6 +66,10 @@ READER_PREFIXES = (
 VISUAL_PREFIXES = ("packages/demo/visual/",)
 VISUAL_FILES = {"packages/demo/icons.ts", "packages/demo/typing.ts"}
 FILE_SUITES = {
+    "packages/demo/conversation/video-editor.ts": {"video-editor"},
+    "apps/desktop/src/features/conversation/VideoEditorWorkspace.tsx": {"video-editor"},
+    "apps/desktop/src/features/conversation/VideoEditorWorkspace.module.css": {"video-editor"},
+    "apps/mobile/components/conversation/VideoEditorWorkspace.vue": {"video-editor"},
     "scripts/expense_workbench.py": {"expense-workbench"},
     "scripts/expense_workbench_automation.py": {"expense-workbench"},
     "apps/mobile/composables/useConversationController.ts": {"mobile-reset"},
@@ -470,6 +475,7 @@ for _path in ("packages/demo/conversation/ancestry.ts", "packages/demo/conversat
 for _path in ("packages/demo/attachments.ts", "apps/desktop/src/features/conversation/AttachmentWorkspace.tsx", "apps/desktop/src/features/conversation/AttachmentPreview.tsx", "apps/mobile/components/conversation/ConversationContext.uvue", "apps/mobile/components/web/AttachmentReader.vue"):
     FILE_SUITES.setdefault(_path,set()).add("agent-email")
 SUITE_BY_FILE = {
+    "verify_video_editor.py": "video-editor",
     "verify_expense_workbench.py": "expense-workbench",
     "verify_mobile_reset.py": "mobile-reset",
     "verify_expense_checkpoint.py": "expense-checkpoint",

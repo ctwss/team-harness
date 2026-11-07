@@ -1,0 +1,24 @@
+{
+ "schema": 1,
+ "note": "Pinned published type declarations for packages the read-only checkout ships as source only.",
+ "packages": {
+  "@deepseek-ai/cordis": {
+   "version": "4.0.5",
+   "integrity": "sha512-Sktq5axy0owk9PdnivBRNOJjHEVEibCt0+TDDZcv0+UH2KS1M910fX4kn5y45YFsrpZIi1mJf/1s5VzywMUnyg==",
+   "files": 9,
+   "directory": "deepseek-ai__cordis"
+  },
+  "@deepseek-ai/cordis-plugin-loader": {
+   "version": "1.0.6",
+   "integrity": "sha512-fr011A782oEjkJXCY4pePt2qaPpkGvem7Rmst6Rhwgg6icgwI4eN9QBRb6S/q9XOYGVQUdvL0wXUWyNxO8WipA==",
+   "files": 8,
+   "directory": "deepseek-ai__cordis-plugin-loader"
+  },
+  "mime": {
+   "version": "4.1.2",
+   "integrity": "sha512-ikRzZ2RwbUVDyL9SsU0f2Phcmav4yq5r8faH5ZZKHtOZrMBLnrQOrj0uvqZ5R1uQnj+RO7Wcklw/lAf81mP9LQ==",
+   "files": 6,
+   "directory": "mime"
+  }
+ }
+}

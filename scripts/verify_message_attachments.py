@@ -71,6 +71,11 @@ def verify_message_attachments(command,evaluate,wait,desktop,mobile,no_overflow,
         assert evaluate("!document.querySelector('[data-testid=attachment-download]')"),'the reader never offers an unavailable original'
         command('press','Escape');wait("!document.querySelector('[data-testid=workspace-attachment]')")
         check(client+' message media thumbnail, broken and unavailable states, reader focus and URL cleanup')
+        copy_btn='[data-turn-id="'+task+'"] [aria-label="复制用户消息"]'
+        wait('!!document.querySelector('+json.dumps(copy_btn)+')');command('scrollintoview',copy_btn);command('click',copy_btn)
+        copied_btn='[data-turn-id="'+task+'"] [aria-label="已复制"]'
+        wait('!!document.querySelector('+json.dumps(copied_btn)+')')
+        check(client+' message copy toggles to copied feedback (TH5)')
         reset_desktop(desktop,click,wait)
         if client=='mobile':mobile()
         track()

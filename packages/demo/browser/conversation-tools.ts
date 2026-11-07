@@ -44,7 +44,7 @@ export function bindConversationTools(root:HTMLElement,options:{scope:string;doc
  const cancelNavigation=()=>{navigation?.abort();navigation=undefined}
  const body=(doc:ConversationSearchDocument)=>Array.from(root.querySelectorAll<HTMLElement>('[data-message-role]')).find(node=>node.closest<HTMLElement>('[data-turn-id]')?.dataset.turnId===doc.turnId&&node.dataset.messageRole===doc.role&&Number(node.dataset.messageAttempt)===doc.attempt)
  const reveal=async(match:ConversationMatch)=>{
-  cancelNavigation();const operation=new AbortController();navigation=operation;await options.controller.navigateToTurn(match.document.turnId,false,operation.signal)
+  cancelNavigation();const operation=new AbortController();navigation=operation;await options.controller.navigateToTurn(match.document.turnId,false,operation.signal,true)
   if(disposed||operation.signal.aborted)return
   const target=body(match.document)
   if(!target){options.notice(text('findSourceMissing'));return}

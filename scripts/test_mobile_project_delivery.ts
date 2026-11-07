@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {DemoModel,STORAGE_KEY,readPortableArtifact,serializePortableArtifact,type StoragePort} from '../packages/demo/model'
-import {projectDeliveryView,projectPlatform,projectPublishedUrl,validProjectDeliveries} from '../packages/demo/conversation/project-delivery'
+import {projectDeliveryView,projectPlatform,projectPublishedUrl,validLocalProjects,validProjectDeliveries} from '../packages/demo/conversation/project-delivery'
 import {presentConversation} from '../packages/demo/conversation/presentation'
 import {inviteProblem,webPublishView} from '../packages/demo/conversation/web-publish'
 import {projectQrDisplaySize} from '../packages/demo/browser/project-qr'
@@ -12,7 +12,7 @@ assert.equal(versions.length,3)
 const withThumbnail={...older,projectThumbnail:'data:image/png;base64,'+'A'.repeat(30000)},portable=serializePortableArtifact(withThumbnail)
 assert.ok(!('projectThumbnail' in JSON.parse(portable))&&readPortableArtifact(portable)?.id===older.id&&withThumbnail.projectThumbnail.length>16000,'portable links omit local screenshots without mutating the original artifact')
 let view=projectDeliveryView(model.getSnapshot(),older)!
-assert.equal(view.active.id,latest.id);assert.equal(view.published,undefined);assert.equal(view.readOnly,false)
+assert.equal(view.active.id,latest.id);assert.equal(view.published,undefined);assert.equal(view.readOnly,false);assert.equal(view.projectName,undefined,'an unlinked project has no invented project name');assert.equal(validLocalProjects(model.getSnapshot().projects),true)
 const historical=projectDeliveryView(model.getSnapshot(),older,'example-manus-long-expense-4')!
 assert.equal(historical.active.id,older.id);assert.equal(historical.canManage,false,'an earlier visible history cannot change a later project head')
 const historicalCard=presentConversation(model.getSnapshot(),'example-manus-long-expense-4').turns.flatMap(turn=>turn.contents).find(item=>item.kind==='artifact'&&item.artifact.id===older.id)
@@ -25,13 +25,21 @@ await assert.rejects(model.updateProjectDelivery(older.id,{kind:'set-auto-publis
 await model.updateProjectDelivery(latest.id,{kind:'set-auto-publish',expectedActiveArtifactId:latest.id,enabled:true})
 assert.equal(projectDeliveryView(model.getSnapshot(),latest)?.autoPublish,true)
 await model.updateProjectDelivery(latest.id,{kind:'add-invite',expectedActiveArtifactId:latest.id,email:' Person@Example.invalid '})
-assert.deepEqual(projectDeliveryView(model.getSnapshot(),latest)?.invitedEmails,['person@example.invalid'])
+assert.deepEqual(projectDeliveryView(model.getSnapshot(),latest)?.invitedEmails,['person@example.invalid']);assert.equal(projectDeliveryView(model.getSnapshot(),latest)?.inviteMeta['person@example.invalid']?.status,'pending','a new simulated invite starts pending')
 await assert.rejects(model.updateProjectDelivery(latest.id,{kind:'add-invite',expectedActiveArtifactId:latest.id,email:'PERSON@example.invalid'}),'duplicate simulated members are rejected case insensitively')
 await assert.rejects(model.updateProjectDelivery(latest.id,{kind:'add-invite',expectedActiveArtifactId:latest.id,email:'not-an-email'}))
 await assert.rejects(model.updateProjectDelivery(older.id,{kind:'remove-invite',expectedActiveArtifactId:latest.id,email:'person@example.invalid'}),'an old version cannot alter members')
 await model.updateProjectDelivery(latest.id,{kind:'remove-invite',expectedActiveArtifactId:latest.id,email:'person@example.invalid'})
 assert.deepEqual(projectDeliveryView(model.getSnapshot(),latest)?.invitedEmails,[])
 await model.updateProjectDelivery(latest.id,{kind:'add-invite',expectedActiveArtifactId:latest.id,email:'person@example.invalid'})
+await model.updateProjectDelivery(latest.id,{kind:'add-to-project',expectedActiveArtifactId:latest.id,projectId:'project-expense',projectName:'报销助手'})
+assert.equal(projectDeliveryView(model.getSnapshot(),latest)?.projectName,'报销助手','a website can be added to a local project')
+assert.equal(model.getSnapshot().projects?.find(project=>project.id==='project-expense')?.websiteFamilyId,view.familyId,'the project records its linked website family')
+await assert.rejects(model.updateProjectDelivery(latest.id,{kind:'add-to-project',expectedActiveArtifactId:latest.id,projectId:'',projectName:'Missing'}),'a blank project id cannot be attached')
+await model.updateProjectDelivery(latest.id,{kind:'add-to-project',expectedActiveArtifactId:latest.id,projectId:'project-starlight',projectName:'Starlight 官网'})
+assert.equal(projectDeliveryView(model.getSnapshot(),latest)?.projectName,'Starlight 官网')
+assert.equal(model.getSnapshot().projects?.find(project=>project.id==='project-starlight')?.websiteFamilyId,view.familyId,'replacing a linked project moves the website link')
+assert.equal(model.getSnapshot().projects?.find(project=>project.id==='project-expense')?.websiteFamilyId,undefined,'the previous project link is cleared without deleting the project')
 const autoCard=presentConversation(model.getSnapshot(),scope).turns.flatMap(turn=>turn.contents).find(item=>item.kind==='artifact'&&item.artifact.id===latest.id)
 assert.ok(autoCard?.kind==='artifact'&&autoCard.projectDelivery&&webPublishView(autoCard.projectDelivery,'private').status==='unpublished'&&autoCard.projectDelivery.autoPublish,'the panel consumes the recorded setting')
 if(autoCard?.kind==='artifact'&&autoCard.projectDelivery){
@@ -60,7 +68,7 @@ assert.equal(view.published?.id,latest.id);assert.equal(view.visibility,'private
 const reloaded=new DemoModel(storage,()=>100001,false,false)
 assert.equal(projectDeliveryView(reloaded.getSnapshot(),older)?.published?.id,latest.id)
 assert.equal(projectDeliveryView(reloaded.getSnapshot(),older)?.autoPublish,true,'automatic publication preference survives reload without publishing another version')
-assert.deepEqual(projectDeliveryView(reloaded.getSnapshot(),older)?.invitedEmails,['person@example.invalid'],'simulated members survive reload')
+assert.deepEqual(projectDeliveryView(reloaded.getSnapshot(),older)?.invitedEmails,['person@example.invalid'],'simulated members survive reload');assert.equal(projectDeliveryView(reloaded.getSnapshot(),older)?.projectName,'Starlight 官网','the local project link survives reload')
 await reloaded.updateProjectDelivery(older.id,{kind:'rollback',expectedActiveArtifactId:latest.id})
 view=projectDeliveryView(reloaded.getSnapshot(),older)!
 assert.equal(view.active.id,older.id);assert.equal(view.published?.id,latest.id,'rollback does not silently change publication')

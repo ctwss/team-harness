@@ -1,0 +1,83 @@
+{
+ "schema": 1,
+ "note": "参考组件类名里用到的 CSS 变量。aliases 让参考名解析到交付语义 token（随主题自动切换）；imports 为参考值逐字复制，主题无关或按明暗各给一档。",
+ "source": "packages/demo/visual/reference-tokens.json",
+ "aliases": {
+  "--background-menu-white": "surface",
+  "--text-primary": "text",
+  "--border-dark": "line-strong",
+  "--text-tertiary": "muted",
+  "--border-main": "line",
+  "--border-light": "bubble-outline",
+  "--fill-tsp-white-main": "surface3",
+  "--text-secondary": "secondary",
+  "--fill-tsp-white-light": "card",
+  "--text-disable": "disabled",
+  "--icon-tertiary": "muted",
+  "--background-gray-main": "main",
+  "--fill-white": "bg",
+  "--icon-blue": "focus",
+  "--fill-tsp-gray-dark": "pressed",
+  "--background-card-gray": "surface2",
+  "--background-menu-gray": "main",
+  "--text-blue": "focus",
+  "--function-success": "success",
+  "--text-onblack": "on-accent",
+  "--function-error": "error",
+  "--activity-indicator-success": "success",
+  "--activity-indicator-error": "error",
+  "--background-dialog-mask": "dialog-mask",
+  "--fill-tsp-gray-main": "card",
+  "--tab-active-black": "accent"
+ },
+ "imports": {
+  "--fill-blue": {
+   "light": "#0081f214",
+   "dark": "#1a93fe14"
+  },
+  "--border-blue": {
+   "light": "#0081f247",
+   "dark": "#1a93fe47"
+  },
+  "--background-gray-secondary": {
+   "light": "#f3f3f3",
+   "dark": "#232323"
+  },
+  "--ui-line-height-body-sm": {
+   "light": "22px",
+   "dark": "22px"
+  },
+  "--ui-density-content-padding": {
+   "light": "12px",
+   "dark": "12px"
+  },
+  "--ui-density-bubble-padding-y": {
+   "light": "12px",
+   "dark": "12px"
+  },
+  "--ui-density-card-radius": {
+   "light": "12px",
+   "dark": "12px"
+  },
+  "--ui-density-large-control-height": {
+   "light": "40px",
+   "dark": "40px"
+  },
+  "--ui-density-option-gap": {
+   "light": "16px",
+   "dark": "16px"
+  },
+  "--ui-density-reference-chip-gap": {
+   "light": "6px",
+   "dark": "6px"
+  },
+  "--ui-density-chat-block-padding-top": {
+   "light": "4px",
+   "dark": "4px"
+  },
+  "--ui-density-chat-block-padding-bottom": {
+   "light": "8px",
+   "dark": "8px"
+  }
+ }
+}

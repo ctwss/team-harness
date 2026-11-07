@@ -2,8 +2,8 @@ import type {ConversationContent} from './presentation'
 import {projectInviteEmail} from './project-delivery'
 
 type Project=NonNullable<Extract<ConversationContent,{kind:'artifact'}>['projectDelivery']>
-export type ProjectVisibility='private'|'link'|'public'
-export type InviteProblem='format'|'duplicate'
+export type ProjectVisibility='private'|'team'|'link'|'public'
+export type InviteProblem='format'|'duplicate'|'teamOnly'
 
 /** Derive the local panel from recorded versions and settings, never remote state. */
 export function webPublishView(project:Project,visibility:ProjectVisibility){
@@ -19,12 +19,16 @@ export function webPublishView(project:Project,visibility:ProjectVisibility){
   confirmPrivate:publishedPublic,
   /** The published link still serves an older version than the current preview. */
   outdated:changed,
+  /** Local auto-publish switch state, mirrored as a status line for the panel. */
+  autoStatus:project.autoPublish?'enabled' as const:'disabled' as const,
  }
 }
 
-/** Split the recorded invite rejection into the two causes a local demo can know. */
-export function inviteProblem(project:Project,value:string):InviteProblem|undefined {
+/** Split the recorded invite rejection into the causes a local demo can know. */
+export function inviteProblem(project:Project,value:string,visibility?:ProjectVisibility):InviteProblem|undefined {
  const address=projectInviteEmail(value)
  if(!address)return 'format'
+ /** Team scope invites team members only; the demo has no member address book to verify against. */
+ if(visibility==='team')return 'teamOnly'
  return project.invitedEmails.includes(address)?'duplicate':undefined
 }

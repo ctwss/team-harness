@@ -1,4 +1,4 @@
-import {projectDeliveryView,projectPlatform} from './project-delivery'
+import {projectDeliveryView,projectPlatform,type InviteMeta,type LocalProject} from './project-delivery'
 import {projectIntegrationActionable} from './project-integration'
 import {attemptViews,taskPromptStarted} from './attempts'
 import {activeQuestion,waitingForAnswer} from './question'
@@ -146,7 +146,7 @@ export type ConversationObject =
  | {kind:'question';question:import('./question').TaskQuestion;active:boolean}
  | {kind:'data';data:ConversationData}
  | {kind:'plan';plan:NonNullable<ConversationWork['plan']>}
- | {kind:'artifact';artifact:Artifact;reference:ArtifactReference;current:boolean;decision?:string;previousVersion?:number;eventId?:string;projectDelivery?:{platform:'mobile'|'web'|'game';familyId:string;headId:string;activeId:string;publishedId?:string;publishedUrl?:string;visibility?:'private'|'link'|'public';autoPublish:boolean;publishError?:string;invitedEmails:string[];readOnly:boolean;canManage:boolean;activeReference:ArtifactReference}}
+ | {kind:'artifact';artifact:Artifact;reference:ArtifactReference;current:boolean;decision?:string;previousVersion?:number;eventId?:string;projectDelivery?:{platform:'mobile'|'web'|'game';familyId:string;headId:string;activeId:string;publishedId?:string;publishedUrl?:string;visibility?:'private'|'team'|'link'|'public';autoPublish:boolean;publishError?:string;invitedEmails:string[];inviteMeta:Record<string,InviteMeta>;projectId?:string;projectName?:string;projects:LocalProject[];readOnly:boolean;canManage:boolean;activeReference:ArtifactReference}}
  | {kind:'plugin';view:ConversationPanelView}
  | {kind:'retry';taskId:string;failed:boolean}
 
@@ -257,7 +257,7 @@ export function presentConversation(data:Snapshot,id:string,panels?:ReturnType<t
     const next=developmentDecisionTask(data,result)?.development
     const choice=result.development?.stage==='design'?directions.find(direction=>direction.id===next?.direction)?.title:next?stageLabel(next.stage):undefined
     const project=projectDeliveryView(data,result,id)
-    objects.push({kind:'artifact',artifact:result,...(project?{projectDelivery:{platform:project.platform,familyId:project.familyId,headId:project.head.id,activeId:project.active.id,publishedId:project.published?.id,publishedUrl:project.publishedUrl,visibility:project.visibility,autoPublish:project.autoPublish,publishError:project.publishError,invitedEmails:project.invitedEmails,readOnly:project.readOnly,canManage:project.canManage,activeReference:fixedArtifactReference(key,project.active)}}:{}),previousVersion:result.previousArtifactId?artifactsById.get(result.previousArtifactId)?.version:undefined,reference:fixedArtifactReference(key,result),current:isCurrentArtifact(data,result)&&!choice,decision:choice?text('devChosen')+' · '+text(choice):undefined})
+    objects.push({kind:'artifact',artifact:result,...(project?{projectDelivery:{platform:project.platform,familyId:project.familyId,headId:project.head.id,activeId:project.active.id,publishedId:project.published?.id,publishedUrl:project.publishedUrl,visibility:project.visibility,autoPublish:project.autoPublish,publishError:project.publishError,invitedEmails:project.invitedEmails,inviteMeta:project.inviteMeta,projectId:project.projectId,projectName:project.projectName,projects:project.projects,readOnly:project.readOnly,canManage:project.canManage,activeReference:fixedArtifactReference(key,project.active)}}:{}),previousVersion:result.previousArtifactId?artifactsById.get(result.previousArtifactId)?.version:undefined,reference:fixedArtifactReference(key,result),current:isCurrentArtifact(data,result)&&!choice,decision:choice?text('devChosen')+' · '+text(choice):undefined})
    }
    for(const view of panels?.resolve(task,artifact??(reviewRequested(task)?conversationArtifact(data,task.id):undefined),key)??[])if(view.surfaces.includes('inline'))objects.push({kind:'plugin',view})
    const turn=presentChatTurn(data,task)

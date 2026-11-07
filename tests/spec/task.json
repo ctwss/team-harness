@@ -1,0 +1,13333 @@
+{
+ "root": "[data-testid=chat-transcript]",
+ "viewport": [
+  1440,
+  900
+ ],
+ "theme": "light",
+ "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI Variable Display\", \"Segoe UI\", Helvetica, \"Apple Color Emoji\", Arial, sans-serif, \"Segoe UI Emoji\", \"Segoe UI Symbol\"",
+ "fontSize": "14px",
+ "nodeCount": 476,
+ "nodes": [
+  {
+   "tag": "div",
+   "cls": "Chat_transcript",
+   "text": "",
+   "rect": [
+    486,
+    -2000,
+    768,
+    2684
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "nav",
+   "cls": "TurnNavigator_rail",
+   "text": "",
+   "rect": [
+    1404,
+    310,
+    28,
+    124
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "TurnNavigator_scroller",
+   "text": "",
+   "rect": [
+    1404,
+    310,
+    28,
+    124
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1404,
+    310,
+    28,
+    124
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "TurnNavigator_mark",
+   "text": "",
+   "rect": [
+    1404,
+    316,
+    28,
+    14
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": [
+    {
+     "slot": "::before",
+     "background": "rgba(0, 0, 0, 0.14)",
+     "radius": "2px",
+     "size": [
+      "12px",
+      "2px"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "button",
+   "cls": "TurnNavigator_mark",
+   "text": "",
+   "rect": [
+    1404,
+    330,
+    28,
+    14
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": [
+    {
+     "slot": "::before",
+     "background": "rgba(0, 0, 0, 0.14)",
+     "radius": "2px",
+     "size": [
+      "12px",
+      "2px"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "button",
+   "cls": "TurnNavigator_mark",
+   "text": "",
+   "rect": [
+    1404,
+    344,
+    28,
+    14
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": [
+    {
+     "slot": "::before",
+     "background": "rgba(0, 0, 0, 0.14)",
+     "radius": "2px",
+     "size": [
+      "12px",
+      "2px"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "button",
+   "cls": "TurnNavigator_mark",
+   "text": "",
+   "rect": [
+    1404,
+    358,
+    28,
+    14
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": [
+    {
+     "slot": "::before",
+     "background": "rgba(0, 0, 0, 0.14)",
+     "radius": "2px",
+     "size": [
+      "12px",
+      "2px"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "button",
+   "cls": "TurnNavigator_mark",
+   "text": "",
+   "rect": [
+    1404,
+    372,
+    28,
+    14
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": [
+    {
+     "slot": "::before",
+     "background": "rgba(0, 0, 0, 0.14)",
+     "radius": "2px",
+     "size": [
+      "12px",
+      "2px"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "button",
+   "cls": "TurnNavigator_mark",
+   "text": "",
+   "rect": [
+    1404,
+    386,
+    28,
+    14
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": [
+    {
+     "slot": "::before",
+     "background": "rgba(0, 0, 0, 0.14)",
+     "radius": "2px",
+     "size": [
+      "12px",
+      "2px"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "button",
+   "cls": "TurnNavigator_mark",
+   "text": "",
+   "rect": [
+    1404,
+    400,
+    28,
+    14
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": [
+    {
+     "slot": "::before",
+     "background": "rgba(0, 0, 0, 0.14)",
+     "radius": "2px",
+     "size": [
+      "12px",
+      "2px"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "button",
+   "cls": "TurnNavigator_mark",
+   "text": "",
+   "rect": [
+    1404,
+    414,
+    28,
+    14
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": [
+    {
+     "slot": "::before",
+     "background": "rgb(26, 26, 26)",
+     "radius": "2px",
+     "size": [
+      "16px",
+      "2px"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "section",
+   "cls": "Chat_turn",
+   "text": "",
+   "rect": [
+    486,
+    -2000,
+    768,
+    494
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "time",
+   "cls": "Chat_timeDivider",
+   "text": "今天 09:50",
+   "rect": [
+    486,
+    -2000,
+    768,
+    50
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "24px",
+    "0px",
+    "8px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_user",
+   "text": "",
+   "rect": [
+    486,
+    -1926,
+    768,
+    106
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "Chat_visuallyHidden",
+   "text": "",
+   "rect": [
+    1254,
+    -1927,
+    1,
+    1
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "-1px",
+    "-1px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "你",
+   "rect": [
+    1254,
+    -1937.5,
+    14,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_userBubble",
+   "text": "",
+   "rect": [
+    562.8,
+    -1926,
+    691.2,
+    72
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "12px",
+    "12px",
+    "12px",
+    "0px",
+    "0px",
+    "12px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "4px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-text",
+   "text": "",
+   "rect": [
+    574.8,
+    -1914,
+    667.2,
+    48
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-viewport",
+   "text": "",
+   "rect": [
+    574.8,
+    -1914,
+    667.2,
+    48
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-content",
+   "text": "",
+   "rect": [
+    574.8,
+    -1914,
+    667.2,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "下周要做上线走查，把李明和评审机器人邀请进来；这次协作状态也留在历史里，方便回看谁加入了。",
+   "rect": [
+    574.8,
+    -1914,
+    667.2,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    1148,
+    -1852,
+    106,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1156,
+    -1844,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1157.3,
+    -1842.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1192.5,
+    -1843.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1195.6,
+    -1841.7,
+    10,
+    10.7
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_assistant",
+   "text": "",
+   "rect": [
+    486,
+    -1820,
+    768,
+    290
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "18px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1802,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_avatar",
+   "text": "",
+   "rect": [
+    486,
+    -1801,
+    24,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(121, 105, 213)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(121, 105, 213)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489,
+    -1798,
+    18,
+    18
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(121, 105, 213)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(121, 105, 213)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489.8,
+    -1796.5,
+    15.8,
+    14.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(121, 105, 213)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(121, 105, 213)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Team Harness",
+   "rect": [
+    518,
+    -1800,
+    90.3,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1764,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "TaskActivity_process",
+   "text": "",
+   "rect": [
+    486,
+    -1764,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "TaskActivity_summary",
+   "text": "",
+   "rect": [
+    486,
+    -1764,
+    74,
+    24
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "TaskActivity_summaryTitle",
+   "text": "执行记录",
+   "rect": [
+    486,
+    -1764,
+    56,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    546,
+    -1761,
+    14,
+    14
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    551.3,
+    -1757.5,
+    3.5,
+    7
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1728,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "th-session-invite",
+   "text": "你邀请李明加入此任务",
+   "rect": [
+    797,
+    -1728,
+    146,
+    26
+   ],
+   "font": [
+    "13px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgb(250, 250, 250)",
+   "bgImage": "none",
+   "box": [
+    "4px",
+    "8px",
+    "4px",
+    "8px",
+    "12px",
+    "311px",
+    "6px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "6px",
+    "6px",
+    "6px",
+    "6px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1690,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "TaskActivity_process",
+   "text": "",
+   "rect": [
+    486,
+    -1690,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "TaskActivity_summary",
+   "text": "",
+   "rect": [
+    486,
+    -1690,
+    74,
+    24
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "TaskActivity_summaryTitle",
+   "text": "执行记录",
+   "rect": [
+    486,
+    -1690,
+    56,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    546,
+    -1687,
+    14,
+    14
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    551.3,
+    -1683.5,
+    3.5,
+    7
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1654,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "th-session-invite",
+   "text": "李明邀请评审机器人加入群聊",
+   "rect": [
+    777.5,
+    -1654,
+    185,
+    26
+   ],
+   "font": [
+    "13px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgb(250, 250, 250)",
+   "bgImage": "none",
+   "box": [
+    "4px",
+    "8px",
+    "4px",
+    "8px",
+    "12px",
+    "291.5px",
+    "6px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "6px",
+    "6px",
+    "6px",
+    "6px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1616,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Markdown_body Chat_answer",
+   "text": "",
+   "rect": [
+    486,
+    -1616,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-chat-markdown",
+   "text": "",
+   "rect": [
+    486,
+    -1616,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "已记录两条邀请：你邀请李明加入此任务，李明随后邀请评审机器人加入群聊。两条都只是本地协作记录，不会创建真实群组或发送通知。",
+   "rect": [
+    486,
+    -1616,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    486,
+    -1562,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    494,
+    -1554,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    495.3,
+    -1552.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    530.5,
+    -1553.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    531.8,
+    -1552.2,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    566.5,
+    -1553.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    567.9,
+    -1552.2,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Overlay_anchor",
+   "text": "",
+   "rect": [
+    594,
+    -1562,
+    36,
+    32
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    606,
+    -1554,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "Chat_turn",
+   "text": "",
+   "rect": [
+    486,
+    -1506,
+    768,
+    128
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_assistant",
+   "text": "",
+   "rect": [
+    486,
+    -1506,
+    768,
+    104
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "18px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1488,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_avatar Chat_memberAvatar",
+   "text": "李",
+   "rect": [
+    486,
+    -1487,
+    24,
+    24
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(26, 26, 26)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "50%",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "50%",
+    "50%",
+    "50%",
+    "50%"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "李明",
+   "rect": [
+    518,
+    -1486,
+    28,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-text",
+   "text": "",
+   "rect": [
+    486,
+    -1462,
+    768,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-viewport",
+   "text": "",
+   "rect": [
+    486,
+    -1462,
+    768,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-content",
+   "text": "",
+   "rect": [
+    486,
+    -1462,
+    768,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "我看到 Figma 授权成功、分析连接器失败，周会提醒改成需要确认；这些状态都按本地记录回放即可。",
+   "rect": [
+    486,
+    -1462,
+    768,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    486,
+    -1434,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    494,
+    -1426,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    495.3,
+    -1424.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "Chat_turn",
+   "text": "",
+   "rect": [
+    486,
+    -1378,
+    768,
+    128
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_assistant",
+   "text": "",
+   "rect": [
+    486,
+    -1378,
+    768,
+    104
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "18px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1360,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_avatar Chat_memberAvatar",
+   "text": "李",
+   "rect": [
+    486,
+    -1359,
+    24,
+    24
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(26, 26, 26)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "50%",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "50%",
+    "50%",
+    "50%",
+    "50%"
+   ],
+   "borderColor": "rgb(255, 255, 255)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "李明",
+   "rect": [
+    518,
+    -1358,
+    28,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-text",
+   "text": "",
+   "rect": [
+    486,
+    -1334,
+    768,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-viewport",
+   "text": "",
+   "rect": [
+    486,
+    -1334,
+    768,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-content",
+   "text": "",
+   "rect": [
+    486,
+    -1334,
+    768,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "评审机器人也加上吧，后面需要它帮忙看边界清单。",
+   "rect": [
+    486,
+    -1334,
+    768,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    486,
+    -1306,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    494,
+    -1298,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    495.3,
+    -1296.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "Chat_turn",
+   "text": "",
+   "rect": [
+    486,
+    -1226,
+    768,
+    398
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_user",
+   "text": "",
+   "rect": [
+    486,
+    -1226,
+    768,
+    106
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "Chat_visuallyHidden",
+   "text": "",
+   "rect": [
+    1254,
+    -1227,
+    1,
+    1
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "-1px",
+    "-1px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "你",
+   "rect": [
+    1254,
+    -1237.5,
+    14,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_userBubble",
+   "text": "",
+   "rect": [
+    562.8,
+    -1226,
+    691.2,
+    72
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "12px",
+    "12px",
+    "12px",
+    "0px",
+    "0px",
+    "12px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "4px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-text",
+   "text": "",
+   "rect": [
+    574.8,
+    -1214,
+    667.2,
+    48
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-viewport",
+   "text": "",
+   "rect": [
+    574.8,
+    -1214,
+    667.2,
+    48
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-content",
+   "text": "",
+   "rect": [
+    574.8,
+    -1214,
+    667.2,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "Figma 设计资料连接器现在是什么状态？如果要求登录，就把需要登录的状态记录下来，等我来处理。",
+   "rect": [
+    574.8,
+    -1214,
+    667.2,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    1148,
+    -1152,
+    106,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1156,
+    -1144,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1157.3,
+    -1142.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1192.5,
+    -1143.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1195.6,
+    -1141.7,
+    10,
+    10.7
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_assistant",
+   "text": "",
+   "rect": [
+    486,
+    -1120,
+    768,
+    268
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "18px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1102,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_avatar",
+   "text": "",
+   "rect": [
+    486,
+    -1101,
+    24,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489,
+    -1098,
+    18,
+    18
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489.8,
+    -1096.5,
+    15.8,
+    14.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Team Harness",
+   "rect": [
+    518,
+    -1100,
+    90.3,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1064,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "TaskActivity_process",
+   "text": "",
+   "rect": [
+    486,
+    -1064,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "TaskActivity_summary",
+   "text": "",
+   "rect": [
+    486,
+    -1064,
+    74,
+    24
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "TaskActivity_summaryTitle",
+   "text": "执行记录",
+   "rect": [
+    486,
+    -1064,
+    56,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    546,
+    -1061,
+    14,
+    14
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    551.3,
+    -1057.5,
+    3.5,
+    7
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -1032,
+    768,
+    78
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "th-session-control",
+   "text": "",
+   "rect": [
+    486,
+    -1032,
+    570,
+    78
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "16px",
+    "12px",
+    "16px",
+    "8px",
+    "0px",
+    "12px",
+    "10px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    503,
+    -1003,
+    20,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    504.7,
+    -1000.5,
+    16.7,
+    15
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-session-copy",
+   "text": "",
+   "rect": [
+    533,
+    -1019,
+    506,
+    52
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Figma · 设计资料",
+   "rect": [
+    533,
+    -1019,
+    506,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "请登录后使用此连接器",
+   "rect": [
+    533,
+    -999,
+    506,
+    16
+   ],
+   "font": [
+    "12px",
+    "16px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "本地模拟，不连接外部服务",
+   "rect": [
+    533,
+    -983,
+    506,
+    16
+   ],
+   "font": [
+    "12px",
+    "16px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -938,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Markdown_body Chat_answer",
+   "text": "",
+   "rect": [
+    486,
+    -938,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-chat-markdown",
+   "text": "",
+   "rect": [
+    486,
+    -938,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "Figma · 设计资料连接器当前需要登录。这里只记录“请登录后使用此连接器”的状态，不会打开真实 OAuth，也不会访问你的 Figma 账号。",
+   "rect": [
+    486,
+    -938,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    486,
+    -884,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    494,
+    -876,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    495.3,
+    -874.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    530.5,
+    -875.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    531.8,
+    -874.2,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    566.5,
+    -875.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    567.9,
+    -874.2,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Overlay_anchor",
+   "text": "",
+   "rect": [
+    594,
+    -884,
+    36,
+    32
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    606,
+    -876,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "Chat_turn",
+   "text": "",
+   "rect": [
+    486,
+    -804,
+    768,
+    358
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_user",
+   "text": "",
+   "rect": [
+    486,
+    -804,
+    768,
+    82
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "Chat_visuallyHidden",
+   "text": "",
+   "rect": [
+    1254,
+    -805,
+    1,
+    1
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "-1px",
+    "-1px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "你",
+   "rect": [
+    1254,
+    -815.5,
+    14,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_userBubble",
+   "text": "",
+   "rect": [
+    765.1,
+    -804,
+    488.9,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "12px",
+    "12px",
+    "12px",
+    "0px",
+    "0px",
+    "12px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "4px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-text",
+   "text": "",
+   "rect": [
+    777.1,
+    -792,
+    464.9,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-viewport",
+   "text": "",
+   "rect": [
+    777.1,
+    -792,
+    464.9,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-content",
+   "text": "",
+   "rect": [
+    777.1,
+    -792,
+    464.9,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "Figma 的模拟登录完成了，记录成成功状态；不要连接真实账号。",
+   "rect": [
+    777.1,
+    -792,
+    464.9,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    1148,
+    -754,
+    106,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1156,
+    -746,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1157.3,
+    -744.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1192.5,
+    -745.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1195.6,
+    -743.7,
+    10,
+    10.7
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_assistant",
+   "text": "",
+   "rect": [
+    486,
+    -722,
+    768,
+    252
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "18px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -704,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_avatar",
+   "text": "",
+   "rect": [
+    486,
+    -703,
+    24,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489,
+    -700,
+    18,
+    18
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489.8,
+    -698.5,
+    15.8,
+    14.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Team Harness",
+   "rect": [
+    518,
+    -702,
+    90.3,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -666,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "TaskActivity_process",
+   "text": "",
+   "rect": [
+    486,
+    -666,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "TaskActivity_summary",
+   "text": "",
+   "rect": [
+    486,
+    -666,
+    74,
+    24
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "TaskActivity_summaryTitle",
+   "text": "执行记录",
+   "rect": [
+    486,
+    -666,
+    56,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    546,
+    -663,
+    14,
+    14
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    551.3,
+    -659.5,
+    3.5,
+    7
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -634,
+    768,
+    78
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "th-session-control",
+   "text": "",
+   "rect": [
+    486,
+    -634,
+    570,
+    78
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "16px",
+    "12px",
+    "16px",
+    "8px",
+    "0px",
+    "12px",
+    "10px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    503,
+    -605,
+    20,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    504.7,
+    -602.5,
+    16.7,
+    15
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-session-copy",
+   "text": "",
+   "rect": [
+    533,
+    -621,
+    506,
+    52
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Figma · 设计资料",
+   "rect": [
+    533,
+    -621,
+    506,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "登录成功（已记录）",
+   "rect": [
+    533,
+    -601,
+    506,
+    16
+   ],
+   "font": [
+    "12px",
+    "16px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "本地模拟，不连接外部服务",
+   "rect": [
+    533,
+    -585,
+    506,
+    16
+   ],
+   "font": [
+    "12px",
+    "16px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -540,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Markdown_body Chat_answer",
+   "text": "",
+   "rect": [
+    486,
+    -540,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-chat-markdown",
+   "text": "",
+   "rect": [
+    486,
+    -540,
+    768,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "已记录 Figma · 设计资料连接器“登录成功（已记录）”。这是本地模拟状态，没有连接真实 Figma 服务。",
+   "rect": [
+    486,
+    -540,
+    768,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    486,
+    -502,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    494,
+    -494,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    495.3,
+    -492.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    530.5,
+    -493.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    531.8,
+    -492.2,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    566.5,
+    -493.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    567.9,
+    -492.2,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Overlay_anchor",
+   "text": "",
+   "rect": [
+    594,
+    -502,
+    36,
+    32
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    606,
+    -494,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "Chat_turn",
+   "text": "",
+   "rect": [
+    486,
+    -422,
+    768,
+    374
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_user",
+   "text": "",
+   "rect": [
+    486,
+    -422,
+    768,
+    82
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "Chat_visuallyHidden",
+   "text": "",
+   "rect": [
+    1254,
+    -423,
+    1,
+    1
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "-1px",
+    "-1px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "你",
+   "rect": [
+    1254,
+    -433.5,
+    14,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_userBubble",
+   "text": "",
+   "rect": [
+    686,
+    -422,
+    568,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "12px",
+    "12px",
+    "12px",
+    "0px",
+    "0px",
+    "12px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "4px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-text",
+   "text": "",
+   "rect": [
+    698,
+    -410,
+    544,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-viewport",
+   "text": "",
+   "rect": [
+    698,
+    -410,
+    544,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-content",
+   "text": "",
+   "rect": [
+    698,
+    -410,
+    544,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "再看一下分析连接器；如果上次授权失败，也保留失败状态，不要自动重试。",
+   "rect": [
+    698,
+    -410,
+    544,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    1148,
+    -372,
+    106,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1156,
+    -364,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1157.3,
+    -362.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1192.5,
+    -363.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1195.6,
+    -361.7,
+    10,
+    10.7
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_assistant",
+   "text": "",
+   "rect": [
+    486,
+    -340,
+    768,
+    268
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "18px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -322,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_avatar",
+   "text": "",
+   "rect": [
+    486,
+    -321,
+    24,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(56, 132, 108)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(56, 132, 108)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489,
+    -318,
+    18,
+    18
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(56, 132, 108)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(56, 132, 108)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489.8,
+    -316.5,
+    15.8,
+    14.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(56, 132, 108)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(56, 132, 108)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Team Harness",
+   "rect": [
+    518,
+    -320,
+    90.3,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -284,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "TaskActivity_process",
+   "text": "",
+   "rect": [
+    486,
+    -284,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "TaskActivity_summary",
+   "text": "",
+   "rect": [
+    486,
+    -284,
+    74,
+    24
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "TaskActivity_summaryTitle",
+   "text": "执行记录",
+   "rect": [
+    486,
+    -284,
+    56,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    546,
+    -281,
+    14,
+    14
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    551.3,
+    -277.5,
+    3.5,
+    7
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -252,
+    768,
+    78
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "th-session-control",
+   "text": "",
+   "rect": [
+    486,
+    -252,
+    570,
+    78
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "16px",
+    "12px",
+    "16px",
+    "8px",
+    "0px",
+    "12px",
+    "10px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    503,
+    -223,
+    20,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    504.7,
+    -220.5,
+    16.7,
+    15
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-session-copy",
+   "text": "",
+   "rect": [
+    533,
+    -239,
+    506,
+    52
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Analytics MCP",
+   "rect": [
+    533,
+    -239,
+    506,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "登录失败（已记录）",
+   "rect": [
+    533,
+    -219,
+    506,
+    16
+   ],
+   "font": [
+    "12px",
+    "16px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "本地模拟，不连接外部服务",
+   "rect": [
+    533,
+    -203,
+    506,
+    16
+   ],
+   "font": [
+    "12px",
+    "16px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    -158,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Markdown_body Chat_answer",
+   "text": "",
+   "rect": [
+    486,
+    -158,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-chat-markdown",
+   "text": "",
+   "rect": [
+    486,
+    -158,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "分析连接器记录为“登录失败（已记录）”。本轮不会自动重试，也不会绕过连接器权限；需要时由你重新发起授权。",
+   "rect": [
+    486,
+    -158,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    486,
+    -104,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    494,
+    -96,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    495.3,
+    -94.7,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    530.5,
+    -95.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    531.8,
+    -94.2,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    566.5,
+    -95.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    567.9,
+    -94.2,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Overlay_anchor",
+   "text": "",
+   "rect": [
+    594,
+    -104,
+    36,
+    32
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    606,
+    -96,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "Chat_turn",
+   "text": "",
+   "rect": [
+    486,
+    -24,
+    768,
+    358
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_user",
+   "text": "",
+   "rect": [
+    486,
+    -24,
+    768,
+    82
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "Chat_visuallyHidden",
+   "text": "",
+   "rect": [
+    1254,
+    -25,
+    1,
+    1
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "-1px",
+    "-1px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "你",
+   "rect": [
+    1254,
+    -35.5,
+    14,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_userBubble",
+   "text": "",
+   "rect": [
+    830,
+    -24,
+    424,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "12px",
+    "12px",
+    "12px",
+    "0px",
+    "0px",
+    "12px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "4px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-text",
+   "text": "",
+   "rect": [
+    842,
+    -12,
+    400,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-viewport",
+   "text": "",
+   "rect": [
+    842,
+    -12,
+    400,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-content",
+   "text": "",
+   "rect": [
+    842,
+    -12,
+    400,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "把产品周会提醒改成需要我确认后再继续，别自动执行。",
+   "rect": [
+    842,
+    -12,
+    400,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    1148,
+    26,
+    106,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1156,
+    34,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1157.3,
+    35.3,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1192.5,
+    34.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1195.6,
+    36.3,
+    10,
+    10.7
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_assistant",
+   "text": "",
+   "rect": [
+    486,
+    58,
+    768,
+    252
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "18px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    76,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_avatar",
+   "text": "",
+   "rect": [
+    486,
+    77,
+    24,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489,
+    80,
+    18,
+    18
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489.8,
+    81.5,
+    15.8,
+    14.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(72, 123, 170)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(72, 123, 170)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Team Harness",
+   "rect": [
+    518,
+    78,
+    90.3,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    114,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "TaskActivity_process",
+   "text": "",
+   "rect": [
+    486,
+    114,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "TaskActivity_summary",
+   "text": "",
+   "rect": [
+    486,
+    114,
+    74,
+    24
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "TaskActivity_summaryTitle",
+   "text": "执行记录",
+   "rect": [
+    486,
+    114,
+    56,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    546,
+    117,
+    14,
+    14
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    551.3,
+    120.5,
+    3.5,
+    7
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    146,
+    768,
+    62
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "th-session-control",
+   "text": "",
+   "rect": [
+    486,
+    146,
+    570,
+    62
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "16px",
+    "12px",
+    "16px",
+    "8px",
+    "0px",
+    "12px",
+    "10px",
+    "1px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgba(0, 0, 0, 0.06)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    503,
+    167,
+    20,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    506.3,
+    168.7,
+    13.3,
+    16.7
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-session-copy",
+   "text": "",
+   "rect": [
+    533,
+    159,
+    506,
+    36
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "设置定时任务的确认方式",
+   "rect": [
+    533,
+    159,
+    506,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "small",
+   "cls": "",
+   "text": "本地模拟，不连接外部服务",
+   "rect": [
+    533,
+    179,
+    506,
+    16
+   ],
+   "font": [
+    "12px",
+    "16px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    224,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Markdown_body Chat_answer",
+   "text": "",
+   "rect": [
+    486,
+    224,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-chat-markdown",
+   "text": "",
+   "rect": [
+    486,
+    224,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "定时任务的确认方式已设为“需要确认”。这条设置只在本地记录，不会创建真实定时任务，也不会在你确认前继续执行。",
+   "rect": [
+    486,
+    224,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    486,
+    278,
+    768,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    494,
+    286,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    495.3,
+    287.3,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    530.5,
+    286.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    531.8,
+    287.8,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    566.5,
+    286.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    567.9,
+    287.8,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Overlay_anchor",
+   "text": "",
+   "rect": [
+    594,
+    278,
+    36,
+    32
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    606,
+    286,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "Chat_turn",
+   "text": "",
+   "rect": [
+    486,
+    358,
+    768,
+    326
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_user",
+   "text": "",
+   "rect": [
+    486,
+    358,
+    768,
+    82
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "24px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "Chat_visuallyHidden",
+   "text": "",
+   "rect": [
+    1254,
+    357,
+    1,
+    1
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "-1px",
+    "-1px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "你",
+   "rect": [
+    1254,
+    346.5,
+    14,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "700",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_userBubble",
+   "text": "",
+   "rect": [
+    670,
+    358,
+    584,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "box": [
+    "12px",
+    "12px",
+    "12px",
+    "12px",
+    "0px",
+    "0px",
+    "12px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "4px",
+    "12px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-text",
+   "text": "",
+   "rect": [
+    682,
+    370,
+    560,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-viewport",
+   "text": "",
+   "rect": [
+    682,
+    370,
+    560,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-message-content",
+   "text": "",
+   "rect": [
+    682,
+    370,
+    560,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "最后把这次走查的协作状态收个尾，保留连续邀请的分组，方便从历史里回看。",
+   "rect": [
+    682,
+    370,
+    560,
+    24
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    1148,
+    408,
+    106,
+    32
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "2px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1156,
+    416,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1157.3,
+    417.3,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1192.5,
+    416.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    1195.6,
+    418.3,
+    10,
+    10.7
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "article",
+   "cls": "Chat_assistant",
+   "text": "",
+   "rect": [
+    486,
+    440,
+    768,
+    220
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "18px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "header",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    458,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_avatar",
+   "text": "",
+   "rect": [
+    486,
+    459,
+    24,
+    24
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(121, 105, 213)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(121, 105, 213)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489,
+    462,
+    18,
+    18
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(121, 105, 213)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(121, 105, 213)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    489.8,
+    463.5,
+    15.8,
+    14.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(121, 105, 213)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(121, 105, 213)",
+   "pseudo": []
+  },
+  {
+   "tag": "strong",
+   "cls": "",
+   "text": "Team Harness",
+   "rect": [
+    518,
+    460,
+    90.3,
+    22
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "500",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    496,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "section",
+   "cls": "TaskActivity_process",
+   "text": "",
+   "rect": [
+    486,
+    496,
+    768,
+    24
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "TaskActivity_summary",
+   "text": "",
+   "rect": [
+    486,
+    496,
+    74,
+    24
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "12px",
+    "12px",
+    "12px",
+    "12px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "TaskActivity_summaryTitle",
+   "text": "执行记录",
+   "rect": [
+    486,
+    496,
+    56,
+    20
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(77, 77, 77)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(77, 77, 77)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    546,
+    499,
+    14,
+    14
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    551.3,
+    502.5,
+    3.5,
+    7
+   ],
+   "font": [
+    "14px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    532,
+    768,
+    26
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "th-session-invite",
+   "text": "你邀请李明加入此任务",
+   "rect": [
+    797,
+    532,
+    146,
+    26
+   ],
+   "font": [
+    "13px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgb(250, 250, 250)",
+   "bgImage": "none",
+   "box": [
+    "4px",
+    "8px",
+    "4px",
+    "8px",
+    "12px",
+    "311px",
+    "6px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "6px",
+    "6px",
+    "6px",
+    "6px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    570,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Markdown_body Chat_answer",
+   "text": "",
+   "rect": [
+    486,
+    570,
+    768,
+    48
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "12px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "th-chat-markdown",
+   "text": "",
+   "rect": [
+    486,
+    570,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "p",
+   "cls": "",
+   "text": "本轮收尾保留了最后一条邀请记录：你邀请李明加入任务。它会在末尾单独成组，不会和上面的 MCP 授权或定时任务状态混在一起。",
+   "rect": [
+    486,
+    570,
+    768,
+    48
+   ],
+   "font": [
+    "16px",
+    "24px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "div",
+   "cls": "Chat_messageActions",
+   "text": "",
+   "rect": [
+    486,
+    624,
+    768,
+    36
+   ],
+   "font": [
+    "14px",
+    "21px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Chat_completion",
+   "text": "任务已完成",
+   "rect": [
+    486,
+    632,
+    80,
+    20
+   ],
+   "font": [
+    "12px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(37, 186, 59)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "6px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(37, 186, 59)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    486,
+    635,
+    14,
+    14
+   ],
+   "font": [
+    "12px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(37, 186, 59)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(37, 186, 59)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    488.3,
+    638.5,
+    9.3,
+    6.4
+   ],
+   "font": [
+    "12px",
+    "20px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(37, 186, 59)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(37, 186, 59)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 Chat_iconButton",
+   "text": "",
+   "rect": [
+    582,
+    626,
+    32,
+    32
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    590,
+    634,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    591.3,
+    635.3,
+    13.3,
+    13.3
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 Chat_iconButton",
+   "text": "",
+   "rect": [
+    618,
+    626,
+    32,
+    32
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    626.5,
+    634.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    627.8,
+    635.8,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 Chat_iconButton",
+   "text": "",
+   "rect": [
+    654,
+    626,
+    32,
+    32
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    662.5,
+    634.5,
+    15,
+    15
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    663.9,
+    635.8,
+    12.4,
+    12.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Overlay_anchor",
+   "text": "",
+   "rect": [
+    690,
+    626,
+    36,
+    32
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 Chat_iconButton",
+   "text": "",
+   "rect": [
+    694,
+    626,
+    32,
+    32
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "8px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    702,
+    634,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "th-start-agent-wrap",
+   "text": "",
+   "rect": [
+    730,
+    624,
+    152.4,
+    36
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 th-reply-create",
+   "text": "开始 Agent 执行",
+   "rect": [
+    734,
+    624,
+    148.4,
+    36
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "14px",
+    "0px",
+    "14px",
+    "0px",
+    "0px",
+    "8px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    748,
+    634,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    748.7,
+    635.3,
+    14,
+    12.7
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "span",
+   "cls": "Overlay_anchor",
+   "text": "",
+   "rect": [
+    886.4,
+    624,
+    98,
+    36
+   ],
+   "font": [
+    "12px",
+    "18px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(112, 112, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "4px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(112, 112, 112)",
+   "pseudo": []
+  },
+  {
+   "tag": "button",
+   "cls": "_button_1ulci_2 _ghost_1ulci_46 _md_1ulci_23 th-reply-create",
+   "text": "创建",
+   "rect": [
+    890.4,
+    624,
+    94,
+    36
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "14px",
+    "0px",
+    "14px",
+    "0px",
+    "0px",
+    "8px",
+    "4px",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "8px",
+    "8px",
+    "8px",
+    "8px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    904.4,
+    634,
+    16,
+    16
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    905,
+    635.3,
+    14,
+    12.7
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "svg",
+   "cls": "",
+   "text": "",
+   "rect": [
+    956.4,
+    635,
+    14,
+    14
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  },
+  {
+   "tag": "path",
+   "cls": "",
+   "text": "",
+   "rect": [
+    959.9,
+    640.3,
+    7,
+    3.5
+   ],
+   "font": [
+    "14px",
+    "22px",
+    "400",
+    "-apple-system"
+   ],
+   "color": "rgb(26, 26, 26)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgImage": "none",
+   "box": [
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "0px",
+    "normal",
+    "0px",
+    "none"
+   ],
+   "radius": [
+    "0px",
+    "0px",
+    "0px",
+    "0px"
+   ],
+   "borderColor": "rgb(26, 26, 26)",
+   "pseudo": []
+  }
+ ]
+}

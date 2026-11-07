@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "Local state coverage per component family. Each state names the local implementation and the suite that asserts it; states without local evidence stay 'gap'. This is a project-internal matrix, not an official Manus comparison.",
+ "note": "Local state coverage per component family. Each state names the local implementation and the suite that asserts it; states without local evidence stay 'gap'. This is a project-internal matrix, not an official Manus comparison. 2026-11-06：补入 5 族、纠正 1 族（会话和连接器配置建议 由 connector-inspection 改为 config-suggestion），证据均为当轮双端通过的套件。 2026-11-06 第二轮：营销模式、其他工具专用展示、技能读取、队列取消、支付请求、Shopify 删除、新任务建议、数据控制补入，证据为当轮双端通过的套件。 2026-11-06 第三轮：Markdown 写入与计划、思考及消息头、插件通知与控件、经验演化补入（memory-update 套件本轮通过；触点与会话分支待 touchpoint/fork-event 结果）。 第四轮：项目成果卡（20 符号）、媒体生成、幻灯片、客户端授权、创建网站并入；经验演化补 touchpoint 证据。 第五轮：两个复合族与插件族补入（chat／addon-card 当轮通过）。 第六轮：work-trace（453.1s）与 browser-choice 通过后补入最后两族。 第七轮：末 8 个复合族补入，evidence 指向当轮通过的套件。",
  "families": {
   "Google 和 Outlook 日历查询、变更确认": {
    "suite": "calendar-cards",
@@ -642,36 +642,1075 @@
    ]
   },
   "会话和连接器配置建议": {
-   "suite": "connector-inspection",
+   "suite": "config-suggestion",
    "states": [
     {
-     "state": "single",
-     "local": "单项配置建议",
-     "evidence": "connector-inspection",
+     "state": "single-category",
+     "local": "ConfigSuggestion 单类别连接器建议",
+     "evidence": "config-suggestion",
      "status": "covered"
     },
     {
-     "state": "mixed",
-     "local": "混合配置分组",
-     "evidence": "connector-inspection",
+     "state": "mixed-category",
+     "local": "ConfigSuggestion 混合类别（连接器／变更／项目）",
+     "evidence": "config-suggestion",
      "status": "covered"
     },
     {
-     "state": "diff",
-     "local": "指令差异/文件/链接",
-     "evidence": "connector-inspection",
+     "state": "scope-diff",
+     "local": "本地账号、范围与指令差异",
+     "evidence": "config-suggestion",
      "status": "covered"
     },
     {
-     "state": "scope",
-     "local": "范围选择与重试",
-     "evidence": "connector-inspection",
+     "state": "applied",
+     "local": "模拟提交只记录本卡回执",
+     "evidence": "config-suggestion",
      "status": "covered"
     },
     {
-     "state": "update",
-     "local": "更新快照/回执/过期保护",
-     "evidence": "connector-inspection",
+     "state": "rejected",
+     "local": "拒绝与保存失败可重试",
+     "evidence": "config-suggestion",
+     "status": "covered"
+    }
+   ]
+  },
+  "托管、部署与浏览器操作确认": {
+   "suite": "browser-suggestion",
+   "states": [
+    {
+     "state": "suggestion",
+     "local": "BrowserSuggestion 本地连接器建议",
+     "evidence": "browser-suggestion",
+     "status": "covered"
+    },
+    {
+     "state": "blocked-domain",
+     "local": "受限域拦截",
+     "evidence": "browser-suggestion",
+     "status": "covered"
+    },
+    {
+     "state": "permission",
+     "local": "权限确认",
+     "evidence": "browser-suggestion",
+     "status": "covered"
+    },
+    {
+     "state": "expired",
+     "local": "过期事件",
+     "evidence": "browser-suggestion",
+     "status": "covered"
+    }
+   ]
+  },
+  "Instagram 及创作者搜索和创建": {
+   "suite": "social-search",
+   "states": [
+    {
+     "state": "topic-results",
+     "local": "SocialSearch 话题结果展开",
+     "evidence": "social-search",
+     "status": "covered"
+    },
+    {
+     "state": "creator-results",
+     "local": "SocialSearch 创作者结果",
+     "evidence": "social-search",
+     "status": "covered"
+    },
+    {
+     "state": "loading",
+     "local": "加载状态",
+     "evidence": "social-search",
+     "status": "covered"
+    },
+    {
+     "state": "empty",
+     "local": "空结果",
+     "evidence": "social-search",
+     "status": "covered"
+    },
+    {
+     "state": "failed",
+     "local": "失败状态",
+     "evidence": "social-search",
+     "status": "covered"
+    },
+    {
+     "state": "media",
+     "local": "记录的媒体预览",
+     "evidence": "social-search",
+     "status": "covered"
+    }
+   ]
+  },
+  "多任务确认与交付": {
+   "suite": "workflow-cards",
+   "states": [
+    {
+     "state": "independent",
+     "local": "独立确认卡",
+     "evidence": "workflow-cards",
+     "status": "covered"
+    },
+    {
+     "state": "workflow-single",
+     "local": "唯一待处理工作流卡内确认",
+     "evidence": "workflow-cards",
+     "status": "covered"
+    },
+    {
+     "state": "missing-target",
+     "local": "缺失目标回退独立卡",
+     "evidence": "workflow-cards",
+     "status": "covered"
+    },
+    {
+     "state": "duplicate-readonly",
+     "local": "重复身份只读",
+     "evidence": "workflow-cards",
+     "status": "covered"
+    },
+    {
+     "state": "stale-hidden",
+     "local": "工作流状态变化后隐藏",
+     "evidence": "workflow-cards",
+     "status": "covered"
+    }
+   ]
+  },
+  "连接过期、API 限额与积分提示": {
+   "suite": "credit-notice",
+   "states": [
+    {
+     "state": "estimate",
+     "local": "CreditNotice 积分估算",
+     "evidence": "credit-notice",
+     "status": "covered"
+    },
+    {
+     "state": "exceeded",
+     "local": "消耗超额",
+     "evidence": "credit-notice",
+     "status": "covered"
+    },
+    {
+     "state": "connector-expired",
+     "local": "连接器过期",
+     "evidence": "credit-notice",
+     "status": "covered"
+    },
+    {
+     "state": "decision",
+     "local": "模拟决策",
+     "evidence": "credit-notice",
+     "status": "covered"
+    }
+   ]
+  },
+  "视频生成报价与许可": {
+   "suite": "video-approval",
+   "states": [
+    {
+     "state": "offer",
+     "local": "VideoRequest 报价选择",
+     "evidence": "video-approval",
+     "status": "covered"
+    },
+    {
+     "state": "license",
+     "local": "许可展示",
+     "evidence": "video-approval",
+     "status": "covered"
+    },
+    {
+     "state": "invalidated",
+     "local": "后续轮次使请求失效",
+     "evidence": "video-approval",
+     "status": "covered"
+    }
+   ]
+  },
+  "营销模式与营销操作": {
+   "suite": "marketing-mode",
+   "states": [
+    {
+     "state": "draft-pause",
+     "local": "MarketingMode 草稿暂停",
+     "evidence": "marketing-mode",
+     "status": "covered"
+    },
+    {
+     "state": "entitlement",
+     "local": "权益提示",
+     "evidence": "marketing-mode",
+     "status": "covered"
+    },
+    {
+     "state": "manual-decision",
+     "local": "手动本地决策",
+     "evidence": "marketing-mode",
+     "status": "covered"
+    },
+    {
+     "state": "timed-decision",
+     "local": "定时本地决策",
+     "evidence": "marketing-mode",
+     "status": "covered"
+    },
+    {
+     "state": "readonly",
+     "local": "只读历史",
+     "evidence": "marketing-mode",
+     "status": "covered"
+    }
+   ]
+  },
+  "其他工具专用展示": {
+   "suite": "tool-presentation",
+   "states": [
+    {
+     "state": "tool-icons",
+     "local": "来源工具图标",
+     "evidence": "tool-presentation",
+     "status": "covered"
+    },
+    {
+     "state": "unavailable",
+     "local": "不可用详情",
+     "evidence": "tool-presentation",
+     "status": "covered"
+    },
+    {
+     "state": "approval-state",
+     "local": "审批状态",
+     "evidence": "tool-presentation",
+     "status": "covered"
+    },
+    {
+     "state": "keyboard",
+     "local": "键盘导航",
+     "evidence": "tool-presentation",
+     "status": "covered"
+    }
+   ]
+  },
+  "技能读取": {
+   "suite": "skill-tool",
+   "states": [
+    {
+     "state": "identity",
+     "local": "技能身份与重名来源",
+     "evidence": "skill-tool",
+     "status": "covered"
+    },
+    {
+     "state": "owner",
+     "local": "所有者",
+     "evidence": "skill-tool",
+     "status": "covered"
+    },
+    {
+     "state": "detail",
+     "local": "键盘打开详情",
+     "evidence": "skill-tool",
+     "status": "covered"
+    },
+    {
+     "state": "refresh",
+     "local": "刷新后保留记录",
+     "evidence": "skill-tool",
+     "status": "covered"
+    }
+   ]
+  },
+  "队列取消消息": {
+   "suite": "queue-card",
+   "states": [
+    {
+     "state": "waiting",
+     "local": "队列等待",
+     "evidence": "queue-card",
+     "status": "covered"
+    },
+    {
+     "state": "limit",
+     "local": "队列上限",
+     "evidence": "queue-card",
+     "status": "covered"
+    },
+    {
+     "state": "cancel",
+     "local": "本地取消",
+     "evidence": "queue-card",
+     "status": "covered"
+    },
+    {
+     "state": "alternate",
+     "local": "切换模式保留草稿",
+     "evidence": "queue-card",
+     "status": "covered"
+    }
+   ]
+  },
+  "支付请求卡": {
+   "suite": "payment-request",
+   "states": [
+    {
+     "state": "detail",
+     "local": "模拟支付详情",
+     "evidence": "payment-request",
+     "status": "covered"
+    },
+    {
+     "state": "compact",
+     "local": "紧凑请求",
+     "evidence": "payment-request",
+     "status": "covered"
+    },
+    {
+     "state": "expired",
+     "local": "过期",
+     "evidence": "payment-request",
+     "status": "covered"
+    },
+    {
+     "state": "outdated",
+     "local": "版本过期",
+     "evidence": "payment-request",
+     "status": "covered"
+    },
+    {
+     "state": "readonly",
+     "local": "只读",
+     "evidence": "payment-request",
+     "status": "covered"
+    }
+   ]
+  },
+  "Shopify 删除确认": {
+   "suite": "shopify-delete",
+   "states": [
+    {
+     "state": "product",
+     "local": "商品删除确认",
+     "evidence": "shopify-delete",
+     "status": "covered"
+    },
+    {
+     "state": "variant",
+     "local": "规格详情",
+     "evidence": "shopify-delete",
+     "status": "covered"
+    },
+    {
+     "state": "decision",
+     "local": "本地决策",
+     "evidence": "shopify-delete",
+     "status": "covered"
+    },
+    {
+     "state": "focus",
+     "local": "焦点返回",
+     "evidence": "shopify-delete",
+     "status": "covered"
+    }
+   ]
+  },
+  "新任务建议": {
+   "suite": "new-task-suggestion",
+   "states": [
+    {
+     "state": "detail",
+     "local": "建议详情",
+     "evidence": "new-task-suggestion",
+     "status": "covered"
+    },
+    {
+     "state": "draft",
+     "local": "填入草稿",
+     "evidence": "new-task-suggestion",
+     "status": "covered"
+    },
+    {
+     "state": "decision",
+     "local": "本地决策",
+     "evidence": "new-task-suggestion",
+     "status": "covered"
+    },
+    {
+     "state": "refresh",
+     "local": "刷新后保留",
+     "evidence": "new-task-suggestion",
+     "status": "covered"
+    }
+   ]
+  },
+  "数据控制确认和级别变更": {
+   "suite": "data-control",
+   "states": [
+    {
+     "state": "classification",
+     "local": "数据分类说明",
+     "evidence": "data-control",
+     "status": "covered"
+    },
+    {
+     "state": "skip",
+     "local": "跳过",
+     "evidence": "data-control",
+     "status": "covered"
+    },
+    {
+     "state": "accept",
+     "local": "接受级别",
+     "evidence": "data-control",
+     "status": "covered"
+    },
+    {
+     "state": "recorded-level",
+     "local": "记录级别后刷新",
+     "evidence": "data-control",
+     "status": "covered"
+    }
+   ]
+  },
+  "Markdown 写入与计划": {
+   "suite": "markdown-write",
+   "states": [
+    {
+     "state": "write",
+     "local": "MarkdownWriteCard 显式写入",
+     "evidence": "markdown-write",
+     "status": "covered"
+    },
+    {
+     "state": "line-count",
+     "local": "行数统计",
+     "evidence": "markdown-write",
+     "status": "covered"
+    },
+    {
+     "state": "stopped",
+     "local": "中途停止",
+     "evidence": "markdown-write",
+     "status": "covered"
+    },
+    {
+     "state": "workspace",
+     "local": "文件工作区",
+     "evidence": "markdown-write",
+     "status": "covered"
+    },
+    {
+     "state": "plan-link",
+     "local": "PlanCard 计划入口",
+     "evidence": "markdown-write",
+     "status": "covered"
+    }
+   ]
+  },
+  "思考及消息头": {
+   "suite": "thought",
+   "states": [
+    {
+     "state": "steps",
+     "local": "可折叠思考步骤",
+     "evidence": "thought",
+     "status": "covered"
+    },
+    {
+     "state": "streaming",
+     "local": "流式标记最后一步",
+     "evidence": "thought",
+     "status": "covered"
+    },
+    {
+     "state": "collapsed",
+     "local": "折叠后摘要",
+     "evidence": "thought",
+     "status": "covered"
+    },
+    {
+     "state": "refresh",
+     "local": "刷新后保留",
+     "evidence": "thought",
+     "status": "covered"
+    }
+   ]
+  },
+  "插件通知与控件": {
+   "suite": "addon-card",
+   "states": [
+    {
+     "state": "notice",
+     "local": "插件通知",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "resource-card",
+     "local": "回复内资源卡",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "matching",
+     "local": "本地匹配组件",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "refresh",
+     "local": "刷新后保留",
+     "evidence": "addon-card",
+     "status": "covered"
+    }
+   ]
+  },
+  "经验演化、触点确认与会话分支": {
+   "suite": "memory-update",
+   "states": [
+    {
+     "state": "memory-update",
+     "local": "MemoryUpdate 记忆更新",
+     "evidence": "memory-update",
+     "status": "covered"
+    },
+    {
+     "state": "reset",
+     "local": "重置后清空本地模拟",
+     "evidence": "memory-update",
+     "status": "covered"
+    },
+    {
+     "state": "summary",
+     "local": "Markdown 摘要",
+     "evidence": "memory-update",
+     "status": "covered"
+    },
+    {
+     "state": "touchpoint",
+     "local": "TouchpointCard 电话/短信触点",
+     "evidence": "touchpoint",
+     "status": "covered"
+    },
+    {
+     "state": "branch",
+     "local": "BranchOrigin 会话分支来源",
+     "evidence": "touchpoint",
+     "status": "covered"
+    }
+   ]
+  },
+  "项目成果卡": {
+   "suite": "mobile-project",
+   "states": [
+    {
+     "state": "active-preview",
+     "local": "ProjectDeliveryCard 活跃预览",
+     "evidence": "mobile-project",
+     "status": "covered"
+    },
+    {
+     "state": "rollback",
+     "local": "模拟回滚",
+     "evidence": "mobile-project",
+     "status": "covered"
+    },
+    {
+     "state": "publication",
+     "local": "模拟发布",
+     "evidence": "mobile-project",
+     "status": "covered"
+    },
+    {
+     "state": "publish-cancelled",
+     "local": "取消发布保留本地记录",
+     "evidence": "mobile-project",
+     "status": "covered"
+    },
+    {
+     "state": "invite-pending",
+     "local": "模拟邀请列表待接受",
+     "evidence": "mobile-project",
+     "status": "covered"
+    },
+    {
+     "state": "readonly",
+     "local": "只读历史",
+     "evidence": "mobile-project",
+     "status": "covered"
+    },
+    {
+     "state": "dispatch",
+     "local": "网站与游戏项目分派",
+     "evidence": "mobile-project",
+     "status": "covered"
+    },
+    {
+     "state": "reload",
+     "local": "刷新后保留",
+     "evidence": "mobile-project",
+     "status": "covered"
+    }
+   ]
+  },
+  "视频、语音、音效和音乐生成组": {
+   "suite": "media-generation",
+   "states": [
+    {
+     "state": "group",
+     "local": "MediaGeneration 生成组",
+     "evidence": "media-generation",
+     "status": "covered"
+    },
+    {
+     "state": "audio",
+     "local": "音频/语音",
+     "evidence": "media-generation",
+     "status": "covered"
+    },
+    {
+     "state": "music",
+     "local": "音乐生成",
+     "evidence": "media-generation",
+     "status": "covered"
+    },
+    {
+     "state": "failure",
+     "local": "失败占位",
+     "evidence": "media-generation",
+     "status": "covered"
+    }
+   ]
+  },
+  "图像生成结果或生成组": {
+   "suite": "media-generation",
+   "states": [
+    {
+     "state": "image-result",
+     "local": "ImageGeneration 结果",
+     "evidence": "media-generation",
+     "status": "covered"
+    },
+    {
+     "state": "group",
+     "local": "生成组布局",
+     "evidence": "media-generation",
+     "status": "covered"
+    }
+   ]
+  },
+  "幻灯片创建和编辑": {
+   "suite": "slides",
+   "states": [
+    {
+     "state": "create",
+     "local": "SlidesCard 创建",
+     "evidence": "slides",
+     "status": "covered"
+    },
+    {
+     "state": "edit",
+     "local": "SlideEditor 编辑与退出编辑",
+     "evidence": "slides",
+     "status": "covered"
+    },
+    {
+     "state": "history",
+     "local": "历史幻灯片只读",
+     "evidence": "slides",
+     "status": "covered"
+    },
+    {
+     "state": "presentation",
+     "local": "放映预览",
+     "evidence": "slides",
+     "status": "covered"
+    }
+   ]
+  },
+  "客户端授权错误与恢复": {
+   "suite": "client-auth",
+   "states": [
+    {
+     "state": "recorded-device",
+     "local": "记录的目标/来源设备",
+     "evidence": "client-auth",
+     "status": "covered"
+    },
+    {
+     "state": "authorization",
+     "local": "授权状态",
+     "evidence": "client-auth",
+     "status": "covered"
+    },
+    {
+     "state": "recovery",
+     "local": "本地模拟恢复",
+     "evidence": "client-auth",
+     "status": "covered"
+    }
+   ]
+  },
+  "从回答创建网站": {
+   "suite": "fork-website",
+   "states": [
+    {
+     "state": "entry",
+     "local": "回复内创建网站入口",
+     "evidence": "fork-website",
+     "status": "covered"
+    },
+    {
+     "state": "readonly",
+     "local": "只读回复不显示入口",
+     "evidence": "fork-website",
+     "status": "covered"
+    },
+    {
+     "state": "missing-answer",
+     "local": "缺少最终答复不显示",
+     "evidence": "fork-website",
+     "status": "covered"
+    }
+   ]
+  },
+  "用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览": {
+   "suite": "chat",
+   "states": [
+    {
+     "state": "prompt-and-actions",
+     "local": "UserMessage 与 TurnActions 同轮渲染",
+     "evidence": "chat",
+     "status": "covered"
+    },
+    {
+     "state": "quote",
+     "local": "选中文本引用",
+     "evidence": "chat",
+     "status": "covered"
+    },
+    {
+     "state": "attachments",
+     "local": "附件与文件总览",
+     "evidence": "chat",
+     "status": "covered"
+    },
+    {
+     "state": "time",
+     "local": "轮次时间",
+     "evidence": "chat",
+     "status": "covered"
+    },
+    {
+     "state": "feedback",
+     "local": "回复反馈",
+     "evidence": "chat",
+     "status": "covered"
+    }
+   ]
+  },
+  "插件或连接器启用引导": {
+   "suite": "addon-card",
+   "states": [
+    {
+     "state": "not-installed",
+     "local": "未安装态",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "disabled",
+     "local": "未启用态",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "continue",
+     "local": "可继续",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "recorded-site",
+     "local": "记录的站点信息",
+     "evidence": "addon-card",
+     "status": "covered"
+    }
+   ]
+  },
+  "插件卡、浏览器选择及质量建议": {
+   "suite": "addon-card",
+   "states": [
+    {
+     "state": "plugin-notice",
+     "local": "AddonCard 插件通知",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "browser-choice",
+     "local": "BrowserChoice 浏览器选择",
+     "evidence": "browser-choice",
+     "status": "covered"
+    },
+    {
+     "state": "quality-advice",
+     "local": "QualityAdvice 质量建议",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "refresh",
+     "local": "刷新后保留",
+     "evidence": "addon-card",
+     "status": "covered"
+    }
+   ]
+  },
+  "普通说明、错误和单项工具分派": {
+   "suite": "work-trace",
+   "states": [
+    {
+     "state": "plain-note",
+     "local": "普通说明行",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "error",
+     "local": "错误说明",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "single-tool",
+     "local": "单项工具分派",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "unavailable",
+     "local": "未覆盖专用工具按记录展示",
+     "evidence": "work-trace",
+     "status": "covered"
+    }
+   ]
+  },
+  "轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览": {
+   "suite": "work-trace",
+   "states": [
+    {
+     "state": "segments",
+     "local": "轮次分段",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "groups",
+     "local": "过程组",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "summary",
+     "local": "摘要与完成折叠",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "actions",
+     "local": "同轮消息动作",
+     "evidence": "work-trace",
+     "status": "covered"
+    }
+   ]
+  },
+  "回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接": {
+   "suite": "addon-card",
+   "states": [
+    {
+     "state": "reply-actions",
+     "local": "TurnActions 回复操作",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "resource-card",
+     "local": "ResourceAccess 回复内资源卡",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "time",
+     "local": "Tze 时间提示",
+     "evidence": "time-tooltip",
+     "status": "covered"
+    }
+   ]
+  },
+  "轮次、分段、过程组、摘要和消息动作、多任务确认与交付": {
+   "suite": "work-trace",
+   "states": [
+    {
+     "state": "segments",
+     "local": "轮次分段",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "workflow-card",
+     "local": "WorkflowCards 卡内确认",
+     "evidence": "workflow-cards",
+     "status": "covered"
+    },
+    {
+     "state": "collaboration-result",
+     "local": "协作成果入口",
+     "evidence": "collaboration",
+     "status": "covered"
+    }
+   ]
+  },
+  "插件通知与控件、队列取消消息": {
+   "suite": "credit-notice",
+   "states": [
+    {
+     "state": "notice",
+     "local": "插件通知",
+     "evidence": "addon-card",
+     "status": "covered"
+    },
+    {
+     "state": "queue-cancel",
+     "local": "队列取消消息",
+     "evidence": "queue-card",
+     "status": "covered"
+    }
+   ]
+  },
+  "轮次、分段、过程组、摘要和消息动作、思考及消息头、回复操作、时间、反馈及文件总览、Markdown 写入与计划、技能读取、其他工具专用展示": {
+   "suite": "work-trace",
+   "states": [
+    {
+     "state": "segments",
+     "local": "轮次分段",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "thought",
+     "local": "思考步骤",
+     "evidence": "thought",
+     "status": "covered"
+    },
+    {
+     "state": "actions",
+     "local": "回复操作",
+     "evidence": "work-trace",
+     "status": "covered"
+    },
+    {
+     "state": "markdown",
+     "local": "Markdown 写入",
+     "evidence": "markdown-write",
+     "status": "covered"
+    },
+    {
+     "state": "skill",
+     "local": "技能读取",
+     "evidence": "skill-tool",
+     "status": "covered"
+    },
+    {
+     "state": "tool",
+     "local": "其他工具展示",
+     "evidence": "tool-presentation",
+     "status": "covered"
+    },
+    {
+     "state": "time",
+     "local": "时间提示",
+     "evidence": "time-tooltip",
+     "status": "covered"
+    }
+   ]
+  },
+  "Markdown 写入与计划、其他工具专用展示": {
+   "suite": "tool-presentation",
+   "states": [
+    {
+     "state": "markdown",
+     "local": "Markdown 写入卡",
+     "evidence": "markdown-write",
+     "status": "covered"
+    },
+    {
+     "state": "tool",
+     "local": "工具详情展示",
+     "evidence": "tool-presentation",
+     "status": "covered"
+    }
+   ]
+  },
+  "分派器或待核查": {
+   "suite": "work-trace",
+   "states": [
+    {
+     "state": "dispatch",
+     "local": "按工具类型与载荷分派",
+     "evidence": "conversation-tools",
+     "status": "covered"
+    },
+    {
+     "state": "fallback",
+     "local": "未覆盖工具按记录展示",
+     "evidence": "work-trace",
+     "status": "covered"
+    }
+   ]
+  },
+  "协作状态、MCP 授权、运行模式提示": {
+   "suite": "collaboration",
+   "states": [
+    {
+     "state": "invite",
+     "local": "ConversationParticipants 邀请提示",
+     "evidence": "collaboration",
+     "status": "covered"
+    },
+    {
+     "state": "invite-group",
+     "local": "末尾连续邀请分组",
+     "evidence": "collaboration",
+     "status": "covered"
+    },
+    {
+     "state": "authorization",
+     "local": "已记录的授权状态与模拟登录",
+     "evidence": "collaboration",
+     "status": "covered"
+    },
+    {
+     "state": "schedule-mode",
+     "local": "ScheduledTask 定时任务确认方式",
+     "evidence": "session-events",
+     "status": "covered"
+    },
+    {
+     "state": "showcase",
+     "local": "协作授权历史走查",
+     "evidence": "showcase",
+     "status": "covered"
+    },
+    {
+     "state": "group-truncated",
+     "local": "本地内容截断末尾分组",
+     "evidence": "session-events",
      "status": "covered"
     }
    ]

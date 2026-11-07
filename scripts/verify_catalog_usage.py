@@ -97,6 +97,49 @@ def reachable_events(seed_types: set[str], seed_tags: set[str]) -> tuple[set[str
     return reached, reasons
 
 
+STATES = ROOT / 'scripts/fixtures/component-family-states.json'
+
+
+def evidence_report(catalog: dict) -> dict:
+    """Every business symbol must name a renderer and a suite that actually exists.
+
+    This closes the blind spot where a family could stay "implemented" in the reviewed
+    index while no local suite was recorded against it: the catalog now fails instead of
+    silently counting it. Suite names are checked against the verification authority.
+    """
+    try:
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import verification_manifest
+        known = set(verification_manifest.SUITE_NAMES)
+    except Exception as error:  # pragma: no cover - the authority ships with the repo
+        raise SystemExit('verification manifest unavailable: ' + repr(error))
+    states = json.loads(STATES.read_text())['families']
+    business = [row for row in catalog['components'] if row.get('role') == 'business']
+    families = {row['family'] for row in business}
+    orphans = sorted(set(states) - families)
+    if orphans:
+        raise SystemExit('family-state entries without business symbols: ' + ', '.join(orphans))
+    unknown_suites = set()
+    for family, entry in states.items():
+        names = [entry.get('suite')] + [item.get('evidence') for item in entry.get('states', [])]
+        unknown_suites.update(name for name in names if name and name not in known)
+    if unknown_suites:
+        raise SystemExit('family-state entries cite unknown suites: ' + ', '.join(sorted(unknown_suites)))
+    silent = [row['symbol'] for row in business if not row.get('localRenderer')]
+    if silent:
+        raise SystemExit('business symbols without a renderer: ' + ', '.join(silent[:12]))
+    bare = [row['symbol'] for row in business
+            if not row.get('stateSuite') and not row.get('suiteCited')]
+    if bare:
+        raise SystemExit('business symbols without any suite evidence: ' + ', '.join(bare[:12]))
+    return {
+        'business': len(business),
+        'renderers': sum(1 for row in business if row.get('localRenderer')),
+        'stateSuites': sum(1 for row in business if row.get('stateSuite')),
+        'citedOnly': sum(1 for row in business if row.get('stateSuite') is None and row.get('suiteCited')),
+        'familiesWithStates': len(states),
+    }
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--json', action='store_true', help='print the full report as JSON')
@@ -178,6 +221,9 @@ def main() -> int:
         print('  blocked {family}: {count} symbols ({symbols})'.format(
             family=family, count=len(blocked[family]),
             symbols=', '.join(blocked[family][:8]) + (' …' if len(blocked[family]) > 8 else '')))
+    evidence = evidence_report(catalog)
+    print('evidence: {business} business · {renderers} renderer mapped · {stateSuites} state suite '
+          'recorded · {citedOnly} cited-only · {familiesWithStates} families with state lists'.format(**evidence))
     print('PASS catalog usage measured; nominal implementation is not proof of a reachable demo path')
     return 0
 

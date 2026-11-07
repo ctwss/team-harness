@@ -12,14 +12,56 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / 'reports/ui-iteration/manus-component-inventory-20261030/component-index.md'
 STATES = ROOT / 'scripts/fixtures/component-family-states.json'
-COVERAGE = ROOT / 'reports/summary/2026-11-02-component-coverage.json'
+CATALOG = ROOT / 'reports/summary/manus-component-catalog.json'
+
+
+def catalog_counts() -> dict:
+    """Symbol buckets come from the generated catalog so the matrix cannot drift.
+
+    The previous source was a dated snapshot that stopped matching the reviewed index;
+    keeping one generated authority means a family cannot look complete here while the
+    catalog says otherwise.
+    """
+    catalog = json.loads(CATALOG.read_text())
+    families = {}
+    for row in catalog['components']:
+        entry = families.setdefault(row['family'], {'symbols': 0, 'implemented': 0, 'partial': 0,
+                                                    'missing': 0, 'iconOnly': 0, 'reviewedOnly': 0,
+                                                    'outOfScope': 0})
+        entry['symbols'] += 1
+        bucket = row.get('bucket')
+        if bucket in ('implemented', 'partial', 'missing', 'reviewedOnly', 'outOfScope'):
+            entry[bucket] += 1
+        if row.get('role') == 'icon':
+            entry['iconOnly'] += 1
+    return families
+
+
+def family_status(counts: dict, business: int, total: int, covered: int) -> str:
+    """Reviewed-only and icon-only rows are accounted, not unfinished.
+
+    A family is complete when every symbol that needs a local renderer has one and every
+    audited state is covered. Rows that exist only as icons or as reviewed duplicates are
+    reported as such instead of inflating the gap count.
+    """
+    if business == 0:
+        return 'icons-only'
+    if counts['reviewedOnly'] >= business:
+        return 'reviewed-only'
+    needing = business - counts['reviewedOnly']
+    if counts['implemented'] < needing:
+        return 'partial' if counts['implemented'] else 'gap'
+    if not total:
+        return 'no-state-list'
+    return 'complete' if covered == total else 'partial'
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, default=ROOT / 'reports/summary/2026-11-02-family-matrix.json')
     args = parser.parse_args()
-    coverage = json.loads(COVERAGE.read_text())
+    counts_by_family = catalog_counts()
+    coverage = {'families': counts_by_family}
     states = json.loads(STATES.read_text())['families']
     rows = []
     for family, counts in coverage['families'].items():
@@ -44,7 +86,7 @@ def main():
             'statesOutOfScope': excluded,
             'stateRatio': round(covered / total, 4) if total else None,
             'suite': state['suite'] if state else None,
-            'familyStatus': 'complete' if business and counts['implemented'] == business and total and covered == total else 'partial' if counts['implemented'] else 'gap',
+            'familyStatus': family_status(counts, business, total, covered),
         })
     rows.sort(key=lambda row: (-(row['implementedRatio']), -row['statesCovered']))
     result = {

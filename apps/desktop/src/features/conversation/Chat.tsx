@@ -190,7 +190,7 @@ export function ChatTranscript({
         if(item.kind==='message'){
           const human=item.author.kind==='human'&&item.author.id==='member'
           return <section key={item.id} data-turn-id={item.id} className={css.turn}>{timeDivider}<article className={human?css.user:css.assistant} data-message-id={item.id}>
-            <header className={human?css.visuallyHidden:undefined}>{item.author.id!=='member'&&<span className={css.avatar}>{item.author.name[0]}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header>
+            <header className={human?css.visuallyHidden:undefined}>{item.author.id!=='member'&&<span className={css.avatar+' '+css.memberAvatar} data-testid="member-avatar">{item.author.name[0]}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header>
             <CreditNotice notice={item.message.creditNotice}/>
             {human&&<UserPlanAttachments files={item.message.attachments??[]} created={item.message.created} onPreview={openAttachment}/>}
             {item.author.kind==='human'&&<UserTaskReferences items={item.message.taskReferences} onOpen={onBranch}/>}

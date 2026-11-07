@@ -28,6 +28,17 @@ for (const [theme, values] of Object.entries(design.themes)) {
 }
 css += ':root{--th-font:'+design.font+';--th-brand-font:'+(design.brandFont??design.font)+';--th-duration-fast:'+design.motion.control+';--th-duration:'+design.motion.panel+';--th-ease:'+design.motion.easing+'}\n'
 css += ':root{' + Object.entries(design.motion).filter(([,value])=>typeof value === 'number').map(([key,value])=>'--th-motion-'+key.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase())+':'+value+'ms;').join('') + '--th-process-ease:cubic-bezier('+design.motion.processEase.join(',')+')}\n'
+// Reference-name aliases: recovered components use names like --text-primary, this delivery uses
+// short semantic names. Emitting `--reference: var(--ours)` lets a port copy declarations verbatim
+// while still following the active theme; imports are verbatim copies for tokens with no equivalent.
+const aliasFixture = JSON.parse(await fs.readFile(path.join(root, 'scripts/fixtures/token-aliases.json'), 'utf8'))
+const aliasNames = Object.keys(aliasFixture.aliases).sort()
+css += ':root{' + aliasNames.map((name) => name + ':var(--' + aliasFixture.aliases[name] + ');').join('') + '}\n'
+for (const [theme, values] of Object.entries(design.themes)) {
+ const selector = theme === 'light' ? ':root,.screen' : ':root[data-theme=dark],.screen.dark'
+ const imported = Object.entries(aliasFixture.imports).map(([name, pair]) => name + ':' + (pair[theme] ?? pair.light) + ';').join('')
+ if (imported) css += selector + '{' + imported + '}\n'
+}
 const existing = await fs.readFile(path.join(source,'visual.css'),'utf8')
 css += existing.slice(existing.indexOf('.th-typing'))
 await fs.writeFile(path.join(source,'visual.css'),css)

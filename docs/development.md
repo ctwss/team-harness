@@ -69,6 +69,31 @@ make verify-demo
 
 `make check-fast` 通常约十秒（受机器负载与类型检查影响），并行执行文档检查、确定性模型测试、UI 事件/选择器契约测试、增量验证映射/语法自测和桌面严格类型检查，是保存或提交前的内循环。
 
+桌面类型检查只对交付源（`apps/desktop/src`、`packages/demo` 及平台面）提出严格错误；参考检出 `/data/code/references/upstream/deepseek-ai/deepseek-harness` 是只读、不带 `node_modules` 也不带 `lib/` 构建产物的上游源码，它的 `package.json` 里 `types` 指向不存在的文件，TypeScript 只能回退到非严格的 `src/*.ts`。解决办法是**联网取回已发布版本的声明文件**：`node scripts/fetch_reference_types.mjs` 按 `reference-types.lock.json` 从 npm 下载 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`mime` 的 tarball，校验 `sha512` 完整性后只解压 `*.d.ts` 到 `.reference-types/`（不入库，`--check` 在离线环境只核对版本与锁文件）。`typecheck.mjs` 优先使用这些声明，于是参考诊断从 **54 条降到 0 条**，而交付源仍是严格模式。诊断集合由 `apps/desktop/reference-diagnostics.json`（指纹 + 逐条 `path:line:code`）锁定，集合变化时 `make typecheck` 列出新增/消失条目并失败；明细写入 `apps/desktop/reports/reference-diagnostics.json`，原始文本在 `apps/desktop/reports/reference-types.log`。
+
+本地模拟边界的登记与回归由 `python3 scripts/boundary_ledger.py --check`（`make check-fast` 的 `mock-boundaries` 门禁）负责：它解析[对话组件实施清单](conversation-ui-design.md)里声明“未接入/仍缺/待接入”的行，要求同一行也写清本地侧，按 `remote-service`／`sdk`／`commerce`／`platform`／`auth`／`scheduler`／`model`／`other` 分类，生成 `reports/summary/mock-boundaries.json`，并与 `scripts/fixtures/mock-boundaries.json`（行标签与指纹）比对；新增或消失边界必须复核后更新夹具，否则失败。这保证“哪些是模拟”这件事本身可回归，而不是散落在散文里。
+
+参考对齐工具（开发侧，不入交付、不引用 `recovered/` 到运行时）：
+
+```sh
+python3 scripts/import_reference_tokens.py --check     # 参考 token 副本是否漂移（500 个变量）
+python3 scripts/token_parity.py                        # 交付调色板 vs 参考 token 的值比对
+python3 scripts/reference_oracle.py --state task       # 起参考演示、截图、导出节点规范
+python3 scripts/delivery_snapshot.py --state task      # 用同一提取器抓交付状态
+python3 scripts/spec_diff.py --reference reports/reference-oracle/task --delivery reports/delivery-snapshot/task
+```
+
+`reference_oracle.py` 只读 `/data/code/references/legacy/manus-source-recovery/recovered/app/dist`，缺目录或缺 playwright 时打印跳过并返回 0；`delivery_snapshot.py` 从 `dist/` 起临时服务。状态清单分别由 `scripts/fixtures/reference-states.json` 与 `scripts/fixtures/delivery-states.json` 拥有，`pair` 字段声明两侧同一内容状态。`spec_diff.py` 的结论只对**同内容状态**成立；页面级差异仅作诊断，组件级（同一 props、同一子树）才是验收单位。
+
+交付侧规范冻结与回归：
+
+```sh
+make freeze-spec            # 审核后写入 tests/spec/<state>.json 与 manifest 的 sha256
+make verify-spec            # 重新抓取交付状态并与冻结值逐属性比对，漂移则失败
+```
+
+`tests/spec/manifest.json` 记录每个状态的 `sha256`、节点数与视口；`--verify` 用与 `spec_diff.py` 相同的属性规则比较冻结值与实时渲染，输出 offender 与两侧独有节点。组件级对位由 `scripts/component_pairs.py` + `scripts/fixtures/component-pairs.json` 拥有：参考侧取 `recovered/gallery/dist` 里同名组件的预览节点，交付侧按类名与文本选点，只比组件自身拥有的样式面（尺寸、圆角、字号/行高/字重、内边距、前景背景、间距），不比文本与宽度。
+
 `make verify-changed` 根据当前工作树相对 `HEAD` 的改动选择验证范围，默认并发上限为两个独立浏览器进程执行不同专项（`JOBS=3 make verify-changed` 可提高并行度，`JOBS=1` 可串行排查）。提交前检查整个分支可运行 `make verify-changed BASE=origin/main`。`--dry-run` 只输出计划，`--paths` 可模拟一组改动。不要在每个小修复后直接运行完整回归。
 
 目标专项可显式执行，例如：

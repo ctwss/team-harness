@@ -9,6 +9,7 @@ import argparse
 import collections
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,7 +53,28 @@ EVENT_BY_FAMILY = {
     '支付请求卡': 'payment.request',
     '数据控制确认和级别变更': 'data.control',
     '队列取消消息': 'queue.cancel',
+    '分派器或待核查': 'work.trace',
 }
+def suite_registry() -> tuple:
+    """Suite names come from the single verification authority, never from prose."""
+    try:
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import verification_manifest
+        return tuple(verification_manifest.SUITE_NAMES)
+    except Exception:
+        return ()
+
+
+def cited_suites(status: str, registry: tuple) -> list:
+    if not status or not registry:
+        return []
+    found = []
+    for name in registry:
+        if re.search(r'(?<![\w-])' + re.escape(name) + r'(?![\w-])', status):
+            found.append(name)
+    return sorted(set(found))
+
+
 def event_for(family: str) -> str:
     if family in EVENT_BY_FAMILY:
         return EVENT_BY_FAMILY[family]
@@ -98,6 +120,38 @@ RENDERER_BY_FAMILY = {
     '图像生成结果或生成组': 'ImageGeneration',
     '幻灯片创建和编辑': 'SlidesWorkspace',
     '插件卡、浏览器选择及质量建议': 'AddonCard',
+    '分派器或待核查': 'WorkTrace / ToolDetail',
+    '会话和连接器配置建议': 'ConfigSuggestion',
+    'Instagram 及创作者搜索和创建': 'SocialSearch / SocialPost',
+    '托管、部署与浏览器操作确认': 'WebPublishPanel / BrowserSuggestion / TerminalConfirmation',
+    '协作状态、MCP 授权、运行模式提示': 'ConversationParticipants / ScheduledTask',
+    '多任务确认与交付': 'WorkflowCards / WorkflowConfirmation / JobGroup',
+    '经验演化、触点确认与会话分支': 'MemoryUpdate / TouchpointCard / BranchOrigin',
+    '连接过期、API 限额与积分提示': 'CreditNotice / ServiceNotice',
+    '连接器检查': 'ConnectorInspection',
+    '视频生成报价与许可': 'VideoRequest / VideoSettings',
+    '普通说明、错误和单项工具分派': 'WorkTrace / ToolDetail',
+    '插件通知与控件': 'AddonCard / ResourceAccess',
+    '思考及消息头': 'Thinking / ThoughtProcess',
+    '数据控制确认和级别变更': 'DataControlCard',
+    'Markdown 写入与计划': 'MarkdownWriteCard / PlanCard',
+    '营销模式与营销操作': 'MarketingMode / MarketingCard',
+    '其他工具专用展示': 'ToolDetail',
+    '新任务建议': 'NewTaskSuggestion',
+    '插件或连接器启用引导': 'AddonCard / ConfigSuggestion',
+    '支付请求卡': 'PaymentRequest',
+    '从回答创建网站': 'WebsiteSuggestion / ForkWebsiteDialog',
+    '客户端授权错误与恢复': 'ClientAuthorization',
+    '队列取消消息': 'QueueCard',
+    'Shopify 删除确认': 'ShopifyDelete',
+    '技能读取': 'AnswerSkillCard',
+    '用户消息、引用、上传附件和消息外壳、回复操作、时间、反馈及文件总览': 'UserMessage / TurnActions',
+    '轮次、分段、过程组、摘要和消息动作、多任务确认与交付': 'WorkTrace / WorkflowCards',
+    '回复操作、时间、反馈及文件总览、插件通知与控件、资源访问、资源展示和自动化链接': 'TurnActions / AddonCard / ResourceAccess',
+    '轮次、分段、过程组、摘要和消息动作、回复操作、时间、反馈及文件总览': 'WorkTrace / TurnActions',
+    '插件通知与控件、队列取消消息': 'AddonCard / QueueCard',
+    '轮次、分段、过程组、摘要和消息动作、思考及消息头、回复操作、时间、反馈及文件总览、Markdown 写入与计划、技能读取、其他工具专用展示': 'WorkTrace / Thinking / TurnActions / MarkdownWriteCard / AnswerSkillCard / ToolDetail',
+    'Markdown 写入与计划、其他工具专用展示': 'MarkdownWriteCard / ToolDetail',
 }
 
 
@@ -154,6 +208,7 @@ def main():
     reviews = json.loads(REVIEWS.read_text()) if REVIEWS.exists() else {}
     states = json.loads(FAMILY_STATES.read_text())['families'] if FAMILY_STATES.exists() else {}
     nodes = {node['symbol']: node for node in graph['components']}
+    suites = suite_registry()
     entries = []
     for symbol, row in rows.items():
         node = nodes.get(symbol, {})
@@ -178,6 +233,7 @@ def main():
             'stateSuite': state_entry.get('suite'),
             'accounted': row['bucket'] in ('implemented', 'outOfScope') or role in ('icon', 'wrapper'),
             'review': reviews.get(symbol, {}).get('status'),
+            'suiteCited': cited_suites(row['status'], suites),
         })
     counts = collections.Counter(row['bucket'] for row in entries)
     roles = collections.Counter(row['role'] for row in entries)
@@ -216,11 +272,20 @@ def main():
             'nestedLocatedByFamily': sum(1 for row in business if row.get('locator')),
             'directUnmapped': len(direct_unmapped),
             'families': len(families),
+            'rendererRecorded': sum(1 for row in business if row.get('localRenderer')),
+            'rendererMissing': sum(1 for row in business if not row.get('localRenderer')),
+            'suiteRecorded': sum(1 for row in business if row.get('stateSuite')),
+            'suiteCitedOnly': sum(1 for row in business if not row.get('stateSuite') and row.get('suiteCited')),
+            'suiteSilent': sum(1 for row in business if not row.get('stateSuite') and not row.get('suiteCited')),
         },
         'buckets': {key: counts[key] for key in ('implemented', 'partial', 'missing', 'reviewedOnly', 'outOfScope', 'iconOnly', 'unknown')},
         'roles': dict(roles),
         'notImplementedBusiness': [row['symbol'] for row in unresolved],
         'directUnmapped': [row['symbol'] for row in direct_unmapped],
+        'evidenceGaps': {
+            'rendererMissing': [row['symbol'] for row in business if not row.get('localRenderer')],
+            'suiteSilent': [row['symbol'] for row in business if not row.get('stateSuite') and not row.get('suiteCited')],
+        },
         'familyStats': [{'family': name, **dict(stat)} for name, stat in sorted(family_stats.items(), key=lambda item: -item[1]['business'])],
         'components': entries,
     }
@@ -258,6 +323,16 @@ def main():
         lines.append(f"| {stat['family']} | {stat['business']} | {stat.get('implemented', 0)} | {stat.get('partial', 0)} | {stat.get('reviewedOnly', 0)} |")
     if len(catalog['notImplementedBusiness']) > 40:
         lines.append(f'- ... 另有 {len(catalog["notImplementedBusiness"]) - 40} 个')
+    lines += ['', '## 证据覆盖', '',
+              '| 指标 | 业务符号 |', '| --- | ---: |',
+              f"| 有 renderer 映射 | {catalog['totals']['rendererRecorded']} |",
+              f"| 缺 renderer 映射 | {catalog['totals']['rendererMissing']} |",
+              f"| 有状态套件登记 | {catalog['totals']['suiteRecorded']} |",
+              f"| 仅状态文本引用套件 | {catalog['totals']['suiteCitedOnly']} |",
+              f"| 套件与引用都缺 | {catalog['totals']['suiteSilent']} |",
+              '', '未被索引登记 renderer 的族（符号数）：', '']
+    renderer_gap = collections.Counter(row['family'] for row in business if not row.get('localRenderer'))
+    lines += [f'- {name} — {count}' for name, count in renderer_gap.most_common(15)] or ['- 无']
     lines += ['', '## 直接符号未映射', '']
     lines += [f'- `{symbol}`' for symbol in catalog['directUnmapped'][:40]] or ['- 无']
     args.summary.write_text('\n'.join(lines) + '\n')
