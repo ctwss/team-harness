@@ -62,13 +62,7 @@
   "theme": 1,
   "video": 1
  },
- "exceptions": [
-  {
-   "ours": "muted",
-   "reason": "参考 --text-tertiary 为 #737373，交付沿用 #707070 以满足 11–12px 文本的对比度；这是有意偏离，不是漂移",
-   "approved": "2026-11-06"
-  }
- ],
+ "exceptions": [],
  "dark_unverified": 20,
  "failures": [],
  "missing_reference_tokens": [],
@@ -202,9 +196,9 @@
   {
    "reference": "--icon-tertiary",
    "ours": "muted",
-   "delivery": "#707070",
+   "delivery": "#737373",
    "reference_value": "#737373",
-   "match": false
+   "match": true
   },
   {
    "reference": "--tab-active-black",
@@ -251,9 +245,9 @@
   {
    "reference": "--text-tertiary",
    "ours": "muted",
-   "delivery": "#707070",
+   "delivery": "#737373",
    "reference_value": "#737373",
-   "match": false
+   "match": true
   }
  ],
  "imports": [
@@ -636,10 +630,10 @@
    "theme": "light",
    "ours": "muted",
    "reference": "--text-tertiary",
-   "delivery": "#707070",
+   "delivery": "#737373",
    "reference_value": "#737373",
-   "match": false,
-   "exception": true
+   "match": true,
+   "exception": false
   },
   {
    "theme": "dark",
@@ -648,7 +642,7 @@
    "delivery": "#8c8c8c",
    "reference_value": null,
    "match": null,
-   "exception": true,
+   "exception": false,
    "note": "reference ships light :root only; dark values are -dark variants"
   }
  ]

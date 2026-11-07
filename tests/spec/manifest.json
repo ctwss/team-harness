@@ -3,7 +3,7 @@
  "note": "Frozen delivery specs; regenerate only after reviewing the diff.",
  "states": {
   "task": {
-   "sha256": "226de84aa5de1857e5523c2af9d818dfaf08cd0f74e990b47ff1c1edaa53b456",
+   "sha256": "a988ffe55de3db7a4dbd10b2a1d3637bb0c828af49da73d75e01a315b16ca22f",
    "nodes": 331,
    "viewport": [
     1440,
@@ -11,7 +11,7 @@
    ]
   },
   "overview": {
-   "sha256": "45425836d747707ed913539008aef032a8d1661adbc0ec277c6fb5a45319a1b5",
+   "sha256": "c8a00757d32707dabc193088b6f81744576f4686229bc3edee0afdcecefc05bf",
    "nodes": 131,
    "viewport": [
     1440,

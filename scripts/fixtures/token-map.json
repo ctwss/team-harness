@@ -2,29 +2,87 @@
  "schema": 1,
  "note": "Delivery palette → reference token. Every pair is value-checked by scripts/token_parity.py; deviations must be listed in exceptions with a reason.",
  "pairs": [
-  {"ours": "text", "reference": "--text-primary"},
-  {"ours": "secondary", "reference": "--text-secondary"},
-  {"ours": "disabled", "reference": "--text-disable"},
-  {"ours": "line", "reference": "--border-main"},
-  {"ours": "line-strong", "reference": "--border-dark"},
-  {"ours": "bubble-outline", "reference": "--border-light"},
-  {"ours": "main", "reference": "--background-gray-main"},
-  {"ours": "side", "reference": "--background-nav"},
-  {"ours": "surface2", "reference": "--background-card"},
-  {"ours": "bg", "reference": "--fill-white"},
-  {"ours": "surface3", "reference": "--fill-tsp-white-main"},
-  {"ours": "card", "reference": "--fill-tsp-gray-main"},
-  {"ours": "hover", "reference": "--fill-tsp-gray-main"},
-  {"ours": "card-hover", "reference": "--fill-tsp-white-main"},
-  {"ours": "pressed", "reference": "--fill-tsp-gray-dark"},
-  {"ours": "success", "reference": "--activity-indicator-success"},
-  {"ours": "error", "reference": "--activity-indicator-error"},
-  {"ours": "focus", "reference": "--icon-blue"},
-  {"ours": "dialog-mask", "reference": "--background-dialog-mask"},
-  {"ours": "muted", "reference": "--text-tertiary"}
+  {
+   "ours": "text",
+   "reference": "--text-primary"
+  },
+  {
+   "ours": "secondary",
+   "reference": "--text-secondary"
+  },
+  {
+   "ours": "disabled",
+   "reference": "--text-disable"
+  },
+  {
+   "ours": "line",
+   "reference": "--border-main"
+  },
+  {
+   "ours": "line-strong",
+   "reference": "--border-dark"
+  },
+  {
+   "ours": "bubble-outline",
+   "reference": "--border-light"
+  },
+  {
+   "ours": "main",
+   "reference": "--background-gray-main"
+  },
+  {
+   "ours": "side",
+   "reference": "--background-nav"
+  },
+  {
+   "ours": "surface2",
+   "reference": "--background-card"
+  },
+  {
+   "ours": "bg",
+   "reference": "--fill-white"
+  },
+  {
+   "ours": "surface3",
+   "reference": "--fill-tsp-white-main"
+  },
+  {
+   "ours": "card",
+   "reference": "--fill-tsp-gray-main"
+  },
+  {
+   "ours": "hover",
+   "reference": "--fill-tsp-gray-main"
+  },
+  {
+   "ours": "card-hover",
+   "reference": "--fill-tsp-white-main"
+  },
+  {
+   "ours": "pressed",
+   "reference": "--fill-tsp-gray-dark"
+  },
+  {
+   "ours": "success",
+   "reference": "--activity-indicator-success"
+  },
+  {
+   "ours": "error",
+   "reference": "--activity-indicator-error"
+  },
+  {
+   "ours": "focus",
+   "reference": "--icon-blue"
+  },
+  {
+   "ours": "dialog-mask",
+   "reference": "--background-dialog-mask"
+  },
+  {
+   "ours": "muted",
+   "reference": "--text-tertiary"
+  }
  ],
- "exceptions": [
-  {"ours": "muted", "reason": "参考 --text-tertiary 为 #737373，交付沿用 #707070 以满足 11–12px 文本的对比度；这是有意偏离，不是漂移", "approved": "2026-11-06"}
- ],
+ "exceptions": [],
  "unmapped_reference_families_note": "参考特有的组件级变量（tw／ui／ubq／activity／illustration／shadows 等）尚未进入交付调色板；覆盖率按前缀见报告。"
 }

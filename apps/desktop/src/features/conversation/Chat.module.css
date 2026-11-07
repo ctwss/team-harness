@@ -49,10 +49,8 @@
 /* Member initials follow the recovered TeamAvatar: a 24px filled circle with 12/18 bold text. */
 .memberAvatar {
   border-radius: 50%;
-  /* The reference paints the initials on a filled circle; `--surface3` alone left white text on a
-     6% tint, so the fill is the strong text colour and the letter takes the surface colour. */
-  background: var(--text);
-  color: var(--surface);
+  /* Colour comes from the reference palette (set inline); text is 90% white at half the avatar size. */
+  color: rgba(255, 255, 255, .9);
   font: 700 12px/18px var(--th-font);
   flex: none;
 }

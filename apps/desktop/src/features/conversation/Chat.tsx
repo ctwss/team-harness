@@ -90,6 +90,15 @@ function CopyButton({
     </Button>
   )
 }
+/* Reference TeamAvatar: a filled circle whose colour comes from an 8-entry palette indexed by the
+   first character of the display name (`name.charCodeAt(0) % palette.length`), white 90% initials
+   at half the avatar size. Taken from the recovered module instead of being guessed. */
+const memberAvatarPalette=['#FF454B','#FF8F50','#FAC819','#47C279','#14B8A6','#3B82F6','#8B5CF6','#EC4899']
+function memberAvatarTone(name:string){
+ const code=name?name.charCodeAt(0):NaN
+ return Number.isFinite(code)?memberAvatarPalette[code%memberAvatarPalette.length]:'transparent'
+}
+
 export function ChatTranscript({
   turns,
   timeline,
@@ -190,7 +199,7 @@ export function ChatTranscript({
         if(item.kind==='message'){
           const human=item.author.kind==='human'&&item.author.id==='member'
           return <section key={item.id} data-turn-id={item.id} className={css.turn}>{timeDivider}<article className={human?css.user:css.assistant} data-message-id={item.id}>
-            <header className={human?css.visuallyHidden:undefined}>{item.author.id!=='member'&&<span className={css.avatar+' '+css.memberAvatar} data-testid="member-avatar">{item.author.name[0]}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header>
+            <header className={human?css.visuallyHidden:undefined}>{item.author.id!=='member'&&<span className={css.avatar+' '+css.memberAvatar} data-testid="member-avatar" style={{background:memberAvatarTone(item.author.name)}}>{(item.author.name[0]??'').toUpperCase()}</span>}<strong>{item.author.name}</strong>{item.message.recipient&&<small> → {item.message.recipient.name}</small>}</header>
             <CreditNotice notice={item.message.creditNotice}/>
             {human&&<UserPlanAttachments files={item.message.attachments??[]} created={item.message.created} onPreview={openAttachment}/>}
             {item.author.kind==='human'&&<UserTaskReferences items={item.message.taskReferences} onOpen={onBranch}/>}

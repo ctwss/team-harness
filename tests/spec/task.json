@@ -612,7 +612,7 @@
   {
    "tag": "time",
    "cls": "Chat_timeDivider",
-   "text": "今天 09:50",
+   "text": "今天 12:20",
    "rect": [
     486,
     -2000,
@@ -625,7 +625,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -646,7 +646,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1025,7 +1025,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -1046,7 +1046,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1065,7 +1065,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -1086,7 +1086,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1105,7 +1105,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -1126,7 +1126,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1145,7 +1145,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -1166,7 +1166,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1585,7 +1585,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -1606,7 +1606,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1625,7 +1625,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -1646,7 +1646,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1705,7 +1705,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgb(250, 250, 250)",
    "bgImage": "none",
    "box": [
@@ -1726,7 +1726,7 @@
     "6px",
     "6px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1905,7 +1905,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -1926,7 +1926,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -1945,7 +1945,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -1966,7 +1966,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2025,7 +2025,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgb(250, 250, 250)",
    "bgImage": "none",
    "box": [
@@ -2046,7 +2046,7 @@
     "6px",
     "6px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2265,7 +2265,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -2286,7 +2286,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2305,7 +2305,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -2326,7 +2326,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2345,7 +2345,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -2366,7 +2366,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2385,7 +2385,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -2406,7 +2406,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2425,7 +2425,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -2446,7 +2446,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2465,7 +2465,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -2486,7 +2486,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2505,7 +2505,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -2526,7 +2526,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2545,7 +2545,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -2566,7 +2566,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -2705,8 +2705,8 @@
     "700",
     "-apple-system"
    ],
-   "color": "rgb(255, 255, 255)",
-   "bg": "rgb(26, 26, 26)",
+   "color": "rgba(255, 255, 255, 0.9)",
+   "bg": "rgb(139, 92, 246)",
    "bgImage": "none",
    "box": [
     "0px",
@@ -2726,7 +2726,7 @@
     "50%",
     "50%"
    ],
-   "borderColor": "rgb(255, 255, 255)",
+   "borderColor": "rgba(255, 255, 255, 0.9)",
    "pseudo": []
   },
   {
@@ -2985,7 +2985,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -3006,7 +3006,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -3025,7 +3025,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -3046,7 +3046,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -3185,8 +3185,8 @@
     "700",
     "-apple-system"
    ],
-   "color": "rgb(255, 255, 255)",
-   "bg": "rgb(26, 26, 26)",
+   "color": "rgba(255, 255, 255, 0.9)",
+   "bg": "rgb(139, 92, 246)",
    "bgImage": "none",
    "box": [
     "0px",
@@ -3206,7 +3206,7 @@
     "50%",
     "50%"
    ],
-   "borderColor": "rgb(255, 255, 255)",
+   "borderColor": "rgba(255, 255, 255, 0.9)",
    "pseudo": []
   },
   {
@@ -3465,7 +3465,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -3486,7 +3486,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -3505,7 +3505,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -3526,7 +3526,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -3945,7 +3945,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -3966,7 +3966,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -3985,7 +3985,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -4006,7 +4006,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -4025,7 +4025,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -4046,7 +4046,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -4065,7 +4065,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -4086,7 +4086,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -4505,7 +4505,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -4526,7 +4526,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -4545,7 +4545,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -4566,7 +4566,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -4825,7 +4825,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -4846,7 +4846,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -4865,7 +4865,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -4886,7 +4886,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5105,7 +5105,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5126,7 +5126,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5145,7 +5145,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5166,7 +5166,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5185,7 +5185,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5206,7 +5206,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5225,7 +5225,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5246,7 +5246,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5265,7 +5265,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5286,7 +5286,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5305,7 +5305,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5326,7 +5326,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5345,7 +5345,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5366,7 +5366,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5385,7 +5385,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5406,7 +5406,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5825,7 +5825,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5846,7 +5846,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5865,7 +5865,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5886,7 +5886,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5905,7 +5905,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5926,7 +5926,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -5945,7 +5945,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -5966,7 +5966,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -6385,7 +6385,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -6406,7 +6406,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -6425,7 +6425,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -6446,7 +6446,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -6705,7 +6705,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -6726,7 +6726,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -6745,7 +6745,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -6766,7 +6766,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -6985,7 +6985,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7006,7 +7006,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7025,7 +7025,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7046,7 +7046,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7065,7 +7065,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7086,7 +7086,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7105,7 +7105,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7126,7 +7126,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7145,7 +7145,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7166,7 +7166,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7185,7 +7185,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7206,7 +7206,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7225,7 +7225,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7246,7 +7246,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7265,7 +7265,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7286,7 +7286,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7705,7 +7705,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7726,7 +7726,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7745,7 +7745,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7766,7 +7766,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7785,7 +7785,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7806,7 +7806,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -7825,7 +7825,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -7846,7 +7846,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -8265,7 +8265,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -8286,7 +8286,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -8305,7 +8305,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -8326,7 +8326,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -8585,7 +8585,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -8606,7 +8606,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -8625,7 +8625,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -8646,7 +8646,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -8865,7 +8865,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -8886,7 +8886,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -8905,7 +8905,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -8926,7 +8926,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -8945,7 +8945,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -8966,7 +8966,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -8985,7 +8985,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9006,7 +9006,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -9025,7 +9025,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9046,7 +9046,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -9065,7 +9065,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9086,7 +9086,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -9105,7 +9105,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9126,7 +9126,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -9145,7 +9145,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9166,7 +9166,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -9585,7 +9585,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9606,7 +9606,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -9625,7 +9625,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9646,7 +9646,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -9665,7 +9665,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9686,7 +9686,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -9705,7 +9705,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -9726,7 +9726,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10145,7 +10145,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10166,7 +10166,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10185,7 +10185,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10206,7 +10206,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10465,7 +10465,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10486,7 +10486,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10705,7 +10705,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10726,7 +10726,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10745,7 +10745,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10766,7 +10766,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10785,7 +10785,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10806,7 +10806,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10825,7 +10825,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10846,7 +10846,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10865,7 +10865,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10886,7 +10886,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10905,7 +10905,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10926,7 +10926,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10945,7 +10945,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -10966,7 +10966,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -10985,7 +10985,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -11006,7 +11006,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -11425,7 +11425,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -11446,7 +11446,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -11465,7 +11465,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -11486,7 +11486,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -11505,7 +11505,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -11526,7 +11526,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -11545,7 +11545,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -11566,7 +11566,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -11985,7 +11985,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12006,7 +12006,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12025,7 +12025,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12046,7 +12046,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12105,7 +12105,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgb(250, 250, 250)",
    "bgImage": "none",
    "box": [
@@ -12126,7 +12126,7 @@
     "6px",
     "6px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12465,7 +12465,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12486,7 +12486,7 @@
     "8px",
     "8px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12505,7 +12505,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12526,7 +12526,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12545,7 +12545,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12566,7 +12566,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12585,7 +12585,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12606,7 +12606,7 @@
     "8px",
     "8px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12625,7 +12625,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12646,7 +12646,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12665,7 +12665,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12686,7 +12686,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12705,7 +12705,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12726,7 +12726,7 @@
     "8px",
     "8px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12745,7 +12745,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12766,7 +12766,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12785,7 +12785,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12806,7 +12806,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12825,7 +12825,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12846,7 +12846,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12865,7 +12865,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12886,7 +12886,7 @@
     "8px",
     "8px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12905,7 +12905,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12926,7 +12926,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -12945,7 +12945,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12966,7 +12966,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
@@ -13105,7 +13105,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(112, 112, 112)",
+   "color": "rgb(115, 115, 115)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -13126,7 +13126,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(112, 112, 112)",
+   "borderColor": "rgb(115, 115, 115)",
    "pseudo": []
   },
   {
