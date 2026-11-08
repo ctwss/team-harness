@@ -1,0 +1,158 @@
+{
+ "schema": 1,
+ "note": "已复核的死样式基线：新增条目会让 dead-style 门禁失败，修掉后请从基线移除。",
+ "moduleCss": {
+  "annotationTools": [
+   "apps/desktop/src/features/artifacts/Development.module.css"
+  ],
+  "botDescription": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "botPicker": [
+   "apps/desktop/src/features/conversation/Composer.module.css"
+  ],
+  "botTrigger": [
+   "apps/desktop/src/features/conversation/Composer.module.css"
+  ],
+  "buildMiniBody": [
+   "apps/desktop/src/features/conversation/Composer.module.css"
+  ],
+  "composerHint": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "composerTool": [
+   "apps/desktop/src/features/conversation/Composer.module.css"
+  ],
+  "connectionGrid": [
+   "apps/desktop/src/ui/Experience.module.css"
+  ],
+  "connectorBadge": [
+   "apps/desktop/src/features/conversation/Composer.module.css"
+  ],
+  "contextFiles": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "exampleTag": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "goalBar": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "homeGreeting": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "inboxButton": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "inlinePicker": [
+   "apps/desktop/src/ui/Connectors.module.css"
+  ],
+  "menuFooter": [
+   "apps/desktop/src/framework/Overlay.module.css"
+  ],
+  "messageText": [
+   "apps/desktop/src/features/conversation/Chat.module.css"
+  ],
+  "miniAvatar": [
+   "apps/desktop/src/ui/Experience.module.css"
+  ],
+  "modeApproval": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "modelMenu": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "modelModeTag": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "participantStack": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "presetHeadline": [
+   "apps/desktop/src/features/conversation/VideoEditorWorkspace.module.css"
+  ],
+  "presetParagraph": [
+   "apps/desktop/src/features/conversation/VideoEditorWorkspace.module.css"
+  ],
+  "presetTitle": [
+   "apps/desktop/src/features/conversation/VideoEditorWorkspace.module.css"
+  ],
+  "previewFooter": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "previewTabs": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "promoContent": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "promoCopy": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "promoDots": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "promoEdge": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "promoThumb": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "promoWrap": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "resourceIcon": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "roundTrigger": [
+   "apps/desktop/src/features/conversation/Composer.module.css"
+  ],
+  "smallLink": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "spaceIdentity": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "spaceRow": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "statusBadge": [
+   "apps/desktop/src/features/conversation/Chat.module.css"
+  ],
+  "studioPromo": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ],
+  "task-list-item": [
+   "apps/desktop/src/features/conversation/ProjectCodeWorkspace.module.css"
+  ],
+  "taskWorkspace": [
+   "apps/desktop/src/ui/Experience.module.css"
+  ],
+  "turnGoal": [
+   "apps/desktop/src/features/conversation/Chat.module.css"
+  ],
+  "workspaceTab": [
+   "apps/desktop/src/ui/Workspace.module.css"
+  ]
+ },
+ "globalCss": {
+  "th-child-title": [
+   "packages/demo/visual/visual.css"
+  ],
+  "th-interaction-hosting": [
+   "packages/demo/visual/visual.css"
+  ],
+  "th-job-detail": [
+   "packages/demo/visual/visual.css"
+  ],
+  "th-project-integration-dialog": [
+   "packages/demo/visual/visual.css"
+  ],
+  "th-question-answer-label": [
+   "packages/demo/visual/visual.css"
+  ],
+  "th-resource-check": [
+   "packages/demo/visual/visual.css"
+  ]
+ }
+}
