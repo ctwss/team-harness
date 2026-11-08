@@ -59,3 +59,7 @@ verify-changed:
 
 verify-changed-full:
 	python3 scripts/verify_changed.py --base $(FULL_BASE) --full --jobs $(JOBS) --full-jobs $(FULL_JOBS)
+
+ui-audit:
+	python3 scripts/ui_detail_audit.py --client both
+	python3 scripts/ui_detail_audit.py --client both --theme dark

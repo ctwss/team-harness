@@ -37,7 +37,8 @@
    "control-border": "#0000001f",
    "dialog-mask": "#0000004d",
    "dialog-shadow": "0 0 0 .5px #0000000f, 0 24px 24px -12px #0000000a, 0 3px 3px -1.5px #0000000f, 0 10px 20px 1px #0000000a",
-   "warning": "#b26a00"
+   "warning": "#b26a00",
+   "success-text": "#157f3b"
   },
   "dark": {
    "bg": "#242424",
@@ -75,7 +76,8 @@
    "control-border": "#ffffff1f",
    "dialog-mask": "#00000099",
    "dialog-shadow": "0 0 0 .5px #00000047, 0 24px 24px -12px #00000029, 0 3px 3px -1.5px #00000047, 0 10px 20px 1px #00000029",
-   "warning": "#dba858"
+   "warning": "#dba858",
+   "success-text": "#7ee2a2"
   }
  },
  "motion": {

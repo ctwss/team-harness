@@ -21,6 +21,7 @@ STATES = ROOT / 'scripts/fixtures/delivery-states.json'
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 from spec_snapshot import extract  # noqa: E402
+from playwright_launch import launch  # noqa: E402
 
 
 def free_port() -> int:
@@ -44,7 +45,7 @@ def capture(states: list, out: Path, dist: Path) -> dict:
     results = []
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
+            browser = launch(playwright)
             for state in states:
                 width, height = state.get('viewport', [1440, 900])
                 page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1)

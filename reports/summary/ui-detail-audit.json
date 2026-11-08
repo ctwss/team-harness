@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "theme": "dark",
+ "totals": {
+  "overflow": 0,
+  "clipped": 0,
+  "targets": 0,
+  "contrast": 0,
+  "unlabelled": 0,
+  "duplicateIds": 0
+ },
+ "pages": {}
+}

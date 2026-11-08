@@ -48,7 +48,7 @@ def capture(dist: Path, states: list, out: Path) -> dict:
     results = []
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
+            browser = launch(playwright)
             for state in states:
                 width, height = state.get('viewport', [1440, 900])
                 page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1)
