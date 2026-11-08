@@ -196,8 +196,6 @@
 }
 .transcript{position:relative;padding-right:20px}.assistant>header>small,.user>header>small{font-size:12px;color:var(--muted)}
 
-.assistant>.messageText{margin-left:32px}
-
 .prompt p[data-collapsed=true]{max-height:240px;overflow:hidden}.prompt>button{border:0;background:transparent;color:var(--secondary);font:inherit;font-size:12px;padding:6px 0;cursor:pointer}@media(prefers-reduced-motion:reduce){.messageActions{transition:none}}
 
 .handoff{margin:0 0 12px;padding:10px 14px;border-left:2px solid var(--line);color:var(--secondary);font-size:13px}.handoff header{display:flex;gap:8px;align-items:center}.handoff small{color:var(--muted)}
@@ -238,10 +236,8 @@
 .assistant>header{height:26px;gap:8px}
 .assistant>header>strong{font-size:14px;font-weight:500}
 .attempt{color:var(--muted);font-size:12px}
-.turnGoal>span{color:var(--secondary)}
 .answer{margin:12px 0 0;min-height:32px}
 .assistant > :global([data-content-id]):has(> :global([data-testid=turn-activity][data-state=completed])) + :global([data-content-id]) .answer{margin-top:8px}
-.assistant>.messageText{margin-left:0}
 .tail,.turnSources,.followups,.recoveryLink{margin-left:0;max-width:none}
 .assistant>.messageActions{min-height:32px;margin:6px 0 0}
 .attention{color:var(--muted);font-size:12px;line-height:18px}

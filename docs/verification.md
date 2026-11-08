@@ -660,3 +660,8 @@ pending 归零（2026-11-06）：把分类器再收紧一层——只有带**可
 **① 粘性栏半截字**：移动端/桌面端 `SessionOutline` 是 `position:sticky` 的「会话目录」条，内容滚到它下面时会在边界被**硬切一半**（视觉模型复核确认“有一行只露出下半截”）。修法是在 `::after` 加 14px 的 `linear-gradient(var(--main),transparent)` 渐变遮罩（双端同步），内容改为淡出而不是硬切；`followChatTranscript` 的 `inset()` 本来就按 `[data-chat-sticky]` 高度做锚点偏移，所以导航落点无需再改。复核：移动端截图无被硬切的文字。
 **② 死样式安全清理**：改用**只删除“整条选择器全部由死类构成”的规则**（不重写、不接触组合选择器），一次删掉 **51 条规则 / 9 个文件**，死类从 44+6 降到 **24+4**；剩余 28 个都在组合或复合选择器里（如 `.a .dead`、`.dead.foo`），按纪律保留待逐条确认。清理后 `verify-spec` 仍 **331/131 节点 0 漂移**，证明删除的确实是无引用规则。
 验收：`chat` 267.93s、`message-content` 116.74s、`scheduled-task` 36.54s 双端通过（`reports/browser-targeted-structure-fix.json`）；`check_fast` 30 项、`docs-check` 37 篇通过。
+
+死样式清零与 flex 方向体检（2026-11-08，续）：按上一轮建议继续处理两项。
+**① 剩余 28 个死类已清空**：改用“**整条选择器片段含死类即整段丢弃**”的规则（片段含永不存在的类，本来就不可能匹配，丢弃是语义保持的；与上一轮“改写片段”相反）。一次删除 **68 条规则、78 个选择器片段、8 个文件**；死类从 24+4 变为 **0+0**，基线同步清空。为保证不是“看起来删对了”，跑 `verify-spec`：**331 / 131 节点 0 漂移**，证明删除的规则确实不参与渲染。diff 也从上一轮的 262 行噪声收敛到 `visual.css` 仅 12 行。
+**② 移动端 flex 方向体检（运行时，不是静态猜测）**：在 4 个移动端页面（首页、成果、任务列表、邮件任务）扫描“`display:flex` + `flex-direction:column` + 设了 `justify-content: space-between/center/flex-end` 且多子元素”的可疑组合——这正是定时任务那一行的特征。结果：除框架自身的 `uni-input-wrapper` 与**单子元素**的 `.th-conversation-tools`、页面容器 `page new-conversation` 外，**没有第二例真实错位**，说明该问题不是系统性的；定时任务卡已在上一轮修好，无需批量给所有 flex 行加方向。
+验收：`chat` 268.52s、`message-content` 115.76s、`scheduled-task` 38.21s 双端通过（`reports/browser-targeted-dead-clean.json`）；`check_fast` 30 项、`docs-check` 37 篇通过。

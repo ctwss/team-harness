@@ -112,9 +112,6 @@
   align-items: center;
   gap: 6px;
 }
-.composerTool:disabled{
-  opacity: 0.4;
-}
 .composerBlocked{
   font-size: 13px;
   line-height: 20px;
@@ -181,10 +178,6 @@
 .homeShell>.composer{position:relative;z-index:1;flex:none;height:112px;margin:0;border-radius:22px;background:var(--surface);box-shadow:var(--composer-shadow);width:min(768px,100%);box-sizing:border-box;align-self:center}
 .homeShell .composerFooter{padding:0 10px;min-height:32px;gap:8px}
 .homeShell .composerTools{gap:6px}
-.botTrigger:hover{background:var(--hover)!important}
-.botPicker>span{display:flex;flex:1;min-width:0}.botPicker button{max-width:180px;min-width:0}
-.botPicker>button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.homeShell .connectorBadge{width:28px;min-width:28px!important;height:28px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important}
 .homeShell .sendButton{width:28px!important;height:28px!important}
 .homeShell [data-testid=context-references]{margin:4px 16px 0}
 .homeShell .recovery{margin:4px 16px 0}
@@ -323,10 +316,6 @@
 .buildMiniDot[data-tone=warning]{background:#e0a95c}
 .buildMiniDot[data-tone=success]{background:#5cbf7a}
 .buildMiniUrl{margin-inline-start:10px;height:3px;width:30px;border-radius:999px;background:var(--line)}
-.buildMiniBody[data-preview=ecommerce]{background:linear-gradient(180deg,var(--surface) 24%,#f3eee6 24%,#f3eee6 100%)}
-.buildMiniBody[data-preview=landing]{background:linear-gradient(180deg,#eef2ff 0 30%,var(--surface) 30% 100%)}
-.buildMiniBody[data-preview=dashboard]{background:linear-gradient(90deg,#f7f7f7 0 24%,var(--surface) 24% 100%)}
-.buildMiniBody[data-preview=profile]{background:linear-gradient(180deg,#f5f5f0 0 30%,var(--surface) 30% 100%)}
 .buildIdeasHeader{display:flex;min-height:32px;align-items:center;justify-content:space-between;gap:8px;padding-inline-start:12px;padding-top:4px}
 .buildIdeasGrid{display:grid;grid-template-columns:1fr;gap:12px}
 @container (min-width:640px){.buildIdeasGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
