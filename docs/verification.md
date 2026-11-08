@@ -644,3 +644,8 @@ pending 归零（2026-11-06）：把分类器再收紧一层——只有带**可
 **修法**：把该行与复选框改为**属性选择器**（`[data-schedule-auto-label]` / `[data-schedule-auto]`），避免移动端构建把 `label`→`uni-label` 的标签重写导致选择器失效；并显式 `flex-direction:row`、`input{width/height:16px;margin:0;border-radius:4px;accent-color:var(--text)}`。桌面端与移动端模板同步加属性，编辑弹窗字段行同样改为 `[data-schedule-field-row]`。
 **实测结果**：移动端 label `292×20`、`flex-direction:row`，复选框 `16×16` 落在行右端（x=325 = 49+292-16）；桌面端不受影响。`scheduled-task` 36.84s 双端通过（`reports/browser-targeted-schedule-fix.json`）；重新冻结后 `verify-spec` 0 漂移。
 附带记录一个非卡片问题：移动端页面顶部的「会话目录」粘性栏会盖住其下几行文字（截图复核时有此现象），属滚动与粘性栏的层叠问题，与本卡无关，留待单独处理。
+
+移动端标签选择器体检（2026-11-08，回应“是否还有类似情况”）：结论是**同一类问题还有 152 处**，已做机制化修复。
+**成因**：移动端构建会把 CSS 里的 `button/input/label/textarea/select` 重写成 `uni-*` 自定义元素（实测源码 `label` 13 处 → 产物 19 处、`button` 210 → 241）。模板里用 `<component :is="'button'">` 这类写法为了保留原生语义，运行时渲染成**原生标签**，于是这些以标签为唯一钩子的规则在移动端**全部失配**（`scheduled-task` 的复选框只是其中最显眼的一例）。
+**体检方法**：`reports/summary/mobile-tag-selectors.json` 列出全部 152 条以原生标签为唯一钩子的规则，代表项：`.th-chat-markdown [data-code-block-banner] button`（代码块复制按钮）、`.th-question-note textarea`、`.th-resource-search input`、`.th-file-kinds button`（文件类型筛选胶囊）、`.th-resource-batch input`（批量选择框）、`.th-memory-input label`、`.th-calendar-repeat-row input` 等。
+**修法（机制而非逐条打补丁）**：新增 `scripts/mobile_tag_shim.mjs` 并在 `apps/mobile/build.sh` 构建后执行——扫描产物 CSS，为每条含 `uni-*` 的选择器**追加原生标签孪生规则**（共 **850 条选择器**），保证两种写法都被样式覆盖；构建产物带 `/* native-element shim */` 标记并幂等跳过重复注入。新增门禁 `mobile-tag-shim`（`scripts/verify_mobile_tag_shim.py`）按“选择器集合”逐条校验孪生规则存在（先剥离注释、排除框架 `uni.*.css`），当前 `PASS … 660 rewritten selector(s) have native twins in 2 stylesheet(s)`。`check_fast` 增至 **29 项**全绿。

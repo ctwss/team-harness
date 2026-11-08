@@ -33,6 +33,7 @@ COMMANDS = [
     ("replication-scope", ["python3", "scripts/replication_scope.py", "--check"], ROOT),
     ("replication-ledger", ["python3", "scripts/registration_ledger.py", "--check"], ROOT),
     ("component-demo-index", ["python3", "scripts/component_demo_index.py", "--check"], ROOT),
+    ("mobile-tag-shim", ["python3", "scripts/verify_mobile_tag_shim.py"], ROOT),
     ("token-parity", ["python3", "scripts/token_parity.py"], ROOT),
     ("reference-types", ["node", "scripts/fetch_reference_types.mjs", "--check"], ROOT),
     ("typecheck", ["node", "scripts/typecheck.mjs"], ROOT / "apps/desktop"),
