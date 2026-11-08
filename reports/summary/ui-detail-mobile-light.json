@@ -1,0 +1,14 @@
+{
+ "schema": 1,
+ "theme": "light",
+ "totals": {
+  "overflow": 0,
+  "clipped": 0,
+  "targets": 0,
+  "contrast": 0,
+  "unlabelled": 0,
+  "duplicateIds": 0,
+  "errors": 0
+ },
+ "pages": {}
+}

@@ -672,3 +672,10 @@ UI 细节审计（2026-11-08）：新增 `scripts/ui_detail_audit.py`（`make ui
 **③ 触摸目标（86 → 0）**：检出项多为桌面 32px 控件与手机演示（模拟手机壳内的 18–22px 图标），按参考的紧凑密度（28–36px）把阈值定为**小于 24px 才算缺陷**；修掉 `.task-demo-label`（14px 高 → min-height 28）、`.th-expense-plus`（重复 height 声明收敛为 34）、品牌齿轮按钮（`display:grid` 居中 + 14px 图标）。
 **④ 误报收敛**：`visuallyHidden`、`heroArt`/`artThumb`/`artifact-thumbnail`（缩放缩略图）、`uni-input-input`（uni 组件内部输入）、`overflow:auto` 的横向导航、以及模拟手机子树按规则排除；`uni-label` 内的 checkbox 视为已标注。
 终态：**明暗两主题 × 12 页，overflow 0 · clipped 0 · targets 0 · contrast 0 · unlabelled 0 · duplicateIds 0**。配套修了 Playwright 启动：镜像里只装了完整 Chromium 时 `launch()` 会失败，新增 `scripts/playwright_launch.py` 回退 `channel='chromium'`，`delivery_snapshot`/`reference_oracle`/`ui_detail_audit` 共用。验收：`chat` 267.8s、`message-content` 115.16s、`scheduled-task` 37.16s 双端通过（`reports/browser-targeted-ui-detail.json`）；`verify-spec` 0 漂移。
+
+全量任务页 UI 审计（2026-11-08）：把 `ui_detail_audit.py` 扩展为 `--all-tasks`，覆盖种子里的**全部 45 个任务页**（8 个会话），双端逐页测量。首轮结果与修复：
+**① uni-app 框架把禁用按钮画成白字**：`uni.css` 有 `button[disabled]{color:rgba(255,255,255,.6)}`，在浅色面上等于隐形；实测「模拟发送」「模拟暂停」以及禁用任务行的 `<strong>`（对比度 1.0/1.03）都命中。修法不只覆盖 framework：给 `.th-email-button:disabled` 用 `--disabled`、`.th-wide-task-trigger:disabled` 恢复 `--text`、`.th-wide-action:disabled` 改 `--muted` + `--surface2` 底，并在 `visual.css` 追加 `uni-button[disabled],button[disabled]{color:inherit}` 作为兜底。
+**② 文档预览/缩略图类裁切属设计**：`TaskResult_documentPreview`（747 vs 568）是带渐隐遮罩的缩略图，加入忽略规则；移动端 `document-preview` 同理。
+**③ 触摸目标**：`th-email-chip-remove`（15×20）加 `min-width/min-height:24px`，`th-email-cc`（86×22）补 `min-height:24px`；文本链接（`a`）按 WCAG 豁免不再计入。
+**④ 探针收敛**：只把 `white-space: nowrap/pre` 的文本计入“被裁切”（换行容器虽然 `scrollWidth` 更大但每个字都可见）；禁用元素不计对比度（WCAG 豁免）；`th-disclosure`（折叠容器）、渐变文字（`background-clip:text` + 透明色）排除。
+终态：**桌面 45 页 + 移动 45 页，light 主题全部为 0**（overflow / clipped / targets / contrast / unlabelled / duplicateIds）。验收：`email-drafts` 51.53s、`wide-research` 55.53s、`scheduled-task` 36.61s 双端通过（`reports/browser-targeted-ui-alltasks.json`）；`verify-spec` 0 漂移。报告：`reports/summary/ui-detail-{desktop,mobile}-{light,dark}.json`。

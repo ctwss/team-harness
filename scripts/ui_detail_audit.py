@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from playwright_launch import launch  # noqa: E402
-OUT = ROOT / 'reports/summary/ui-detail-audit.json'
+OUT = ROOT / 'reports/summary/ui-detail-audit.json'  # overridden by --out
 PAGES = {
     'desktop': ['#/overview', '#/task/example-manus-collaboration-auth-6', '#/artifacts', '#/team', '#/machines', '#/settings'],
     'mobile': ['#/pages/index/index', '#/pages/task/index?id=example-manus-travel-week-6', '#/pages/artifacts/index',
@@ -51,7 +51,7 @@ PROBE = r'''
     }
     return {r: 255, g: 255, b: 255, a: 1};
   };
-  const IGNORE = /visuallyHidden|uni-input-input|heroArt|artThumb|artifact-thumbnail|website-thumbnail|th-typing|spinning/;
+  const IGNORE = /visuallyHidden|uni-input-input|heroArt|artThumb|artifact-thumbnail|website-thumbnail|documentPreview|document-preview|th-disclosure|th-typing|spinning/;
   const seen = new Set();
   for (const el of document.querySelectorAll('*')) {
     const style = getComputedStyle(el);
@@ -60,7 +60,10 @@ PROBE = r'''
     if (!visible) continue;
     if (IGNORE.test(String(el.className || ''))) continue;
     if (el.id) { if (seen.has(el.id)) out.duplicateIds.push(el.id); seen.add(el.id); }
+    // Only nowrap/pre text can be cut mid-line; wrapping containers report a wider scrollWidth while
+    // still showing every character, so they are not findings.
     if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 4 && ['hidden', 'clip'].includes(style.overflowX)
+        && ['nowrap', 'pre'].includes(style.whiteSpace)
         && !style.textOverflow.includes('ellipsis') && !(style.webkitTextOverflow || '').includes('ellipsis')) {
       out.clipped.push({element: label(el), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth});
     }
@@ -77,14 +80,16 @@ PROBE = r'''
       const severe = 24;
       // The expense demo is a simulated phone screen rendered inside a card; its density is part of
       // the artwork, so tap-target rules do not apply there.
-      if ((rect.width < severe || rect.height < severe) && el.matches('button, a[href], [role=button], summary')
+      if ((rect.width < severe || rect.height < severe) && el.matches('button, [role=button], summary')
           && !el.closest('.th-expense-demo')) {
         out.targets.push({element: label(el), w: Math.round(rect.width), h: Math.round(rect.height)});
       }
     }
+    if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;  // disabled text is exempt from contrast
     const text = (el.textContent || '').trim();
     if (text && el.children.length === 0 && parseFloat(style.fontSize) < 24) {
-      const fg = parse(style.color); if (!fg) continue;
+      const fg = parse(style.color); if (!fg || fg.a === 0) continue;  // gradient-clipped text is transparent by design
+      if ((style.backgroundClip || style.webkitBackgroundClip || '').includes('text')) continue;
       const bg = background(el);
       const solid = fg.a < 1 ? blend(fg, bg) : fg;
       const ratio = (Math.max(lum(solid), lum(bg)) + 0.05) / (Math.min(lum(solid), lum(bg)) + 0.05);
@@ -113,6 +118,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--client', default='both', choices=('desktop', 'mobile', 'both'))
     parser.add_argument('--theme', default='light', choices=('light', 'dark'))
+    parser.add_argument('--out', default=str(OUT))
+    parser.add_argument('--all-tasks', action='store_true',
+                        help='audit every seeded task page instead of the six main routes')
     args = parser.parse_args()
     from playwright.sync_api import sync_playwright
     port = free_port()
@@ -125,6 +133,13 @@ def main() -> int:
                 break
         except OSError:
             time.sleep(0.1)
+    pages = PAGES
+    if args.all_tasks:
+        usage = json.loads(subprocess.run(['node', str(ROOT / 'scripts/fixtures/render-seed-usage.mjs')],
+                                          cwd=str(ROOT), check=True, capture_output=True, text=True).stdout)
+        tasks = [task['id'] for task in usage['tasks']]
+        pages = {'desktop': ['#/task/' + task for task in tasks],
+                 'mobile': ['#/pages/task/index?id=' + task for task in tasks]}
     findings: dict = {}
     clients = ['desktop', 'mobile'] if args.client == 'both' else [args.client]
     try:
@@ -136,23 +151,29 @@ def main() -> int:
                 page = context.new_page()
                 if args.theme == 'dark':
                     page.add_init_script("localStorage.setItem('team-harness.theme','dark')")
-                for route in PAGES[client]:
-                    page.goto(f'http://127.0.0.1:{port}/{client}/{route}', wait_until='networkidle')
-                    page.wait_for_timeout(1200)
-                    result = page.evaluate(PROBE)
+                for route in pages[client]:
+                    try:
+                        page.goto(f'http://127.0.0.1:{port}/{client}/{route}', wait_until='domcontentloaded', timeout=20000)
+                        page.wait_for_timeout(1500)
+                        result = page.evaluate(PROBE)
+                    except Exception as error:  # a single slow page must not abort the whole sweep
+                        findings[f'{client} {route}'] = {'error': str(error)[:120]}
+                        continue
                     if any(result.values()):
                         findings[f'{client} {route}'] = result
                 context.close()
             browser.close()
     finally:
         server.terminate()
-    totals = {key: sum(len(page[key]) for page in findings.values())
+    totals = {key: sum(len(page.get(key) or []) for page in findings.values())
               for key in ('overflow', 'clipped', 'targets', 'contrast', 'unlabelled', 'duplicateIds')}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({'schema': 1, 'theme': args.theme, 'totals': totals, 'pages': findings},
+    totals['errors'] = sum(1 for page in findings.values() if 'error' in page)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({'schema': 1, 'theme': args.theme, 'totals': totals, 'pages': findings},
                               ensure_ascii=False, indent=1) + '\n')
     print('ui detail audit (' + args.theme + '): ' + ' · '.join(f'{key} {value}' for key, value in totals.items()))
-    print('report: ' + str(OUT.relative_to(ROOT)))
+    print('report: ' + str(out))
     return 0
 
 

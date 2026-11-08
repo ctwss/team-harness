@@ -1,0 +1,57 @@
+{
+ "schema": 1,
+ "theme": "dark",
+ "totals": {
+  "overflow": 0,
+  "clipped": 3,
+  "targets": 0,
+  "contrast": 0,
+  "unlabelled": 0,
+  "duplicateIds": 0,
+  "errors": 0
+ },
+ "pages": {
+  "desktop #/task/example-manus-quarter-review-6": {
+   "overflow": [],
+   "clipped": [
+    {
+     "element": "div.TaskResult_documentPreview",
+     "scrollWidth": 747,
+     "clientWidth": 568
+    }
+   ],
+   "targets": [],
+   "contrast": [],
+   "unlabelled": [],
+   "duplicateIds": []
+  },
+  "desktop #/task/example-manus-team-review-5": {
+   "overflow": [],
+   "clipped": [
+    {
+     "element": "div.TaskResult_documentPreview",
+     "scrollWidth": 747,
+     "clientWidth": 568
+    }
+   ],
+   "targets": [],
+   "contrast": [],
+   "unlabelled": [],
+   "duplicateIds": []
+  },
+  "desktop #/task/example-manus-team-review-6": {
+   "overflow": [],
+   "clipped": [
+    {
+     "element": "div.TaskResult_documentPreview",
+     "scrollWidth": 747,
+     "clientWidth": 568
+    }
+   ],
+   "targets": [],
+   "contrast": [],
+   "unlabelled": [],
+   "duplicateIds": []
+  }
+ }
+}
