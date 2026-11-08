@@ -1,13 +1,13 @@
-.transcript {
+.transcript{
   width: 100%;
   min-width: 0;
   position: relative;
 }
-.turn {
+.turn{
   padding: 8px 0 32px;
 }
 .transcript > .turn[data-question-continuation=true]{min-height:calc(100cqh - 40px);box-sizing:border-box}
-.user {
+.user{
   margin-left: auto;
   max-width: 90%;
   border-radius: 16px;
@@ -15,7 +15,7 @@
   padding: 12px 16px;
 }
 .user header,
-.assistant header {
+.assistant header{
   display: flex;
   align-items: center;
   gap: 8px;
@@ -23,38 +23,38 @@
   line-height: 22px;
 }
 .user header span,
-.assistant header small {
+.assistant header small{
   color: var(--muted);
   font-size: 13px;
 }
-.user p {
+.user p{
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 8px 0 0;
   font-size: 14px;
   line-height: 22px;
 }
-.assistant {
+.assistant{
   padding: 24px 2px 0;
 }
-.assistant header strong {
+.assistant header strong{
   font-size: 14px;
 }
-.avatar {
+.avatar{
   width: 24px;
   height: 24px;
   display: grid;
   place-items: center;
 }
 /* Member initials follow the recovered TeamAvatar: a 24px filled circle with 12/18 bold text. */
-.memberAvatar {
+.memberAvatar{
   border-radius: 50%;
   /* Colour comes from the reference palette (set inline); text is 90% white at half the avatar size. */
   color: rgba(255, 255, 255, .9);
   font: 700 12px/18px var(--th-font);
   flex: none;
 }
-.answer {
+.answer{
   composes: body from "../../ui/Markdown.module.css";
   --th-markdown-code-block: var(--th-chat-code-bg);
   --th-markdown-code-banner: var(--th-chat-code-banner);
@@ -65,7 +65,7 @@
   overflow-wrap: anywhere;
 
 }
-.answer > :first-child > :first-child { margin-top: 0; }
+.answer > :first-child > :first-child{ margin-top: 0; }
 .answer :global(p){margin:1px 0!important;padding:3px 0;font-size:16px;line-height:24px;color:var(--text);font-family:var(--th-font);white-space:pre-wrap}
 .answer :global(.th-chat-markdown > p:first-child){margin-top:0!important;padding:0}
 .answer :global(li p){margin:0!important;padding:0}
@@ -84,21 +84,21 @@
 /* Preserve the source paragraph's 3px boundary padding after a heading without changing P→P spacing. */
 .answer :global(h1 + p){padding-top:6px}
 .answer :global(h2 + p),.answer :global(h3 + p),.answer :global(h4 + p),.answer :global(h5 + p),.answer :global(h6 + p){padding-top:3px}
-.answer :global(pre) { max-width: 100%; }
-.tail { margin: 16px 0 0 32px; min-width: 0; }
-.planLink,.extension { display:flex; align-items:center; gap:10px; width:100%; padding:12px 0; border:0; border-bottom:1px solid var(--line); background:none; color:var(--secondary); text-align:left; }
-.planLink { cursor:pointer; }
-.planLink > span:first-of-type,.extension > div { flex:1; min-width:0; }
-.planLink strong,.extension strong { display:block; font-size:13px; line-height:22px; font-weight:500; }
-.planLink small { display:block; font-size:12px; line-height:20px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.planLink > span:last-of-type,.extension button { font-size:12px; white-space:nowrap; }
-.extension p { font-size:12px; line-height:20px; color:var(--muted); margin:2px 0 0; }
-.extension button { display:flex; gap:4px; align-items:center; }
+.answer :global(pre){ max-width: 100%; }
+.tail{ margin: 16px 0 0 32px; min-width: 0; }
+.planLink,.extension{ display:flex; align-items:center; gap:10px; width:100%; padding:12px 0; border:0; border-bottom:1px solid var(--line); background:none; color:var(--secondary); text-align:left; }
+.planLink{ cursor:pointer; }
+.planLink > span:first-of-type,.extension > div{ flex:1; min-width:0; }
+.planLink strong,.extension strong{ display:block; font-size:13px; line-height:22px; font-weight:500; }
+.planLink small{ display:block; font-size:12px; line-height:20px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.planLink > span:last-of-type,.extension button{ font-size:12px; white-space:nowrap; }
+.extension p{ font-size:12px; line-height:20px; color:var(--muted); margin:2px 0 0; }
+.extension button{ display:flex; gap:4px; align-items:center; }
 .retry{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--secondary);font-size:13px;line-height:22px}
-.thinking {
+.thinking{
   color: var(--muted);
 }
-.messageActions {
+.messageActions{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -106,17 +106,17 @@
   margin-top: 6px;
   min-height: 32px;
 }
-.assistant > .messageActions {
+.assistant > .messageActions{
   margin-left: 32px;
 }
-.messageActions > span:not(.completion) {
+.messageActions > span:not(.completion){
   font-size: 12px;
   line-height: 18px;
   color: var(--muted);
   padding-left: 4px;
 }
 /* Reference action button (WZ1): 32x32, 8px radius, icon-tertiary colour, 4px gap row. */
-.iconButton {
+.iconButton{
   display: flex !important;
   align-items: center;
   justify-content: center;
@@ -128,17 +128,17 @@
   background: transparent !important;
   border-radius: 8px !important;
 }
-.attachments {
+.attachments{
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   padding: 8px 12px 0;
   min-width: 0;
 }
-.user .attachments {
+.user .attachments{
   padding-left: 0;
 }
-.attachment {
+.attachment{
   display: flex;
   min-width: 0;
   max-width: 240px;
@@ -148,7 +148,7 @@
   border-radius: 10px;
   padding: 4px 6px;
 }
-.attachment > button:first-child {
+.attachment > button:first-child{
   display: flex;
   min-width: 0;
   gap: 8px;
@@ -158,14 +158,14 @@
   background: none;
   color: var(--text);
 }
-.attachment button:disabled {
+.attachment button:disabled{
   opacity: 1;
   cursor: default;
 }
-.attachment span {
+.attachment span{
   min-width: 0;
 }
-.attachment strong {
+.attachment strong{
   display: block;
   font-size: 12px;
   line-height: 18px;
@@ -174,11 +174,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.attachment small {
+.attachment small{
   font-size: 11px;
   color: var(--muted);
 }
-.latest {
+.latest{
   position: sticky !important;
   bottom: 8px;
   margin: 0 0 0 auto !important;
@@ -194,9 +194,7 @@
   box-shadow: var(--menu-shadow);
   z-index: 2;
 }
-.transcript{position:relative;padding-right:20px}
-
-.messageText{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:24px;margin:10px 0}.assistant>header>small,.user>header>small{font-size:12px;color:var(--muted)}
+.transcript{position:relative;padding-right:20px}.assistant>header>small,.user>header>small{font-size:12px;color:var(--muted)}
 
 .assistant>.messageText{margin-left:32px}
 
@@ -239,9 +237,7 @@
 .assistant :global(.th-survey-offered .th-survey-stars button){width:20px;font-size:17px}
 .assistant>header{height:26px;gap:8px}
 .assistant>header>strong{font-size:14px;font-weight:500}
-.statusBadge{display:inline-flex;align-items:center;height:20px;padding:2px 6px;border:1px solid var(--line-strong);border-radius:6px;color:var(--muted);font-size:12px;line-height:16px;font-weight:400;white-space:nowrap}
 .attempt{color:var(--muted);font-size:12px}
-.turnGoal{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .turnGoal>span{color:var(--secondary)}
 .answer{margin:12px 0 0;min-height:32px}
 .assistant > :global([data-content-id]):has(> :global([data-testid=turn-activity][data-state=completed])) + :global([data-content-id]) .answer{margin-top:8px}

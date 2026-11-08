@@ -655,3 +655,8 @@ pending 归零（2026-11-06）：把分类器再收紧一层——只有带**可
 **② 尝试物理删除后**回滚**：写了 `prune_dead_style.py` 做选择性删除，第一版在删除“死祖先”时把 `.a .b{…}` 改成 `.a{…}`，导致 overview 出现 3 个节点消失（`Composer_menuAnchor`、空 `p`、`Composer_composerTools`），`verify-spec` 由 0 漂移变为 DRIFT，同时把文件压成单行（Workspace.module.css -433 行）。修正为“只允许重写最后一个复合选择器”后重跑虽 0 漂移，但格式化损失不可接受，最终**整体回滚**，仅保留审计与门禁；删除动作留到逐条人工确认。回滚后 `verify-spec` 恢复 331/131 节点 0 漂移。
 **③ 三份 CSS 副本一致性**：`packages/demo/visual`、`apps/mobile/static/visual`、`apps/desktop/public/visual` 各 34 个文件，**逐文件 sha256 完全一致**，不存在副本漂移。
 **④ 校验**：`chat` 264.79s、`message-content` 113.71s、`scheduled-task` 37.45s 双端通过（`reports/browser-targeted-dead-style.json`）；`check_fast` 增至 **30 项**全绿。
+
+结构问题修复（2026-11-08）：修掉上一轮体检留下的两项。
+**① 粘性栏半截字**：移动端/桌面端 `SessionOutline` 是 `position:sticky` 的「会话目录」条，内容滚到它下面时会在边界被**硬切一半**（视觉模型复核确认“有一行只露出下半截”）。修法是在 `::after` 加 14px 的 `linear-gradient(var(--main),transparent)` 渐变遮罩（双端同步），内容改为淡出而不是硬切；`followChatTranscript` 的 `inset()` 本来就按 `[data-chat-sticky]` 高度做锚点偏移，所以导航落点无需再改。复核：移动端截图无被硬切的文字。
+**② 死样式安全清理**：改用**只删除“整条选择器全部由死类构成”的规则**（不重写、不接触组合选择器），一次删掉 **51 条规则 / 9 个文件**，死类从 44+6 降到 **24+4**；剩余 28 个都在组合或复合选择器里（如 `.a .dead`、`.dead.foo`），按纪律保留待逐条确认。清理后 `verify-spec` 仍 **331/131 节点 0 漂移**，证明删除的确实是无引用规则。
+验收：`chat` 267.93s、`message-content` 116.74s、`scheduled-task` 36.54s 双端通过（`reports/browser-targeted-structure-fix.json`）；`check_fast` 30 项、`docs-check` 37 篇通过。
