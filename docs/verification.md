@@ -679,3 +679,9 @@ UI 细节审计（2026-11-08）：新增 `scripts/ui_detail_audit.py`（`make ui
 **③ 触摸目标**：`th-email-chip-remove`（15×20）加 `min-width/min-height:24px`，`th-email-cc`（86×22）补 `min-height:24px`；文本链接（`a`）按 WCAG 豁免不再计入。
 **④ 探针收敛**：只把 `white-space: nowrap/pre` 的文本计入“被裁切”（换行容器虽然 `scrollWidth` 更大但每个字都可见）；禁用元素不计对比度（WCAG 豁免）；`th-disclosure`（折叠容器）、渐变文字（`background-clip:text` + 透明色）排除。
 终态：**桌面 45 页 + 移动 45 页，light 主题全部为 0**（overflow / clipped / targets / contrast / unlabelled / duplicateIds）。验收：`email-drafts` 51.53s、`wide-research` 55.53s、`scheduled-task` 36.61s 双端通过（`reports/browser-targeted-ui-alltasks.json`）；`verify-spec` 0 漂移。报告：`reports/summary/ui-detail-{desktop,mobile}-{light,dark}.json`。
+
+全量暗色审计与键盘焦点审计（2026-11-08）：补齐上一轮未跑完的深色全量，并新增一类检查。
+**① 暗色 45 页 × 双端：全 0**。`reports/summary/ui-detail-{desktop,mobile}-dark.json` 与 light 一致，overflow / clipped / targets / contrast / unlabelled / duplicateIds 均为 0，说明上一轮修复（禁用态颜色、触摸目标、省略号）在暗色下同样成立。
+**② 键盘焦点可见性（新工具）**：`scripts/focus_audit.py`（`make focus-audit`）用真实 `Tab` 走焦点顺序，对每个控件比较**获得焦点前后自身与 4 层祖先**的 `outline`/`box-shadow` 快照，判定是否出现可见焦点环——只比对自身会误判（本项目部分组件把焦点环画在卡片上，例如 `.libraryCard:has(.artifactOpen:focus-visible)`）。初版比对自身时报 15 处“无焦点环”，改为祖先链比对后降到 1 处，唯一真实缺陷是移动端富文本编辑器根节点 `.tiptap`（ProseMirror 自带 `outline:3px none`）。修复：`.tiptap:focus-visible,[contenteditable=true]:focus-visible{outline:2px solid var(--input-focus)!important}`（`!important` 用于压过编辑器库的内联优先级），复跑后 **0 处**。
+**③ 方法学教训**：焦点审计先做过两次错误结论——用 `element.focus()` 判 `:focus-visible` 会漏（程序化聚焦不触发键盘启发式），必须以真实 `Tab` 为准；只比对自身会误判祖先承担焦点环的设计。两条都写进脚本注释。
+验收：`chat` 套件（含编辑器）通过；`verify-spec` 0 漂移；`check-fast` 30 项。

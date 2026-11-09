@@ -63,3 +63,6 @@ verify-changed-full:
 ui-audit:
 	python3 scripts/ui_detail_audit.py --client both
 	python3 scripts/ui_detail_audit.py --client both --theme dark
+
+focus-audit:
+	python3 scripts/focus_audit.py --client both

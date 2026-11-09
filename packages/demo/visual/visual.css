@@ -411,3 +411,6 @@
 /* uni-app's framework CSS forces disabled buttons to rgba(255,255,255,.6), which is invisible on
    light surfaces. Keep the component colour and express the state with opacity instead. */
 uni-button[disabled],button[disabled]{color:inherit}
+
+/* Rich-text editors render a .tiptap/prosemirror root that ships no focus ring of its own. */
+.tiptap:focus-visible,[contenteditable=true]:focus-visible{outline:2px solid var(--input-focus)!important;outline-offset:2px!important}
