@@ -612,7 +612,7 @@
   {
    "tag": "time",
    "cls": "Chat_timeDivider",
-   "text": "昨天 22:49",
+   "text": "今天 00:02",
    "rect": [
     486,
     -2000,
@@ -1714,7 +1714,7 @@
     "4px",
     "8px",
     "12px",
-    "311px",
+    "310.984px",
     "6px",
     "normal",
     "0px",
@@ -2034,7 +2034,7 @@
     "4px",
     "8px",
     "12px",
-    "291.5px",
+    "291.484px",
     "6px",
     "normal",
     "0px",
@@ -12114,7 +12114,7 @@
     "4px",
     "8px",
     "12px",
-    "311px",
+    "310.984px",
     "6px",
     "normal",
     "0px",
@@ -12345,7 +12345,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(37, 186, 59)",
+   "color": "rgb(21, 127, 59)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12366,7 +12366,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(37, 186, 59)",
+   "borderColor": "rgb(21, 127, 59)",
    "pseudo": []
   },
   {
@@ -12385,7 +12385,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(37, 186, 59)",
+   "color": "rgb(21, 127, 59)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12406,7 +12406,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(37, 186, 59)",
+   "borderColor": "rgb(21, 127, 59)",
    "pseudo": []
   },
   {
@@ -12425,7 +12425,7 @@
     "400",
     "-apple-system"
    ],
-   "color": "rgb(37, 186, 59)",
+   "color": "rgb(21, 127, 59)",
    "bg": "rgba(0, 0, 0, 0)",
    "bgImage": "none",
    "box": [
@@ -12446,7 +12446,7 @@
     "0px",
     "0px"
    ],
-   "borderColor": "rgb(37, 186, 59)",
+   "borderColor": "rgb(21, 127, 59)",
    "pseudo": []
   },
   {
@@ -13214,7 +13214,7 @@
    "cls": "",
    "text": "",
    "rect": [
-    905,
+    905.1,
     635.3,
     14,
     12.7

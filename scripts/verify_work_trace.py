@@ -58,7 +58,7 @@ def verify_work_trace(command, evaluate, wait, desktop, mobile, screenshot, no_o
             assert evaluate("document.querySelector('[data-testid=composer-activity] [data-icon=check] img')?.src.includes('/success/check.svg')"), 'mobile completion icon uses the success resource tone'
         assert evaluate('Array.from(document.querySelectorAll(' + json.dumps(groups) + ')).every(group=>Array.from(group.querySelectorAll("[data-step-item-id]")).some(item=>!item.querySelector("[data-testid=step-tool-title]")))'), 'folding tools preserves narration in every stage'
         wait('!!document.querySelector(' + json.dumps(turn + ' [data-testid=turn-completion]') + ')')
-        assert evaluate("(()=>{const label=document.querySelector("+json.dumps(turn+' [data-testid=turn-completion]')+");const probe=document.createElement('span');probe.style.color='var(--success)';label.appendChild(probe);const expected=getComputedStyle(probe).color;probe.remove();return getComputedStyle(label).color===expected})()"),'completed text uses the same success color on both clients'
+        assert evaluate("(()=>{const label=document.querySelector("+json.dumps(turn+' [data-testid=turn-completion]')+");const probe=document.createElement('span');probe.style.color='var(--success-text,var(--success))';label.appendChild(probe);const expected=getComputedStyle(probe).color;probe.remove();return getComputedStyle(label).color===expected})()"),'completed text uses the same success color on both clients'
         screenshot('assistant-ui-20261022/trace-' + client + '-completed.png')
         command('click', '[data-testid=composer-activity]')
         wait('!!document.querySelector(' + json.dumps('[data-detail-task="'+task_id+'"]') + ')')
