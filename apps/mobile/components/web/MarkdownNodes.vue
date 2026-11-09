@@ -12,11 +12,11 @@
    <a v-else-if="node.tag==='a'&&externalHref(node)" :href="externalHref(node)" target="_blank" rel="noopener noreferrer"><MarkdownNodes :nodes="node.children" :resources="resources" :inline-tags="inlineTags" :inside-link="insideLink||node.tag==='a'" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)" @session="emit('session',$event)"/></a>
    <span v-else><template v-if="node.text!==undefined">{{node.text}}</template><MarkdownNodes v-else :nodes="node.children" :resources="resources" :inline-tags="inlineTags" :inside-link="insideLink||node.tag==='a'" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)" @session="emit('session',$event)"/></span>
   </template>
-  <div v-else-if="node.tag==='table'" class="md-table-scroll" tabindex="0"><table><tbody><MarkdownNodes :nodes="node.children" :resources="resources" :inline-tags="inlineTags" :inside-link="insideLink||node.tag==='a'" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)" @session="emit('session',$event)"/></tbody></table></div>
+  <div v-else-if="node.tag==='table'" class="md-table-scroll" tabindex="0"><table><tbody><MarkdownNodes :nodes="node.children" :resources="resources" :inline-tags="inlineTags" :inside-link="insideLink" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)" @session="emit('session',$event)"/></tbody></table></div>
   <component v-else :is="node.tag" :class="node.checked!==undefined?'md-task-item':undefined" :start="node.tag==='ol'?node.start:undefined">
    <component :is="'input'" v-if="node.checked!==undefined" class="md-task-check" type="checkbox" :checked="node.checked" disabled :aria-label="t('todo')"/>
    <template v-if="node.text!==undefined">{{node.text}}</template>
-   <MarkdownNodes v-else :nodes="node.children" :resources="resources" :inline-tags="inlineTags" :inside-link="insideLink||node.tag==='a'" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)" @session="emit('session',$event)"/>
+   <MarkdownNodes v-else :nodes="node.children" :resources="resources" :inline-tags="inlineTags" :inside-link="insideLink" :user="user" :streaming="streaming" @notice="emit('notice',$event)" @resource="emit('resource',$event)" @session="emit('session',$event)"/>
   </component>
  </template>
 </template>

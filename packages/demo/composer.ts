@@ -26,7 +26,7 @@ export function composerContextSummary(files:readonly {name:string}[],references
 }
 
 /** The dock reflects the latest execution, independently of the recipient being drafted. */
-export function composerActivity(data:Snapshot,task?:Task){
+export function composerActivity(_data:Snapshot,task?:Task){
  if(!task)return undefined
  const delivery=projectTurnDelivery(task,recordedAnswerView(task).text),activity=taskActivity(task,delivery)
  const openable=activity.visible||activity.paused||waitingForAnswer(task)

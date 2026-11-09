@@ -76,7 +76,6 @@ export function createVideoEditorProject(id:string,title:string):VideoEditorProj
 /** Pure command application; a rejected command returns the same object so callers can ignore it. */
 export function applyVideoEditorCommand(project:VideoEditorProject,command:VideoEditorCommand):VideoEditorProject {
  const next=structuredCloneProject(project)
- const selected=next.clips.find(clip=>clip.id===next.selectedId)
  const target=(id:string)=>next.clips.find(clip=>clip.id===id)
  switch(command.kind){
   case 'select':{if(!next.clips.some(clip=>clip.id===command.clipId))return project;next.selectedId=command.clipId;return next}

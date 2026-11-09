@@ -8,9 +8,7 @@ export default {
   emits:['pick','toggle','clear'],
   setup(props,{emit}){
     return function render(){
-      /** @type {any[]} */
       const children=[]
-      /** @type {any[]} */
       const triggerChildren=[]
       if(props.buildType){
         const item=buildTypes.find(entry=>entry.id===props.buildType)

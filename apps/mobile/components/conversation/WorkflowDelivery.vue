@@ -1,5 +1,5 @@
 <template>
- <JobCard v-if="job" :item="job" :delivery-id="id" :can-open="canOpen" @open="trigger=>emit('open',trigger)"/>
+ <JobCard v-if="job" :item="job" :delivery-id="id" :can-open="canOpen" @open="(trigger:EventTarget|null)=>emit('open',trigger)"/>
  <component v-else :is="canOpen?'button':'div'" :type="canOpen?'button':undefined" class="th-workflow-delivery" data-testid="workflow-delivery" :data-workflow-id="id" @click="canOpen&&emit('open',$event.currentTarget)"><Icon :name="kind==='process'?'terminal':'subagents'" :size="16"/><span>{{brief}}</span></component>
 </template>
 <script setup lang="ts">

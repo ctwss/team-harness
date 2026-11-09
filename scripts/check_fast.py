@@ -34,6 +34,8 @@ COMMANDS = [
     ("replication-ledger", ["python3", "scripts/registration_ledger.py", "--check"], ROOT),
     ("component-demo-index", ["python3", "scripts/component_demo_index.py", "--check"], ROOT),
     ("mobile-tag-shim", ["python3", "scripts/verify_mobile_tag_shim.py"], ROOT),
+    ("mobile-sfc", ["node", "scripts/typecheck_mobile.mjs"], ROOT),
+    ("mobile-types", ["node", "scripts/typecheck_mobile_types.mjs"], ROOT),
     ("dead-style", ["python3", "scripts/dead_style_audit.py", "--check"], ROOT),
     ("token-parity", ["python3", "scripts/token_parity.py"], ROOT),
     ("reference-types", ["node", "scripts/fetch_reference_types.mjs", "--check"], ROOT),

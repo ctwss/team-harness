@@ -1,6 +1,6 @@
 import {text} from '../i18n'
 import {availableReferences,type ContextReference} from './context'
-import type {Snapshot,Task,Artifact,ConversationWork} from '../model'
+import type {Snapshot,Artifact,ConversationWork} from '../model'
 import type {ChatAttachment} from '../attachments'
 import {conversationScope,conversationMessages} from '../collaboration'
 import {conversationTasks} from './ancestry'

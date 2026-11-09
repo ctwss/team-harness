@@ -1,5 +1,5 @@
 import {openArchive,type ArchiveNode} from './archive-preview'
-import type {OfficeBlock,OfficeComments,OfficePreviewData} from './office-state'
+import type {OfficeBlock,OfficeComments,OfficePreviewData,OfficeSlide} from './office-state'
 const MAX_ITEMS=300,MAX_COLUMNS=50,MAX_TEXT=4000
 const elements=(root:Document|Element,name:string)=>Array.from(root.getElementsByTagNameNS('*',name))
 const children=(root:Element,name:string)=>Array.from(root.children).filter(child=>child.localName===name)
@@ -51,7 +51,7 @@ export async function readLocalOffice(file:File,signal?:AbortSignal):Promise<Off
   const slides=paths.filter(path=>/^ppt\/slides\/slide[1-9][0-9]*\.xml$/i.test(path)).sort((a,b)=>Number(a.match(/slide(\d+)\.xml$/i)?.[1])-Number(b.match(/slide(\d+)\.xml$/i)?.[1]))
   if(!slides.length)throw new Error('未找到幻灯片')
   if(slides.length>50)limited=true
-  const result=[]
+  const result:OfficeSlide[]=[]
   for(const [index,path] of slides.slice(0,50).entries()){const source=await read(path);if(!source)continue;result.push({name:'幻灯片 '+(index+1),text:clip(elements(xml(source),'t').map(item=>item.textContent??'').join('\n'))})}
   return {kind:'presentation',slides:result,limited}
  }
@@ -74,7 +74,7 @@ export async function readLocalOffice(file:File,signal?:AbortSignal):Promise<Off
   const pathsToRead=sheetOrder
   if(!pathsToRead.length)throw new Error('未找到工作表')
   if(pathsToRead.length>20)limited=true
-  const sheets=[]
+  const sheets:Extract<OfficePreviewData,{kind:'spreadsheet'}>['sheets']=[]
   for(const path of pathsToRead.slice(0,20)){
    const source=await read(path);if(!source)continue
    const rowElements=elements(xml(source),'row');if(rowElements.length>MAX_ITEMS)limited=true

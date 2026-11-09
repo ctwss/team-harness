@@ -263,7 +263,7 @@ function clearBuild(){buildType.value=null;buildCatalog.value=false;focusBuild()
 function applyIdea(prompt:string){emit('draft',prompt);nextTick(()=>{const node=document.querySelector<HTMLElement>('[data-testid="task-composer-editor"] [data-primary-editor=true]');node?.focus()})}
 function addFile(){fileInput.value?.pick()}
 function openSources(kind:'tasks'|'artifacts'){sourceQuery.value='';sourceKind.value=kind}
-function chooseSource(item:any){const kind=sourceKind.value;sourceKind.value=null;if(kind==='tasks')emit('referenceTask',item.taskId);else if(kind==='artifacts')emit('referenceArtifact',item.id)}
+function chooseSource(item:{id:string;taskId?:string}){const kind=sourceKind.value;sourceKind.value=null;if(kind==='tasks')emit('referenceTask',item.taskId);else if(kind==='artifacts')emit('referenceArtifact',item.id)}
 async function addFiles(files:File[]){if(reading.value||!files.length)return;reading.value=true;fileIssues.value=[];failedFiles.value=[];try{const result=await readChatFilesPartial(files,props.attachments,progress=>{if(alive)fileProgress.value=progress});if(alive){emit('attachments',result.files);fileIssues.value=result.errors;failedFiles.value=result.errors.map(issue=>issue.file)}}catch(error){if(alive)emit('notice',error instanceof Error?error.message:String(error))}finally{if(alive){reading.value=false;fileProgress.value=undefined}}}
 function retryFiles(){if(failedFiles.value.length)void addFiles(failedFiles.value)}
 function dismissFileIssues(){fileIssues.value=[];failedFiles.value=[]}

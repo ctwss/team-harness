@@ -59,7 +59,7 @@
 </template>
 <script setup lang="ts">
 import {computed,onBeforeUnmount,onMounted,ref,watch} from 'vue'
-import {ASPECT_PRESETS,applyVideoEditorCommand,clipDuration,createVideoEditorProject,editorDuration,exportProgress,validVideoEditorProject,VIDEO_LIBRARY,type VideoAspect,type VideoEditorCommand,type VideoEditorProject} from '../../../../packages/demo/conversation/video-editor'
+import {ASPECT_PRESETS,applyVideoEditorCommand,createVideoEditorProject,editorDuration,exportProgress,validVideoEditorProject,VIDEO_LIBRARY,type VideoAspect,type VideoEditorCommand,type VideoEditorProject} from '../../../../packages/demo/conversation/video-editor'
 import {text as t} from '../../../../packages/demo/i18n'
 import Icon from '../Icon.uvue'
 const props=defineProps<{id:string;title:string;onClose:()=>void}>()

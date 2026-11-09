@@ -901,7 +901,7 @@ export class DemoModel {
  async feedback(artifactId:string,target:FeedbackTarget,content:string,anchor?:DevelopmentAnchor){
   if(anchor!==undefined&&!isDevelopmentAnchor(anchor))throw new Error(text('invalid'))
   const cleaned=content.trim();if(!feedbackTargets.includes(target)||!cleaned||cleaned.length>2000)throw new Error(text('invalid'))
-  this.update(s=>{const artifact=s.artifacts.find(a=>a.id===artifactId);const task=s.tasks.find(t=>t.id===artifact?.taskId)
+  this.update(s=>{const artifact=s.artifacts.find(a=>a.id===artifactId)
    if(!artifact||artifact.approved||!isCurrentArtifact(s,artifact))throw new Error(text('reviewReadonly'))
    if(anchor&&!artifact.development)throw new Error(text('invalid'))
    if(s.feedback.some(f=>f.artifactId===artifactId&&f.revisionTaskId))throw new Error(text('taskBusy'))
