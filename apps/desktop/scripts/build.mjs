@@ -54,6 +54,14 @@ for (const [id, source, inject] of rows) {
     format: 'cjs',
     platform: 'browser',
     target: 'es2022',
+    // A plugin's CSS-module class names are its JS-facing API, and every plugin style
+    // lands in one document. esbuild renames local classes per file when identifiers are
+    // minified (`.title` → `.o`), so unrelated modules then collide in the injected sheet
+    // and silently restyle each other. Keep whitespace/syntax minification instead.
+    minifyWhitespace: true,
+    minifySyntax: true,
+    minifyIdentifiers: false,
+    treeShaking: true,
     jsx: 'automatic',
     external: externals,
     plugins: [resolveSource()],

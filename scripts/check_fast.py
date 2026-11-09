@@ -37,6 +37,8 @@ COMMANDS = [
     ("dead-style", ["python3", "scripts/dead_style_audit.py", "--check"], ROOT),
     ("token-parity", ["python3", "scripts/token_parity.py"], ROOT),
     ("reference-types", ["node", "scripts/fetch_reference_types.mjs", "--check"], ROOT),
+    ("build-config", ["python3", "scripts/check_build_config.py"], ROOT),
+    ("bundle-budget", ["python3", "scripts/check_bundle_budget.py"], ROOT),
     ("typecheck", ["node", "scripts/typecheck.mjs"], ROOT / "apps/desktop"),
 ]
 
