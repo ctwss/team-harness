@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "width": 640,
+ "height": 900,
+ "theme": "light",
+ "totals": {
+  "pages": 6,
+  "horizontalOverflow": 0,
+  "protruding": 0,
+  "horizontalContainers": 2,
+  "narrowText": 0,
+  "errors": 0
+ },
+ "findings": {
+  "desktop #/team": {
+   "viewport": [
+    640,
+    900
+   ],
+   "documentScrollWidth": 640,
+   "bodyScrollWidth": 640,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "nav.Settings_navigation",
+     "scrollWidth": 800,
+     "clientWidth": 568
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "desktop #/machines": {
+   "viewport": [
+    640,
+    900
+   ],
+   "documentScrollWidth": 640,
+   "bodyScrollWidth": 640,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "nav.Settings_navigation",
+     "scrollWidth": 800,
+     "clientWidth": 568
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  }
+ }
+}

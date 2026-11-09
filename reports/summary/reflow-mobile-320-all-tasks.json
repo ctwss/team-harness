@@ -1,0 +1,826 @@
+{
+ "schema": 1,
+ "width": 320,
+ "height": 568,
+ "theme": "light",
+ "totals": {
+  "pages": 45,
+  "horizontalOverflow": 0,
+  "protruding": 0,
+  "horizontalContainers": 45,
+  "narrowText": 0,
+  "errors": 0
+ },
+ "findings": {
+  "mobile #/pages/task/index?id=example-manus-travel-week": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-travel-week-2": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-travel-week-3": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-travel-week-4": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-travel-week-5": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-travel-week-6": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-customer-email": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-customer-email-2": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-customer-email-3": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-customer-email-4": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-customer-email-5": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-customer-email-6": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-customer-email-7": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-quarter-review": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-quarter-review-2": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-quarter-review-3": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-quarter-review-4": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-quarter-review-5": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-quarter-review-6": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-team-review": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-team-review-2": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-team-review-3": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-team-review-4": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-team-review-5": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-team-review-6": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-launch-settlement": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-launch-settlement-2": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-launch-settlement-3": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-launch-settlement-4": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-launch-settlement-5": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-launch-settlement-6": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-collaboration-auth": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-collaboration-auth-2": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-collaboration-auth-3": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-collaboration-auth-4": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-collaboration-auth-5": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-collaboration-auth-6": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-parallel-research": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-parallel-research-2": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-parallel-research-3": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-long-expense": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-long-expense-2": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-long-expense-3": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-long-expense-4": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-long-expense-5": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  }
+ }
+}

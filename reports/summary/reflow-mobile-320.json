@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "width": 320,
+ "height": 568,
+ "theme": "light",
+ "totals": {
+  "pages": 6,
+  "horizontalOverflow": 0,
+  "protruding": 0,
+  "horizontalContainers": 4,
+  "narrowText": 0,
+  "errors": 0
+ },
+ "findings": {
+  "mobile #/pages/index/index": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/task/index?id=example-manus-travel-week-6": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "view.tools",
+     "scrollWidth": 183,
+     "clientWidth": 178
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/team/index": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "nav.settings-navigation",
+     "scrollWidth": 764,
+     "clientWidth": 292
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  },
+  "mobile #/pages/settings/index": {
+   "viewport": [
+    320,
+    568
+   ],
+   "documentScrollWidth": 320,
+   "bodyScrollWidth": 320,
+   "documentHorizontalOverflow": false,
+   "horizontalScrollContainers": [
+    {
+     "element": "nav.settings-navigation",
+     "scrollWidth": 764,
+     "clientWidth": 292
+    }
+   ],
+   "protruding": [],
+   "narrowText": []
+  }
+ }
+}

@@ -66,3 +66,7 @@ ui-audit:
 
 focus-audit:
 	python3 scripts/focus_audit.py --client both
+
+reflow-audit:
+	python3 scripts/reflow_audit.py --client mobile --out reports/summary/reflow-mobile-320.json
+	python3 scripts/reflow_audit.py --client desktop --width 640 --height 900 --out reports/summary/reflow-desktop-640.json

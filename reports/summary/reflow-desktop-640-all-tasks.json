@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "width": 640,
+ "height": 900,
+ "theme": "light",
+ "totals": {
+  "pages": 45,
+  "horizontalOverflow": 0,
+  "protruding": 0,
+  "horizontalContainers": 0,
+  "narrowText": 0,
+  "errors": 0
+ },
+ "findings": {}
+}
