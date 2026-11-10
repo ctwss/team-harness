@@ -40,6 +40,22 @@ const externals = [
   '@deepseek-ai/dsh-client-ui-primitives',
   '@deepseek-ai/dsh-client-ui-dockkit',
 ]
+// One dictionary row instead of a private copy per bundle: every plugin resolves the
+// catalogue through the shared module id below.
+const i18nModule = path.join(project, '../../packages/demo/i18n.ts')
+const i18nStem = i18nModule.replace(/\.ts$/, '')
+const sharedI18n = {
+  name: 'shared-i18n',
+  setup(build) {
+    // Importers inside packages/demo write `./i18n` or `../i18n`, so match the resolved file
+    // rather than the written specifier.
+    build.onResolve({ filter: /i18n$/ }, (args) => {
+      const resolved = path.resolve(args.resolveDir, args.path)
+      return resolved === i18nModule || resolved === i18nStem ? { path: 'team.i18n', external: true } : undefined
+    })
+  },
+}
+
 const entries = []
 const batches = []
 const analysis = path.join(project, 'build-analysis')
@@ -116,7 +132,7 @@ for (const [id, source, inject] of rows) {
     treeShaking: true,
     jsx: 'automatic',
     external: externals,
-    plugins: [resolveSource()],
+    plugins: id === 'team.i18n' ? [resolveSource()] : [resolveSource(), sharedI18n],
     define: pluginDefine,
     loader: { '.module.css': 'local-css', '.css': 'css', '.woff2':'file', '.woff':'file', '.ttf':'file', '.svg':'file', '.gif':'file' },
     metafile: true,
