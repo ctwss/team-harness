@@ -11,9 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 BUDGETS = {
-    'dist/desktop': (28 * 1024 * 1024, int(8.6 * 1024 * 1024)),
-    'dist/mobile': (14 * 1024 * 1024, int(4.6 * 1024 * 1024)),
-    'dist/desktop/plugins/team.ui.*.js': (11 * 1024 * 1024, int(2.7 * 1024 * 1024)),
+    # Ratchet: current measured size plus a small margin, so the payload cannot creep back.
+    'dist/desktop': (24 * 1024 * 1024, int(7.6 * 1024 * 1024)),
+    'dist/mobile': (11 * 1024 * 1024, int(3.7 * 1024 * 1024)),
+    'dist/desktop/plugins/team.ui.*.js': (7 * 1024 * 1024, int(1.55 * 1024 * 1024)),
 }
 
 
