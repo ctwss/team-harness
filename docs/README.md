@@ -20,6 +20,7 @@ status: docs-only
 | [组件复刻修正方案](replication-correction-plan.md) | 全量 260 符号的修正批次、验收口径、偏差登记与里程碑 |
 | [当前条件下的最佳复刻方案](replication-best-plan.md) | 可用资产、做不到的部分、三层证据策略、批次与止损 |
 | [会话内容与交互合并设计](conversation-ui-design.md) | 会话渲染、上下文引用和关联视图的合并设计与首期实施范围，包含阅读前后记录入口 |
+| [前端设计架构](frontend-architecture.md) | 三个目录、四条默认、门禁取舍与升级触发器；刻意保持最少结构 |
 | [Claude 组件对照审查](claude-components-comparison.md) | 优化前的组件、布局与交互证据，区分官方能力和第三方复刻 |
 
 ## 契约
