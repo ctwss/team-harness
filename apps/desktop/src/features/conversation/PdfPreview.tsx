@@ -1,7 +1,8 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {ChatAttachment} from '../../../../../packages/demo/attachments'
 import {localFile} from '../../../../../packages/demo/browser/local-files'
-import {localPdfBlob,mountPdfViewer,type PdfPaginationState} from '../../../../../packages/demo/browser/pdf-preview'
+import {loadChunk} from '../../framework/chunks'
+import type {PdfPaginationState} from '../../../../../packages/demo/browser/pdf-preview'
 import {text as t} from '../../../../../packages/demo/i18n'
 import 'pdfjs-dist/web/pdf_viewer.css'
 
@@ -29,14 +30,21 @@ export function PdfPreview({file,onPagination}:{file:ChatAttachment;onPagination
  useEffect(()=>{
   setFailed(false);setPage(undefined);setNativeUrl('')
   if(!raw)return
-  if(native){
-   let active=true,url=''
-   void localPdfBlob(raw).then(blob=>{if(!active)return;if(!blob){setFailed(true);return}url=URL.createObjectURL(blob);setNativeUrl(url)}).catch(()=>{if(active)setFailed(true)})
-   return()=>{active=false;if(url)URL.revokeObjectURL(url)}
-  }
-  if(!container.current||!viewer.current)return
-  return mountPdfViewer(container.current,viewer.current,raw,value=>{setPage(value);callback.current?.(value)},()=>setFailed(true))
- },[raw,native])
+  let active=true,url='',dispose:(()=>void)|undefined
+  void loadChunk<typeof import('../../../../../packages/demo/browser/pdf-preview')>('pdf-preview').then(async module=>{
+   if(!active)return
+   if(native){
+    const blob=await module.localPdfBlob(raw)
+    if(!active)return
+    if(!blob){setFailed(true);return}
+    url=URL.createObjectURL(blob);setNativeUrl(url)
+    return
+   }
+   if(!container.current||!viewer.current)return
+   dispose=module.mountPdfViewer(container.current,viewer.current,raw,value=>{setPage(value);callback.current?.(value)},()=>setFailed(true))
+  }).catch(()=>{if(active)setFailed(true)})
+  return()=>{active=false;dispose?.();if(url)URL.revokeObjectURL(url)}
+},[raw,native])
  return <div className="th-pdf-preview" data-testid="attachment-reader-body" data-pdf-preview>
   {!raw?<p>{t('mediaUnavailable')}</p>:<>
    <div className="th-pdf-toolbar">{!native&&page&&<PdfPagination state={page}/>}<button className="th-pdf-native-button" type="button" data-pdf-native onClick={()=>setNativeFile(native?undefined:raw)}>{t(native?'pdfIntegrated':'pdfNative')}</button></div>

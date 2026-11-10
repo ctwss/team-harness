@@ -1,3 +1,4 @@
+import {loadChunk} from '../../framework/chunks'
 import type {RecordedTraceDetail,ToolOutput} from '../../../../../packages/demo/model'
 import {ChatMarkdown} from './ChatMarkdown'
 import type {toolDetail} from '../../../../../packages/demo/conversation/tool-detail'
@@ -58,7 +59,7 @@ function RecordedSearch({results}:{results:Extract<RecordedTraceDetail,{kind:'se
 }
 function RecordedEditor({path,content}:{path:string;content:string}){
  const key=path+'\0'+content,[result,setResult]=useState<{key:string;html?:string}>()
- useEffect(()=>{let active=true;if(path.endsWith('.py'))void import('../../../../../packages/demo/browser/code-highlight').then(module=>module.highlightCode(content,'python','editor')).then(html=>{if(active)setResult({key,html})}).catch(()=>{if(active)setResult({key})});return()=>{active=false}},[key,path,content])
+ useEffect(()=>{let active=true;if(path.endsWith('.py'))void loadChunk<typeof import('../../../../../packages/demo/browser/code-highlight')>('code-highlight').then(module=>module.highlightCode(content,'python','editor')).then(html=>{if(active)setResult({key,html})}).catch(()=>{if(active)setResult({key})});return()=>{active=false}},[key,path,content])
  const html=result?.key===key?result.html:undefined
  return <div className="th-recorded-editor" data-testid="tool-output" data-kind="file">{html?<div dangerouslySetInnerHTML={{__html:html}}/>:<pre>{content}</pre>}</div>
 }

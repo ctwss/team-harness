@@ -1,3 +1,4 @@
+import {loadChunk} from '../../framework/chunks'
 import {useEffect,useRef,useState} from 'react'
 import {CodeBlock} from '@deepseek-ai/dsh-client-ui-primitives'
 import {CodeToolbar} from '@deepseek-ai/dsh-client-ui-primitives/src/CodeToolbar.tsx'
@@ -13,7 +14,7 @@ export function ChatCodeBlock({code,lang,streaming}:{code:string;lang?:string;st
  useEffect(()=>{
   if(streaming)return
   let active=true
-  void import('../../../../../packages/demo/browser/code-highlight').then(module=>module.highlightCode(source,language)).then(html=>{if(active)setResult({key,html})}).catch(()=>{if(active)setResult({key})})
+  void loadChunk<typeof import('../../../../../packages/demo/browser/code-highlight')>('code-highlight').then(module=>module.highlightCode(source,language)).then(html=>{if(active)setResult({key,html})}).catch(()=>{if(active)setResult({key})})
   return()=>{active=false}
  },[key,language,source,streaming])
  async function copy(){

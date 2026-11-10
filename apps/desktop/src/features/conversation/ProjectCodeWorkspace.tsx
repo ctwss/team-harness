@@ -1,3 +1,4 @@
+import {loadChunk} from '../../framework/chunks'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {projectCodeFiles,toggleProjectFolder,type ProjectCodeWorkspace as Workspace} from '../../../../../packages/demo/conversation/project-code'
 import type {CodeWorkspaceView} from '../../../../../packages/demo/artifacts/view-state'
@@ -26,7 +27,7 @@ export function ProjectCodeWorkspace({workspace,scrollScope,onPreview,onAdmin,em
  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),alive=useRef(true),copyGeneration=useRef(0)
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;clearTimeout(timer.current)}},[])
  useLayoutEffect(()=>{copyGeneration.current++;clearTimeout(timer.current);setCopyState(undefined)},[scrollScope,workspace.id,version,selected.id,source])
- useEffect(()=>{let active=true;const language=selected.language;void import('../../../../../packages/demo/browser/code-highlight').then(module=>module.highlightCode(source,language,'editor')).then(html=>{if(active)setResult({source,language,html})}).catch(()=>{if(active)setResult({source,language})});return()=>{active=false}},[source,selected.language])
+ useEffect(()=>{let active=true;const language=selected.language;void loadChunk<typeof import('../../../../../packages/demo/browser/code-highlight')>('code-highlight').then(module=>module.highlightCode(source,language,'editor')).then(html=>{if(active)setResult({source,language,html})}).catch(()=>{if(active)setResult({source,language})});return()=>{active=false}},[source,selected.language])
  const html=result?.source===source&&result.language===selected.language?result.html:undefined
  function change(patch:Partial<CodeWorkspaceView>){if(patch.file!==undefined&&patch.file!==selected.id)copyGeneration.current++;clearTimeout(timer.current);const next={...current,...patch};if(onView)onView(next);else setLocal(next);setCopyState(undefined)}
  async function copy(){const generation=++copyGeneration.current;clearTimeout(timer.current);setCopyState(undefined);const ok=await copyBrowserText(source);if(!alive.current||generation!==copyGeneration.current)return;setCopyState(ok?'copied':'failed');timer.current=setTimeout(()=>{if(generation===copyGeneration.current)setCopyState(undefined)},1200)}

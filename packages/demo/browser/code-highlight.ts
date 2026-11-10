@@ -4,8 +4,8 @@ import light from 'shiki/themes/one-light.mjs'
 import dark from 'shiki/themes/github-dark.mjs'
 import editorLight from 'shiki/themes/github-light.mjs'
 
-const grammars={typescript:()=>import('@shikijs/langs/typescript'),javascript:()=>import('@shikijs/langs/javascript'),tsx:()=>import('@shikijs/langs/tsx'),jsx:()=>import('@shikijs/langs/jsx'),json:()=>import('@shikijs/langs/json'),shellscript:()=>import('@shikijs/langs/shellscript'),python:()=>import('@shikijs/langs/python'),css:()=>import('@shikijs/langs/css'),html:()=>import('@shikijs/langs/html'),sql:()=>import('@shikijs/langs/sql'),go:()=>import('@shikijs/langs/go'),yaml:()=>import('@shikijs/langs/yaml'),rust:()=>import('@shikijs/langs/rust'),markdown:()=>import('@shikijs/langs/markdown')}
-const aliases:Record<string,keyof typeof grammars>={ts:'typescript',js:'javascript',bash:'shellscript',sh:'shellscript',shell:'shellscript',py:'python',yml:'yaml',md:'markdown'}
+const grammars={typescript:()=>import('@shikijs/langs/typescript'),javascript:()=>import('@shikijs/langs/javascript'),tsx:()=>import('@shikijs/langs/tsx'),jsx:()=>import('@shikijs/langs/jsx'),json:()=>import('@shikijs/langs/json'),shellscript:()=>import('@shikijs/langs/shellscript'),sql:()=>import('@shikijs/langs/sql'),python:()=>import('@shikijs/langs/python'),markdown:()=>import('@shikijs/langs/markdown')}
+const aliases:Record<string,keyof typeof grammars>={ts:'typescript',js:'javascript',bash:'shellscript',sh:'shellscript',shell:'shellscript',py:'python',md:'markdown'}
 const core=createHighlighterCore({themes:[light,dark,editorLight],langs:[],engine:createJavaScriptRegexEngine()})
 const pending=new Map<string,Promise<void>>()
 /** Generated HTML comes exclusively from Shiki's escaped code tokens; no source HTML is trusted. */

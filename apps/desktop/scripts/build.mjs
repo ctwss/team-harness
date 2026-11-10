@@ -23,10 +23,11 @@ await fs.rm(publicPlugins, { recursive: true, force: true })
 await fs.mkdir(publicPlugins, { recursive: true })
 const rows = [
  ['@deepseek-ai/dsh-client-ui-renderer', reference + '/packages/client/ui-renderer/src/client/index.ts', []],
- ['team.mock', project + '/src/plugins/mock.ts', []],
- ['team.navigation', project + '/src/plugins/navigation.ts', []],
- ['team.ui', project + '/src/plugins/ui.tsx', ['@deepseek-ai/dsh-client-ui-renderer', 'team.mock', 'team.navigation']],
- ['team.review', project + '/src/plugins/review.ts', ['team.ui']],
+ ['team.i18n', project + '/src/plugins/i18n.ts', []],
+ ['team.mock', project + '/src/plugins/mock.ts', ['team.i18n']],
+ ['team.navigation', project + '/src/plugins/navigation.ts', ['team.i18n']],
+ ['team.ui', project + '/src/plugins/ui.tsx', ['@deepseek-ai/dsh-client-ui-renderer', 'team.mock', 'team.navigation', 'team.i18n']],
+ ['team.review', project + '/src/plugins/review.ts', ['team.ui', 'team.i18n']],
 ]
 const externals = [
   'react',
@@ -43,6 +44,57 @@ const entries = []
 const batches = []
 const analysis = path.join(project, 'build-analysis')
 await fs.mkdir(analysis, { recursive: true })
+
+// Heavy libraries load on demand. esbuild's CJS plugin format inlines dynamic imports, so a
+// deferred feature needs its own ESM file plus a runtime URL; the plugin keeps only the loader.
+const chunks = [
+  ['code-highlight', 'packages/demo/browser/code-highlight.ts'],
+  ['pdf-preview', 'packages/demo/browser/pdf-preview.ts'],
+]
+const chunkDir = path.join(publicPlugins, 'chunks')
+const chunkUrls = {}
+for (const [name, relative] of chunks) {
+  const result = await bundle({
+    entryPoints: [path.join(project, '../..', relative)],
+    bundle: true,
+    write: false,
+    outdir: 'out',
+    assetNames: 'assets/[name]-[hash]',
+    publicPath: './',
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minifyWhitespace: true,
+    minifySyntax: true,
+    minifyIdentifiers: false,
+    treeShaking: true,
+    jsx: 'automatic',
+    // Any platform import stays a bare specifier so the assertion below can reject it.
+    external: externals,
+    plugins: [resolveSource()],
+    define: browserDefines,
+    loader: { '.module.css': 'local-css', '.css': 'css', '.woff2':'file', '.woff':'file', '.ttf':'file', '.svg':'file', '.gif':'file' },
+    metafile: true,
+  })
+  const jsFile = result.outputFiles.find((file) => file.path.endsWith('.js'))
+  if (!jsFile) throw new Error('Client chunk produced no JavaScript: ' + name)
+  // A chunk is a plain ES module: a bare specifier would fail in the browser, so platform
+  // imports belong in the plugin, never here.
+  const bare = jsFile.text.match(/from\s*["'](?!\.)[^"']+["']/)
+  if (bare) throw new Error(`Client chunk ${name} must not import ${bare[0]}`)
+  for (const asset of result.outputFiles.filter((file) => !file.path.endsWith('.js'))) {
+    const target = path.join(chunkDir, path.relative(path.resolve('out'), asset.path))
+    await fs.mkdir(path.dirname(target), { recursive: true })
+    await fs.writeFile(target, asset.contents)
+  }
+  const hash = createHash('sha256').update(jsFile.contents).digest('hex').slice(0, 16)
+  const fileName = `${name}.${hash}.mjs`
+  await fs.mkdir(chunkDir, { recursive: true })
+  await fs.writeFile(path.join(chunkDir, fileName), jsFile.contents)
+  chunkUrls[name] = `./plugins/chunks/${fileName}`
+  console.log(`chunk ${name}: ${(jsFile.contents.length / 1024).toFixed(0)} KiB`)
+}
+const pluginDefine = { ...browserDefines, __TEAM_CHUNK_URLS__: JSON.stringify(chunkUrls) }
 for (const [id, source, inject] of rows) {
   const result = await bundle({
     entryPoints: [source],
@@ -65,7 +117,7 @@ for (const [id, source, inject] of rows) {
     jsx: 'automatic',
     external: externals,
     plugins: [resolveSource()],
-    define: browserDefines,
+    define: pluginDefine,
     loader: { '.module.css': 'local-css', '.css': 'css', '.woff2':'file', '.woff':'file', '.ttf':'file', '.svg':'file', '.gif':'file' },
     metafile: true,
   })

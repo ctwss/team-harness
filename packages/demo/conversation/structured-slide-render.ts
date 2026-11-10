@@ -1,9 +1,8 @@
 import {validLocalImageData} from '../local-image'
 import katex from 'katex'
 import {icons as lucideIcons,type IconNode} from 'lucide'
-import {fas,type IconDefinition} from '@fortawesome/free-solid-svg-icons'
-import {far} from '@fortawesome/free-regular-svg-icons'
-import {fab} from '@fortawesome/free-brands-svg-icons'
+import {faCar,faCircle,faPlane,faTrain,type IconDefinition} from '@fortawesome/free-solid-svg-icons'
+import {faGoogle} from '@fortawesome/free-brands-svg-icons'
 import type {StructuredSlide,StructuredSlideElement} from './structured-slide'
 import {structuredChartSvg} from './structured-chart'
 import {slideTableLayout,type SlideTableCell} from './slide-table-layout'
@@ -152,7 +151,8 @@ let fontAwesomeIcons:Map<string,IconDefinition>|undefined
 function resolveFontAwesome(name:string):IconDefinition|undefined {
  if(!fontAwesomeIcons){
   fontAwesomeIcons=new Map()
-  for(const pack of [fas,far,fab])for(const definition of Object.values(pack)){
+  // Only the glyphs the demo can reference are bundled; an unknown name still falls back to initials.
+  for(const definition of [faCar,faCircle,faPlane,faTrain,faGoogle]){
    const [,,aliases]=definition.icon
    for(const alias of [definition.iconName,...aliases])fontAwesomeIcons.set(definition.prefix+':'+alias,definition)
   }
